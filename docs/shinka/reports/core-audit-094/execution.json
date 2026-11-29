@@ -1,0 +1,412 @@
+{
+  "date": "2026-11-29",
+  "branch": "Test",
+  "baseline": {
+    "localAndRemoteTest": "5b3e3d792112798a8dfe4fea8899a11cbe4a84c8",
+    "synchronizedMain": "ca8b9ca20e3f8c87117445248bb31063494ae4e5",
+    "mainCommitsAddedByFastForward": 40,
+    "testOnlyCommitsBefore": 0,
+    "conflicts": 0,
+    "buildMarker": "Buildmarker-093",
+    "healthCatalog": "HC-092.0",
+    "packageLockSha256": "fca6382ca813e211d43bec40884bb18cfbdb1a3be0e8beb3b3c72afa892a6752",
+    "limits": {
+      "initialJsRaw": 500000,
+      "initialJsGzip": 165000,
+      "allCssRaw": 90000,
+      "allCssGzip": 16000
+    },
+    "bundle": {
+      "initialJS": {
+        "raw": 499612,
+        "gzip": 166674
+      },
+      "css": {
+        "raw": 86224,
+        "gzip": 16804
+      },
+      "allJS": {
+        "raw": 2020812,
+        "gzip": 676889
+      },
+      "chunkCount": 57
+    },
+    "startingGates": "093 targeted checks passed with two known gzip overruns; complete Foundation was not recorded for 093."
+  },
+  "candidate": {
+    "buildMarker": "Buildmarker-094",
+    "healthCatalog": "HC-093.0",
+    "fivePackageWindow": [
+      90,
+      91,
+      92,
+      93,
+      94
+    ],
+    "packageLockSha256": "4bdaa3a272874cd212dc02f8954a75916fc7074099c55ae1df4cb6f6b5de2ad2",
+    "node": "26.0.0",
+    "npm": "11.12.1",
+    "deliveryCommit": "Use the Git object containing this report and the separate post-push receipt. The commit hash is not embedded in its own tree.",
+    "sourceInputsSha256": "2804370db283f2756a773e94db28194859a7e4e7591eb0dc134c732e78015c7a",
+    "sourceHashMethod": "SHA256 of sorted tracked relative path + NUL + binary SHA256 of file bytes under src, base44, scripts and package.json, package-lock.json, vite.config.js."
+  },
+  "quality": {
+    "npm ci": "PASS",
+    "npm ls --all": "PASS",
+    "npm run security:deps": "PASS",
+    "npm run lint": "PASS",
+    "npm run typecheck": "PASS",
+    "npm run build": "PASS",
+    "npm run health:repo": "PASS",
+    "node scripts/recordBuild.mjs --check": "PASS",
+    "git diff --check": "PASS",
+    "node scripts/measureMaintenance.mjs OUT": "PASS"
+  },
+  "dependencies": {
+    "installedAndAudited": 372,
+    "npmAuditVulnerabilities": 0
+  },
+  "bundle": {
+    "marker": "Buildmarker-094",
+    "scope": "Final integrated production build including session-bound toast cleanup and shared Calendar and Health changes. The matched five-screen timings above measured the focused UI change. This gate measured the final bundle.",
+    "environment": {
+      "node": "v26.0.0",
+      "platform": "darwin",
+      "arch": "arm64",
+      "browser": "Playwright Chromium, headless, cold context, 360x740, loopback, no throttling; SDK transport stubbed, external fonts blocked; not user metrics"
+    },
+    "passed": true,
+    "bundle": {
+      "initialJS": {
+        "raw": 447282,
+        "gzip": 150386
+      },
+      "css": {
+        "raw": 61432,
+        "gzip": 13207
+      },
+      "allJS": {
+        "raw": 2025128,
+        "gzip": 680046
+      },
+      "chunkCount": 62
+    },
+    "initialAdminOrTestModules": [],
+    "staticImportCycles": [],
+    "samples": 27,
+    "pageErrors": 0,
+    "lazyRetry": true,
+    "measuredAt": "2026-11-29T17:55:12.678Z"
+  },
+  "fullFoundation": {
+    "chromium": {
+      "command": "FOUNDATION_AUDIT_DIR=OUT npm run test:foundation",
+      "scope": "LOCAL_BROWSER_SYNTHETIC_AND_BUILD_TIME_STATIC",
+      "status": "PASS",
+      "engine": {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "physicalDevice": false
+      },
+      "tests": 840,
+      "passed": 840,
+      "failed": 0,
+      "pageErrors": 0,
+      "integrations": {
+        "productionRouting": {
+          "observations": 5
+        },
+        "previewProbes": {
+          "observations": 4
+        },
+        "startupRoutes": {
+          "observations": 14
+        },
+        "reopenApp": {
+          "observations": 8
+        },
+        "reopenNavigation": {
+          "observations": 2626
+        },
+        "mobileExperience": {
+          "observations": 150
+        },
+        "mobile": {
+          "observations": 87
+        },
+        "appTheme": {
+          "observations": 89
+        },
+        "appBackdrop": {
+          "observations": 67
+        },
+        "onboardingClosure": {
+          "observations": 6
+        },
+        "onboardingPresentation": {
+          "observations": 9
+        },
+        "calendarFlow": {
+          "observations": 8
+        },
+        "calendarCorrections": {
+          "observations": 40
+        },
+        "calendarContinuity": {
+          "observations": 2
+        },
+        "dailyFlow": {
+          "observations": 5
+        },
+        "patternFlow": {
+          "observations": 42
+        },
+        "youFlow": {
+          "observations": 24
+        },
+        "preferenceSheets": {
+          "observations": 25
+        },
+        "privacyFlow": {
+          "observations": 37
+        },
+        "adminNavigation": {
+          "observations": 19
+        },
+        "adminTestFlow": {
+          "observations": 4
+        },
+        "healthTiming": {
+          "observations": 4
+        },
+        "authFirstOnboarding": {
+          "observations": 32
+        },
+        "termsAcceptance": {
+          "completed": true
+        },
+        "onboardingSimulation": {
+          "observations": 12
+        },
+        "homePresentation": {
+          "completed": true,
+          "passed": true,
+          "scenarios": 80
+        },
+        "profilePosition": {
+          "completed": true,
+          "passed": true,
+          "scenarios": 112
+        },
+        "onboardingCorrections": {
+          "observations": 8
+        },
+        "calendarRecovery": {
+          "observations": 20
+        }
+      },
+      "fixtureHealth": {
+        "status": {
+          "PASS": 149,
+          "BLOCKED": 13
+        },
+        "writesDuringNormalRun": 0,
+        "saveState": "SAVED",
+        "retrySave": true,
+        "historyListed": true,
+        "privateReportOpened": true
+      },
+      "logSha256": "3323f5113b5c0dee6ef4c59205f47f80d82649de48d6189eeeaf1d6c83d930b8"
+    },
+    "webkit": {
+      "command": "FOUNDATION_BROWSER=webkit FOUNDATION_AUDIT_DIR=OUT npm run test:foundation",
+      "scope": "LOCAL_BROWSER_SYNTHETIC_AND_BUILD_TIME_STATIC",
+      "status": "PASS",
+      "engine": {
+        "engine": "webkit",
+        "version": "27.2",
+        "physicalDevice": false
+      },
+      "tests": 840,
+      "passed": 840,
+      "failed": 0,
+      "pageErrors": 0,
+      "integrations": {
+        "productionRouting": {
+          "observations": 5
+        },
+        "previewProbes": {
+          "observations": 4
+        },
+        "startupRoutes": {
+          "observations": 14
+        },
+        "reopenApp": {
+          "observations": 8
+        },
+        "reopenNavigation": {
+          "observations": 2626
+        },
+        "mobileExperience": {
+          "observations": 150
+        },
+        "mobile": {
+          "observations": 87
+        },
+        "appTheme": {
+          "observations": 89
+        },
+        "appBackdrop": {
+          "observations": 67
+        },
+        "onboardingClosure": {
+          "observations": 6
+        },
+        "onboardingPresentation": {
+          "observations": 9
+        },
+        "calendarFlow": {
+          "observations": 8
+        },
+        "calendarCorrections": {
+          "observations": 40
+        },
+        "calendarContinuity": {
+          "observations": 2
+        },
+        "dailyFlow": {
+          "observations": 5
+        },
+        "patternFlow": {
+          "observations": 42
+        },
+        "youFlow": {
+          "observations": 24
+        },
+        "preferenceSheets": {
+          "observations": 25
+        },
+        "privacyFlow": {
+          "observations": 37
+        },
+        "adminNavigation": {
+          "observations": 19
+        },
+        "adminTestFlow": {
+          "observations": 4
+        },
+        "healthTiming": {
+          "observations": 4
+        },
+        "authFirstOnboarding": {
+          "observations": 32
+        },
+        "termsAcceptance": {
+          "completed": true
+        },
+        "onboardingSimulation": {
+          "observations": 12
+        },
+        "homePresentation": {
+          "completed": true,
+          "passed": true,
+          "scenarios": 80
+        },
+        "profilePosition": {
+          "completed": true,
+          "passed": true,
+          "scenarios": 112
+        },
+        "onboardingCorrections": {
+          "observations": 8
+        },
+        "calendarRecovery": {
+          "observations": 20
+        }
+      },
+      "fixtureHealth": {
+        "status": {
+          "PASS": 149,
+          "BLOCKED": 13
+        },
+        "writesDuringNormalRun": 0,
+        "saveState": "SAVED",
+        "retrySave": true,
+        "historyListed": true,
+        "privateReportOpened": true
+      },
+      "logSha256": "9cdb0a55e29a19a81cad36395105d246c73bc06b9d3e59b0b2f6f82b276a0692"
+    }
+  },
+  "directHealthUpdates": [
+    "H03-007",
+    "H04-006",
+    "H05-009",
+    "H06-008",
+    "H07-013",
+    "H08-004",
+    "H09-003",
+    "H12-025",
+    "H12-034",
+    "H12-037",
+    "H12-041",
+    "H13-012",
+    "H15-002",
+    "H16-007",
+    "H17-003"
+  ],
+  "maintainedScope": {
+    "IN_APP": 162,
+    "LOCAL_BROWSER": 12,
+    "EXTERNAL": 14
+  },
+  "initialFailures": [
+    {
+      "stage": "Chromium full integration",
+      "observation": "checkProfilePosition expected 44px flow spacer on Calendar; actual 0px and the visible target remained 44px.",
+      "resolution": "Assert exact 090 spacer heights by route plus retained 44x44 target on every route."
+    },
+    {
+      "stage": "Concurrent intermediate change",
+      "observation": "Unresolved content identity reference and a callback fixture typing error blocked typecheck and initial Home flow.",
+      "resolution": "Use shared identity at each source matcher and explicitly type the test rejection. No failing attempt reused as evidence."
+    },
+    {
+      "stage": "macOS WebKit keyboard integration",
+      "observation": "Default Tab skipped native all-control traversal on this host.",
+      "resolution": "Use Option+Tab on macOS WebKit and assert the entire sequential focused control order and actual focus rings."
+    },
+    {
+      "stage": "Standalone Node SDK quota fixture",
+      "observation": "Frontend import with extensionless UI fixture prevented Node verification from starting.",
+      "resolution": "Isolated fixture with the same SDK transport contract. Twelve accepted/zero/malformed/lost combinations passed."
+    },
+    {
+      "stage": "Calendar response transport",
+      "observation": "A documented exhausted SDK 503 could receive HTTP 500 at the handler boundary.",
+      "resolution": "Preserve verified database_unavailable status and Retry-After after the existing bounded policy; cover exact emitted Response."
+    }
+  ],
+  "otherEvidence": {
+    "localHealth": "health-inventory.json",
+    "database": "entities.json",
+    "sdkAndBackendCases": "base44-platform.json",
+    "nativeAcceptanceAndReferences": "mobile-platform.json",
+    "performance": "performance.json",
+    "backendMeasurements": "backend-timings.json",
+    "published093AdminAndManagementCrud": "hosted.json"
+  },
+  "protectedAssets": {
+    "untrackedArchiveSha256": "6065dc3cac03d1dfcce7a0be0c53ff918299adbf6ce93e5fac3b31f333ab641a",
+    "untrackedScreenshotFiles": 28,
+    "includedInCommit": false
+  },
+  "external": {
+    "hosted094": "NOT_RUN: publication belongs to the owner",
+    "separateHostedNormalPrincipal": "NOT_RUN: authorized session was admin",
+    "physicalAndroidIOS": "NOT_RUN: no adb, devicectl or native build attached",
+    "liveFullHealth": "NOT_RUN by request",
+    "base44SecurityScan": "NOT_RUN by request",
+    "accountDeletionWithdrawal": "NOT_RUN: preserve owner access"
+  }
+}

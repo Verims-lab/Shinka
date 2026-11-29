@@ -27,7 +27,7 @@ export function contentBlueprint(source, decision) {
   });
   return { message_category_lookup: categories, message_pair: pairs, message_category_mapping: mappings };
 }
-const identity = (entity, record) => JSON.stringify(entity === 'message_category_lookup' ? [record.category_code] : entity === 'message_pair' ? TEXT_FIELDS.map(field => record[field]) : [record.sun_sign_code, record.moon_phase_code, record.cycle_phase_code]);
+export const contentIdentity = (entity, record) => JSON.stringify(entity === 'message_category_lookup' ? [record.category_code] : entity === 'message_pair' ? TEXT_FIELDS.map(field => record[field]) : [record.sun_sign_code, record.moon_phase_code, record.cycle_phase_code]);
 
 // Exact copy matching produces the source Pair ID → native ID crosswalk without
 // adding an unapproved product field or replacing platform-generated IDs.
@@ -41,14 +41,14 @@ export function planContentImport(blueprint, actual) {
     const rows = actual[entity] || [];
     const index = new Map();
     for (const row of rows) {
-      const key = identity(entity, row);
+      const key = contentIdentity(entity, row);
       index.set(key, [...(index.get(key) || []), row]);
     }
     const expectedKeys = new Set();
     for (const entry of blueprint[entity]) {
       const record = { ...entry.record };
       if (record.category_id) record.category_id = categories.get(record.category_id) || record.category_id;
-      const key = identity(entity, record);
+      const key = contentIdentity(entity, record);
       expectedKeys.add(key);
       const matches = index.get(key) || [];
       const match = matches[0];
@@ -61,7 +61,7 @@ export function planContentImport(blueprint, actual) {
         if (entity === 'message_pair') pairIds.push({ source_pair_id: entry.key, platform_id: match.id });
       }
     }
-    if (rows.some(row => !expectedKeys.has(identity(entity, row)))) conflicts.push({ entity, key: null, reason: 'UNRECOGNIZED_ROW' });
+    if (rows.some(row => !expectedKeys.has(contentIdentity(entity, row)))) conflicts.push({ entity, key: null, reason: 'UNRECOGNIZED_ROW' });
     if (new Set(rows.map(row => row.id)).size !== rows.length) conflicts.push({ entity, key: null, reason: 'DUPLICATE_NATIVE_ID' });
   }
   return { missing, same, conflicts, pairIds, ready: missing.length === 0 && conflicts.length === 0 };

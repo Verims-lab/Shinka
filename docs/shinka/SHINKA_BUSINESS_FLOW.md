@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-093
-**Last Updated:** 2026-11-27
+**Current BuildMarker:** Buildmarker-094
+**Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
 **Scope:** Account, Onboarding, Home, Calendar, Pattern, You, Health Consent, Daily Content, Notifications, Data Protection.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 094 — Verified and uncertain Calendar actions
+
+Calendar keeps the original action ID through status reads and explicit continuation. A throttled read or a temporarily unavailable database can leave an action unconfirmed. Only the supported readback can advance the UI to a saved result. The audit exercised the published admin preference recovery and restored the initial preference. [094 audit and execution](reports/SHINKA_CORE_AUDIT_094.md).
 
 ## 090 — Inspection never replaces a pending write
 

@@ -1,0 +1,136 @@
+{
+  "scope": "Node local CPU+memory fixture, five warm-up iterations then 15 alternating before/after samples; no network/hosted DB/device/end-to-end latency implied.",
+  "baseline": "ca8b9ca",
+  "runtime": "v26.0.0",
+  "selection": {
+    "condition": "Approved 6/240/260 library remapped to synthetic native IDs; reverse source order. Same projected three entity responses.",
+    "before": {
+      "n": 15,
+      "median_ms": 1.469,
+      "worst_ms": 1.76
+    },
+    "after": {
+      "n": 15,
+      "median_ms": 0.625,
+      "worst_ms": 0.681
+    }
+  },
+  "healthRetention": {
+    "condition": "10000 distinct complete synthetic reports, stable UTC clock and same statuses; no mutation.",
+    "before": {
+      "n": 15,
+      "median_ms": 14.925,
+      "worst_ms": 15.683
+    },
+    "after": {
+      "n": 15,
+      "median_ms": 3.916,
+      "worst_ms": 5.166
+    }
+  },
+  "calendar": {
+    "condition": "One granted synthetic owner with fixed date. Compiled the same nativeFixture + calendarOperation against baseline and changed shared sources. Counted every entity transport invocation per operation, excluding native provider and network latency. Reads and writes are separate.",
+    "before": {
+      "read": {
+        "entity_reads": 39,
+        "writes": 0,
+        "privacy_reads": 7,
+        "profile_projected_fields": [
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "preferences_projected_fields": [
+          7,
+          7
+        ]
+      },
+      "add": {
+        "entity_reads": 177,
+        "writes": 3,
+        "privacy_reads": 44,
+        "profile_projected_fields": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "preferences_projected_fields": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "confirmed": true
+    },
+    "after": {
+      "read": {
+        "entity_reads": 39,
+        "writes": 0,
+        "privacy_reads": 7,
+        "profile_projected_fields": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "preferences_projected_fields": [
+          3,
+          3
+        ]
+      },
+      "add": {
+        "entity_reads": 171,
+        "writes": 3,
+        "privacy_reads": 38,
+        "profile_projected_fields": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "preferences_projected_fields": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "confirmed": true
+    }
+  }
+}

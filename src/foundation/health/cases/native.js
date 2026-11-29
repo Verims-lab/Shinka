@@ -1,3 +1,4 @@
+import { selectTestsById } from '../../testExecution';
 import { CLOSURE020_REMOVAL_TESTS } from '../../tests/closure020Tests';
 import { CLOSURE018_TESTS } from '@/foundation/tests/closure018Tests';
 import { AUDIT019_DELETION_TESTS } from '@/foundation/tests/audit019Tests';
@@ -8,7 +9,7 @@ import { makeCase } from '../caseFactory';
 import { CLASS, RUNNER } from '../constants';
 import { nativePrerequisite } from '../nativeReadinessContract';
 const local = (suite,id,title,ids) => makeCase(suite,{runnerType:RUNNER.RUNTIME,classification:CLASS.SYNTHETIC_RUNTIME})(id,title,
-  'Actual native handlers with ordinary SDK-shaped transport, independent clients, persistent-row reconstruction and fault injection. No hosted enforcement claim.',syntheticProbe(NATIVE_TESTS.filter(([key])=>ids.includes(key))));
+  'Actual native handlers with ordinary SDK-shaped transport, independent clients, persistent-row reconstruction and fault injection. No hosted enforcement claim.',syntheticProbe(selectTestsById(NATIVE_TESTS, ids)));
 export const NATIVE_HEALTH_CASES = [
   makeCase('H12',{runnerType:RUNNER.RUNTIME,classification:CLASS.SYNTHETIC_RUNTIME})('H12-036','Native deletion failure, retry and request cost','Real handler with isolated SDK: access versus absence, safe diagnostics, bounded pages, final verification, same receipt, current actor and all-action completion verification; retained history is not permanent erasure.',syntheticProbe([...AUDIT019_DELETION_TESTS, ...CLOSURE020_REMOVAL_TESTS])),
   makeCase('H12',{runnerType:RUNNER.RUNTIME,classification:CLASS.SYNTHETIC_RUNTIME})('H12-035','Deletion outcome and Health save visibility','Read-only recovery, slow recheck progress and save outcome distinction; isolated fixtures only.',syntheticProbe(CLOSURE018_TESTS.filter(([id])=>['E04','E05','E06','E07','E08'].includes(id)))),

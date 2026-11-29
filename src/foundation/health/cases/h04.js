@@ -1,3 +1,4 @@
+import { selectTestsById } from '../../testExecution';
 import { REQUIRED_DOCS } from '@/foundation/inspection/docRules';
 import { DOMAIN_ENTITIES, RELATIONSHIPS, INTERNAL_TOOLING_ENTITIES } from '@/foundation/domainContract';
 import { CAPABILITY_REGISTER } from '@/foundation/capabilityRegister';
@@ -8,7 +9,7 @@ import { ev, verdict, blockedResult } from '../evidence';
 import { makeCase } from '../caseFactory';
 import { syntheticProbe } from './domainProbe';
 const c=makeCase('H04');
-const tests=(ids)=>syntheticProbe(DATA_MODEL_TESTS.filter(([id])=>ids.includes(id)));
+const tests=(ids)=>syntheticProbe(selectTestsById(DATA_MODEL_TESTS, ids));
 const runtime={runnerType:RUNNER.RUNTIME,classification:CLASS.SYNTHETIC_RUNTIME};
 export const H04_CASES=[
  c('H04-001','Authoritative domain entity count = 20','Exactly 20 approved definitions.',async()=>verdict(DOMAIN_ENTITIES.length===20&&new Set(DOMAIN_ENTITIES.map(d=>d.name)).size===20,ev(CLASS.STATIC,'domainContract',{count:DOMAIN_ENTITIES.length},20,'Canonical inventory'))),
@@ -16,7 +17,19 @@ export const H04_CASES=[
  c('H04-003','User identity and internal tooling excluded','One canonical logical/physical mapping.',tests(['D02']),runtime),
  c('H04-004','Source relationships map real fields','25 relations: workbook relationship sheet plus deletion-job owner from its entity sheet.',tests(['D10']),runtime),
  c('H04-005','Native constraint capability claims are honest','Native UNIQUE unsupported; FK/index/atomicity not claimed verified.',async()=>{const falsePass=DOMAIN_ENTITIES.flatMap(d=>d.constraints).concat(RELATIONSHIPS).some(c=>c.verification==='VERIFIED');return verdict(!falsePass&&['CAP-02','CAP-03'].every(id=>CAPABILITY_REGISTER.find(c=>c.id===id)?.status==='UNSUPPORTED'),ev(CLASS.STATIC,'capability register',{falsePass,nativeUnique:'UNSUPPORTED'},'No invented native guarantees','Official schema docs + registered evidence'));}),
- c('H04-006','Deployed physical product schemas present','Read-only backend probe must find all 20 schemas after sync/deploy.',async ctx=>{try{const probe=await ctx.entityProbe();const ready=probe.length===20&&probe.every(p=>p.state==='PRESENT');const evidence=ev(CLASS.LIVE_RUNTIME,'server entity probe',{present:probe.filter(p=>p.state==='PRESENT').length,expected:20},20,'No row content returned; existence does not prove enforcement');return ready?verdict(true,evidence):blockedResult(evidence);}catch{return blockedResult(ev(CLASS.LIVE_RUNTIME,'server entity probe',{available:false},'20 deployed schemas','Live backend unavailable'));}},{runnerType:RUNNER.BACKEND,classification:CLASS.LIVE_RUNTIME,applicability:APPLICABILITY.EXTERNAL,executionLocation:'EXTERNAL',blocker:false}),
+ c('H04-006','Deployed physical product schemas present','A projected ID read must confirm each canonical schema exactly once. Empty or denied samples are inconclusive and cannot establish enforcement.',async ctx=>{
+   let probe;
+   try { probe=await ctx.entityProbe(); }
+   catch { return blockedResult(ev(CLASS.LIVE_RUNTIME,'server entity probe',{available:false},'all canonical schemas readable','Live backend unavailable')); }
+   const canonical=new Map(DOMAIN_ENTITIES.map(d=>[d.name,d.plannedName]));
+   const covered=Array.isArray(probe) && probe.length===canonical.size &&
+     new Set(probe.map(row=>row?.name)).size===canonical.size &&
+     probe.every(row=>row && canonical.has(row.name) && canonical.get(row.name)===row.plannedName && ['PRESENT','ABSENT','INCONCLUSIVE'].includes(row.state));
+   const present=Array.isArray(probe)?probe.filter(row=>row?.state==='PRESENT').length:0;
+   const evidence=ev(CLASS.LIVE_RUNTIME,'server entity probe',{covered,present}, {covered:true,present:canonical.size}, 'One ID projection per schema; no row data returned');
+   if (!covered) return verdict(false,evidence);
+   return present===canonical.size ? verdict(true,evidence) : blockedResult(evidence);
+ },{runnerType:RUNNER.BACKEND,classification:CLASS.LIVE_RUNTIME,applicability:APPLICABILITY.EXTERNAL,executionLocation:'EXTERNAL',blocker:false}),
  c('H04-007','Physical repository schemas match the final ID-only phase','20 logical contracts; D23 requires legacy daily fields absent, preserves assignments/RLS and rejects new text writes. Repository scope never certifies live schema publication.',tests(['D01','D03','D22','D23']),runtime),
  c('H04-008','Field types and ranges enforced','Runtime schema validation covers dates, time, enums, numeric bounds and IANA timezone.',tests(['D05','D06','D07','D08','D09','D19','D20']),runtime),
  c('H04-009','Optional fields preserve logical NULL','No calculation defaults stored as user input.',tests(['D04']),runtime),

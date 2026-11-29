@@ -32,14 +32,26 @@ async function inventory(store) {
 export function planHealthRetention(rows, protectedRunIds = []) {
   const runCounts=new Map();
   rows.forEach(row=>runCounts.set(row.run_id,(runCounts.get(row.run_id)||0)+1));
-  const completed=rows.filter(row=>typeof row.run_id==='string' && /^[a-zA-Z0-9_-]{1,100}$/.test(row.run_id) && instant(row.completed_at)!==null && row.status!==GATE.INCOMPLETE && Object.values(GATE).includes(row.status));
-  const latest=new Set([...completed].sort((a,b)=>instant(b.completed_at)-instant(a.completed_at)||b.id.localeCompare(a.id)).slice(0,HEALTH_RETENTION_LIMIT).map(row=>row.id));
+  const completed = new Map();
+  const completedStatuses = new Set(Object.values(GATE).filter(status => status !== GATE.INCOMPLETE));
+  for (const row of rows) {
+    const time = instant(row.completed_at);
+    if (typeof row.run_id === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(row.run_id) && time !== null && completedStatuses.has(row.status)) {
+      completed.set(row.id, time);
+    }
+  }
+  // Preserve conflicts separately. Ambiguous copies must not displace a
+  // verifiable run from the five reports retained for the operator.
+  const latest = new Set(rows.filter(row => completed.has(row.id) && runCounts.get(row.run_id) === 1)
+    .sort((a, b) => completed.get(b.id) - completed.get(a.id) || b.id.localeCompare(a.id))
+    .slice(0, HEALTH_RETENTION_LIMIT).map(row => row.id));
+  const protectedIds = new Set(protectedRunIds);
   const eligible=[],retained=[];
   for(const row of rows) {
     // completed_at is the canonical report-finish business timestamp, not a
     // native creation clock or proof that all save/recovery writers are drained.
     // Native metadata may omit a timezone; it is fingerprinted, never parsed.
-    const reason=protectedRunIds.includes(row.run_id)?'ACTIVE_RECOVERY':latest.has(row.id)?'LATEST_FIVE':!completed.includes(row)?'INCOMPLETE_OR_UNKNOWN':runCounts.get(row.run_id)!==1?'RUN_ID_CONFLICT':null;
+    const reason=protectedIds.has(row.run_id)?'ACTIVE_RECOVERY':latest.has(row.id)?'LATEST_FIVE':!completed.has(row.id)?'INCOMPLETE_OR_UNKNOWN':runCounts.get(row.run_id)!==1?'RUN_ID_CONFLICT':null;
     (reason?retained:eligible).push(reason?{id:row.id,reason}:row);
   }
   return {eligible,retained};
@@ -53,10 +65,14 @@ async function inspect(store, ids=null, protectedRunIds=[]) {
   }));
   const digest=await privacyHash(JSON.stringify({contract:'health-retention/1',targets,protectedRunIds:[...protectedRunIds].sort()}));
   const retainedIds=new Set(plan.retained.map(row=>row.id));
-  const files=new Map();
-  for(const row of rows)if(row.report_file_uri)files.set(row.report_file_uri,(files.get(row.report_file_uri)||[]).concat(row.id));
+  const files = new Set(), retainedFiles = new Set();
+  for (const row of rows) {
+    if (!row.report_file_uri) continue;
+    files.add(row.report_file_uri);
+    if (retainedIds.has(row.id)) retainedFiles.add(row.report_file_uri);
+  }
   return {rows,plan,report:{contract:'health-retention/1',total:rows.length,eligible:plan.eligible.length,retained:plan.retained,ids:selected,targets,reviewed_digest:digest,
-    files:{referenced:files.size,referencedByRetained:[...files.values()].filter(refs=>refs.some(id=>retainedIds.has(id))).length,deletion:'NOT_SUPPORTED_BY_VERIFIED_SDK',deleted:0},
+    files:{referenced:files.size,referencedByRetained:retainedFiles.size,deletion:'NOT_SUPPORTED_BY_VERIFIED_SDK',deleted:0},
     hasMore:plan.eligible.some(row=>!selected.includes(row.id))}};
 }
 export async function healthRetention(client, body) {

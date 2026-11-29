@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-093
-**Last Updated:** 2026-11-27
+**Current BuildMarker:** Buildmarker-094
+**Last Updated:** 2026-11-29
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
 **Scope:** Whole Shinka project (greenfield). Does not replace the uploaded source files.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 094 — Release evidence and authority
+
+The audit uses main ca8b9ca as its source and Test for delivery. Base44 native identity and the approved 076/085/089–093 product contracts govern admission, simulation and Calendar recovery. The published Build screen identified 093 and the hosted Calendar function identified calendar-readback/093. Release of 094 and physical-device acceptance remain separate. [094 audit and execution](reports/SHINKA_CORE_AUDIT_094.md).
 
 ## 093 — Calendar receipt recovery and throttle classification
 

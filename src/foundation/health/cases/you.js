@@ -1,9 +1,10 @@
+import { selectTestsById } from '../../testExecution';
 import { YOU_TESTS } from '../../tests/youTests';
 import { CORE_QUALITY_TESTS } from '../../tests/coreQualityTests';
 import { makeCase, localCase } from '../caseFactory';
 import { CLASS, RUNNER } from '../constants';
 import { syntheticProbe } from './domainProbe';
-const probe = ids => syntheticProbe([...YOU_TESTS, ...CORE_QUALITY_TESTS].filter(([id]) => ids.includes(id)));
+const probe = ids => syntheticProbe(selectTestsById([...YOU_TESTS, ...CORE_QUALITY_TESTS], ids));
 const runtime = { runnerType: RUNNER.RUNTIME, classification: CLASS.SYNTHETIC_RUNTIME };
 export const YOU_HEALTH_CASES = [
   makeCase('H11', runtime)('H11-007', 'You profile and preferences verified persistence', 'Actual HTTP success, common validation/Sun, existing/cleared GeoNames, stored language/notification-only preferences, unchanged consent/cycle/daily history. No withdrawal/deactivation/delivery claim.', probe(['YT01','YT03','YT04','YT05','YT09'])),

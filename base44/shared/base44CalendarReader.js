@@ -1,23 +1,22 @@
 import { InternalError } from './internalAuthorization.js';
 import { assertOwner, assertActiveAccount } from './domainSecurity.js';
 import { DOMAIN_SCHEMAS, physicalName } from './domainSchemas.js';
-import { normalizeDomainRead } from './domainValidation.js';
 import { CALENDAR_HISTORY_LIMIT } from './calendarCalculation.js';
 import { validateCalendarAccess, validateCalendarHealth, calendarRevision } from './calendarState.js';
 import { assertPrivacyAccess } from './privacyPolicy.js';
 
 const fail = code => { throw new InternalError(code, 409); };
+const accessFields = { user_profile: ['user_id', 'account_status'], user_preferences: ['user_id', 'timezone'] };
 // Read-only SDK boundary; two reads detect some races, not snapshot isolation.
 export function calendarReader(client, principal) {
   const owner = principal.id;
   const read = async (entity, limit, offset = 0, filter = {}, sort = 'id') => {
-    const fields = Object.keys(DOMAIN_SCHEMAS[entity].properties);
+    const fields = accessFields[entity] ?? Object.keys(DOMAIN_SCHEMAS[entity].properties);
     const rows = await client.asServiceRole.entities[physicalName(entity)].filter({ ...filter, user_id: owner }, sort, limit, offset, ['id', ...fields]);
     if (!Array.isArray(rows) || rows.length > limit) fail('CALENDAR_READ_FAILED');
     return rows.map(row => {
       assertOwner(principal, row);
-      const normalized = normalizeDomainRead(entity, row);
-      return Object.fromEntries(['id', ...fields].map(key => [key, normalized[key] ?? null]));
+      return Object.fromEntries(['id', ...fields].map(key => [key, row[key] ?? null]));
     });
   };
   const one = async entity => {

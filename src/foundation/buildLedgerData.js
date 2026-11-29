@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-089",
-    "package_name": "Calendar selected-day actions and verified recovery",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-11-27T06:58:18.395Z",
-    "health_catalog_version": "HC-088.0",
-    "short_summary": "Replace Calendar global editing with selected-day status and explicit add/move/delete. Distinguish recorded starts, derived/predicted intervals, today and selection. Preserve backend guards, confirmed readback, original-intent recovery, profile 087, navigation 083 and Home 088.",
-    "full_health_status": "NOT_RUN",
-    "notes": "188 cases retained, 5 updated; active 085–089. RC11/RC12 add permanent rejected-ABSENT/conflicting-receipt coverage; RC08 retains uncertainty after failed checks. Adapt existing CU/FX/mobile/Calendar matrices to direct date actions, consent, no future saves, same-ID move and confirmed deletion without duplicate writes. Backend/schema/service and all other product screens are protected. Exact results, failed attempts, unchanged byte budgets and hosted/device limits are in reports/SHINKA_CALENDAR_SIMPLIFICATION_089.md. No new health field, backend operation, storage, main write, PR, Base44 publication or production data action."
-  },
-  {
     "build_marker": "Buildmarker-090",
     "package_name": "Browsable Calendar recovery and top spacing",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Complete a verified existing period through original receipt-only recovery; retain security, revision, competing-operation and two-pass read guards. Calendar raw GET429 retries honor Retry-After within a bounded request budget; uncertain writes never retry automatically.",
     "full_health_status": "NOT_RUN",
     "notes": "188 cases retained, 3 updated; active 089–093. RC17–RC24 cover persisted November 3 record/readback429/PENDING/APPLIED without duplicates, receipt fencing and rival/revision/consent denial, bounded GET-only retry and sanitized diagnostics. Native TS entry tests retain lifecycle and Terms. No schema, UI, live mutation, main write, PR or Base44 publication. Published backend/source parity NOT_VERIFIED because CLI is not logged in. Actual local results, failed attempts, performance and owner rollout prerequisites are recorded separately in reports/SHINKA_CALENDAR_READBACK_093.md."
+  },
+  {
+    "build_marker": "Buildmarker-094",
+    "package_name": "Mobile and data reliability audit",
+    "package_type": "AUDIT_FIX",
+    "created_at": "2026-11-29T17:30:13Z",
+    "health_catalog_version": "HC-093.0",
+    "short_summary": "Remove unreferenced UI templates and dependencies, defer optional UI code, narrow legal reads, protect owner updates and retained reports, and isolate cancelled Health runs. Exercise both browser engines and compare production entry bytes against the existing budgets.",
+    "full_health_status": "NOT_RUN",
+    "notes": "The Test audit starts from the published 093 baseline. Production Health, native acceptance, local browser results, entity coverage and source-specific availability are tracked separately in reports/SHINKA_CORE_AUDIT_094.md. Active packages 090–094."
   }
 ];

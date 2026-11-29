@@ -70,3 +70,13 @@ export function assertUniqueTestIds(tests) {
     ids.add(id);
   }
 }
+
+// An incomplete explicit selection must fail before any fixture can execute.
+export function selectTestsById(tests, ids) {
+  const requested = new Set(ids);
+  if (!ids.length || requested.size !== ids.length) throw new Error('INVALID_TEST_SELECTION');
+  const selected = tests.filter(([id]) => requested.has(id));
+  assertUniqueTestIds(selected);
+  if (selected.length !== ids.length) throw new Error('UNKNOWN_TEST_ID');
+  return selected;
+}

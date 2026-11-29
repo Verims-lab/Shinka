@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-29",
+  "sdk_versions": {
+    "frontend": "0.8.64 (npm lock + installed package)",
+    "native_backend": "0.8.54 (entry and nativeClient.ts pins)",
+    "notification_scheduler": "0.8.57 (entry pin; scheduler remains disabled)"
+  },
+  "sources": [
+    {
+      "url": "https://docs.base44.com/changelog/developers",
+      "decision": "November 23 release notes announce separate FLS create/update and 503 retry guidance. Release notes alone do not establish Shinka deployment capabilities.",
+      "evidence": "Compared live documentation with the three exact local SDK packages and 29 repository schemas."
+    },
+    {
+      "url": "https://docs.base44.com/developers/references/sdk/docs/type-aliases/entities",
+      "decision": "Projected positional filter returns arrays. Cursor records page at up to 5000 (distinct values 1000), exposes items/next_cursor/has_more; cursor carries a query. count returns a number; aggregate returns rows and truncated (up to 1000 groups). Conditional updateMany only rechecks conditions at write for a single literal id; inspect updated, success, has_more and read back. No bulk transaction inferred.",
+      "evidence": "SDK04 requests two filtered, field-selected cursor pages, reads count, receives aggregate.truncated true and false. SDK03 sends literal id + owner/date condition and asserts unchanged 0/1/has_more shapes. All three versions emitted expected wire queries. The local responder controls replies; no hosted race or server limit measured."
+    },
+    {
+      "url": "https://docs.base44.com/developers/backend/resources/entities/entity-schemas",
+      "decision": "Keep platform id and creation/update metadata. Stored business timestamps and native IDs have separate roles. UserDailyMessage stores references to MessagePair and category plus assignment metadata.",
+      "evidence": "entities.json records all local physical schemas. Source and ID04 regression validate projected text lookup/eligibility with no duplicate snapshots in the six-field assignment shape."
+    },
+    {
+      "url": "https://docs.base44.com/developers/backend/resources/entities/security",
+      "decision": "RLS applies on rows. FLS create/read/update applies on properties; create/update override write shorthand. Service role bypasses both and requires backend admission. Keep explicit false for each custom schema operation. The platform-defined native User has its own protections.",
+      "evidence": "Static scan: all 28 custom schemas explicitly deny all four row operations, no custom field rules. CL06 uses actual local admission with synthetic entity transport. FLS and provider-side enforcement require separate authorized hosted acceptance."
+    },
+    {
+      "url": "https://docs.base44.com/developers/references/sdk/getting-started/work-with-sdk",
+      "decision": "Raw Calendar reads get one retry per SDK read, at most two retry tokens in the 18-second request budget. HTTP 429 or documented 503/database_unavailable only; respect Retry-After or a 5-second busy fallback. The backend marks its error envelope so the frontend does not replay a consumed budget. Mutations use explicit same-intent status/reconciliation.",
+      "evidence": "SDK04 observed one HTTP call, error.status, error.code and originalError.response.headers retry-after for simulated 503. SDK transport did not retry. No injected hosted outage. After the single raw 503 transport observation, the Calendar handler read via the actual SDK twice on persistent documented busy, honored the 5-second hint on a controlled clock, and returned HTTP503 with Retry-After: 5, retry_after_ms: 5000 and backend retry scope. Three package versions passed; arbitrary 503 remained outside the typed failure path."
+    }
+  ],
+  "local_probe": {
+    "transport": "Node loopback, actual packages from local npm cache or npm ci; synthetic app ID, no provider traffic",
+    "requests_per_sdk": {
+      "SDK03": 6,
+      "SDK04": 8
+    },
+    "passed_versions": [
+      "0.8.54",
+      "0.8.57",
+      "0.8.64"
+    ],
+    "total_expected_requests": 42,
+    "total_observed_requests": 42,
+    "hosted_server_semantics": "NOT_VERIFIED_BY_THIS_LOCAL_PROBE"
+  },
+  "application_decision": "Preserve proven bounded projections and paging. Existing contentCounts already uses count. No new aggregate or cursor dependency needed for current product correctness. Reference verification needs full identities, approved fields and relationships. The improved daily matcher indexes these locally without caching private user data or adding DB calls.",
+  "local_regressions": {
+    "scope": "Actual local Chromium/WebKit with synthetic account/entity transport; browser logs retained only outside repository.",
+    "per_engine": [
+      {
+        "ids": [
+          "TA03",
+          "ID04",
+          "HD17",
+          "CP01",
+          "HR05",
+          "CL06",
+          "RC19",
+          "RC24"
+        ],
+        "passed": 8,
+        "pageErrors": 0
+      },
+      {
+        "ids": [
+          "HD17",
+          "CP01",
+          "CP02",
+          "RC19",
+          "RC24",
+          "RC16"
+        ],
+        "passed": 6,
+        "pageErrors": 0,
+        "scope": "Final restricted 503 classifier and retry budget"
+      },
+      {
+        "ids": [
+          "RC16",
+          "RC19",
+          "RC20",
+          "RC24",
+          "CP01",
+          "CP02"
+        ],
+        "passed": 6,
+        "pageErrors": 0,
+        "scope": "Final Calendar HTTP wire status, Retry-After, unchanged pending receipt and single write."
+      }
+    ],
+    "full_suites": "See package execution record."
+  },
+  "hosted_observations": {
+    "evidence": "hosted.json",
+    "count": "Main editor function console returned LIVE_BASE44_COUNT for each of the three reference entities.",
+    "schemaSamples": "Matching nativeReadiness read one row from each of five private entities.",
+    "limits": "The source versions and local wire probes do not certify hosted cursor/aggregate, conditional update contention or a normal principal. No platform permission changes were made."
+  }
+}

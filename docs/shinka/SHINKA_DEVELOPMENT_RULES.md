@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-093
-**Last Updated:** 2026-11-27
+**Current BuildMarker:** Buildmarker-094
+**Last Updated:** 2026-11-29
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 094 — Integration delivery
+
+For this audit the owner selected Test. Start from fetched main, keep the two developer branches independent, preserve unrelated local artifacts and deliver one generated build marker. Maintain the production byte limits and capture the browser profile, sample size and cache state with measurements. [094 audit and execution](reports/SHINKA_CORE_AUDIT_094.md).
 
 ## 093 — Deployment evidence before incident closure
 

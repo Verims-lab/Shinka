@@ -63,6 +63,7 @@ export async function runHealth({ suiteId = null, onProgress, signal } = {}) {
   const started = new Date();
   const ctx = createHealthContext();
   const selected = IN_APP_HEALTH_CASES.filter((c) => !suiteId || c.suiteId === suiteId);
+  if (!selected.length) throw new Error('HEALTH_RUN_EMPTY_PLAN');
   const ordered = [...selected.filter((c) => c.runnerType !== RUNNER.META), ...selected.filter((c) => c.runnerType === RUNNER.META)];
   const results = [];
   for (const def of ordered) {
@@ -73,6 +74,7 @@ export async function runHealth({ suiteId = null, onProgress, signal } = {}) {
     results.push(await executeCase(def, ctx, signal));
     onProgress?.(results.length, ordered.length);
   }
+  if (signal?.aborted) throw new Error('HEALTH_RUN_CANCELLED');
   const completed = new Date();
   const summary = summarize(results);
   const catalogIntegrity = suiteId

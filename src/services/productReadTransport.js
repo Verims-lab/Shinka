@@ -1,5 +1,5 @@
 import { healthReadDiagnostic, sanitizeHealthDiagnostic } from '../../base44/shared/healthReadDiagnostics.js';
-import { retryAfterMs } from '../../base44/shared/healthReadRetry.js';
+import { isDatabaseBusy, retryAfterMs } from '../../base44/shared/healthReadRetry.js';
 export const productFailureEvidence = error => error?.diagnostic ? { ...sanitizeHealthDiagnostic(error.diagnostic), attempts: [1,2].includes(error.attempts) ? error.attempts : null } : null;
 export const PRODUCT_READ_MS = 20000;
 export const PRODUCT_TIMERS = { set: (fn, ms) => setTimeout(fn, ms), clear: id => clearTimeout(id) };
@@ -50,8 +50,13 @@ export async function productTransport(invoke, { readOnly, accepts, fallback, st
         const wrapper = !raw || ['ERR_BAD_RESPONSE','ERR_BAD_REQUEST','CALENDAR_OPERATION_FAILED','PATTERN_READ_FAILED','TEST_LIFECYCLE_UNAVAILABLE','SESSION_UNAVAILABLE'].includes(raw);
         const status = error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
         const transient = !(status >= 400 && status < 500 && status !== 429) && wrapper && ['RATE_LIMITED','SERVICE_UNAVAILABLE'].includes(safe.diagnostic.code) && [429,503].includes(safe.diagnostic.httpStatus);
-        const delay = Math.max(500, safe.retryAfterMs ?? 0);
-        if (!readOnly || !transient || attempts >= 2 || remaining() <= delay + 250) {
+        const calendarRead = stage === 'CALENDAR_READ';
+        const busy = calendarRead && (wrapper || raw === 'database_unavailable') && isDatabaseBusy(error);
+        const delay = Math.max(500, safe.retryAfterMs ?? (busy ? 5000 : 0));
+        const envelope = error?.response?.data ?? error?.data ?? error?.originalError?.response?.data;
+        const backendManaged = calendarRead && envelope?.retry_scope === 'CALENDAR_BACKEND';
+        const retryable = calendarRead ? busy || (transient && safe.diagnostic.httpStatus === 429) : transient;
+        if (!readOnly || backendManaged || !retryable || attempts >= 2 || remaining() <= delay + 250) {
           throw Object.assign(safe, { attempts });
         }
         await Promise.race([new Promise(resolve => { pauseTimer = timers.set(resolve, delay); }), boundary]);

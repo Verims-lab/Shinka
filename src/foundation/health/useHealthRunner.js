@@ -57,6 +57,8 @@ export function useHealthRunner(operations = DEFAULT_OPERATIONS) {
       if (lock.current || !mounted.current) return;
       lock.current = true;
       const ticket=++generation.current; recovery.current={}; controller.current=new AbortController();
+      setReport(null);
+      setProgress([0, 0]);
       setRunning(true);
       setSaveError(null);setSaveState('IDLE');
       try {

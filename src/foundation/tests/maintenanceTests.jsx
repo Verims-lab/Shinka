@@ -217,7 +217,17 @@ export const MAINTENANCE_TESTS = [
     const {buildReport}=await import('../health/report');
     const {summarize,computeGate}=await import('../health/aggregate');
     const report=buildReport({scope:'FULL',started:new Date(),completed:new Date(),results:[],summary:summarize([]),gate:computeGate([])});
-    const operations={list:async()=>[],run:async()=>{runs++;return report;},save:async value=>{check(value===report);if(++saves===1)throw new Error('private');}};
+    /** @type {(reason: Error) => void} */
+    let failNext=(_reason)=>{throw new Error('Second run did not start');};
+    const operations={
+      list:async()=>[],
+      run:async ({onProgress})=>{
+        runs++;
+        if (runs===1) { onProgress(6,6); return report; }
+        return new Promise((_,reject)=>{failNext=reject;});
+      },
+      save:async value=>{check(value===report);if(++saves===1)throw new Error('private');},
+    };
     function Harness(){hook=useHealthRunner(operations);return null;}
     const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
     try {
@@ -227,6 +237,13 @@ export const MAINTENANCE_TESTS = [
       check(hook.report===report&&hook.saveError);await hook.retrySave();
       while(hook.saveError!==null)await testDelay(0,context.signal);
       check(runs===1&&saves===2&&hook.saveError===null);
+      const second=hook.run();
+      while(!hook.running || hook.report!==null) await testDelay(0,context.signal);
+      check(hook.progress[0]===0 && hook.progress[1]===0,'previous progress shown');
+      failNext(new Error('synthetic run interrupted'));
+      await second;
+      while(hook.running) await testDelay(0,context.signal);
+      check(hook.report===null && hook.saveError && saves===2,'stale report shown or saved');
     }
     finally {root.unmount();host.remove();}
   }],

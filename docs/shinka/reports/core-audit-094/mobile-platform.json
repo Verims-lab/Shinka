@@ -1,0 +1,60 @@
+{
+  "accessed": "2026-11-29",
+  "installed": {
+    "frontendBase44Sdk": "0.8.64",
+    "backendBase44SdkPins": ["0.8.54", "0.8.57"],
+    "playwright": "1.64.0",
+    "versionEvidence": ["package-lock.json", "base44/functions/*/entry.ts"]
+  },
+  "references": [
+    {
+      "url": "https://docs.base44.com/documentation/building-your-app/uploading-to-app-stores",
+      "decision": "Retain the published web URL, provider callbacks and public legal/support routes. The Base44 mobile shell loads the published app in a WebView.",
+      "repositoryEvidence": ["src/App.jsx", "scripts/checkUnifiedAuthentication.mjs", "scripts/checkReopenApp.mjs"],
+      "acceptance": "The web routes can be exercised locally. Store binaries and installed app versions require separate evidence."
+    },
+    {
+      "url": "https://developer.android.com/develop/ui/views/layout/webapps/managing-webview",
+      "decision": "Android handles renderer loss through the host WebViewClient. Keep web state disposable and revalidate server admission on a fresh start.",
+      "repositoryEvidence": ["scripts/checkReopenApp.mjs", "scripts/measureTransitions.mjs"],
+      "acceptance": "Repository search found no Android host source. Renderer termination, device locking, system back, physical insets and the installed WebView version need a wrapper/device run."
+    },
+    {
+      "url": "https://developer.apple.com/documentation/webkit/wknavigationdelegate",
+      "decision": "Navigation actions, early load failures and content-process termination have native delegate callbacks. Keep the existing web navigation and OAuth contracts.",
+      "repositoryEvidence": ["scripts/checkTermsAcceptance.mjs", "scripts/checkProductNavigation.mjs"],
+      "acceptance": "No WKNavigationDelegate implementation is present in this tree. WebKit harness evidence covers web behavior. Native callback return, detached process recovery and physical keyboard/insets remain open."
+    },
+    {
+      "url": "https://mas.owasp.org/MASVS/",
+      "decision": "Review owner/role authorization, sensitive storage, network and privacy boundaries independently. Keep privileged and medical data out of client logs, URLs and persisted test reports.",
+      "repositoryEvidence": ["scripts/verifySecurity028.mjs", "base44/shared/healthReadDiagnostics.js", "src/foundation/health/cases/security.js"],
+      "acceptance": "Scoped application controls and synthetic negative tests. Native storage, binary/network configuration and independent live identities require separate review."
+    },
+    {
+      "url": "https://mas.owasp.org/MASTG/tests/",
+      "decision": "Track native storage, logging and WebView configuration as platform-specific tests with identified evidence.",
+      "repositoryEvidence": ["src/foundation/health/cases/h12.js", "src/foundation/health/cases/h16.js"],
+      "acceptance": "The twelve deferred platform scanner findings keep their existing disposition. No device run or MASVS certification is inferred."
+    },
+    {
+      "url": "https://playwright.dev/docs/best-practices",
+      "decision": "Run isolated Chromium/WebKit journeys from application routes using role locators, web-first assertions and controlled SDK transport.",
+      "repositoryEvidence": ["scripts/runFoundationTests.mjs", "scripts/verifyHealthFlow.mjs", "scripts/checkCalendarRecovery.mjs"],
+      "acceptance": "Record fresh per-engine outcomes. A desktop engine with a simulated mobile viewport provides browser evidence."
+    },
+    {
+      "url": "https://web.dev/articles/vitals",
+      "decision": "Keep lab LCP/CLS, click feedback, retained paint and fresh-content readiness separate. Field good thresholds are LCP 2.5 s, INP 200 ms and CLS 0.1 at the 75th percentile, segmented by device type.",
+      "repositoryEvidence": ["scripts/measureTransitions.mjs", "scripts/measureMaintenance.mjs"],
+      "acceptance": "The controlled loopback experiment does not provide field INP, field p75, hosted latency or device process performance."
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/",
+      "normativeText": "https://www.w3.org/TR/WCAG22/",
+      "decision": "Preserve 200% resize, reflow and visible, unobscured keyboard focus. Shinka retains its 44 CSS px product target. WCAG 2.2 AA 2.5.8 specifies 24 CSS px or its listed exceptions.",
+      "repositoryEvidence": ["scripts/checkMobile.mjs", "scripts/checkMobileExperience.mjs", "scripts/checkReopenNavigation.mjs", "src/foundation/designTokens.js"],
+      "acceptance": "Focus, zoom and control sizing can be checked in browser fixtures. Physical assistive-technology and device-keyboard acceptance remain separate."
+    }
+  ]
+}

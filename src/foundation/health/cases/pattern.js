@@ -1,8 +1,9 @@
+import { selectTestsById } from '../../testExecution';
 import { PATTERN_TESTS } from '../../tests/patternTests';
 import { makeCase, localCase } from '../caseFactory';
 import { CLASS, RUNNER } from '../constants';
 import { syntheticProbe } from './domainProbe';
-const probe = ids => syntheticProbe(PATTERN_TESTS.filter(([id]) => ids.includes(id)));
+const probe = ids => syntheticProbe(selectTestsById(PATTERN_TESTS, ids));
 const runtime = { runnerType: RUNNER.RUNTIME, classification: CLASS.SYNTHETIC_RUNTIME };
 export const PATTERN_HEALTH_CASES = [
   makeCase('H10', runtime)('H10-001', 'Single dominant theme and proportional lunar timeline', 'UC-16/17 KK-21/22/34: bounded calendar window, latest tie, Home candidate selection, approved lookup, Moon intervals, one primary-only presentation, five real transition instants and proportional Today, partial coverage and IANA/DST/year boundaries. Executes real calculations/reader/handler; no live writes.', probe(['PT01','PT02','PT03','PT04','PT05','PT06','PT07','PT08','PT09','PT10','PT13','PT17','PT18','PT19','PT20'])),

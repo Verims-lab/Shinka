@@ -8,19 +8,33 @@ const productNames = new Set([...Object.keys(DOMAIN_SCHEMAS).map(physicalName), 
 const ownedNames = new Set([...Object.entries(DOMAIN_SCHEMAS).filter(([,s]) => s.properties.user_id).map(([name]) => physicalName(name)), 'UserCalendarAction']);
 const fail = code => { throw new InternalError(code, 409); };
 
+// All current owner-scoped updates use field assignments or a narrow unset.
+// The admission decision applies to an existing owner, so preserve that identity.
+function assertWriteIdentity(method, change, owner) {
+  if (method !== 'update' && method !== 'updateMany') return;
+  const operations = method === 'update' ? [['$set', change]] : Object.entries(change || {});
+  for (const [operator, fields] of operations) {
+    if (!['$set', '$unset'].includes(operator) || !fields || typeof fields !== 'object' || Array.isArray(fields)) fail('WRITE_TARGET_CONFLICT');
+    for (const key of Object.keys(fields)) {
+      if (key.startsWith('$') || key === 'id' || key.startsWith('id.') || key.startsWith('user_id.') ||
+          (key === 'user_id' && (operator !== '$set' || fields[key] !== owner))) fail('WRITE_TARGET_CONFLICT');
+    }
+  }
+}
+
 // Request-scoped admission around every SDK mutation, not a distributed lock.
 // Destructive admin cleanup has its own target-bound authorization/journal path.
 // No global write-pause flag (017): per-owner lifecycle/consent/privacy checks only.
 /** @param {any} client */
 export function withNativeWriteChecks(client) {
   const repository = createTestRepository(client);
-  const check = async (owner = null) => {
+  const check = async (owner = null, health = false) => {
     const actor = await client.auth.me();
     if (!owner) return actor;
     if (owner !== actor.id && actor.role !== 'admin') throw new InternalError('OWNER_REQUIRED', 403);
     if ((await repository.lifecycle(owner))?.operation === 'DELETE_USER') throw new InternalError('ACCOUNT_DELETION_IN_PROGRESS', 403);
-    await assertPrivacyAccess(client, owner);
     if (owner !== actor.id && !await repository.user(owner)) throw new InternalError('AUTH_REQUIRED', 401);
+    await assertPrivacyAccess(client, owner, { health });
     return actor;
   };
   const entities = new Proxy(client.asServiceRole.entities, {
@@ -33,6 +47,7 @@ export function withNativeWriteChecks(client) {
           return async (...args) => {
             await check();
             let owners = [];
+            const health = HEALTH_CLEANUP.includes(String(name)) || name === 'UserHealthConsent';
             if (ownedNames.has(name)) {
               if (['create', 'bulkCreate', 'upsert'].includes(String(method))) {
                 const rows = Array.isArray(args[0]) ? args[0] : [args[0]];
@@ -48,17 +63,14 @@ export function withNativeWriteChecks(client) {
                 owners = [args[0].user_id];
               } else fail('WRITE_TARGET_REQUIRED'); // No unscoped import/bulk-update escape.
               if(owners.some(owner=>typeof owner!=='string'||!owner))fail('WRITE_TARGET_REQUIRED');
-              const patch = args[1]?.$set || args[1];
-              if (patch?.user_id && owners.some(owner => patch.user_id !== owner)) fail('WRITE_TARGET_CONFLICT');
+              assertWriteIdentity(method, args[1], owners[0]);
               for (const owner of new Set(owners)) {
-                await check(owner);
-                if (HEALTH_CLEANUP.includes(String(name)) || name === 'UserHealthConsent') await assertPrivacyAccess(client, owner, { health: true });
+                await check(owner, health);
               }
             }
             const result = await handler[method](...args);
             for (const owner of new Set(owners)) {
-              await check(owner);
-              if (HEALTH_CLEANUP.includes(String(name)) || name === 'UserHealthConsent') await assertPrivacyAccess(client, owner, { health: true });
+              await check(owner, health);
             }
             await check();
             return result;

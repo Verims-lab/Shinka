@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-29",
+  "scope": "Authenticated existing owner/admin in the published Shinka product and matching app in Base44 Main Dashboard. No 094 deployment. Targeted server reads only for Health. Management CRUD and application CRUD are distinct.",
+  "appId": "6ad5190f4845d4e3af03b420",
+  "frontend": {
+    "surface": "Published product > Admin Panel > Build & Environment",
+    "buildMarker": "Buildmarker-093",
+    "healthCatalog": "HC-092.0",
+    "environment": "PUBLISHED"
+  },
+  "identity": {
+    "nativeOwnerMatchedBefore": true,
+    "initialRole": "admin",
+    "accountStatusBefore": "Active",
+    "productSessionEvidence": "Admin target lookup matched the approved account. Read-only impact preview returned the self-delete blocker and disabled execution. Cancelled preview.",
+    "nativeOwnerMatchedAfter": true,
+    "roleAfter": "admin",
+    "productAdmissionAfter": true,
+    "appUsersBefore": 9,
+    "appUsersAfter": 9,
+    "accountsCreated": 0,
+    "accountsDeleted": 0
+  },
+  "preferences": {
+    "before": {
+      "theme": "light",
+      "language": "en"
+    },
+    "mutation": "Verified dark via Check saved result after unknown write response, then reopened You and read Dark. One initial reopen returned a recoverable loading error.",
+    "restore": "Selected Light, saved, observed confirmed UI, reopened You and independently confirmed Light, English and Admin Panel.",
+    "after": {
+      "theme": "light",
+      "language": "en"
+    },
+    "result": "PASS_ON_093"
+  },
+  "dbCrud": {
+    "path": "Base44 Data > UserPatternSummary, owner filtered. This historical optional summary has no current product materialization writer. No shared reference or category linkage.",
+    "existingOwnerRowsBefore": 0,
+    "newSyntheticRows": 1,
+    "createReadback": {
+      "exactOwnerRows": 1,
+      "timezone": "Etc/UTC"
+    },
+    "updateReadback": {
+      "sameOwner": true,
+      "timezone": "UTC",
+      "reopenedEditDialog": true
+    },
+    "activeAfterTrash": 0,
+    "independentReopenActiveRows": 0,
+    "platformRetention": "Base44 confirmed Move to Trash and recovery through Recently deleted. Permanent erasure not asserted.",
+    "result": "PASS_HOSTED_MANAGEMENT_CRUD"
+  },
+  "calendar": {
+    "serverVersion": "calendar-readback/093",
+    "path": "Published product > Calendar > eligible date > Save as period start > Check status > explicitly continue the same change. No new intent substituted.",
+    "result": "UNCONFIRMED_WRITE_ON_PUBLISHED_093",
+    "verifiedAfter": {
+      "ownerReceipts": 3,
+      "pendingReceipts": 0,
+      "newAuditDateReceipts": 0,
+      "matchingActivePeriodRows": 0,
+      "freshAppView": "After releasing the old controller, fresh server admission showed no pending notice and offered Save on the previously tested date."
+    },
+    "editDeleteResult": "NOT_RUN against production product Calendar because no confirmed audit period existed. Management CRUD and local Calendar regression results are separate.",
+    "safeServerObservations": [
+      {
+        "requestId": "6026d2d8-5234-42a4-a934-04164a810100",
+        "stage": "CALENDAR_SNAPSHOT",
+        "phase": "START",
+        "elapsedSinceStartMs": 14307,
+        "reads": 7,
+        "writes": 0,
+        "retries": 1
+      },
+      {
+        "requestId": "65ecb890-35f7-4d30-aced-5e7128cf17c2",
+        "stage": "CALENDAR_RESPONSE_VERIFY",
+        "phase": "START",
+        "elapsedSinceStartMs": 1711,
+        "reads": 33,
+        "writes": 0,
+        "retries": 0
+      }
+    ],
+    "limits": "Stage counters and elapsed time are cumulative at the logged boundary. The Dashboard extract did not establish an exact failure code for the attempted add. The earlier dated POST 429 is a separate observation."
+  },
+  "functionConsole": {
+    "surface": "Base44 Main editor > Test Function (backend console). Exact all-function deployment parity not inferred.",
+    "contentCounts": {
+      "status": 200,
+      "source": "LIVE_BASE44_COUNT",
+      "observedAt": "2026-11-29T17:44:49.248Z",
+      "MessageCategoryLookup": 6,
+      "MessageCategoryMapping": 240,
+      "MessagePair": 260
+    },
+    "nativeReadiness": {
+      "status": 200,
+      "authority": "BASE44_NATIVE_V1",
+      "strategyVersion": "native-continuation/3",
+      "sampledReadable": [
+        "AdminTestOperation",
+        "UserCalendarAction",
+        "InternalHealthRun",
+        "UserPrivacyRequest",
+        "PrivacyRecoveryReceipt"
+      ],
+      "sampledRowsEach": 1,
+      "distributedFence": false,
+      "hostedMutationVerified": false
+    },
+    "termsPolicy": {
+      "status": 200,
+      "state": "READY",
+      "version": "terms-v1.0",
+      "termsUrl": "https://shinkadaily.com/terms/",
+      "privacyUrl": "https://shinkadaily.com/privacy/",
+      "writes": 0
+    }
+  },
+  "notRun": [
+    "Hosted normal-user/foreign-owner denial with a separate normal principal",
+    "Fresh provider OAuth on a physical device",
+    "Hosted Full Health and Security scan",
+    "094 hosted acceptance",
+    "Live account deletion, consent withdrawal, and content import"
+  ],
+  "publicLinks": {
+    "scope": "Anonymous public GET following redirects",
+    "terms": 200,
+    "privacy": 200
+  }
+}

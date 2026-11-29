@@ -27,6 +27,7 @@ export const CALENDAR_READBACK_TESTS = [
      f.state.before = async c => { if (afterWrite && c.name === 'UserPeriodRecord' && c.method === 'filter') throw limited('2'); };
      const logs = [], failed = await run(f, body, logs), data = await failed.json();
      check(failed.status === 429 && failed.headers.get('retry-after') === '2' && data.diagnostic.code === 'RATE_LIMITED' && data.retry_after_ms === 2000, 'readback throttle was disguised as HTTP500');
+     check(data.retry_scope === 'CALENDAR_BACKEND' && failed.headers.get('x-shinka-calendar-version') === 'calendar-readback/094');
      check(f.tables.UserPeriodRecord.length === 1 && f.tables.UserCalendarAction[0].status === 'PENDING');
      check(!JSON.stringify([data, logs]).includes('PRIVATE_SENTINEL') && !JSON.stringify(logs).includes(body.date) && !JSON.stringify(logs).includes('ownerA'), 'diagnostics leaked private values');
      check(logs.some(([, d]) => d.entity === 'UserPeriodRecord' && d.stage === 'CALENDAR_READBACK' && d.code === 'RATE_LIMITED'), 'missing precise readback query evidence');
@@ -91,6 +92,36 @@ export const CALENDAR_READBACK_TESTS = [
    for (let i = 0; i < 3; i++) await rejects(() => wrapped.asServiceRole.entities.UserPeriodRecord.filter({}));
    check(waits.length === 2, 'request retry budget was not shared'); ctx.close();
    check(!JSON.stringify(logs).includes('PRIVATE_SENTINEL') && !JSON.stringify(logs).includes('secret-owner'));
+   for (const [status, code, hint, readOnly, expected] of [
+     [503,'database_unavailable','2',true,2000], [503,'database_unavailable',null,true,5000],
+     [503,'database_unavailable','60',true,0], [503,'unknown','2',true,0],
+     [403,'database_unavailable','2',true,0], [503,'database_unavailable','2',false,0],
+   ]) {
+     let calls=0, elapsed=0;
+     const budget=createCalendarReadContext({now:()=>elapsed,sleep:async ms=>{elapsed+=ms;},emit:()=>{}});
+     const invoke=()=>budget.invoke('UserPeriodRecord',readOnly?'filter':'create',async()=>{
+       if (++calls === 1) throw {status,code,originalError:{response:{headers:{'retry-after':hint}}}};
+       return [];
+     },readOnly);
+     if (expected) await invoke(); else await rejects(invoke);
+     check(calls===(expected?2:1) && elapsed===expected);
+     budget.close();
+   }
+   for (const [status, code, expectedStatus, expectedCalls] of [
+     [503,'database_unavailable',503,2], [503,'unknown',500,1], [403,'database_unavailable',403,1], [429,'busy',429,2],
+   ]) {
+     const fixture = nativeFixture();
+     let calls=0;
+     fixture.state.before = call => {
+       if (call.name !== 'UserProfile') return;
+       calls++;
+       throw {status,code,originalError:{response:{headers:{'retry-after':'2'}}},message:'PRIVATE_SENTINEL'};
+     };
+     const response=await run(fixture,{action:'read'}), body=await response.json();
+     check(response.status===expectedStatus && calls===expectedCalls && body.diagnostic.httpStatus===status);
+     check(response.headers.get('retry-after')===(expectedCalls===2?'2':null) && body.retry_scope==='CALENDAR_BACKEND');
+     check(!JSON.stringify(body).includes('PRIVATE_SENTINEL') && fixture.state.calls.every(call=>call.method==='filter'));
+   }
  }],
  ['RC20', 'Receipt write 429 or lost applied acknowledgement never repeats the written period and explicit recovery reads APPLIED', async () => {
    for (const when of ['before', 'after']) {
@@ -140,6 +171,8 @@ export const CALENDAR_READBACK_TESTS = [
    check(calls.slice(0,firstPeriod).filter(c=>c.name==='UserCalendarAction'&&c.args[0].action_id).length===1,'duplicate initial lookup retained');
    check(calls.filter(c=>c.name==='UserPeriodRecord'&&c.method==='filter').length===2,'confirmation pass removed or cached');
    check(calls.filter(c=>c.name==='UserHealthConsent'&&c.method==='filter').length>=6,'fresh admission/readback guards removed');
+   check(calls.filter(c=>c.name==='UserProfile').every(c=>c.args[4]?.join()==='id,user_id,account_status'));
+   check(calls.filter(c=>c.name==='UserPreferences').every(c=>c.args[4]?.join()==='id,user_id,timezone'));
    check(calls.filter(c=>c.method!=='filter').length===1&&f.tables.UserCalendarAction[0].status==='APPLIED');
  }],
 

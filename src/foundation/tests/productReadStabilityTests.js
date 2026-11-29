@@ -18,15 +18,34 @@ const view = () => ({ state:'READY',month:'2026-10',today:'2026-10-30',revision:
 export const PRODUCT_READ_STABILITY_TESTS = [
  ['CP01','Read 429/503 retries once within original budget with safe metadata and no parallel SDK attempts',withTestClock(async clock=>{
    const themes=await patternFixture().request('themes');
+   for (const status of [429,503]) {
+     let calls=0;
+     const sdk=client(async()=>{calls++; const limited=fault(status,'CALENDAR_OPERATION_FAILED'); Object.assign(limited.response.data,{retry_scope:'CALENDAR_BACKEND'}); throw limited;});
+     const error=await clock.run(()=>capture(calendarRequest('read',{},sdk,clock.timers,{now:clock.now})));
+     check(calls===1 && error.attempts===1,'already budgeted backend error retried by client');
+   }
    for(const status of [429,503]) for(const section of ['calendar','themes']) {
      let calls=0,active=0,peak=0;
-     const sdk=client(async()=>{calls++;active++;peak=Math.max(peak,active);try{if(calls===1)throw fault(status);return {data:section==='calendar'?view():themes};}finally{active--;}});
+     const sdk=client(async()=>{
+       calls++; active++; peak=Math.max(peak,active);
+       try {
+         if(calls===1) {
+           const error=fault(status);
+           if(section==='calendar'&&status===503) Object.assign(error.response.data,{code:'database_unavailable'});
+           throw error;
+         }
+         return {data:section==='calendar'?view():themes};
+       } finally { active--; }
+     });
      const read=()=>section==='calendar'?calendarRequest('read',{},sdk,clock.timers,{now:clock.now}):patternRequest(section,sdk,20000,clock.timers,{now:clock.now});
      const result=await clock.run(read);
      check(result.state&&calls===2&&peak===1&&clock.pending()===0,'retry/concurrency/cleanup');
    }
  })],
  ['CP02','Persistent/budget-limited rate limit, authorization, data conflict and writes cannot become retry storms',withTestClock(async clock=>{
+   let unknown503Calls=0;
+   const unavailable=await clock.run(()=>capture(calendarRequest('read',{},client(async()=>{unknown503Calls++;throw fault(503);}),clock.timers,{now:clock.now})));
+   check(unavailable.attempts===1 && unknown503Calls===1,'unclassified 503 was replayed');
    for(const [status,code,delay,expected] of [[429,undefined,'0.5',2],[429,undefined,'30',1],[401,undefined,'0',1],[403,'TEST_LIFECYCLE_UNAVAILABLE','0',1],[503,'PATTERN_CATEGORY_CONFLICT','0',1]]) {
      let calls=0;const sdk=client(async()=>{calls++;throw fault(Number(status),code == null ? undefined : String(code),String(delay));});
      const error=await clock.run(()=>capture(patternRequest('themes',sdk,20000,clock.timers,{now:clock.now})));

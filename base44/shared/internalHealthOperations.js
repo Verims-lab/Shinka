@@ -49,7 +49,11 @@ export async function internalHealthOperation(client, body, {geoNamesTransportPr
     // Inventory all schemas without a simultaneous request per entity.
     for (let offset = 0; offset < DOMAIN_ENTITIES.length; offset += 3) {
       results.push(...await Promise.all(DOMAIN_ENTITIES.slice(offset, offset + 3).map(async (d) => {
-      try { await service.entities[d.plannedName].list("-created_date",1); return {name:d.name,plannedName:d.plannedName,state:"PRESENT"}; }
+      try {
+        const page = await service.entities[d.plannedName].list("id", 1, 0, ["id"]);
+        const readable = Array.isArray(page) && page.length === 1 && typeof page[0]?.id === 'string' && page[0].id.length > 0;
+        return {name:d.name,plannedName:d.plannedName,state:readable ? "PRESENT" : "INCONCLUSIVE"};
+      }
       catch (error) { return {name:d.name,plannedName:d.plannedName,state:(error?.status??error?.response?.status)===404?"ABSENT":"INCONCLUSIVE"}; }
       })));
     }

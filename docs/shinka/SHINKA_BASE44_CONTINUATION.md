@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_BASE44_CONTINUATION.md
 **Status:** ACTIVE — 051 cleanup accepted; final daily schema observed; scoped 058 acceptance ledger
-**Current BuildMarker:** Buildmarker-093
-**Last Updated:** 2026-11-27
+**Current BuildMarker:** Buildmarker-094
+**Last Updated:** 2026-11-29
 **Authoritative Source References:** User's Base44 architecture replacement instruction and explicit “Hayır, hiçbir SQL kurulumu veya veri aktarımı yapılmadı” reply; canonical product sources and OD-012; official Base44 references below.
 **Purpose:** Current implementation, accepted failure behavior, evidence and deployment handoff.
 **Scope:** Test delivery; 051 authorizes targeted hosted observation and reviewed historical maintenance on the named existing app. No agent main merge/publish, new external service or paid resource.
 
 
+
+## 094 — Operator sequence
+
+094 has no schema delta. Confirm the matching entity inventory, synchronize the complete backend function/shared graph and verify the Calendar version, then publish the matching frontend. Check version and owner-scoped reads on the published build. Preserve receipts and existing consent if rolling both layers back to 093. [094 audit and execution](reports/SHINKA_CORE_AUDIT_094.md).
 
 ## 090 — Separate safe backend follow-up
 

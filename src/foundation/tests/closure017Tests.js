@@ -51,6 +51,12 @@ export const CLOSURE017_TESTS=[
   for(const run of [()=>entities.UserCalendarAction.create({user_id:'ownerA'}),()=>entities.UserProfile.upsert([{user_id:'ownerA'}],{key:'user_id'}),()=>entities.UserPeriodRecord.updateMany({user_id:'ownerA'},{$set:{period_start_date:'2026-10-01'}})])await rejected(run,'ACCOUNT_DELETION_IN_PROGRESS');
   await rejected(()=>entities.UserPeriodRecord.deleteMany({}),'WRITE_TARGET_REQUIRED');
   await entities.UserPreferences.create({user_id:'ownerB',language_code:'en'});assert(f.tables.UserPreferences.some(r=>r.user_id==='ownerB'));
+  const row=f.tables.UserPreferences.find(r=>r.user_id==='ownerB');
+  const writes=()=>f.state.calls.filter(c=>c.name==='UserPreferences'&&['update','updateMany'].includes(c.method)).length;
+  const before=writes();
+  await rejected(()=>entities.UserPreferences.update(row.id,{user_id:null}),'WRITE_TARGET_CONFLICT');
+  await rejected(()=>entities.UserPreferences.updateMany({id:row.id,user_id:'ownerB'},{$unset:{user_id:''}}),'WRITE_TARGET_CONFLICT');
+  assert(writes()===before && row.user_id==='ownerB');
  }],
  ['CL07','Completed deletion rechecks late rows on explicit resume without clearing tombstone',async()=>{
   const f=nativeFixture(),done=await f.execute(await f.preview('DELETE_USER'));
