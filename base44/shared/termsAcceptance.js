@@ -15,6 +15,7 @@ function readFailure(error) {
 }
 const versionValid = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(value);
 const intentValid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
+const acceptanceFields = ['id','user_id','terms_version','status','document_url','intent_id','accepted_at'];
 
 // No default legal version. The owner must configure the identifier for the
 // actually approved document. Client env, timestamps and User custom fields
@@ -27,7 +28,7 @@ export async function readTermsStatus(client, principal, policy) {
   if (policy.state !== 'READY') return { state: 'CONFIGURATION_REQUIRED', version: null };
   let rows;
   try {
-    rows = await client.asServiceRole.entities.UserTermsAcceptance.filter({ user_id: principal.id, terms_version: policy.version }, 'accepted_at', 101, 0);
+    rows = await client.asServiceRole.entities.UserTermsAcceptance.filter({ user_id: principal.id, terms_version: policy.version }, 'accepted_at', 101, 0, acceptanceFields);
   } catch (error) { throw readFailure(error); }
   if (!Array.isArray(rows) || rows.length > 100 || rows.some(row => !row.id || row.user_id !== principal.id || row.terms_version !== policy.version || row.status !== 'ACCEPTED' || row.document_url !== TERMS_URL || !intentValid(row.intent_id) || typeof row.accepted_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T.*Z$/.test(row.accepted_at) || !Number.isFinite(Date.parse(row.accepted_at)))) fail('TERMS_STATE_UNAVAILABLE');
   // Concurrent creates may coexist: preserve all evidence and deterministically

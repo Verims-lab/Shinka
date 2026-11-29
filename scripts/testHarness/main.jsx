@@ -10,6 +10,7 @@ import HealthCenter from "@/pages/internal/HealthCenter";
 import BuildEnvironment from "@/pages/internal/BuildEnvironment";
 import OnboardingFixture from './OnboardingFixture';
 import App from '@/App';
+import { toast } from '@/components/ui/use-toast';
 import { authFixture } from './fakeBase44';
 import AdminPanel from '@/pages/internal/AdminPanel';
 import { isAuthProbePath, waitForAuthProbe, measureAuthShell } from '@/foundation/probes/authProbeContract';
@@ -39,6 +40,9 @@ createRoot(document.getElementById("root")).render(productionRoute?<App/>:<Brows
   <Route path="/onboarding-fixture" element={<OnboardingFixture/>}/>
   <Route path="*" element={<div>Intentionally missing probe root</div>}/>
 </Routes></BrowserRouter>);
+if (new URLSearchParams(location.search).has('startupFixture')) {
+  window.__showTestToast = () => toast({ title: 'Synthetic status', duration: Infinity });
+}
 window.__authFixture = authFixture;
 window.__runFoundationTests = runFoundationTests;
 window.__runHealthTiming = runHealthTiming;

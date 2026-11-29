@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-093
-**Last Updated:** 2026-11-27
+**Current BuildMarker:** Buildmarker-094
+**Last Updated:** 2026-11-29
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 094 — Mobile and data audit
+
+The audit removed unused UI modules, closed both compressed startup budgets, tightened owner and Health evidence checks, and reduced Calendar projection and privacy read costs. Tests retain the 090 Calendar spacing decision and macOS keyboard behavior. The hosted audit used one existing owner/admin, restored the original theme, and removed its synthetic management row from active data. [094 audit and execution](reports/SHINKA_CORE_AUDIT_094.md).
 
 ## 093 — Calendar readback and durable receipt
 

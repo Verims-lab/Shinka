@@ -1,8 +1,9 @@
 // Inspired by react-hot-toast library
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 
 const TOAST_LIMIT = 20;
-const TOAST_REMOVE_DELAY = 1000000;
+// Leave time for the shared toast's CSS exit animation.
+const TOAST_REMOVE_DELAY = 300;
 
 const actionTypes = {
   ADD_TOAST: "ADD_TOAST",
@@ -19,30 +20,6 @@ function genId() {
 }
 
 const toastTimeouts = new Map();
-
-const addToRemoveQueue = (toastId) => {
-  if (toastTimeouts.has(toastId)) {
-    return;
-  }
-
-  const timeout = setTimeout(() => {
-    toastTimeouts.delete(toastId);
-    dispatch({
-      type: actionTypes.REMOVE_TOAST,
-      toastId,
-    });
-  }, TOAST_REMOVE_DELAY);
-
-  toastTimeouts.set(toastId, timeout);
-};
-
-const _clearFromRemoveQueue = (toastId) => {
-  const timeout = toastTimeouts.get(toastId);
-  if (timeout) {
-    clearTimeout(timeout);
-    toastTimeouts.delete(toastId);
-  }
-};
 
 export const reducer = (state, action) => {
   switch (action.type) {
@@ -62,16 +39,6 @@ export const reducer = (state, action) => {
 
     case actionTypes.DISMISS_TOAST: {
       const { toastId } = action;
-
-      // ! Side effects ! - This could be extracted into a dismissToast() action,
-      // but I'll keep it here for simplicity
-      if (toastId) {
-        addToRemoveQueue(toastId);
-      } else {
-        state.toasts.forEach((toast) => {
-          addToRemoveQueue(toast.id);
-        });
-      }
 
       return {
         ...state,
@@ -99,15 +66,31 @@ export const reducer = (state, action) => {
   }
 };
 
-const listeners = [];
+const listeners = new Set();
 
 let memoryState = { toasts: [] };
 
 function dispatch(action) {
   memoryState = reducer(memoryState, action);
+  const closing = new Set(memoryState.toasts.filter(item => !item.open).map(item => item.id));
+  for (const [id, timer] of toastTimeouts) {
+    if (closing.has(id)) continue;
+    clearTimeout(timer);
+    toastTimeouts.delete(id);
+  }
+  for (const toastId of closing) {
+    if (toastTimeouts.has(toastId)) continue;
+    toastTimeouts.set(toastId, setTimeout(() => {
+      dispatch({ type: actionTypes.REMOVE_TOAST, toastId });
+    }, TOAST_REMOVE_DELAY));
+  }
   listeners.forEach((listener) => {
-    listener(memoryState);
+    listener();
   });
+}
+
+export function clearToasts() {
+  if (memoryState.toasts.length) dispatch({ type: actionTypes.REMOVE_TOAST });
 }
 
 function toast({ ...props }) {
@@ -141,18 +124,15 @@ function toast({ ...props }) {
   };
 }
 
-function useToast() {
-  const [state, setState] = useState(memoryState);
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
 
-  useEffect(() => {
-    listeners.push(setState);
-    return () => {
-      const index = listeners.indexOf(setState);
-      if (index > -1) {
-        listeners.splice(index, 1);
-      }
-    };
-  }, [state]);
+const snapshot = () => memoryState;
+
+function useToast() {
+  const state = useSyncExternalStore(subscribe, snapshot, snapshot);
 
   return {
     ...state,
@@ -161,4 +141,4 @@ function useToast() {
   };
 }
 
-export { useToast, toast }; 
+export { useToast, toast };

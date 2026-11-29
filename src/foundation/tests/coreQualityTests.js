@@ -3,6 +3,7 @@ import { nativeFixture } from './nativeFixture';
 import { youFixture } from './youFixture';
 import { domainAccessOperation } from '../../../base44/shared/domainAccess.js';
 import { createYouController } from '@/features/you/youController';
+import { selectTestsById } from '../testExecution';
 import { syntheticProbe } from '../health/cases/domainProbe';
 
 /** @type {import('./testTypes').FoundationTest[]} */
@@ -11,6 +12,11 @@ export const CORE_QUALITY_TESTS = [
    let invoked=0;const run=async()=>{invoked++;};
    await rejects(()=>syntheticProbe([['TEST01','one',run],['TEST01','duplicate',run]])());check(invoked===0,'duplicate group executed');
    check((await syntheticProbe([])()).status==='FAIL','empty group passed');
+   const registered = [['TEST01', 'one', run]];
+   for (const ids of [[], ['TEST01','TEST01'], ['TEST01','MISSING']]) {
+     await rejects(() => syntheticProbe(selectTestsById(registered, ids))());
+   }
+   check(invoked === 0, 'incomplete selection dispatched a helper');
    const cache=new Map(),bad=async()=>{throw new Error('synthetic failure');};
    check((await syntheticProbe([['TEST02','failure',bad]])({testResults:cache})).status==='FAIL'&&!cache.has(bad),'failure cached');
  }],

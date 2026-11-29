@@ -1,9 +1,9 @@
 # SHINKA — Data Model
 
 **Document:** SHINKA_DATA_MODEL.md
-**Status:** ACTIVE — 20 physical repository schemas; deployed verification pending
-**Current BuildMarker:** Buildmarker-093
-**Last Updated:** 2026-11-27
+**Status:** ACTIVE — 20 domain schemas, eight private schemas and native User. Deployed coverage is partial.
+**Current BuildMarker:** Buildmarker-094
+**Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-05 DB v1.2, SRC-07 Entity_Iliskiler v1.2 (SRC-06 v1.1 superseded)
 **Purpose:** Authoritative 20-entity product contract and its Base44 dependencies.
 **Scope:** Product domain entities + separately listed internal tooling storage.
@@ -14,6 +14,10 @@
 Common: every user entity owns `user_id` → Base44 User.id (owner from auth context). Date = local YYYY-MM-DD; instant = UTC; time = local HH:mm; timezone = IANA. Optional user inputs stay NULL. 5/28 are cycle calculation defaults; the approved Sun rule uses only birth_date and has no time fallback.
 
 
+
+## 094 — Schema and read projections
+
+The inventory covers 29 repository schemas including native User, 20 domain entities and eight private entities. Calendar projects profile identity and status plus the owner’s timezone. Legal acceptance reads project the evidence fields used by admission. New daily assignments continue to reference native content IDs. Empty or filtered entity samples provide inconclusive evidence of deployed schema readability. [Entity-by-entity inventory](reports/core-audit-094/entities.json) [094 audit and execution](reports/SHINKA_CORE_AUDIT_094.md).
 
 ## 074 — Terms acceptance operational event
 

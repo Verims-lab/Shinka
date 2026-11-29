@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-093
-**Last Updated:** 2026-11-27
+**Current BuildMarker:** Buildmarker-094
+**Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
 **Scope:** Client, backend, data, integrations, internal tooling, Health framework.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 094 — Request budgets and mobile startup
+
+Calendar marks handled errors with its backend retry scope. Within a request, eligible raw reads share the existing deadline and retry tokens. The frontend respects that ownership. A pre-function read failure can use the existing client budget. Only HTTP 429 and documented HTTP 503 with database_unavailable qualify for the Calendar retry policy. Mutations require explicit intent and readback. The toast presenter loads on first use. Its bounded exit queue releases dismissed items after the animation and clears on session end, health-access change and unmount. [094 audit and execution](reports/SHINKA_CORE_AUDIT_094.md).
 
 ## 093 — Bounded Calendar GET recovery
 

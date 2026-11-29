@@ -133,12 +133,20 @@ export const HEALTH_READ_RETRY_TESTS = [
  }],
  ['HD17','Entity probe preserves full coverage and safe results with at most three simultaneous SDK reads',async()=>{
   let active=0,maxActive=0,calls=0;
-  const entities=Object.fromEntries(DOMAIN_ENTITIES.map((d,i)=>[d.plannedName,{list:async()=>{
+  const entities=Object.fromEntries(DOMAIN_ENTITIES.map((d,i)=>[d.plannedName,{list:async(sort,limit,skip,fields)=>{
+   check(sort==='id'&&limit===1&&skip===0&&fields?.join()==='id');
    active++;calls++;maxActive=Math.max(maxActive,active);await Promise.resolve();active--;
-   if(i===0)throw {status:404};if(i===1)throw {status:429};return [{private:'PRIVATE'}];
+   if(i===0)throw {status:404};if(i===1)throw {status:429};
+   if(i===2)return [{}];return i%2===0?[]:[{id:'synthetic-id'}];
   }}]));
   const value=await internalHealthOperation({asServiceRole:{entities}},{action:'probe'});
   check(calls===DOMAIN_ENTITIES.length&&maxActive===3&&active===0&&value.results.length===DOMAIN_ENTITIES.length);
-  check(value.results[0].state==='ABSENT'&&value.results[1].state==='INCONCLUSIVE'&&value.results.slice(2).every(r=>r.state==='PRESENT'));safe(value);
+  check(value.results[0].state==='ABSENT'&&value.results[1].state==='INCONCLUSIVE'&&value.results[2].state==='INCONCLUSIVE'&&value.results.slice(3).every((r,i)=>r.state===(i%2===0?'PRESENT':'INCONCLUSIVE')));safe(value);
+  const { H04_CASES } = await import('../health/cases/h04');
+  const physical = H04_CASES.find(def => def.id === 'H04-006');
+  const evaluate = rows => physical.run({entityProbe:async()=>rows});
+  const confirmed = value.results.map(r => ({...r,state:'PRESENT'}));
+  check((await evaluate(confirmed)).status==='PASS' && (await evaluate(value.results)).status==='BLOCKED');
+  check((await evaluate([...confirmed.slice(1),confirmed[1]])).status==='FAIL' && (await evaluate(confirmed.slice(1))).status==='FAIL');
  }],
 ];

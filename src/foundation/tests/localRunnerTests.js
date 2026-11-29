@@ -9,6 +9,20 @@ export const LOCAL_RUNNER_TESTS=[
   try{assertUniqueTestIds([['FIX01'],['FIX01']]);}catch(error){rejected=error.message==='DUPLICATE_TEST_ID';}
   assert(rejected);assertUniqueTestIds([['FIX01'],['FIX02']]);
   const {runFoundationTests}=await import('./foundationTests');
+  for (const ids of [[], ['T01', 'NOT_REGISTERED']]) {
+    let error;
+    try { await runFoundationTests({ids}); } catch (caught) { error=caught; }
+    assert(error?.message === (ids.length ? 'UNKNOWN_TEST_ID' : 'INVALID_TEST_SELECTION'));
+  }
+  const {runHealth}=await import('../health/runner');
+  const finalCase = new AbortController();
+  for (const [suiteId, expected] of [['missing','HEALTH_RUN_EMPTY_PLAN'], ['H01','HEALTH_RUN_CANCELLED']]) {
+    let error;
+    try {
+      await runHealth({suiteId,signal:finalCase.signal,onProgress:(done,total)=>{if(done===total)finalCase.abort();}});
+    } catch (caught) { error=caught; }
+    assert(error?.message === expected);
+  }
   const controller=new AbortController();controller.abort();assert((await runFoundationTests({signal:controller.signal})).length===0);
  }],
 ];

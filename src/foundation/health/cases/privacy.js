@@ -1,8 +1,9 @@
+import { selectTestsById } from '../../testExecution';
 import { PRIVACY_TESTS } from '../../tests/privacyTests';
 import { makeCase, localCase, futureCase } from '../caseFactory';
 import { CLASS, RUNNER, APPLICABILITY } from '../constants';
 import { syntheticProbe } from './domainProbe';
-const probe = ids => syntheticProbe(PRIVACY_TESTS.filter(([id]) => ids.includes(id)));
+const probe = ids => syntheticProbe(selectTestsById(PRIVACY_TESTS, ids));
 const runtime = { runnerType: RUNNER.RUNTIME, classification: CLASS.SYNTHETIC_RUNTIME };
 export const PRIVACY_HEALTH_CASES = [
   makeCase('H11', runtime)('H11-001', 'Withdrawal stops processing and verifies health cleanup', 'Actual isolated handler: cancel, current grant, all five scopes including CalendarAction, stable event/time, partial recovery and explicit regrant. No live user writes.', probe(['PR01','PR02','PR03','PR04','PR09','PR13','PR18','PR19','PR20'])),

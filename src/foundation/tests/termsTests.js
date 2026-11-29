@@ -57,6 +57,8 @@ export const TERMS_TESTS=[
   check(currentTerms(result)&&row.user_id==='ownerA'&&row.terms_version===VERSION&&row.accepted_at===f.now().toISOString()&&row.status==='ACCEPTED'&&row.document_url===TERMS_URL);
   check(f.state.calls.filter(call=>call.name==='UserTermsAcceptance'&&call.method==='create').length===1);
   check((await f.run({action:'status'},'ownerB')).state==='REQUIRED');
+  const reads = f.state.calls.filter(call => call.name === 'UserTermsAcceptance' && call.method === 'filter');
+  check(reads.length > 0 && reads.every(call => call.args[2] === 101 && call.args[4]?.join() === 'id,user_id,terms_version,status,document_url,intent_id,accepted_at'));
  }],
  ['TA04','Repeat login and repeated accept retain first timestamp; version change preserves history',async()=>{
   const f=fixture(),first=await f.run(body());f.state.time='2026-11-12T12:00:00.000Z';

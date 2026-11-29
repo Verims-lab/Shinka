@@ -42,11 +42,10 @@ export async function checkOnboardingFocus(browser, origin, directory) {
         assert.equal(value.shadow, 'none');
       };
       const keyboardRing = async selector => {
-        // This WebKit runner tabs between form controls. Keep keyboard modality
-        // and focus its links directly to measure their visible indicator.
-        const directLink = browser.browserType().name() === 'webkit' && selector.startsWith('a[');
-        if (directLink) await page.locator(selector).focus();
-        else await page.keyboard.press('Tab');
+        // The macOS WebKit runner's all-controls traversal is Option+Tab.
+        // Exercise real sequential navigation for links, checkboxes and buttons.
+        const key = process.platform === 'darwin' && browser.browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab';
+        await page.keyboard.press(key);
         const value = await page.locator(selector).evaluate(element => {
           const frame = element.closest('.shinka-framed-field');
           const style = getComputedStyle(frame || element);
@@ -60,7 +59,7 @@ export async function checkOnboardingFocus(browser, origin, directory) {
         assert(value.focused && value.tabIndex >= 0, selector + ' can receive keyboard focus');
         assert(value.outline !== 'none' && value.width >= 2,
           selector + ' retains a visible keyboard focus indicator');
-        return { ...value, method: directLink ? 'keyboard-modality-link-focus' : 'Tab' };
+        return { ...value, method: key };
       };
       try {
         await page.goto(`${origin}/login?appFixture=1&sdkSession=user&language=${language}&onboardingState=AUTHENTICATED_NAME_REQUIRED`);

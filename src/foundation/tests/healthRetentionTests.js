@@ -75,6 +75,11 @@ export const HEALTH_RETENTION_TESTS=[
    }
  }],
  ['HR05','Duplicate identities and mid-batch role loss fail closed without fabricated success',async()=>{
+   const newestConflict = Array.from({length: 9}, (_, i) => row(i));
+   newestConflict[8].run_id = newestConflict[7].run_id;
+   const { retained, eligible } = planHealthRetention(newestConflict);
+   check(retained.filter(r => r.reason === 'RUN_ID_CONFLICT').length === 2);
+   check(retained.filter(r => r.reason === 'LATEST_FIVE').length === 5 && eligible.map(r => r.id).join() === 'report-0000,report-0001');
    const f=fixture();f.tables.InternalHealthRun[0].run_id=f.tables.InternalHealthRun[1].run_id;
    const plan=await f.run({action:'dryRun'});check(plan.retained.filter(r=>r.reason==='RUN_ID_CONFLICT').length===2);
    f.state.after=c=>{if(c.method==='delete')f.tables.User.find(u=>u.id==='adminA').role='user';};

@@ -5,6 +5,7 @@ import { checkReopenNavigation } from './checkReopenNavigation.mjs';
 import { checkCalendarCorrections } from './checkCalendarCorrections.mjs';
 import { checkCalendarRecovery } from './checkCalendarRecovery.mjs';
 import { verifyCalendarEntitySdk } from './verifyCalendarEntitySdk.mjs';
+import { verifyEntityReadSdk } from './verifyEntityReadSdk.mjs';
 import { checkOnboardingCorrections } from './checkOnboardingCorrections.mjs';
 import { verifyGeoNamesQuotaEntries } from './verifyGeoNamesQuotaEntries.mjs';
 import { checkPreferenceSheets } from './checkPreferenceSheets.mjs';
@@ -62,6 +63,7 @@ try {
   console.log(JSON.stringify(await verifyGeoNamesQuotaEntries(root)));
   console.log(JSON.stringify(await verifyDailyEntitySdk()));
   console.log(JSON.stringify(await verifyCalendarEntitySdk()));
+  console.log(JSON.stringify(await verifyEntityReadSdk()));
   const notifications030 = await verifyNotifications(root);
   const nativeEntries = await verifyNativeEntries(root);
   nativeEntries.deletion=await verifyTestDeletionEntry(root);
@@ -161,8 +163,16 @@ try {
     }
     if(pageErrors.length)process.exitCode=1;
   } else if (process.env.FOUNDATION_HEALTH_ONLY === '1') {
-    console.log(JSON.stringify({diagnosticOnly:true,inAppHealth:await checkInAppHealth(page,origin),pageErrors},null,2));
-    if(pageErrors.length)process.exitCode=1;
+    const directory=process.env.FOUNDATION_AUDIT_DIR;
+    const tests=directory ? await page.evaluate(()=>window.__runFoundationTests()) : [];
+    const inAppHealth=await checkInAppHealth(page,origin);
+    if(directory) {
+      const {registry,report}=await page.evaluate(()=>({registry:window.__healthAuditRegistry,report:window.__savedHealthReport}));
+      await writeHealthAudit(root,directory,registry,report,tests);
+    }
+    const failedTests=tests.filter(test=>!test.passed).map(test=>test.id);
+    console.log(JSON.stringify({diagnosticOnly:true,inAppHealth,pageErrors,canonicalTests:tests.length,failedTests},null,2));
+    if(pageErrors.length || failedTests.length || (directory && !tests.length))process.exitCode=1;
   } else if (process.env.FOUNDATION_STARTUP_ONLY === '1') {
     console.log(JSON.stringify({diagnosticOnly:true,startupRoutes:await checkStartupRoutes(page,origin),pageErrors},null,2));
     if(pageErrors.length)process.exitCode=1;
@@ -253,10 +263,8 @@ try {
   const adminTestFlow = await checkAdminTestTools(page, origin, process.env.FOUNDATION_TEST_TOOLS_DIR);
   const inAppHealth=await checkInAppHealth(page,origin);
   const healthTiming=await checkHealthTiming(browser,origin);
-  if(process.env.FOUNDATION_AUDIT_DIR) {
-    const audit=await page.evaluate(()=>({registry:window.__healthAuditRegistry,report:window.__savedHealthReport}));
-    await writeHealthAudit(root,process.env.FOUNDATION_AUDIT_DIR,audit.registry,audit.report,results);
-  }
+  const audit=await page.evaluate(()=>({registry:window.__healthAuditRegistry,report:window.__savedHealthReport}));
+  await writeHealthAudit(root,process.env.FOUNDATION_AUDIT_DIR,audit.registry,audit.report,results);
   console.log(JSON.stringify({reopenApp,reopenNavigation,calendarCorrections,calendarContinuity,preferenceSheets,appTheme,appBackdrop,onboardingPresentation,onboardingClosure,startupRoutes,productNavigation,healthTiming,privacyFlow,youFlow,inAppHealth,adminNavigation,mobileExperience,mobile,dailyFlow,patternFlow,calendarFlow,adminTestFlow,evidenceScope:"LOCAL_BROWSER_SYNTHETIC_AND_BUILD_TIME_STATIC",browser:{engine:browserName,version:browser.version(),physicalDevice:false},catalog,nativeEntries,security028,notifications030,tests:results.length,passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,geoNamesEntry,geoNamesRuntimeProbeEntry,authProbe:results.find(r=>r.id==='T74')?.evidence,productionRouting,previewProbes,health,onboardingHealth,dailyHealth,calendarHealth,adminTestHealth,pageErrors},null,2));
   if(appTheme.some(r=>!r.passed)||mobileExperience.some(r=>!r.passed)||mobile.some(r=>!r.passed)||results.length===0||results.some(r=>!r.passed)||productionRouting.some(r=>!r.passed)||previewProbes.some(r=>!r.passed)||health.some(c=>c.status!=="PASS")||onboardingHealth.some(c=>c.status!=="PASS")||dailyHealth.some(c=>c.status!=="PASS")||calendarHealth.some(c=>c.status!=="PASS")||adminTestHealth.some(c=>c.status!=="PASS")||pageErrors.length) process.exitCode=1;
   }

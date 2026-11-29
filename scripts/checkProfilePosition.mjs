@@ -42,7 +42,10 @@ export async function checkProfilePosition(browser, origin, directory, baseline=
         const artwork=Object.fromEntries(['artWidth','artHeight','artLeft','artTop','inset','logo','position','opacity','filter','mask','overlay','documentTop','readingSurface'].map(key=>[key,paint[key]]));
         if(!baseline){
           const slot=await page.locator('[data-'+name+'-root]:visible [data-profile-logo-slot]').boundingBox();
-          assert.equal(slot.width,44);assert.equal(slot.height,44);
+          assert.equal(slot.width,44);
+          // Calendar 090 removed its flow spacer. The visible profile link
+          // still has the same independent 44 × 44 touch target on every tab.
+          assert.equal(slot.height,name==='calendar'?0:44,key+' profile spacer');
           assert(metrics.scrollWidth<=width+1,key+' overflow');
           assert.equal(metrics.icon.width,44);assert.equal(metrics.icon.height,44);
           assert.equal(metrics.svg.width,20);assert.equal(metrics.svg.height,20);

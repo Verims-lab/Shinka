@@ -1,3 +1,4 @@
+import { selectTestsById } from '../../testExecution';
 import { ONBOARDING_SIMULATION_TESTS } from '../../tests/onboardingSimulationTests';
 import { localCase } from '../caseFactory';
 import { CORE_QUALITY_TESTS } from '../../tests/coreQualityTests';
@@ -10,8 +11,8 @@ import { syntheticProbe } from './domainProbe';
 import { makeCase, futureCase } from '../caseFactory';
 import { CLASS, RUNNER, APPLICABILITY } from '../constants';
 const c = suite => makeCase(suite, { runnerType: RUNNER.RUNTIME, classification: CLASS.SYNTHETIC_RUNTIME });
-const probe = ids => syntheticProbe([...ADMIN_TEST_TOOLS_TESTS, ...ONBOARDING_SIMULATION_TESTS].filter(([id]) => ids.includes(id)));
-const nativeProbe = ids => syntheticProbe([...NATIVE_TESTS,...CORE_QUALITY_TESTS,...DELETION_STABILITY_TESTS,...DELETION_FAULT_TESTS].filter(([id]) => ids.includes(id)));
+const probe = ids => syntheticProbe(selectTestsById([...ADMIN_TEST_TOOLS_TESTS, ...ONBOARDING_SIMULATION_TESTS], ids));
+const nativeProbe = ids => syntheticProbe(selectTestsById([...NATIVE_TESTS,...CORE_QUALITY_TESTS,...DELETION_STABILITY_TESTS,...DELETION_FAULT_TESTS], ids));
 export const ADMIN_TEST_HEALTH_CASES = [
   c('H12')('H12-028', 'Test Tools admin, preview and scope isolation', 'Authenticated current admin; closed payload; readonly limited metadata, signed confirmation, self/last admin, ownership edges and missing-schema fail-closed rollout. SIM01/SIM02 require transport-free in-memory simulation, declarations, shared input validation, fail-closed unknown actions and disposal/restart isolation. AT18 rejects retired reset commands with zero writes and keeps legacy receipts/fences readable.', probe(['AT01','AT02','AT03','AT04','AT05','AT07','AT16','AT17','AT18','SIM01','SIM02'])),
   c('H12')('H12-029', 'Native removal journal and current authorization', 'Actual service/HTTP/native fixture: every destructive stage and journal/audit acknowledgement loss; fresh residual reads, competing clients/receipts, missing User with open jobs, actor binding/revocation and protected A. No hosted mutation, lock or permanent erasure claim.', nativeProbe(['NA20','NA21','NA22','NA23','CQ05','DX02','DX03','DX05','DX06','DX07','DX08','DX09','DX10'])),

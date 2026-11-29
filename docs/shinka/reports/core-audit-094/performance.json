@@ -1,0 +1,5385 @@
+{
+  "baselineRevision": "ca8b9ca20e3f8c87117445248bb31063494ae4e5",
+  "candidate": "094 working tree with unused UI sources removed and the toast visual loaded on demand",
+  "scope": "LOCAL_PRODUCTION_BUILD_REAL_SDK_SYNTHETIC_HTTP_NO_HOSTED_NO_FIELD_INP",
+  "profile": {
+    "apiLatencyMs": 200,
+    "assetLatencyMs": 40,
+    "cpuSlowdown": 4,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "samples": 5,
+    "bandwidthLimit": null,
+    "externalFonts": "BLOCKED_IN_BOTH_RUNS",
+    "background": {
+      "bytes": 1668246,
+      "sha256": "b9a3ac496e0b4fff814b10d19273cb3b7027f23577b3fe76d387975709cb2440",
+      "source": "BUNDLED_PNG"
+    }
+  },
+  "summaryFormat": "Each numeric pair gives the median and worst observed value. Times use milliseconds. Sizes use bytes. requestedActions gives the exact count across all samples.",
+  "commands": [
+    "node scripts/measureMaintenance.mjs OUT",
+    "node scripts/measureTransitions.mjs OUT",
+    "MEASUREMENT_PRODUCTION=OUT/production node scripts/measureTransitions.mjs SEPARATE_OUT --open-only (reuse original production assets)"
+  ],
+  "method": [
+    "Headless Chromium on darwin/arm64, tr-TR. Each of 5 contexts starts without persisted app state. Playwright interception keeps the HTTP cache disabled on initial document navigations and reloads. HTTP loopback transfers are uncompressed with 40 ms added per asset and 200 ms per API response. The synthetic public settings and applicationSession begin in parallel. Signed-in screens hydrate before domain reads. Pattern dispatches themes and lunar together.",
+    "Initial timings start at document navigation and end at the first sampled animation frame with visible route-specific content and a visible enabled button/link. In this fixture they often become available in the same frame. Next-visit reload keeps the browser context and session. Counts use the real SDK/client and synthetic HTTP fixture responses. responseJsonBytes is uncompressed UTF-8 JSON response size, excluding headers and request bodies. assetTransferBytes includes resource timing header overhead. labLcpMs and labCls are observations at readiness and not field Core Web Vitals.",
+    "Each sample runs 36 consecutive navigations across all ordered tab pairs. A matching route with retained data may paint before a fresh read. settledMs ends after observed calls settle and two animation frames. No-call returns are retained/freshness-policy hits. Reported call counts span the observation window only.",
+    "Browser freeze/active (CDP) on each of five screens after reload measures command return and browser target visibility. callsAtFirstRead is checked immediately. No device lock/unlock or background network claim.",
+    "After UI timing the same approved PNG is independently fetched as a Blob and decoded with createImageBitmap, then explicitly closed. This metric excludes network and is not the rendering engine’s original image paint duration.",
+    "Memory counters were sampled after forced GC with Chromium CDP at cycles 12, 24 and 36. History and resource timing grow across navigation. Listener, DOM and retained-document counts are stable after warm-up. Used heap rose over 36 switches on both builds. This is not proof of an unbounded leak or of leak freedom.",
+    "Hosted latency, physical device/wrapper and field percentiles were not measured. The browser received no external font or provider responses.",
+    "The separate maintenance cold-context probe creates a fresh 360 × 740 context for each sample. Its SDK transport is stubbed without added latency. Calendar uses its lifecycle-blocked fixture in that probe. The five-sample real-SDK Calendar timing above measures an admitted interactive grid. Complete device-process cold launch and subsequent warm disk-cache behavior remain unmeasured."
+  ],
+  "budgets": {
+    "initialJsRaw": 500000,
+    "initialJsGzip": 165000,
+    "allCssRaw": 90000,
+    "allCssGzip": 16000
+  },
+  "removed": {
+    "uiTemplates": [
+      "accordion.jsx",
+      "alert-dialog.jsx",
+      "alert.jsx",
+      "aspect-ratio.jsx",
+      "avatar.jsx",
+      "badge.jsx",
+      "breadcrumb.jsx",
+      "calendar.jsx",
+      "carousel.jsx",
+      "chart.jsx",
+      "checkbox.jsx",
+      "collapsible.jsx",
+      "context-menu.jsx",
+      "drawer.jsx",
+      "dropdown-menu.jsx",
+      "form.jsx",
+      "hover-card.jsx",
+      "menubar.jsx",
+      "navigation-menu.jsx",
+      "pagination.jsx",
+      "progress.jsx",
+      "radio-group.jsx",
+      "resizable.jsx",
+      "scroll-area.jsx",
+      "select.jsx",
+      "separator.jsx",
+      "sheet.jsx",
+      "skeleton.jsx",
+      "slider.jsx",
+      "sonner.jsx",
+      "switch.jsx",
+      "table.jsx",
+      "tabs.jsx",
+      "textarea.jsx",
+      "toggle-group.jsx",
+      "toggle.jsx",
+      "tooltip.jsx"
+    ],
+    "directDependencies": [
+      "@hookform/resolvers",
+      "@radix-ui/react-accordion",
+      "@radix-ui/react-alert-dialog",
+      "@radix-ui/react-aspect-ratio",
+      "@radix-ui/react-avatar",
+      "@radix-ui/react-checkbox",
+      "@radix-ui/react-collapsible",
+      "@radix-ui/react-context-menu",
+      "@radix-ui/react-dropdown-menu",
+      "@radix-ui/react-hover-card",
+      "@radix-ui/react-menubar",
+      "@radix-ui/react-navigation-menu",
+      "@radix-ui/react-progress",
+      "@radix-ui/react-radio-group",
+      "@radix-ui/react-scroll-area",
+      "@radix-ui/react-select",
+      "@radix-ui/react-separator",
+      "@radix-ui/react-slider",
+      "@radix-ui/react-switch",
+      "@radix-ui/react-tabs",
+      "@radix-ui/react-toggle",
+      "@radix-ui/react-toggle-group",
+      "@radix-ui/react-tooltip",
+      "date-fns",
+      "embla-carousel-react",
+      "react-day-picker",
+      "react-hook-form",
+      "react-hot-toast",
+      "react-resizable-panels",
+      "recharts",
+      "sonner",
+      "vaul"
+    ]
+  },
+  "lockEntriesIncludingRoot": {
+    "before": 509,
+    "after": 423,
+    "survivingVersionChanges": 0
+  },
+  "toastRuntime": {
+    "preliminary": "Vite development dependency optimization reloaded the first test page during first toast. The fixture prebundled its declared dependencies for the controlled run.",
+    "final": [
+      {
+        "engine": "chromium",
+        "idleVisualRequests": 0,
+        "afterFirstToast": 1,
+        "updateAndDismiss": true,
+        "pageErrors": []
+      },
+      {
+        "engine": "webkit",
+        "idleVisualRequests": 0,
+        "afterFirstToast": 1,
+        "updateAndDismiss": true,
+        "pageErrors": []
+      }
+    ],
+    "startupIntegration": {
+      "chromium": {
+        "runner": "FOUNDATION_STARTUP_ONLY=1 npm run test:foundation",
+        "total": 14,
+        "pass": 14,
+        "pageErrors": [],
+        "focusedAssertions": [
+          "deferred-toast-first-use-update-dismiss",
+          "bounded-toast-exit-reopen-eviction-session-health-escape"
+        ]
+      },
+      "webkit": {
+        "runner": "FOUNDATION_STARTUP_ONLY=1 npm run test:foundation",
+        "total": 14,
+        "pass": 14,
+        "pageErrors": [],
+        "focusedAssertions": [
+          "deferred-toast-first-use-update-dismiss",
+          "bounded-toast-exit-reopen-eviction-session-health-escape"
+        ]
+      }
+    }
+  },
+  "before": {
+    "bundle": {
+      "initialJS": {
+        "raw": 499612,
+        "gzip": 166674
+      },
+      "css": {
+        "raw": 86224,
+        "gzip": 16804
+      },
+      "allJS": {
+        "raw": 2020812,
+        "gzip": 676889
+      },
+      "chunkCount": 57
+    },
+    "maintenance": {
+      "status": "FAIL_INITIAL_AND_CSS_GZIP",
+      "staticImportCycles": [],
+      "lazyNetworkFailureReloadRecovery": true,
+      "samples": 27,
+      "pageErrors": 0,
+      "coldContext": {
+        "onboarding": {
+          "n": 3,
+          "domContentLoadedMs": [
+            25.2,
+            33.3
+          ],
+          "lcpMs": [
+            72,
+            144
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "domNodes": [
+            88,
+            88
+          ],
+          "jsDecodedBytes": [
+            467383,
+            467383
+          ],
+          "cssDecodedBytes": [
+            81930,
+            81930
+          ]
+        },
+        "home": {
+          "n": 3,
+          "domContentLoadedMs": [
+            22.7,
+            23.8
+          ],
+          "lcpMs": [
+            64,
+            72
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "domNodes": [
+            82,
+            82
+          ],
+          "jsDecodedBytes": [
+            426787,
+            426787
+          ],
+          "cssDecodedBytes": [
+            81930,
+            81930
+          ]
+        },
+        "calendarLifecycleBlocked": {
+          "n": 3,
+          "domContentLoadedMs": [
+            20.8,
+            21.1
+          ],
+          "lcpMs": [
+            60,
+            64
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "domNodes": [
+            177,
+            177
+          ],
+          "jsDecodedBytes": [
+            847647,
+            847647
+          ],
+          "cssDecodedBytes": [
+            81930,
+            81930
+          ]
+        },
+        "pattern": {
+          "n": 3,
+          "domContentLoadedMs": [
+            20.1,
+            20.2
+          ],
+          "lcpMs": [
+            56,
+            64
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "domNodes": [
+            472,
+            472
+          ],
+          "jsDecodedBytes": [
+            872525,
+            872525
+          ],
+          "cssDecodedBytes": [
+            84880,
+            84880
+          ]
+        },
+        "you": {
+          "n": 3,
+          "domContentLoadedMs": [
+            21.2,
+            21.2
+          ],
+          "lcpMs": [
+            60,
+            64
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "domNodes": [
+            151,
+            151
+          ],
+          "jsDecodedBytes": [
+            888843,
+            888843
+          ],
+          "cssDecodedBytes": [
+            81930,
+            81930
+          ]
+        }
+      }
+    },
+    "openings": {
+      "onboarding": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            423.6,
+            441.9
+          ],
+          "usableMs": [
+            423.7,
+            442.1
+          ],
+          "initialFeedbackMs": [
+            357.5,
+            375.9
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              2,
+              2
+            ],
+            "responseJsonBytes": [
+              32,
+              32
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                140.3,
+                345.5
+              ],
+              "applicationSession": [
+                141,
+                345.5
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2299841,
+            2299841
+          ],
+          "assetDecodedBytes": [
+            2292941,
+            2292941
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            204,
+            228
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            344.8,
+            358.1
+          ],
+          "usableMs": [
+            344.8,
+            358.1
+          ],
+          "initialFeedbackMs": [
+            294.3,
+            295.6
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              2,
+              2
+            ],
+            "responseJsonBytes": [
+              32,
+              32
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                86.5,
+                290.3
+              ],
+              "applicationSession": [
+                86.6,
+                290.4
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2299841,
+            2299841
+          ],
+          "assetDecodedBytes": [
+            2292941,
+            2292941
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            156,
+            156
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        }
+      },
+      "calendar": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            803.5,
+            813.7
+          ],
+          "usableMs": [
+            803.6,
+            813.7
+          ],
+          "initialFeedbackMs": [
+            292.5,
+            295.7
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "calendar.read": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1434,
+              1434
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                85.3,
+                288.3
+              ],
+              "applicationSession": [
+                85.4,
+                288.8
+              ],
+              "onboarding.hydrate": [
+                294.2,
+                516
+              ],
+              "calendar.read": [
+                583.9,
+                797.4
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2295966,
+            2295966
+          ],
+          "assetDecodedBytes": [
+            2290866,
+            2290866
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            152,
+            156
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            767.7,
+            779.5
+          ],
+          "usableMs": [
+            767.8,
+            779.5
+          ],
+          "initialFeedbackMs": [
+            293.5,
+            310.7
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "calendar.read": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1434,
+              1434
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                86.4,
+                289.9
+              ],
+              "applicationSession": [
+                86.6,
+                290.6
+              ],
+              "onboarding.hydrate": [
+                295.1,
+                497.9
+              ],
+              "calendar.read": [
+                555,
+                764.2
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2295966,
+            2295966
+          ],
+          "assetDecodedBytes": [
+            2290866,
+            2290866
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            156,
+            156
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        }
+      },
+      "pattern": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            780.4,
+            781.9
+          ],
+          "usableMs": [
+            780.4,
+            782.7
+          ],
+          "initialFeedbackMs": [
+            291.1,
+            293.4
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "pattern.lunar": 5,
+              "pattern.themes": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              5,
+              5
+            ],
+            "responseJsonBytes": [
+              2128,
+              2128
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                83.8,
+                289.4
+              ],
+              "applicationSession": [
+                84.1,
+                289.5
+              ],
+              "onboarding.hydrate": [
+                291.4,
+                495
+              ],
+              "pattern.themes": [
+                556.4,
+                771.5
+              ],
+              "pattern.lunar": [
+                556.4,
+                771.5
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2286902,
+            2286902
+          ],
+          "assetDecodedBytes": [
+            2281802,
+            2281802
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            152,
+            156
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            770.1,
+            782.6
+          ],
+          "usableMs": [
+            770.1,
+            782.6
+          ],
+          "initialFeedbackMs": [
+            292.5,
+            294.8
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "pattern.lunar": 5,
+              "pattern.themes": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              5,
+              5
+            ],
+            "responseJsonBytes": [
+              2128,
+              2128
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                84.2,
+                287.6
+              ],
+              "applicationSession": [
+                84.3,
+                287.6
+              ],
+              "onboarding.hydrate": [
+                291.2,
+                494.2
+              ],
+              "pattern.themes": [
+                554.7,
+                763.7
+              ],
+              "pattern.lunar": [
+                554.8,
+                764.5
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2286902,
+            2286902
+          ],
+          "assetDecodedBytes": [
+            2281802,
+            2281802
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            156,
+            156
+          ],
+          "labCls": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "you": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            779.1,
+            780.1
+          ],
+          "usableMs": [
+            779.5,
+            780.1
+          ],
+          "initialFeedbackMs": [
+            292.3,
+            293.7
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5,
+              "you.read": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1520,
+              1520
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                86.7,
+                289.1
+              ],
+              "applicationSession": [
+                86.7,
+                289.5
+              ],
+              "onboarding.hydrate": [
+                293.7,
+                497.3
+              ],
+              "you.read": [
+                558.2,
+                764.8
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2297150,
+            2297150
+          ],
+          "assetDecodedBytes": [
+            2291150,
+            2291150
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            156,
+            156
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            765.5,
+            780.2
+          ],
+          "usableMs": [
+            765.5,
+            780.2
+          ],
+          "initialFeedbackMs": [
+            293.3,
+            310.7
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5,
+              "you.read": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1520,
+              1520
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                87.2,
+                289
+              ],
+              "applicationSession": [
+                87.2,
+                289
+              ],
+              "onboarding.hydrate": [
+                292.7,
+                495.7
+              ],
+              "you.read": [
+                556.8,
+                761.6
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2297150,
+            2297150
+          ],
+          "assetDecodedBytes": [
+            2291150,
+            2291150
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            156,
+            156
+          ],
+          "labCls": [
+            0.1,
+            0.1
+          ]
+        }
+      },
+      "home": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            712.9,
+            729.5
+          ],
+          "usableMs": [
+            713.4,
+            729.6
+          ],
+          "initialFeedbackMs": [
+            291.6,
+            294.1
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "dailyMessage.today": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1447,
+              1447
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                83.9,
+                285.3
+              ],
+              "applicationSession": [
+                83.9,
+                286
+              ],
+              "onboarding.hydrate": [
+                290.1,
+                492.8
+              ],
+              "dailyMessage.today": [
+                504.6,
+                706.9
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2256182,
+            2256182
+          ],
+          "assetDecodedBytes": [
+            2252282,
+            2252282
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            156,
+            156
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            711.6,
+            730.3
+          ],
+          "usableMs": [
+            711.6,
+            730.3
+          ],
+          "initialFeedbackMs": [
+            293.1,
+            295.1
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "dailyMessage.today": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1447,
+              1447
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                84.3,
+                287.8
+              ],
+              "applicationSession": [
+                84.4,
+                289.7
+              ],
+              "onboarding.hydrate": [
+                291.5,
+                494.9
+              ],
+              "dailyMessage.today": [
+                504.2,
+                707.5
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2256182,
+            2256182
+          ],
+          "assetDecodedBytes": [
+            2252282,
+            2252282
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            156,
+            156
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "switches": {
+      "home-calendar": {
+        "n": 15,
+        "feedbackMs": [
+          12.9,
+          21.6
+        ],
+        "visibleMs": [
+          30,
+          94.6
+        ],
+        "usableMs": [
+          46.9,
+          321
+        ],
+        "settledMs": [
+          280.2,
+          355.2
+        ],
+        "jsBytes": [
+          0,
+          93105
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "calendar.read": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          509,
+          509
+        ]
+      },
+      "calendar-pattern": {
+        "n": 15,
+        "feedbackMs": [
+          12.9,
+          14.2
+        ],
+        "visibleMs": [
+          29.8,
+          86.4
+        ],
+        "usableMs": [
+          47.3,
+          313.4
+        ],
+        "settledMs": [
+          80.9,
+          347
+        ],
+        "jsBytes": [
+          0,
+          26570
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "pattern.lunar": 5,
+          "pattern.themes": 5
+        },
+        "count": [
+          0,
+          2
+        ],
+        "responseJsonBytes": [
+          0,
+          1203
+        ]
+      },
+      "pattern-you": {
+        "n": 15,
+        "feedbackMs": [
+          12.3,
+          13.7
+        ],
+        "visibleMs": [
+          32.3,
+          80.9
+        ],
+        "usableMs": [
+          262.9,
+          313.4
+        ],
+        "settledMs": [
+          296.9,
+          345.3
+        ],
+        "jsBytes": [
+          0,
+          31435
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "you.read": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          595,
+          595
+        ]
+      },
+      "you-home": {
+        "n": 15,
+        "feedbackMs": [
+          12.5,
+          14.2
+        ],
+        "visibleMs": [
+          30,
+          34.9
+        ],
+        "usableMs": [
+          46.1,
+          47.9
+        ],
+        "settledMs": [
+          263.4,
+          277.7
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "dailyMessage.today": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          522,
+          522
+        ]
+      },
+      "home-pattern": {
+        "n": 15,
+        "feedbackMs": [
+          12.9,
+          14.2
+        ],
+        "visibleMs": [
+          29.7,
+          31.1
+        ],
+        "usableMs": [
+          46.7,
+          47.8
+        ],
+        "settledMs": [
+          264.1,
+          280.9
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "pattern.lunar": 12,
+          "pattern.themes": 12
+        },
+        "count": [
+          2,
+          2
+        ],
+        "responseJsonBytes": [
+          1203,
+          1203
+        ]
+      },
+      "pattern-calendar": {
+        "n": 15,
+        "feedbackMs": [
+          13,
+          14.9
+        ],
+        "visibleMs": [
+          30.2,
+          32.7
+        ],
+        "usableMs": [
+          46.5,
+          48.7
+        ],
+        "settledMs": [
+          279,
+          281.4
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "calendar.read": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          509,
+          509
+        ]
+      },
+      "calendar-home": {
+        "n": 15,
+        "feedbackMs": [
+          13.3,
+          14.5
+        ],
+        "visibleMs": [
+          30.1,
+          32.6
+        ],
+        "usableMs": [
+          47.6,
+          50.2
+        ],
+        "settledMs": [
+          80.9,
+          82.4
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {},
+        "count": [
+          0,
+          0
+        ],
+        "responseJsonBytes": [
+          0,
+          0
+        ]
+      },
+      "home-you": {
+        "n": 15,
+        "feedbackMs": [
+          13,
+          14.3
+        ],
+        "visibleMs": [
+          31.2,
+          32.7
+        ],
+        "usableMs": [
+          262.8,
+          271.1
+        ],
+        "settledMs": [
+          296.5,
+          306.4
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "you.read": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          595,
+          595
+        ]
+      },
+      "you-calendar": {
+        "n": 15,
+        "feedbackMs": [
+          13.3,
+          13.9
+        ],
+        "visibleMs": [
+          29.7,
+          30.5
+        ],
+        "usableMs": [
+          46.7,
+          47.1
+        ],
+        "settledMs": [
+          80.8,
+          85.5
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {},
+        "count": [
+          0,
+          0
+        ],
+        "responseJsonBytes": [
+          0,
+          0
+        ]
+      },
+      "calendar-you": {
+        "n": 15,
+        "feedbackMs": [
+          13,
+          14.2
+        ],
+        "visibleMs": [
+          31.3,
+          35.9
+        ],
+        "usableMs": [
+          261.9,
+          264.2
+        ],
+        "settledMs": [
+          296.9,
+          299.2
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "you.read": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          595,
+          595
+        ]
+      },
+      "you-pattern": {
+        "n": 15,
+        "feedbackMs": [
+          13.2,
+          14.3
+        ],
+        "visibleMs": [
+          31.6,
+          38.5
+        ],
+        "usableMs": [
+          46.5,
+          47.4
+        ],
+        "settledMs": [
+          264.4,
+          296.8
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "pattern.lunar": 15,
+          "pattern.themes": 15
+        },
+        "count": [
+          2,
+          2
+        ],
+        "responseJsonBytes": [
+          1203,
+          1203
+        ]
+      },
+      "pattern-home": {
+        "n": 15,
+        "feedbackMs": [
+          13.2,
+          15.1
+        ],
+        "visibleMs": [
+          29.8,
+          31
+        ],
+        "usableMs": [
+          47,
+          48.8
+        ],
+        "settledMs": [
+          263.2,
+          265.3
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "dailyMessage.today": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          522,
+          522
+        ]
+      }
+    },
+    "soak": {
+      "12": {
+        "n": 5,
+        "nodes": [
+          823,
+          823
+        ],
+        "listeners": [
+          270,
+          270
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "postGcUsedHeapBytes": [
+          6216776,
+          6232152
+        ]
+      },
+      "24": {
+        "n": 5,
+        "nodes": [
+          823,
+          823
+        ],
+        "listeners": [
+          270,
+          270
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "postGcUsedHeapBytes": [
+          6456416,
+          6463664
+        ]
+      },
+      "36": {
+        "n": 5,
+        "nodes": [
+          823,
+          823
+        ],
+        "listeners": [
+          270,
+          270
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "postGcUsedHeapBytes": [
+          6561236,
+          6569864
+        ]
+      }
+    },
+    "foreground": {
+      "onboarding": {
+        "n": 5,
+        "visibleMs": [
+          21.4,
+          23.5
+        ],
+        "callsAtFirstRead": [
+          0,
+          0
+        ]
+      },
+      "calendar": {
+        "n": 5,
+        "visibleMs": [
+          21.4,
+          22.3
+        ],
+        "callsAtFirstRead": [
+          0,
+          0
+        ]
+      },
+      "pattern": {
+        "n": 5,
+        "visibleMs": [
+          21.6,
+          22.6
+        ],
+        "callsAtFirstRead": [
+          0,
+          0
+        ]
+      },
+      "you": {
+        "n": 5,
+        "visibleMs": [
+          21.9,
+          22.1
+        ],
+        "callsAtFirstRead": [
+          0,
+          0
+        ]
+      },
+      "home": {
+        "n": 5,
+        "visibleMs": [
+          20.9,
+          22.8
+        ],
+        "callsAtFirstRead": [
+          0,
+          0
+        ]
+      }
+    },
+    "isolatedImageDecodeMs": {
+      "onboarding": [
+        8.8,
+        15.9
+      ],
+      "calendar": [
+        8.7,
+        9.1
+      ],
+      "pattern": [
+        8.7,
+        9.2
+      ],
+      "you": [
+        9.4,
+        10
+      ],
+      "home": [
+        8.9,
+        9.8
+      ]
+    },
+    "pageErrors": [],
+    "interceptedExternalOrigins": [
+      "https://fonts.googleapis.com"
+    ]
+  },
+  "after": {
+    "bundle": {
+      "initialJS": {
+        "raw": 446396,
+        "gzip": 150204
+      },
+      "css": {
+        "raw": 61405,
+        "gzip": 13194
+      },
+      "allJS": {
+        "raw": 2019997,
+        "gzip": 676680
+      },
+      "chunkCount": 58
+    },
+    "maintenance": {
+      "status": "PASS",
+      "staticImportCycles": [],
+      "lazyNetworkFailureReloadRecovery": true,
+      "samples": 27,
+      "pageErrors": 0,
+      "coldContext": {
+        "onboarding": {
+          "n": 3,
+          "domContentLoadedMs": [
+            18.1,
+            24.2
+          ],
+          "lcpMs": [
+            56,
+            64
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "domNodes": [
+            87,
+            87
+          ],
+          "jsDecodedBytes": [
+            414444,
+            414444
+          ],
+          "cssDecodedBytes": [
+            57111,
+            57111
+          ]
+        },
+        "home": {
+          "n": 3,
+          "domContentLoadedMs": [
+            18.8,
+            22
+          ],
+          "lcpMs": [
+            56,
+            60
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "domNodes": [
+            80,
+            80
+          ],
+          "jsDecodedBytes": [
+            373665,
+            373665
+          ],
+          "cssDecodedBytes": [
+            57111,
+            57111
+          ]
+        },
+        "calendarLifecycleBlocked": {
+          "n": 3,
+          "domContentLoadedMs": [
+            19.5,
+            22.7
+          ],
+          "lcpMs": [
+            56,
+            68
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "domNodes": [
+            175,
+            175
+          ],
+          "jsDecodedBytes": [
+            790883,
+            790883
+          ],
+          "cssDecodedBytes": [
+            57111,
+            57111
+          ]
+        },
+        "pattern": {
+          "n": 3,
+          "domContentLoadedMs": [
+            16.9,
+            18.8
+          ],
+          "lcpMs": [
+            52,
+            68
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "domNodes": [
+            470,
+            470
+          ],
+          "jsDecodedBytes": [
+            816090,
+            816090
+          ],
+          "cssDecodedBytes": [
+            60061,
+            60061
+          ]
+        },
+        "you": {
+          "n": 3,
+          "domContentLoadedMs": [
+            17.1,
+            17.8
+          ],
+          "lcpMs": [
+            68,
+            68
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "domNodes": [
+            150,
+            150
+          ],
+          "jsDecodedBytes": [
+            832591,
+            832591
+          ],
+          "cssDecodedBytes": [
+            57111,
+            57111
+          ]
+        }
+      }
+    },
+    "openings": {
+      "onboarding": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            412.5,
+            420.8
+          ],
+          "usableMs": [
+            412.5,
+            420.8
+          ],
+          "initialFeedbackMs": [
+            346,
+            354.2
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              2,
+              2
+            ],
+            "responseJsonBytes": [
+              32,
+              32
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                129,
+                334.9
+              ],
+              "applicationSession": [
+                130.2,
+                334.9
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2221882,
+            2221882
+          ],
+          "assetDecodedBytes": [
+            2214982,
+            2214982
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            188,
+            192
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            342.1,
+            359.7
+          ],
+          "usableMs": [
+            342.1,
+            359.7
+          ],
+          "initialFeedbackMs": [
+            292.4,
+            296
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              2,
+              2
+            ],
+            "responseJsonBytes": [
+              32,
+              32
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                81.1,
+                284.6
+              ],
+              "applicationSession": [
+                81.1,
+                284.6
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2221882,
+            2221882
+          ],
+          "assetDecodedBytes": [
+            2214982,
+            2214982
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            140,
+            156
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        }
+      },
+      "calendar": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            798.5,
+            802.6
+          ],
+          "usableMs": [
+            799,
+            802.7
+          ],
+          "initialFeedbackMs": [
+            291.3,
+            292
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "calendar.read": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1434,
+              1434
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                80.4,
+                284.6
+              ],
+              "applicationSession": [
+                80.9,
+                284.6
+              ],
+              "onboarding.hydrate": [
+                288.2,
+                511.6
+              ],
+              "calendar.read": [
+                580.1,
+                793
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2217550,
+            2217550
+          ],
+          "assetDecodedBytes": [
+            2212750,
+            2212750
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            136,
+            156
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            760.8,
+            761.3
+          ],
+          "usableMs": [
+            761.2,
+            761.4
+          ],
+          "initialFeedbackMs": [
+            291.9,
+            292.2
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "calendar.read": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1434,
+              1434
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                78.9,
+                281.8
+              ],
+              "applicationSession": [
+                78.9,
+                281.9
+              ],
+              "onboarding.hydrate": [
+                285.3,
+                489.1
+              ],
+              "calendar.read": [
+                547,
+                756.6
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2217550,
+            2217550
+          ],
+          "assetDecodedBytes": [
+            2212750,
+            2212750
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            136,
+            140
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        }
+      },
+      "pattern": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            778.8,
+            782.4
+          ],
+          "usableMs": [
+            778.8,
+            782.4
+          ],
+          "initialFeedbackMs": [
+            291.4,
+            293.3
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "pattern.lunar": 5,
+              "pattern.themes": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              5,
+              5
+            ],
+            "responseJsonBytes": [
+              2128,
+              2128
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                80.8,
+                285.2
+              ],
+              "applicationSession": [
+                81.4,
+                285.2
+              ],
+              "onboarding.hydrate": [
+                286.1,
+                489.9
+              ],
+              "pattern.themes": [
+                555.6,
+                768.5
+              ],
+              "pattern.lunar": [
+                556.5,
+                771
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2208539,
+            2208539
+          ],
+          "assetDecodedBytes": [
+            2203739,
+            2203739
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            140,
+            152
+          ],
+          "labCls": [
+            0.0,
+            0.0
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            766.6,
+            771.8
+          ],
+          "usableMs": [
+            766.8,
+            771.8
+          ],
+          "initialFeedbackMs": [
+            291.9,
+            294.2
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "pattern.lunar": 5,
+              "pattern.themes": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              5,
+              5
+            ],
+            "responseJsonBytes": [
+              2128,
+              2128
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                78.7,
+                284
+              ],
+              "applicationSession": [
+                79.5,
+                284
+              ],
+              "onboarding.hydrate": [
+                286,
+                488.3
+              ],
+              "pattern.themes": [
+                549.3,
+                759.6
+              ],
+              "pattern.lunar": [
+                549.3,
+                760.3
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2208539,
+            2208539
+          ],
+          "assetDecodedBytes": [
+            2203739,
+            2203739
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            140,
+            140
+          ],
+          "labCls": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "you": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            768.6,
+            780.6
+          ],
+          "usableMs": [
+            768.7,
+            780.7
+          ],
+          "initialFeedbackMs": [
+            292.4,
+            293.5
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5,
+              "you.read": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1520,
+              1520
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                80.8,
+                284
+              ],
+              "applicationSession": [
+                80.8,
+                284.2
+              ],
+              "onboarding.hydrate": [
+                286.8,
+                490.4
+              ],
+              "you.read": [
+                555.8,
+                764.5
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2219232,
+            2219232
+          ],
+          "assetDecodedBytes": [
+            2213232,
+            2213232
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            140,
+            156
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            763.5,
+            779.8
+          ],
+          "usableMs": [
+            763.5,
+            779.9
+          ],
+          "initialFeedbackMs": [
+            293,
+            294.5
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5,
+              "you.read": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1520,
+              1520
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                81.2,
+                283.3
+              ],
+              "applicationSession": [
+                81.3,
+                283.4
+              ],
+              "onboarding.hydrate": [
+                287.1,
+                490.3
+              ],
+              "you.read": [
+                550.1,
+                755.8
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2219232,
+            2219232
+          ],
+          "assetDecodedBytes": [
+            2213232,
+            2213232
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            140,
+            156
+          ],
+          "labCls": [
+            0,
+            0.1
+          ]
+        }
+      },
+      "home": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            713,
+            729.9
+          ],
+          "usableMs": [
+            713,
+            729.9
+          ],
+          "initialFeedbackMs": [
+            291.4,
+            292.3
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "dailyMessage.today": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1447,
+              1447
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                79.7,
+                284.2
+              ],
+              "applicationSession": [
+                79.8,
+                284.2
+              ],
+              "onboarding.hydrate": [
+                287.5,
+                490.8
+              ],
+              "dailyMessage.today": [
+                504.3,
+                707.2
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2177829,
+            2177829
+          ],
+          "assetDecodedBytes": [
+            2174229,
+            2174229
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            136,
+            140
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            709.7,
+            713.6
+          ],
+          "usableMs": [
+            710,
+            714.3
+          ],
+          "initialFeedbackMs": [
+            291.3,
+            296.1
+          ],
+          "sdk": {
+            "requestedActions": {
+              "applicationSession": 5,
+              "dailyMessage.today": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            },
+            "count": [
+              4,
+              4
+            ],
+            "responseJsonBytes": [
+              1447,
+              1447
+            ],
+            "requestStartAndEndMedianMs": {
+              "publicSettings": [
+                75.5,
+                279.2
+              ],
+              "applicationSession": [
+                76,
+                281.3
+              ],
+              "onboarding.hydrate": [
+                283.1,
+                486
+              ],
+              "dailyMessage.today": [
+                497.9,
+                701.2
+              ]
+            }
+          },
+          "assetTransferBytes": [
+            2177829,
+            2177829
+          ],
+          "assetDecodedBytes": [
+            2174229,
+            2174229
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "labLcpMs": [
+            136,
+            140
+          ],
+          "labCls": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "switches": {
+      "home-calendar": {
+        "n": 15,
+        "feedbackMs": [
+          13,
+          21.9
+        ],
+        "visibleMs": [
+          30.4,
+          91.9
+        ],
+        "usableMs": [
+          46.9,
+          311.4
+        ],
+        "settledMs": [
+          281.3,
+          345.4
+        ],
+        "jsBytes": [
+          0,
+          93042
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "calendar.read": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          509,
+          509
+        ]
+      },
+      "calendar-pattern": {
+        "n": 15,
+        "feedbackMs": [
+          12.7,
+          14.5
+        ],
+        "visibleMs": [
+          30.3,
+          81.1
+        ],
+        "usableMs": [
+          47.5,
+          312.7
+        ],
+        "settledMs": [
+          81.1,
+          347.9
+        ],
+        "jsBytes": [
+          0,
+          26560
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "pattern.lunar": 5,
+          "pattern.themes": 5
+        },
+        "count": [
+          0,
+          2
+        ],
+        "responseJsonBytes": [
+          0,
+          1203
+        ]
+      },
+      "pattern-you": {
+        "n": 15,
+        "feedbackMs": [
+          12.6,
+          15.1
+        ],
+        "visibleMs": [
+          33.2,
+          81.2
+        ],
+        "usableMs": [
+          263.4,
+          298.1
+        ],
+        "settledMs": [
+          297.9,
+          330.3
+        ],
+        "jsBytes": [
+          0,
+          31570
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "you.read": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          595,
+          595
+        ]
+      },
+      "you-home": {
+        "n": 15,
+        "feedbackMs": [
+          13,
+          14.6
+        ],
+        "visibleMs": [
+          30.1,
+          31
+        ],
+        "usableMs": [
+          46.4,
+          47.8
+        ],
+        "settledMs": [
+          263.6,
+          265.7
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "dailyMessage.today": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          522,
+          522
+        ]
+      },
+      "home-pattern": {
+        "n": 15,
+        "feedbackMs": [
+          13.5,
+          14.8
+        ],
+        "visibleMs": [
+          30,
+          31.5
+        ],
+        "usableMs": [
+          47.2,
+          48.2
+        ],
+        "settledMs": [
+          264.2,
+          282.2
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "pattern.lunar": 10,
+          "pattern.themes": 10
+        },
+        "count": [
+          2,
+          2
+        ],
+        "responseJsonBytes": [
+          1203,
+          1203
+        ]
+      },
+      "pattern-calendar": {
+        "n": 15,
+        "feedbackMs": [
+          13.1,
+          15
+        ],
+        "visibleMs": [
+          30,
+          31.9
+        ],
+        "usableMs": [
+          47,
+          48.2
+        ],
+        "settledMs": [
+          265.2,
+          296.1
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "calendar.read": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          509,
+          509
+        ]
+      },
+      "calendar-home": {
+        "n": 15,
+        "feedbackMs": [
+          12.5,
+          15.1
+        ],
+        "visibleMs": [
+          29.3,
+          31.1
+        ],
+        "usableMs": [
+          46.4,
+          48.5
+        ],
+        "settledMs": [
+          80,
+          81.6
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {},
+        "count": [
+          0,
+          0
+        ],
+        "responseJsonBytes": [
+          0,
+          0
+        ]
+      },
+      "home-you": {
+        "n": 15,
+        "feedbackMs": [
+          12.9,
+          14.9
+        ],
+        "visibleMs": [
+          30.5,
+          32.4
+        ],
+        "usableMs": [
+          261.2,
+          311.3
+        ],
+        "settledMs": [
+          295.6,
+          345.7
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "you.read": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          595,
+          595
+        ]
+      },
+      "you-calendar": {
+        "n": 15,
+        "feedbackMs": [
+          12.7,
+          14.3
+        ],
+        "visibleMs": [
+          29.8,
+          30.9
+        ],
+        "usableMs": [
+          45.9,
+          48.4
+        ],
+        "settledMs": [
+          81.1,
+          82.2
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {},
+        "count": [
+          0,
+          0
+        ],
+        "responseJsonBytes": [
+          0,
+          0
+        ]
+      },
+      "calendar-you": {
+        "n": 15,
+        "feedbackMs": [
+          13.1,
+          14
+        ],
+        "visibleMs": [
+          31.2,
+          33.5
+        ],
+        "usableMs": [
+          262.9,
+          274.7
+        ],
+        "settledMs": [
+          296.7,
+          304.1
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "you.read": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          595,
+          595
+        ]
+      },
+      "you-pattern": {
+        "n": 15,
+        "feedbackMs": [
+          13.1,
+          14.2
+        ],
+        "visibleMs": [
+          32,
+          37.4
+        ],
+        "usableMs": [
+          46.8,
+          48
+        ],
+        "settledMs": [
+          265.1,
+          282.1
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "pattern.lunar": 15,
+          "pattern.themes": 15
+        },
+        "count": [
+          2,
+          2
+        ],
+        "responseJsonBytes": [
+          1203,
+          1203
+        ]
+      },
+      "pattern-home": {
+        "n": 15,
+        "feedbackMs": [
+          13.2,
+          14.9
+        ],
+        "visibleMs": [
+          29.7,
+          31.6
+        ],
+        "usableMs": [
+          47.3,
+          48.5
+        ],
+        "settledMs": [
+          263.9,
+          280.3
+        ],
+        "jsBytes": [
+          0,
+          0
+        ],
+        "longTaskMs": [
+          0,
+          0
+        ],
+        "requestedActions": {
+          "dailyMessage.today": 15
+        },
+        "count": [
+          1,
+          1
+        ],
+        "responseJsonBytes": [
+          522,
+          522
+        ]
+      }
+    },
+    "soak": {
+      "12": {
+        "n": 5,
+        "nodes": [
+          820,
+          820
+        ],
+        "listeners": [
+          268,
+          268
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "postGcUsedHeapBytes": [
+          5833552,
+          5837648
+        ]
+      },
+      "24": {
+        "n": 5,
+        "nodes": [
+          820,
+          820
+        ],
+        "listeners": [
+          268,
+          268
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "postGcUsedHeapBytes": [
+          6030560,
+          6034528
+        ]
+      },
+      "36": {
+        "n": 5,
+        "nodes": [
+          820,
+          820
+        ],
+        "listeners": [
+          268,
+          268
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "postGcUsedHeapBytes": [
+          6140344,
+          6143416
+        ]
+      }
+    },
+    "foreground": {
+      "onboarding": {
+        "n": 5,
+        "visibleMs": [
+          22.4,
+          24.0
+        ],
+        "callsAtFirstRead": [
+          0,
+          0
+        ]
+      },
+      "calendar": {
+        "n": 5,
+        "visibleMs": [
+          21.3,
+          25.0
+        ],
+        "callsAtFirstRead": [
+          0,
+          0
+        ]
+      },
+      "pattern": {
+        "n": 5,
+        "visibleMs": [
+          22.1,
+          24.5
+        ],
+        "callsAtFirstRead": [
+          0,
+          0
+        ]
+      },
+      "you": {
+        "n": 5,
+        "visibleMs": [
+          21.1,
+          22.1
+        ],
+        "callsAtFirstRead": [
+          0,
+          0
+        ]
+      },
+      "home": {
+        "n": 5,
+        "visibleMs": [
+          21.0,
+          23.6
+        ],
+        "callsAtFirstRead": [
+          0,
+          0
+        ]
+      }
+    },
+    "isolatedImageDecodeMs": {
+      "onboarding": [
+        8.9,
+        9.3
+      ],
+      "calendar": [
+        9,
+        9.4
+      ],
+      "pattern": [
+        9,
+        9.2
+      ],
+      "you": [
+        9,
+        10.4
+      ],
+      "home": [
+        8.9,
+        9.3
+      ]
+    },
+    "pageErrors": [],
+    "interceptedExternalOrigins": [
+      "https://fonts.googleapis.com"
+    ]
+  },
+  "releaseGate": {
+    "marker": "Buildmarker-094",
+    "scope": "Final integrated production build including session-bound toast cleanup and shared Calendar and Health changes. The matched five-screen timings above measured the focused UI change. This gate measured the final bundle.",
+    "environment": {
+      "node": "v26.0.0",
+      "platform": "darwin",
+      "arch": "arm64",
+      "browser": "Playwright Chromium, headless, cold context, 360x740, loopback, no throttling; SDK transport stubbed, external fonts blocked; not user metrics"
+    },
+    "passed": true,
+    "bundle": {
+      "initialJS": {
+        "raw": 447282,
+        "gzip": 150386
+      },
+      "css": {
+        "raw": 61432,
+        "gzip": 13207
+      },
+      "allJS": {
+        "raw": 2025128,
+        "gzip": 680046
+      },
+      "chunkCount": 62
+    },
+    "initialAdminOrTestModules": [],
+    "staticImportCycles": [],
+    "samples": 27,
+    "pageErrors": 0,
+    "lazyRetry": true,
+    "measuredAt": "2026-11-29T17:55:12.678Z"
+  },
+  "releaseSoak": {
+    "scope": "Complete integrated 094 after toast session cleanup. This separate Chromium run used the same SDK fixtures, 4x CPU, 200 ms API, 40 ms assets, and disabled HTTP caching as the matched comparison. Other Foundation processes were running on the host, so absolute differences here cannot be attributed solely to the toast change.",
+    "consecutiveSwitchesPerSample": 36,
+    "samples": 5,
+    "switches": 180,
+    "completedOpenOrReload": 50,
+    "completedBrowserFreezeResume": 25,
+    "pageErrors": [],
+    "interceptedExternalOrigins": [
+      "https://fonts.googleapis.com"
+    ],
+    "soak": {
+      "12": {
+        "n": 5,
+        "nodes": [
+          820,
+          820
+        ],
+        "listeners": [
+          270,
+          270
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "postGcUsedHeapBytes": [
+          5852552,
+          5853324
+        ]
+      },
+      "24": {
+        "n": 5,
+        "nodes": [
+          820,
+          820
+        ],
+        "listeners": [
+          270,
+          270
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "postGcUsedHeapBytes": [
+          6051092,
+          6053220
+        ]
+      },
+      "36": {
+        "n": 5,
+        "nodes": [
+          820,
+          820
+        ],
+        "listeners": [
+          270,
+          270
+        ],
+        "documents": [
+          1,
+          1
+        ],
+        "postGcUsedHeapBytes": [
+          6131852,
+          6133904
+        ]
+      }
+    },
+    "screens": {
+      "onboarding": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            512.6,
+            530.3
+          ],
+          "usableMs": [
+            512.7,
+            530.4
+          ],
+          "assetTransferBytes": [
+            2222964,
+            2222964
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "sdkCalls": [
+            2,
+            2
+          ],
+          "responseJsonBytes": [
+            32,
+            32
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            380.5,
+            396.5
+          ],
+          "usableMs": [
+            380.5,
+            396.5
+          ],
+          "assetTransferBytes": [
+            2222964,
+            2222964
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "sdkCalls": [
+            2,
+            2
+          ],
+          "responseJsonBytes": [
+            32,
+            32
+          ]
+        },
+        "foregroundVisibleMs": [
+          33.8,
+          36.0
+        ],
+        "isolatedImageDecodeMs": [
+          15.8,
+          16.2
+        ]
+      },
+      "home": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            769.7,
+            1353.9
+          ],
+          "usableMs": [
+            770.1,
+            1354.7
+          ],
+          "assetTransferBytes": [
+            2178911,
+            2178911
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "sdkCalls": [
+            4,
+            4
+          ],
+          "responseJsonBytes": [
+            1447,
+            1447
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            750.7,
+            1056.2
+          ],
+          "usableMs": [
+            750.7,
+            1056.4
+          ],
+          "assetTransferBytes": [
+            2178911,
+            2178911
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "sdkCalls": [
+            4,
+            4
+          ],
+          "responseJsonBytes": [
+            1447,
+            1447
+          ]
+        },
+        "foregroundVisibleMs": [
+          36.6,
+          39.1
+        ],
+        "isolatedImageDecodeMs": [
+          14.6,
+          17.5
+        ]
+      },
+      "calendar": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            870.2,
+            902.3
+          ],
+          "usableMs": [
+            870.6,
+            902.3
+          ],
+          "assetTransferBytes": [
+            2218632,
+            2218632
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "sdkCalls": [
+            4,
+            4
+          ],
+          "responseJsonBytes": [
+            1434,
+            1434
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            819.9,
+            878.2
+          ],
+          "usableMs": [
+            819.9,
+            878.3
+          ],
+          "assetTransferBytes": [
+            2218632,
+            2218632
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "sdkCalls": [
+            4,
+            4
+          ],
+          "responseJsonBytes": [
+            1434,
+            1434
+          ]
+        },
+        "foregroundVisibleMs": [
+          33.6,
+          39.2
+        ],
+        "isolatedImageDecodeMs": [
+          16.8,
+          17.4
+        ]
+      },
+      "pattern": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            833,
+            868.4
+          ],
+          "usableMs": [
+            833.3,
+            868.4
+          ],
+          "assetTransferBytes": [
+            2209621,
+            2209621
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "sdkCalls": [
+            5,
+            5
+          ],
+          "responseJsonBytes": [
+            2128,
+            2128
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            824.7,
+            859
+          ],
+          "usableMs": [
+            825.6,
+            859.5
+          ],
+          "assetTransferBytes": [
+            2209621,
+            2209621
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "sdkCalls": [
+            5,
+            5
+          ],
+          "responseJsonBytes": [
+            2128,
+            2128
+          ]
+        },
+        "foregroundVisibleMs": [
+          31.4,
+          38.0
+        ],
+        "isolatedImageDecodeMs": [
+          13.2,
+          17.1
+        ]
+      },
+      "you": {
+        "open": {
+          "n": 5,
+          "contentReadyMs": [
+            836.1,
+            855.7
+          ],
+          "usableMs": [
+            836.2,
+            856.1
+          ],
+          "assetTransferBytes": [
+            2220314,
+            2220314
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "sdkCalls": [
+            4,
+            4
+          ],
+          "responseJsonBytes": [
+            1520,
+            1520
+          ]
+        },
+        "reload": {
+          "n": 5,
+          "contentReadyMs": [
+            819.9,
+            836.6
+          ],
+          "usableMs": [
+            820.4,
+            836.6
+          ],
+          "assetTransferBytes": [
+            2220314,
+            2220314
+          ],
+          "longTaskMs": [
+            0,
+            0
+          ],
+          "sdkCalls": [
+            4,
+            4
+          ],
+          "responseJsonBytes": [
+            1520,
+            1520
+          ]
+        },
+        "foregroundVisibleMs": [
+          35.6,
+          95.1
+        ],
+        "isolatedImageDecodeMs": [
+          16.6,
+          18.4
+        ]
+      }
+    }
+  },
+  "pairedRelease": {
+    "scope": "Production frontend with real SDK calls fulfilled by local synthetic HTTP. Identical retained 093 bundle and an independently built 094 release were replayed in sequence after both delivery Foundation processes exited. Foundation process checks continued during each replay. The comparison excludes hosted and physical-device performance.",
+    "order": [
+      "before",
+      "final"
+    ],
+    "profile": {
+      "apiLatencyMs": 200,
+      "assetLatencyMs": 40,
+      "cpuSlowdown": 4,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "samples": 5,
+      "bandwidthLimit": null,
+      "externalFonts": "BLOCKED_IN_BOTH_RUNS",
+      "background": {
+        "bytes": 1668246,
+        "sha256": "b9a3ac496e0b4fff814b10d19273cb3b7027f23577b3fe76d387975709cb2440",
+        "source": "BUNDLED_PNG"
+      }
+    },
+    "locale": "tr-TR",
+    "node": "v26.0.0",
+    "platform": "darwin/arm64",
+    "chromiumVersion": "156.0.8078.4",
+    "conditions": "One fresh browser for each version and five fresh contexts per version. Route interception disables HTTP cache. Each document-open or reload starts a new document. Reload retains the same context and session. Rendered content and enabled control are sampled in animation frames. Each context then executes the same 36 switches across all 12 ordered tab pairs. The foreground metric measures visible retained content after browser freeze and activation.",
+    "metadata": {
+      "foundation": {
+        "chromium": {
+          "tests": 840,
+          "passed": 840,
+          "failed": 0,
+          "pageErrors": []
+        },
+        "webkit": {
+          "tests": 840,
+          "passed": 840,
+          "failed": 0,
+          "pageErrors": []
+        }
+      },
+      "harnessSha256": "c99913b8b9e7ad493a1c8b580a6f1f891c38751cd56c8a0af1666b737efda2d9",
+      "fixtureSourceSha256": "2a492f541649623482fad991833db8af1aeab3881bba25c92c5091c0a7263632",
+      "before": {
+        "startedAt": "2026-11-29T18:05:30.813651+00:00",
+        "productionIndexSha256": "0561dc282a7303250756922d8dfdb5017c28ef72bb29300bbe19ed56c278eef6",
+        "finishedAt": "2026-11-29T18:06:59.456386+00:00"
+      },
+      "final": {
+        "startedAt": "2026-11-29T18:06:59.701165+00:00",
+        "productionIndexSha256": "88129c477fcce4635dbe9df9cde8c217cf9ba449bbac547f5968c520bf3e6cb0",
+        "finishedAt": "2026-11-29T18:08:28.333172+00:00"
+      }
+    },
+    "summaryFormat": "Each numeric pair shows the median and worst observed value. Per-screen SDK bytes are uncompressed synthetic response JSON bytes. Transfer bytes include resource timing header overhead. First tab appearance and settled transport use distinct clocks. A no-call return uses retained state.",
+    "before": {
+      "counts": {
+        "opensAndReloads": 50,
+        "foreground": 25,
+        "tabTransitions": 180,
+        "runtimeErrors": 0
+      },
+      "screen": {
+        "onboarding": {
+          "open": {
+            "n": 5,
+            "feedbackMs": [
+              358.3,
+              436.7
+            ],
+            "contentReadyMs": [
+              421.3,
+              514.9
+            ],
+            "usableMs": [
+              421.9,
+              515.3
+            ],
+            "assetTransferBytes": [
+              2299841,
+              2299841
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              2,
+              2
+            ],
+            "sdkJsonBytes": [
+              32,
+              32
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "publicSettings": 5
+            }
+          },
+          "reload": {
+            "n": 5,
+            "feedbackMs": [
+              293.6,
+              302.5
+            ],
+            "contentReadyMs": [
+              345.1,
+              363.7
+            ],
+            "usableMs": [
+              345.1,
+              363.9
+            ],
+            "assetTransferBytes": [
+              2299841,
+              2299841
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              2,
+              2
+            ],
+            "sdkJsonBytes": [
+              32,
+              32
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "publicSettings": 5
+            }
+          },
+          "resume": {
+            "n": 5,
+            "visibleMs": [
+              21.1,
+              24.6
+            ],
+            "sdkCallsAtVisible": [
+              0,
+              0
+            ]
+          },
+          "isolatedImageDecodeMs": [
+            9.1,
+            14.8
+          ]
+        },
+        "home": {
+          "open": {
+            "n": 5,
+            "feedbackMs": [
+              292.4,
+              293.8
+            ],
+            "contentReadyMs": [
+              729.8,
+              730.5
+            ],
+            "usableMs": [
+              729.9,
+              730.5
+            ],
+            "assetTransferBytes": [
+              2256182,
+              2256182
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1447,
+              1447
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "dailyMessage.today": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            }
+          },
+          "reload": {
+            "n": 5,
+            "feedbackMs": [
+              293.7,
+              293.9
+            ],
+            "contentReadyMs": [
+              725.2,
+              727.8
+            ],
+            "usableMs": [
+              725.3,
+              727.9
+            ],
+            "assetTransferBytes": [
+              2256182,
+              2256182
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1447,
+              1447
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "dailyMessage.today": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            }
+          },
+          "resume": {
+            "n": 5,
+            "visibleMs": [
+              21.7,
+              22.3
+            ],
+            "sdkCallsAtVisible": [
+              0,
+              0
+            ]
+          },
+          "isolatedImageDecodeMs": [
+            9.2,
+            9.3
+          ]
+        },
+        "calendar": {
+          "open": {
+            "n": 5,
+            "feedbackMs": [
+              292.4,
+              308.8
+            ],
+            "contentReadyMs": [
+              806.6,
+              820.5
+            ],
+            "usableMs": [
+              806.6,
+              820.5
+            ],
+            "assetTransferBytes": [
+              2295966,
+              2295966
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1434,
+              1434
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "calendar.read": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            }
+          },
+          "reload": {
+            "n": 5,
+            "feedbackMs": [
+              292.3,
+              293.7
+            ],
+            "contentReadyMs": [
+              767.3,
+              777.2
+            ],
+            "usableMs": [
+              767.3,
+              777.3
+            ],
+            "assetTransferBytes": [
+              2295966,
+              2295966
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1434,
+              1434
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "calendar.read": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            }
+          },
+          "resume": {
+            "n": 5,
+            "visibleMs": [
+              21.5,
+              22.1
+            ],
+            "sdkCallsAtVisible": [
+              0,
+              0
+            ]
+          },
+          "isolatedImageDecodeMs": [
+            9.3,
+            9.4
+          ]
+        },
+        "pattern": {
+          "open": {
+            "n": 5,
+            "feedbackMs": [
+              292.5,
+              292.7
+            ],
+            "contentReadyMs": [
+              784.1,
+              790.3
+            ],
+            "usableMs": [
+              784.1,
+              790.6
+            ],
+            "assetTransferBytes": [
+              2286902,
+              2286902
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              5,
+              5
+            ],
+            "sdkJsonBytes": [
+              2128,
+              2128
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "pattern.lunar": 5,
+              "pattern.themes": 5,
+              "publicSettings": 5
+            }
+          },
+          "reload": {
+            "n": 5,
+            "feedbackMs": [
+              293.4,
+              294.2
+            ],
+            "contentReadyMs": [
+              771.6,
+              782.5
+            ],
+            "usableMs": [
+              771.6,
+              782.5
+            ],
+            "assetTransferBytes": [
+              2286902,
+              2286902
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              5,
+              5
+            ],
+            "sdkJsonBytes": [
+              2128,
+              2128
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "pattern.lunar": 5,
+              "pattern.themes": 5,
+              "publicSettings": 5
+            }
+          },
+          "resume": {
+            "n": 5,
+            "visibleMs": [
+              21.3,
+              23.7
+            ],
+            "sdkCallsAtVisible": [
+              0,
+              0
+            ]
+          },
+          "isolatedImageDecodeMs": [
+            8.9,
+            10.7
+          ]
+        },
+        "you": {
+          "open": {
+            "n": 5,
+            "feedbackMs": [
+              292.9,
+              296
+            ],
+            "contentReadyMs": [
+              778.3,
+              784.1
+            ],
+            "usableMs": [
+              778.3,
+              784.1
+            ],
+            "assetTransferBytes": [
+              2297150,
+              2297150
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1520,
+              1520
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5,
+              "you.read": 5
+            }
+          },
+          "reload": {
+            "n": 5,
+            "feedbackMs": [
+              292.7,
+              312.4
+            ],
+            "contentReadyMs": [
+              765.3,
+              783.7
+            ],
+            "usableMs": [
+              765.4,
+              783.9
+            ],
+            "assetTransferBytes": [
+              2297150,
+              2297150
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1520,
+              1520
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5,
+              "you.read": 5
+            }
+          },
+          "resume": {
+            "n": 5,
+            "visibleMs": [
+              21.3,
+              21.6
+            ],
+            "sdkCallsAtVisible": [
+              0,
+              0
+            ]
+          },
+          "isolatedImageDecodeMs": [
+            8.9,
+            9
+          ]
+        }
+      },
+      "transitions": {
+        "calendar-home": {
+          "n": 15,
+          "feedbackMs": [
+            14,
+            14.8
+          ],
+          "visibleMs": [
+            30.6,
+            33.1
+          ],
+          "usableMs": [
+            47.7,
+            49.6
+          ],
+          "settledMs": [
+            81.7,
+            83.7
+          ],
+          "sdkCalls": [
+            0,
+            0
+          ],
+          "sdkJsonBytes": [
+            0,
+            0
+          ],
+          "callsAcrossSamples": {}
+        },
+        "calendar-pattern": {
+          "n": 15,
+          "feedbackMs": [
+            13.3,
+            14.5
+          ],
+          "visibleMs": [
+            31.3,
+            80.7
+          ],
+          "usableMs": [
+            48.2,
+            313.9
+          ],
+          "settledMs": [
+            82.7,
+            347.7
+          ],
+          "sdkCalls": [
+            0,
+            2
+          ],
+          "sdkJsonBytes": [
+            0,
+            1203
+          ],
+          "callsAcrossSamples": {
+            "pattern.lunar": 5,
+            "pattern.themes": 5
+          }
+        },
+        "calendar-you": {
+          "n": 15,
+          "feedbackMs": [
+            13.4,
+            14.1
+          ],
+          "visibleMs": [
+            31,
+            32.7
+          ],
+          "usableMs": [
+            262.7,
+            264.5
+          ],
+          "settledMs": [
+            295.7,
+            299.3
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            595,
+            595
+          ],
+          "callsAcrossSamples": {
+            "you.read": 15
+          }
+        },
+        "home-calendar": {
+          "n": 15,
+          "feedbackMs": [
+            13.2,
+            15.1
+          ],
+          "visibleMs": [
+            30.3,
+            85
+          ],
+          "usableMs": [
+            47.7,
+            312.4
+          ],
+          "settledMs": [
+            266.6,
+            347.5
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            509,
+            509
+          ],
+          "callsAcrossSamples": {
+            "calendar.read": 15
+          }
+        },
+        "home-pattern": {
+          "n": 15,
+          "feedbackMs": [
+            13.6,
+            14.6
+          ],
+          "visibleMs": [
+            30.5,
+            32.1
+          ],
+          "usableMs": [
+            47.3,
+            49.3
+          ],
+          "settledMs": [
+            264,
+            266
+          ],
+          "sdkCalls": [
+            2,
+            2
+          ],
+          "sdkJsonBytes": [
+            1203,
+            1203
+          ],
+          "callsAcrossSamples": {
+            "pattern.lunar": 10,
+            "pattern.themes": 10
+          }
+        },
+        "home-you": {
+          "n": 15,
+          "feedbackMs": [
+            13.7,
+            15.2
+          ],
+          "visibleMs": [
+            31.6,
+            32.9
+          ],
+          "usableMs": [
+            262.2,
+            265.3
+          ],
+          "settledMs": [
+            296.8,
+            299.4
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            595,
+            595
+          ],
+          "callsAcrossSamples": {
+            "you.read": 15
+          }
+        },
+        "pattern-calendar": {
+          "n": 15,
+          "feedbackMs": [
+            13.5,
+            14.6
+          ],
+          "visibleMs": [
+            30.1,
+            31.5
+          ],
+          "usableMs": [
+            46.8,
+            48.8
+          ],
+          "settledMs": [
+            265.9,
+            281.2
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            509,
+            509
+          ],
+          "callsAcrossSamples": {
+            "calendar.read": 15
+          }
+        },
+        "pattern-home": {
+          "n": 15,
+          "feedbackMs": [
+            14,
+            15.5
+          ],
+          "visibleMs": [
+            30.8,
+            32.3
+          ],
+          "usableMs": [
+            47.7,
+            50.2
+          ],
+          "settledMs": [
+            265.6,
+            267.7
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            522,
+            522
+          ],
+          "callsAcrossSamples": {
+            "dailyMessage.today": 15
+          }
+        },
+        "pattern-you": {
+          "n": 15,
+          "feedbackMs": [
+            12.4,
+            14.9
+          ],
+          "visibleMs": [
+            31.8,
+            81.3
+          ],
+          "usableMs": [
+            263.7,
+            298.2
+          ],
+          "settledMs": [
+            298.3,
+            332.4
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            595,
+            595
+          ],
+          "callsAcrossSamples": {
+            "you.read": 15
+          }
+        },
+        "you-calendar": {
+          "n": 15,
+          "feedbackMs": [
+            13.7,
+            15.7
+          ],
+          "visibleMs": [
+            30.4,
+            32.9
+          ],
+          "usableMs": [
+            47.3,
+            48.1
+          ],
+          "settledMs": [
+            81.4,
+            82.7
+          ],
+          "sdkCalls": [
+            0,
+            0
+          ],
+          "sdkJsonBytes": [
+            0,
+            0
+          ],
+          "callsAcrossSamples": {}
+        },
+        "you-home": {
+          "n": 15,
+          "feedbackMs": [
+            12.8,
+            15.1
+          ],
+          "visibleMs": [
+            30,
+            32.1
+          ],
+          "usableMs": [
+            46.8,
+            48.7
+          ],
+          "settledMs": [
+            264,
+            266.7
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            522,
+            522
+          ],
+          "callsAcrossSamples": {
+            "dailyMessage.today": 15
+          }
+        },
+        "you-pattern": {
+          "n": 15,
+          "feedbackMs": [
+            13.4,
+            14.6
+          ],
+          "visibleMs": [
+            30.9,
+            34.7
+          ],
+          "usableMs": [
+            46.5,
+            48.3
+          ],
+          "settledMs": [
+            264.5,
+            282
+          ],
+          "sdkCalls": [
+            2,
+            2
+          ],
+          "sdkJsonBytes": [
+            1203,
+            1203
+          ],
+          "callsAcrossSamples": {
+            "pattern.lunar": 15,
+            "pattern.themes": 15
+          }
+        }
+      },
+      "postGc": {
+        "12": {
+          "documents": [
+            1,
+            1
+          ],
+          "nodes": [
+            823,
+            823
+          ],
+          "jsEventListeners": [
+            270,
+            270
+          ],
+          "usedHeapBytes": [
+            6230392,
+            6236928
+          ]
+        },
+        "24": {
+          "documents": [
+            1,
+            1
+          ],
+          "nodes": [
+            823,
+            823
+          ],
+          "jsEventListeners": [
+            270,
+            270
+          ],
+          "usedHeapBytes": [
+            6463160,
+            6463664
+          ]
+        },
+        "36": {
+          "documents": [
+            1,
+            1
+          ],
+          "nodes": [
+            823,
+            823
+          ],
+          "jsEventListeners": [
+            270,
+            270
+          ],
+          "usedHeapBytes": [
+            6572744,
+            6572920
+          ]
+        }
+      }
+    },
+    "final": {
+      "counts": {
+        "opensAndReloads": 50,
+        "foreground": 25,
+        "tabTransitions": 180,
+        "runtimeErrors": 0
+      },
+      "screen": {
+        "onboarding": {
+          "open": {
+            "n": 5,
+            "feedbackMs": [
+              347.4,
+              351.6
+            ],
+            "contentReadyMs": [
+              412.7,
+              416.1
+            ],
+            "usableMs": [
+              412.8,
+              416.8
+            ],
+            "assetTransferBytes": [
+              2222964,
+              2222964
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              2,
+              2
+            ],
+            "sdkJsonBytes": [
+              32,
+              32
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "publicSettings": 5
+            }
+          },
+          "reload": {
+            "n": 5,
+            "feedbackMs": [
+              292.7,
+              294.2
+            ],
+            "contentReadyMs": [
+              342.9,
+              343.8
+            ],
+            "usableMs": [
+              343,
+              343.9
+            ],
+            "assetTransferBytes": [
+              2222964,
+              2222964
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              2,
+              2
+            ],
+            "sdkJsonBytes": [
+              32,
+              32
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "publicSettings": 5
+            }
+          },
+          "resume": {
+            "n": 5,
+            "visibleMs": [
+              21.6,
+              23.5
+            ],
+            "sdkCallsAtVisible": [
+              0,
+              0
+            ]
+          },
+          "isolatedImageDecodeMs": [
+            8.9,
+            9.3
+          ]
+        },
+        "home": {
+          "open": {
+            "n": 5,
+            "feedbackMs": [
+              291.7,
+              292.5
+            ],
+            "contentReadyMs": [
+              712.2,
+              728.6
+            ],
+            "usableMs": [
+              712.2,
+              728.6
+            ],
+            "assetTransferBytes": [
+              2178911,
+              2178911
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1447,
+              1447
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "dailyMessage.today": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            }
+          },
+          "reload": {
+            "n": 5,
+            "feedbackMs": [
+              292.2,
+              294
+            ],
+            "contentReadyMs": [
+              709.9,
+              711.4
+            ],
+            "usableMs": [
+              709.9,
+              711.4
+            ],
+            "assetTransferBytes": [
+              2178911,
+              2178911
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1447,
+              1447
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "dailyMessage.today": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            }
+          },
+          "resume": {
+            "n": 5,
+            "visibleMs": [
+              20.5,
+              20.7
+            ],
+            "sdkCallsAtVisible": [
+              0,
+              0
+            ]
+          },
+          "isolatedImageDecodeMs": [
+            9,
+            9.1
+          ]
+        },
+        "calendar": {
+          "open": {
+            "n": 5,
+            "feedbackMs": [
+              292,
+              294.6
+            ],
+            "contentReadyMs": [
+              798.3,
+              800
+            ],
+            "usableMs": [
+              798.3,
+              800.1
+            ],
+            "assetTransferBytes": [
+              2218632,
+              2218632
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1434,
+              1434
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "calendar.read": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            }
+          },
+          "reload": {
+            "n": 5,
+            "feedbackMs": [
+              291.7,
+              292.3
+            ],
+            "contentReadyMs": [
+              761.4,
+              761.7
+            ],
+            "usableMs": [
+              761.4,
+              761.8
+            ],
+            "assetTransferBytes": [
+              2218632,
+              2218632
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1434,
+              1434
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "calendar.read": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5
+            }
+          },
+          "resume": {
+            "n": 5,
+            "visibleMs": [
+              21.1,
+              21.9
+            ],
+            "sdkCallsAtVisible": [
+              0,
+              0
+            ]
+          },
+          "isolatedImageDecodeMs": [
+            9.1,
+            9.8
+          ]
+        },
+        "pattern": {
+          "open": {
+            "n": 5,
+            "feedbackMs": [
+              292.1,
+              295.3
+            ],
+            "contentReadyMs": [
+              775.5,
+              776.7
+            ],
+            "usableMs": [
+              775.8,
+              776.7
+            ],
+            "assetTransferBytes": [
+              2209621,
+              2209621
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              5,
+              5
+            ],
+            "sdkJsonBytes": [
+              2128,
+              2128
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "pattern.lunar": 5,
+              "pattern.themes": 5,
+              "publicSettings": 5
+            }
+          },
+          "reload": {
+            "n": 5,
+            "feedbackMs": [
+              293.5,
+              296
+            ],
+            "contentReadyMs": [
+              767.1,
+              772.9
+            ],
+            "usableMs": [
+              767.1,
+              773
+            ],
+            "assetTransferBytes": [
+              2209621,
+              2209621
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              5,
+              5
+            ],
+            "sdkJsonBytes": [
+              2128,
+              2128
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "pattern.lunar": 5,
+              "pattern.themes": 5,
+              "publicSettings": 5
+            }
+          },
+          "resume": {
+            "n": 5,
+            "visibleMs": [
+              20.9,
+              22.7
+            ],
+            "sdkCallsAtVisible": [
+              0,
+              0
+            ]
+          },
+          "isolatedImageDecodeMs": [
+            9.3,
+            9.5
+          ]
+        },
+        "you": {
+          "open": {
+            "n": 5,
+            "feedbackMs": [
+              291.8,
+              293.8
+            ],
+            "contentReadyMs": [
+              766.4,
+              767.6
+            ],
+            "usableMs": [
+              766.6,
+              768.2
+            ],
+            "assetTransferBytes": [
+              2220314,
+              2220314
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1520,
+              1520
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5,
+              "you.read": 5
+            }
+          },
+          "reload": {
+            "n": 5,
+            "feedbackMs": [
+              292.6,
+              293.5
+            ],
+            "contentReadyMs": [
+              762.8,
+              764.9
+            ],
+            "usableMs": [
+              762.8,
+              764.9
+            ],
+            "assetTransferBytes": [
+              2220314,
+              2220314
+            ],
+            "longTaskMs": [
+              0,
+              0
+            ],
+            "sdkCalls": [
+              4,
+              4
+            ],
+            "sdkJsonBytes": [
+              1520,
+              1520
+            ],
+            "callsAcrossSamples": {
+              "applicationSession": 5,
+              "onboarding.hydrate": 5,
+              "publicSettings": 5,
+              "you.read": 5
+            }
+          },
+          "resume": {
+            "n": 5,
+            "visibleMs": [
+              21.2,
+              21.6
+            ],
+            "sdkCallsAtVisible": [
+              0,
+              0
+            ]
+          },
+          "isolatedImageDecodeMs": [
+            9,
+            9.1
+          ]
+        }
+      },
+      "transitions": {
+        "calendar-home": {
+          "n": 15,
+          "feedbackMs": [
+            13.9,
+            15.9
+          ],
+          "visibleMs": [
+            29.4,
+            31.4
+          ],
+          "usableMs": [
+            47.6,
+            49.1
+          ],
+          "settledMs": [
+            81.5,
+            83.3
+          ],
+          "sdkCalls": [
+            0,
+            0
+          ],
+          "sdkJsonBytes": [
+            0,
+            0
+          ],
+          "callsAcrossSamples": {}
+        },
+        "calendar-pattern": {
+          "n": 15,
+          "feedbackMs": [
+            13.8,
+            15.2
+          ],
+          "visibleMs": [
+            31.9,
+            80.2
+          ],
+          "usableMs": [
+            48.7,
+            314.9
+          ],
+          "settledMs": [
+            83.2,
+            348.7
+          ],
+          "sdkCalls": [
+            0,
+            2
+          ],
+          "sdkJsonBytes": [
+            0,
+            1203
+          ],
+          "callsAcrossSamples": {
+            "pattern.lunar": 5,
+            "pattern.themes": 5
+          }
+        },
+        "calendar-you": {
+          "n": 15,
+          "feedbackMs": [
+            13.7,
+            16
+          ],
+          "visibleMs": [
+            30.7,
+            33.4
+          ],
+          "usableMs": [
+            250.2,
+            267.6
+          ],
+          "settledMs": [
+            283.2,
+            298.1
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            595,
+            595
+          ],
+          "callsAcrossSamples": {
+            "you.read": 15
+          }
+        },
+        "home-calendar": {
+          "n": 15,
+          "feedbackMs": [
+            11.8,
+            14.2
+          ],
+          "visibleMs": [
+            30.1,
+            93.5
+          ],
+          "usableMs": [
+            46.8,
+            312.4
+          ],
+          "settledMs": [
+            280,
+            345.8
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            509,
+            509
+          ],
+          "callsAcrossSamples": {
+            "calendar.read": 15
+          }
+        },
+        "home-pattern": {
+          "n": 15,
+          "feedbackMs": [
+            13.2,
+            15
+          ],
+          "visibleMs": [
+            29.7,
+            32.1
+          ],
+          "usableMs": [
+            47,
+            49.5
+          ],
+          "settledMs": [
+            263.5,
+            265.2
+          ],
+          "sdkCalls": [
+            2,
+            2
+          ],
+          "sdkJsonBytes": [
+            1203,
+            1203
+          ],
+          "callsAcrossSamples": {
+            "pattern.lunar": 11,
+            "pattern.themes": 11
+          }
+        },
+        "home-you": {
+          "n": 15,
+          "feedbackMs": [
+            13.4,
+            15.7
+          ],
+          "visibleMs": [
+            30.8,
+            33.2
+          ],
+          "usableMs": [
+            261.9,
+            265.7
+          ],
+          "settledMs": [
+            296.5,
+            299.4
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            595,
+            595
+          ],
+          "callsAcrossSamples": {
+            "you.read": 15
+          }
+        },
+        "pattern-calendar": {
+          "n": 15,
+          "feedbackMs": [
+            14,
+            14.9
+          ],
+          "visibleMs": [
+            30.8,
+            32.8
+          ],
+          "usableMs": [
+            47.3,
+            48.8
+          ],
+          "settledMs": [
+            264.6,
+            282.3
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            509,
+            509
+          ],
+          "callsAcrossSamples": {
+            "calendar.read": 15
+          }
+        },
+        "pattern-home": {
+          "n": 15,
+          "feedbackMs": [
+            13.8,
+            15.1
+          ],
+          "visibleMs": [
+            29.8,
+            33.9
+          ],
+          "usableMs": [
+            47.1,
+            50
+          ],
+          "settledMs": [
+            264.1,
+            265
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            522,
+            522
+          ],
+          "callsAcrossSamples": {
+            "dailyMessage.today": 15
+          }
+        },
+        "pattern-you": {
+          "n": 15,
+          "feedbackMs": [
+            13.1,
+            14.9
+          ],
+          "visibleMs": [
+            31.8,
+            82.1
+          ],
+          "usableMs": [
+            263.3,
+            299.5
+          ],
+          "settledMs": [
+            297.9,
+            332.5
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            595,
+            595
+          ],
+          "callsAcrossSamples": {
+            "you.read": 15
+          }
+        },
+        "you-calendar": {
+          "n": 15,
+          "feedbackMs": [
+            13.9,
+            16.3
+          ],
+          "visibleMs": [
+            30.7,
+            34.6
+          ],
+          "usableMs": [
+            47.4,
+            49.8
+          ],
+          "settledMs": [
+            81.7,
+            82.8
+          ],
+          "sdkCalls": [
+            0,
+            0
+          ],
+          "sdkJsonBytes": [
+            0,
+            0
+          ],
+          "callsAcrossSamples": {}
+        },
+        "you-home": {
+          "n": 15,
+          "feedbackMs": [
+            13.5,
+            14.9
+          ],
+          "visibleMs": [
+            29.3,
+            32
+          ],
+          "usableMs": [
+            47,
+            48.4
+          ],
+          "settledMs": [
+            263,
+            265.9
+          ],
+          "sdkCalls": [
+            1,
+            1
+          ],
+          "sdkJsonBytes": [
+            522,
+            522
+          ],
+          "callsAcrossSamples": {
+            "dailyMessage.today": 15
+          }
+        },
+        "you-pattern": {
+          "n": 15,
+          "feedbackMs": [
+            14,
+            15.4
+          ],
+          "visibleMs": [
+            31.6,
+            34.3
+          ],
+          "usableMs": [
+            47,
+            48.9
+          ],
+          "settledMs": [
+            264.7,
+            281.3
+          ],
+          "sdkCalls": [
+            2,
+            2
+          ],
+          "sdkJsonBytes": [
+            1203,
+            1203
+          ],
+          "callsAcrossSamples": {
+            "pattern.lunar": 15,
+            "pattern.themes": 15
+          }
+        }
+      },
+      "postGc": {
+        "12": {
+          "documents": [
+            1,
+            1
+          ],
+          "nodes": [
+            820,
+            820
+          ],
+          "jsEventListeners": [
+            270,
+            270
+          ],
+          "usedHeapBytes": [
+            5851992,
+            5853324
+          ]
+        },
+        "24": {
+          "documents": [
+            1,
+            1
+          ],
+          "nodes": [
+            820,
+            820
+          ],
+          "jsEventListeners": [
+            270,
+            270
+          ],
+          "usedHeapBytes": [
+            6047968,
+            6053416
+          ]
+        },
+        "36": {
+          "documents": [
+            1,
+            1
+          ],
+          "nodes": [
+            820,
+            820
+          ],
+          "jsEventListeners": [
+            270,
+            270
+          ],
+          "usedHeapBytes": [
+            6157928,
+            6158992
+          ]
+        }
+      }
+    },
+    "visibleOrUsableDeltaMs": {
+      "onboarding": {
+        "open": [
+          -9.1,
+          -98.5
+        ],
+        "reload": [
+          -2.1,
+          -20.0
+        ],
+        "resume": [
+          0.5,
+          -1.1
+        ]
+      },
+      "home": {
+        "open": [
+          -17.7,
+          -1.9
+        ],
+        "reload": [
+          -15.4,
+          -16.5
+        ],
+        "resume": [
+          -1.2,
+          -1.6
+        ]
+      },
+      "calendar": {
+        "open": [
+          -8.3,
+          -20.4
+        ],
+        "reload": [
+          -5.9,
+          -15.5
+        ],
+        "resume": [
+          -0.4,
+          -0.2
+        ]
+      },
+      "pattern": {
+        "open": [
+          -8.3,
+          -13.9
+        ],
+        "reload": [
+          -4.5,
+          -9.5
+        ],
+        "resume": [
+          -0.4,
+          -1.0
+        ]
+      },
+      "you": {
+        "open": [
+          -11.7,
+          -15.9
+        ],
+        "reload": [
+          -2.6,
+          -19.0
+        ],
+        "resume": [
+          -0.1,
+          0.0
+        ]
+      }
+    },
+    "interpretation": "Positive final-minus-baseline differences are slower observations. Five samples per opening or resume characterize this local run only. The full tab sequence includes retained data and throttled fresh reads, so a visible card does not imply a completed network read."
+  }
+}

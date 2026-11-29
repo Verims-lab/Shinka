@@ -31,6 +31,7 @@ export default function HealthCenter() {
       <p className="my-4">{healthCopy('scope',language)}</p>
       <HealthControls language={language} running={running} report={report} onRun={run} />
       {running && <StatePanel state="LOADING" message={`${healthCopy('running',language)} ${progress[0]}/${progress[1]}…`} />}
+      {!running && !report && saveError && <StatePanel state="LOAD_FAILURE" message={healthCopy('runFailed',language)} code={saveError} />}
       {report && saveState!=='IDLE' && <div className="my-4 space-y-3" role="status" data-save-state={saveState}>
         <p>{healthCopy(saveState,language)}</p>
         {saveError && <details><summary className="min-h-11 cursor-pointer">{healthCopy('details',language)}</summary><p className="break-all">{saveError}</p></details>}

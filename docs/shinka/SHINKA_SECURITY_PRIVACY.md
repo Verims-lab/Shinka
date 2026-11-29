@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-093
+**Current BuildMarker:** Buildmarker-094
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
-**Last Updated:** 2026-11-27
+**Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
 **Purpose:** Separate PRODUCT REQUIREMENT from BASE44 VERIFIED CAPABILITY.
 **Scope:** Auth, ownership, admin, health data, logs, secrets, restore.
 **External Verification Required:** All rows marked UNVERIFIED.
+
+## 094 — Owner and evidence boundaries
+
+Reject changes and explicit null/removal of ownership in service-role writes. Calendar repeats active-owner, lifecycle, Terms, withdrawal and receipt checks at their write boundaries. Its single admission read checks both deletion and withdrawal before the guarded write. Synthetic denial tests and a hosted administrator check provide distinct evidence. The 12 deferred scanner findings remain open. [094 audit and execution](reports/SHINKA_CORE_AUDIT_094.md).
 
 ## 093 — Receipt-only recovery safeguards
 

@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_CONTENT_MODEL.md
 **Status:** ACTIVE — approved references imported; native daily snapshot observed; hosted acceptance remains partial
-**Current BuildMarker:** Buildmarker-093
-**Last Updated:** 2026-11-27
+**Current BuildMarker:** Buildmarker-094
+**Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-08 (copy), SRC-09 + SRC-10 (mapping), SRC-01 §6
 **Purpose:** Pair/category/mapping contract for the deterministic daily content engine.
 **Scope:** Source preparation, controlled import, daily selection and Home; shared app/prod explicitly authorized for synthetic acceptance.
@@ -11,6 +11,10 @@
 **Not Implemented:** Distributed physical uniqueness guarantee; scheduled lookup renewal. Remaining hosted/device evidence is tracked separately.
 **Open Decisions:** OD-005, OD-008 (noted); OD-002 RESOLVED_BY_PRODUCT_DECISION
 
+
+## 094 — Runtime reference matching
+
+Daily selection and the importer use the same source identity for categories, mappings and bilingual pairs. Verify the complete matched row including its resolved native category ID. Ambiguous or unmatched records stop selection. The hosted count of 6/240/260 is an inventory observation and requires a separate source/hash verification for import acceptance. [Execution](reports/SHINKA_CORE_AUDIT_094.md).
 
 ## 059 — Pattern presentation source boundary
 

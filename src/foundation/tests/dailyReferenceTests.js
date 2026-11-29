@@ -113,6 +113,12 @@ export const DAILY_REFERENCE_TESTS=[
   const row=await legacy(f);f.state.calls.length=0;const history=await nativeDailyPersistence(f.raw(),'ownerA').history('2026-09-11','2026-10-20');check(history.length===1&&!LEGACY_DAILY_TEXT_FIELDS.some(k=>Object.hasOwn(history[0],k)));
   check(f.state.calls.every(c=>!c.args[4].some(k=>k.endsWith('_snapshot'))));
   check(reconcileDailyRows([row,{...row,id:'other',message_tr_snapshot:'different'}],'ownerA',row.shinka_date).notice===null);
+  const firstMapping=f.tables.MessageCategoryMapping[0], nextMapping=f.tables.MessageCategoryMapping[1];
+  f.tables.MessageCategoryMapping[1]={...firstMapping,id:nextMapping.id};
+  await rejects(()=>readDailySelectionLibrary(f.raw(),source,decision),'CONTENT_MAPPING_CONFLICT');
+  const differentCategory = f.tables.MessageCategoryLookup.find(category=>category.id!==nextMapping.category_id);
+  f.tables.MessageCategoryMapping[1]={...nextMapping,category_id:differentCategory.id};
+  await rejects(()=>readDailySelectionLibrary(f.raw(),source,decision),'CONTENT_MAPPING_CONFLICT');
  }],
  ['ID05','Migration dry-run hashes review; batch removes only legacy fields; repeat/verify clean',async()=>{
   const f=nativeFixture(),row=await legacy(f),client=admin(f),before=JSON.stringify(assignment(row));

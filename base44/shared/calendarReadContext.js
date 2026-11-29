@@ -1,7 +1,8 @@
 import { healthReadDiagnostic, sanitizeHealthDiagnostic } from './healthReadDiagnostics.js';
-import { retryAfterMs } from './healthReadRetry.js';
+import { isDatabaseBusy, retryAfterMs } from './healthReadRetry.js';
+import { InternalError } from './internalAuthorization.js';
 
-export const CALENDAR_BACKEND_VERSION = 'calendar-readback/093';
+export const CALENDAR_BACKEND_VERSION = 'calendar-readback/094';
 const entities = new Set(['AUTH', 'User', 'UserProfile', 'UserPreferences', 'UserPrivacyRequest', 'UserTermsAcceptance', 'AdminTestOperation', 'UserHealthConsent', 'UserHealthConsentEvent', 'HealthDataDeletionJob', 'UserPeriodRecord', 'UserCycleSettings', 'UserCyclePrediction', 'UserCyclePhaseDay', 'UserCalendarAction']);
 const methods = new Set(['filter', 'create', 'update', 'updateMany', 'delete', 'deleteMany']);
 // Request-local transport policy, not an authority/result cache. Each confirmation
@@ -29,16 +30,25 @@ export function createCalendarReadContext({ now = () => Date.now(), sleep = ms =
         const diagnostic = healthReadDiagnostic(error, { stage: atStage });
         const safe = { entity: entities.has(entity) ? entity : 'OTHER', method: methods.has(method) || method === 'me' ? method : 'OTHER', attempt, stage: atStage, code: diagnostic.code, httpStatus: diagnostic.httpStatus };
         log('SHINKA_CALENDAR_IO_FAILURE', safe);
-        // Only a completed raw HTTP429 read rejection may be retried. SDK writes
-        // run once, even if their reply is lost or any later guard/read fails.
-        const status = error?.status ?? error?.response?.status;
+        // Only raw limited/busy reads share this request budget. Uncertain
+        // writes and arbitrary 503 responses always return to explicit review.
+        const status = error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
+        const busy = isDatabaseBusy(error);
+        const transient = status === 429 || busy;
         const hint = retryAfterMs(error, now());
-        if (status === 429 && hint !== null) cooldown = Math.max(cooldown ?? 0, now() + hint);
-        const delay = Math.max(500, hint ?? 0);
-        if (!readOnly || status !== 429 || attempt !== 1 || retries >= 2 || closed || now() - started + delay + 1000 > 18000) throw error;
+        if (transient && hint !== null) cooldown = Math.max(cooldown ?? 0, now() + hint);
+        const delay = Math.max(500, hint ?? (busy ? 5000 : 0));
+        // Preserve exact SDK provenance through the authorization wrappers,
+        // without retaining the response body or attaching the original error.
+        const failure = busy ? new InternalError('CALENDAR_DATABASE_UNAVAILABLE',503) : error;
+        if (busy) {
+          failure.diagnostic = diagnostic;
+          failure.retryAfterMs = hint ?? 5000;
+        }
+        if (!readOnly || !transient || attempt !== 1 || retries >= 2 || closed || now() - started + delay + 1000 > 18000) throw failure;
         retries++; log('SHINKA_CALENDAR_READ_RETRY', { ...safe, delayMs: delay });
         await sleep(delay);
-        if (closed || now() - started + 1000 > 18000) throw error;
+        if (closed || now() - started + 1000 > 18000) throw failure;
       }
     }
   };

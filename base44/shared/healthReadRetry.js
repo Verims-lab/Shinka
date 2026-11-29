@@ -1,4 +1,10 @@
 // Retry-After is transport metadata, never an exception message or report field.
+export function isDatabaseBusy(error) {
+  const status = error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
+  const data = error?.data ?? error?.response?.data ?? error?.originalError?.response?.data;
+  return status === 503 && (error?.code === 'database_unavailable' || data?.error?.code === 'database_unavailable' || data?.code === 'database_unavailable');
+}
+
 export function retryAfterMs(error, now = Date.now()) {
   const headers = error?.response?.headers ?? error?.originalError?.response?.headers ?? error?.headers;
   const raw = headers?.get?.('retry-after') ?? headers?.['retry-after'] ?? headers?.['Retry-After'];

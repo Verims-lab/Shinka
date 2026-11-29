@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_CODE_STANDARDS.md
 **Status:** ACTIVE — enforceable
-**Current BuildMarker:** Buildmarker-093
-**Last Updated:** 2026-11-27
+**Current BuildMarker:** Buildmarker-094
+**Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-04 §14, SRC-05 §2
 **Purpose:** Engineering rules every package must satisfy.
 **Scope:** All source (client, backend, internal tooling).
@@ -37,6 +37,10 @@
 - **X. Repository data health:** run `npm run health:repo` along with existing required checks. Preserve exactly 20 product entities, one logical/physical mapping, only explicitly allowlisted guarded content-import writers and no duplicate timestamp fields. Synthetic fixtures must remain isolated and must not write live product rows.
 
 
+
+## 094 — Verify data projections and optional UI
+
+Request only the fields needed for the decision. Count and measure transport calls within each authorization boundary. Test the installed SDK transport before adopting new API shapes. Check dynamic imports, external platform contracts and test/Health callers before retiring unused modules. [094 audit and execution](reports/SHINKA_CORE_AUDIT_094.md).
 
 ## 093 — Calendar retry boundary
 
