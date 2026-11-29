@@ -1,6 +1,7 @@
 import { InternalError } from './internalAuthorization.js';
 import { calendarRevision } from './calendarState.js';
 import { calendarRecoveryIntent } from './nativeCalendarRecovery.js';
+import { calendarHistoryMatches } from './calendarReceiptHistory.js';
 
 // Receipt evidence is owner-scoped and checked against the freshly admitted
 // snapshot. This read never finishes a receipt or changes a period/consent.
@@ -24,7 +25,7 @@ export async function calendarResultRevisionMatches(state, receipt) {
   return await calendarRevision({ ...state, periods }) === receipt.base_revision;
 }
 
-export async function calendarActionStatus(client, owner, body, state) {
+export async function calendarActionStatus(client, owner, body, state, pending) {
   if (!body.action_id) return null;
   const rows = await client.asServiceRole.entities.UserCalendarAction.filter({ user_id: owner, action_id: body.action_id }, 'id', 2);
   if (!Array.isArray(rows) || rows.length > 1 || rows.some(row => row.user_id !== owner)) throw new InternalError('CALENDAR_ACTION_CONFLICT', 409);
@@ -37,6 +38,8 @@ export async function calendarActionStatus(client, owner, body, state) {
   const confirmed = receipt.status === 'APPLIED' && receipt.result_revision === revision && matches;
   const verifiedResult = matches && await calendarResultRevisionMatches(state, receipt);
   const partialGrant = receipt.initial_grant === true && state.consent?.granted_at === receipt.grant_at && state.periods.length === 0 && !state.settings;
-  const resumable = receipt.status === 'PENDING' && (receipt.base_revision === revision || verifiedResult || partialGrant);
+  const resumable = receipt.status === 'PENDING' && pending.length === 1 && pending[0].id === receipt.id &&
+    (receipt.base_revision === revision || verifiedResult || partialGrant) &&
+    await calendarHistoryMatches(client.asServiceRole.entities.UserCalendarAction, receipt, state);
   return { ...intent, status: confirmed ? 'APPLIED' : resumable ? 'PENDING' : 'CONFLICT' };
 }

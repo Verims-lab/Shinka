@@ -2,6 +2,8 @@
 
 Use this repository to run and edit the app locally, then publish changes back through Base44.
 
+Buildmarker-095 / HC-094.0 covers the published content conflict and same-ID Calendar recovery. [Evidence and release steps](docs/shinka/reports/SHINKA_CONTENT_CALENDAR_095.md).
+
 Buildmarker-094 / HC-093.0 brings Calendar read budgets, Health evidence and mobile startup costs under the checks in the [audit and release procedure](docs/shinka/reports/SHINKA_CORE_AUDIT_094.md).
 
 [058 narrow core closure](docs/shinka/reports/SHINKA_CORE_CLOSURE_058.md): four missing Moon tail intervals imported and fully verified; GeoNames singleton prepared once with startup expiry **2 November 2026 22:00 Türkiye / 19:00 UTC**. Do not repeat bootstrap or accepted 045/051 daily/Health-row cleanup. Final daily ID-only schema is observed live. Current remaining owner, provider, dependency and private-file platform steps are in the single closure ledger.

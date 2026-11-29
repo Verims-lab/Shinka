@@ -1,0 +1,41 @@
+{
+  "label": "readonly-reference-snapshot",
+  "before_after_093_094_identical": true,
+  "source_hash": "83ec8ad248483ef31c996b0f0782a2ce419de7d4d186590ce03b47c30cfd9a91",
+  "snapshot_sha256": "1b5cea211b77ac2e7a4e4e7dcbf6c9c3f25f57f6f5a43853d8e8343bead8b067",
+  "entity_sha256": {
+    "message_category_lookup": "07358416e771565fcb8f10e6747ee949d1bb5c126ccfa536331923cb2d8d8c99",
+    "message_category_mapping": "2ddbd68acd778a0cea520415b9d74a9efbcfbab997907dae523b1e000d97bcc0",
+    "message_pair": "edce8550b25209e69905beb22da17019a5091c4e407fb231ddf13da8028ba9e8"
+  },
+  "plan093_sha256": "f3b2eb456ee0a0dbcaf1cbb68e8c4871c7ca506dcf6aed07b5f2391a0f6d353a",
+  "plan094_sha256": "f3b2eb456ee0a0dbcaf1cbb68e8c4871c7ca506dcf6aed07b5f2391a0f6d353a",
+  "ready": false,
+  "counts": {
+    "message_category_lookup": {
+      "create": 0,
+      "same": 6,
+      "conflicts": 0
+    },
+    "message_pair": {
+      "create": 1,
+      "same": 259,
+      "conflicts": 1
+    },
+    "message_category_mapping": {
+      "create": 0,
+      "same": 240,
+      "conflicts": 0
+    }
+  },
+  "conflicts": [
+    {
+      "entity": "message_pair",
+      "key": "SHF-002",
+      "reason": "POSSIBLE_SOURCE_TEXT_CHANGE",
+      "fields": [
+        "message_tr"
+      ]
+    }
+  ]
+}

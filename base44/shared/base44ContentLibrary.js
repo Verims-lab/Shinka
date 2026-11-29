@@ -21,7 +21,7 @@ export function librarySummary(inspection) {
   return { phase: plan.ready ? 'VERIFIED_IMPORTED' : plan.conflicts.length ? 'CONFLICT' : plan.same.length ? 'PARTIAL_IMPORT' : 'PRE_IMPORT',
     ready: plan.ready, digest, sourceHash, sourceSet,
     counts: Object.fromEntries(CONTENT_TABLES.map(entity => [entity, { create: plan.missing.filter(row => row.entity === entity).length, same: plan.same.filter(row => row.entity === entity).length, conflicts: plan.conflicts.filter(row => row.entity === entity).length }])),
-    conflicts: plan.conflicts, pairIds: plan.pairIds };
+    conflicts: plan.conflicts, missingKeys: plan.missing.map(({entity,key}) => ({entity,key})), pairIds: plan.pairIds };
 }
 // Explicit admin apply only. One bounded batch; retry starts with fresh read/dry-run.
 // Full-value upsert is insert-or-identical: it cannot edit existing product copy.

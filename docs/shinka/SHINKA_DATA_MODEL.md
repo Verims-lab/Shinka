@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_DATA_MODEL.md
 **Status:** ACTIVE — 20 domain schemas, eight private schemas and native User. Deployed coverage is partial.
-**Current BuildMarker:** Buildmarker-094
+**Current BuildMarker:** Buildmarker-095
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-05 DB v1.2, SRC-07 Entity_Iliskiler v1.2 (SRC-06 v1.1 superseded)
 **Purpose:** Authoritative 20-entity product contract and its Base44 dependencies.
@@ -14,6 +14,10 @@
 Common: every user entity owns `user_id` → Base44 User.id (owner from auth context). Date = local YYYY-MM-DD; instant = UTC; time = local HH:mm; timezone = IANA. Optional user inputs stay NULL. 5/28 are cycle calculation defaults; the approved Sun rule uses only birth_date and has no time fallback.
 
 
+
+## 095 — Calendar revision reuse
+
+An add followed by an edit and deletion can return to an earlier business revision. A new receipt records evidence of already completed peers in its existing fingerprint field when it encounters that revision. Before finishing, the backend independently checks the intent, competing receipts, native period and resulting revision. An older unversioned pending add can reuse its original action when an owner-scoped completed chain proves the retired native period and reproduces the base and all intermediate revisions. Business instants require explicit zones. Incomplete histories block the write. The schema and existing native IDs are preserved. [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md)
 
 ## 094 — Schema and read projections
 

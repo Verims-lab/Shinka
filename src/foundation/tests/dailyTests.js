@@ -58,11 +58,35 @@ export const DAILY_TESTS = [
   await rejects(() => applyContentBatch(f.client, conflict, result.digest), 'CONTENT_REVIEW_EXPIRED');
   await rejects(() => applyContentBatch(f.client, conflict, conflict.digest), 'CONTENT_IMPORT_CONFLICT');
  }],
- ['DM04', 'Duplicate/missing/unknown rows and broken category references cannot be ready', () => {
+ ['DM04', 'Exact source, duplicates, projections, ID/relationship/status and changed pair cells are distinguished without exposing values', () => {
   const f = dailyFixture(), { blueprint } = contentFixture();
-  check(planContentImport(blueprint, f.rows).ready);
-  f.rows.message_pair.push({ ...f.rows.message_pair[0], id: 'duplicate' }); check(!planContentImport(blueprint, f.rows).ready); f.rows.message_pair.pop();
-  f.rows.message_pair[0].category_id = 'wrong'; check(!planContentImport(blueprint, f.rows).ready);
+  const clean=()=>Object.fromEntries(Object.keys(blueprint).map(name=>[name, f.rows[name].map(row=>({...row}))]));
+  check(planContentImport(blueprint,clean()).ready);
+  const sample=(change)=>{
+    const actual=clean();change(actual);const before=JSON.stringify(actual);
+    const plan=planContentImport(blueprint,actual);check(!plan.ready && before===JSON.stringify(actual));
+    const summary=librarySummary({plan});check(!JSON.stringify(summary.conflicts).includes('PRIVATE_FIXTURE'));
+    return summary;
+  };
+  const issue=(s,entity,key,reason,fields)=>s.conflicts.some(row=>row.entity===entity && row.key===key && row.reason===reason && row.fields.join()===fields.join());
+  const pairs='message_pair', mapping='message_category_mapping', categories='message_category_lookup', key=blueprint[pairs][0].key;
+  const relation=sample(rows=>{rows[mapping][0].category_id='PRIVATE_FIXTURE';});
+  check(issue(relation,mapping,blueprint[mapping][0].key,'CATEGORY_RELATION_MISMATCH',['category_id'])&&relation.counts[mapping].same===239&&relation.counts[pairs].same===260);
+  const label=sample(rows=>{rows[categories][0].display_name_tr='PRIVATE_FIXTURE';});
+  check(issue(label,categories,blueprint[categories][0].key,'VALUE_MISMATCH',['display_name_tr']) && label.conflicts.length===1);
+  check(issue(sample(rows=>{rows[pairs][0].is_active='Inactive';}),pairs,key,'ACTIVE_STATUS_MISMATCH',['is_active']));
+  check(issue(sample(rows=>{rows[pairs][0].id=' ';}),pairs,key,'INVALID_NATIVE_ID',['id']));
+  check(issue(sample(rows=>{rows[pairs][1].id=rows[pairs][0].id;}),pairs,key,'DUPLICATE_NATIVE_ID',['id']));
+  const duplicate=sample(rows=>{rows[pairs][1]={...rows[pairs][0],id:rows[pairs][1].id};});
+  check(issue(duplicate,pairs,key,'DUPLICATE',['message_tr','suggestion_tr','message_en','suggestion_en']) && duplicate.missingKeys.some(row=>row.key===blueprint[pairs][1].key));
+  const changed=sample(rows=>{rows[pairs][0].suggestion_en='PRIVATE_FIXTURE';});
+  check(issue(changed,pairs,key,'POSSIBLE_SOURCE_TEXT_CHANGE',['suggestion_en']) && changed.counts[pairs].same===259 && changed.counts[pairs].create===1 && changed.counts[pairs].conflicts===1);
+  check(issue(sample(rows=>{delete rows[pairs][0].suggestion_en;}),pairs,key,'MISSING_FIELD',['suggestion_en']));
+  const missing=sample(rows=>rows[pairs].shift());check(missing.phase==='PARTIAL_IMPORT'&&missing.missingKeys.length===1&&missing.missingKeys[0].key===key);
+  const unknown=sample(rows=>{rows[pairs][0].suggestion_en=rows[pairs][0].message_tr='PRIVATE_FIXTURE';});
+  check(issue(unknown,pairs,null,'UNRECOGNIZED_ROW',['message_tr','suggestion_tr','message_en','suggestion_en']));
+  const malformed=sample(rows=>{rows[categories][0]=null;});
+  check(issue(malformed,categories,null,'INVALID_ROW',[])&&malformed.conflicts.some(row=>row.reason==='CATEGORY_RELATION_UNRESOLVED'));
  }],
  ['DM05', 'Importer denies ordinary/anonymous and client source/role authority', async () => {
   const { source, decision } = contentFixture();

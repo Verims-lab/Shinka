@@ -23,6 +23,54 @@ const h05 = () => H05_CASES.find(c=>c.id==='H05-009');
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const HEALTH_READ_RETRY_TESTS = [
+ ['HD19','H05/H09 share one exact-count conflict and publish only bounded source keys, field names, reasons and totals',async()=>{
+  const mapping = 'ARIES/FULL/UNKNOWN';
+  const issues = [
+   {entity:'message_category_mapping',key:mapping,reason:'CATEGORY_RELATION_MISMATCH',fields:['category_id','PRIVATE'],raw:'PRIVATE'},
+   {entity:'message_category_lookup',key:'Dinlenme & Yavaşlama',reason:'DUPLICATE',fields:['category_code']},
+   {entity:'message_pair',key:'SHF-007',reason:'MISSING_FIELD',fields:['suggestion_en']},
+   {entity:'message_pair',key:'SHF-000',reason:'INVALID_NATIVE_ID',fields:['id']},
+   {entity:'message_pair',key:'SHF-261',reason:'ACTIVE_STATUS_MISMATCH',fields:['is_active']},
+   {entity:'message_category_mapping',key:'ARIES/FULL/PRIVATE',reason:'DUPLICATE_NATIVE_ID',fields:['id']},
+   {entity:'message_category_lookup',key:'PRIVATE',reason:'VALUE_MISMATCH',fields:['display_name_en']},
+   {entity:'PRIVATE',key:'PRIVATE',reason:'PRIVATE',fields:['PRIVATE']},
+   ...Array.from({length:7},()=>({entity:'message_pair',key:'SHF-008',reason:'DUPLICATE',fields:['message_tr']})),
+  ];
+  let calls=0;
+  const loaders=await ready(), library={...verifiedLibrary(),phase:'CONFLICT',ready:false,conflicts:issues,
+   missingKeys:[{entity:'message_pair',key:'SHF-005',record:'PRIVATE'},{entity:'message_pair',key:'PRIVATE'}]};
+  library.counts.message_pair={create:1,same:248,conflicts:10};
+  library.counts.message_category_lookup={create:0,same:4,conflicts:2};
+  library.counts.message_category_mapping={create:0,same:238,conflicts:2};
+  loaders.contentLibrary=async()=>{calls++;return library;};
+  loaders.contentCounts=async()=>({...verifiedCounts(),raw:'PRIVATE'});
+  const ctx=createHealthContext(loaders);
+  const [h05Result,h09Result]=await Promise.all([h05().run(ctx),firstShinkaPrerequisite(ctx)]);
+  check(h05Result.status==='FAIL'&&h09Result.status==='FAIL'&&h09Result.evidence.actual.moonStatus==='PASS'&&calls===1);
+  const summary=h05Result.evidence.actual.content;
+  check(JSON.stringify(summary)===JSON.stringify(h09Result.evidence.actual.content)&&summary.sourceMatches);
+  check(summary.totalConflicts===15&&summary.conflicts.length===12&&summary.omittedConflicts===3&&summary.reasonCounts.message_pair.DUPLICATE===7&&summary.reasonCounts.message_category_lookup.DUPLICATE===1&&summary.reasonCounts.UNKNOWN.UNKNOWN===1);
+  check(Object.entries(library.counts).every(([entity,counts])=>Object.entries(counts).every(([field,n])=>summary.counts[entity][field]===n)));
+  check(summary.conflicts[0].key===mapping&&summary.conflicts[0].fields.join()==='category_id'&&summary.conflicts[0].reason==='CATEGORY_RELATION_MISMATCH');
+  check(summary.conflicts[1].key==='Dinlenme & Yavaşlama'&&summary.conflicts[2].key==='SHF-007'&&summary.conflicts[2].fields.join()==='suggestion_en');
+  check(summary.conflicts.slice(3,8).every(issue=>issue.key===null)&&summary.conflicts[7].entity===null&&summary.conflicts[7].fields.length===0);
+  check(summary.missingKeys[0].key==='SHF-005'&&summary.missingKeys[1].key===null&&summary.omittedMissingKeys===0);
+  safe(h05Result);safe(h09Result);check(!JSON.stringify(summary).includes('synthetic-pair-'));
+  // Published 094 shape: 6/240/260 physical rows, one unrecognized pair,
+  // and SHF-002 absent from the verified crosswalk. No content copied.
+  const legacy=await ready();
+  const oldResult={...verifiedLibrary(),phase:'CONFLICT',ready:false,conflicts:[{entity:'message_pair',key:null,reason:'UNRECOGNIZED_ROW'}]};
+  oldResult.counts.message_pair={create:1,same:259,conflicts:1};
+  oldResult.pairIds=oldResult.pairIds.filter(row=>row.source_pair_id!=='SHF-002');
+  legacy.contentLibrary=async()=>oldResult;
+  for(const r of [await h05().run(legacy),await firstShinkaPrerequisite(legacy)]){
+   const content=r.evidence.actual.content;
+   check(r.status==='FAIL'&&content.counts.message_pair.same===259&&content.totalConflicts===1&&content.conflicts[0].reason==='UNRECOGNIZED_ROW');
+   check(content.conflicts[0].fields.length===0&&content.missingKeys===null);
+  }
+  legacy.contentLibrary=async()=>({...oldResult,missingKeys:[{entity:'message_pair',key:'SHF-002'}]});
+  check((await h05().run(legacy)).evidence.actual.content.missingKeys[0].key==='SHF-002');
+ }],
  ['HD18','H09 reports missing Moon tail separately from current coverage; closed metadata never exposes conflicts or arbitrary values',async()=>{
   const ctx=await ready();
   const moon={ready:false,create:4,same:99,conflicts:[],astronomyVersion:'2.1.19',coveragePolicy:'MONTHLY_FORWARD_2Y_V1',actualCount:103,
@@ -74,9 +122,18 @@ export const HEALTH_READ_RETRY_TESTS = [
    let count=0;const e=await rejected(()=>invokeHealthRead('contentLibrary',{action:'verify'},async()=>{count++;return response;},clock()));
    check(count===1&&e.diagnostic.code==='INVALID_RESPONSE');safe(e);
   }
+  const oversized=await ready();
+  const counts=verifiedCounts();counts.results[2].count=261;
+  oversized.contentCounts=async()=>counts;
+  oversized.contentLibrary=async()=>{throw rate();};
+  const known=await h05().run(oversized);
+  check(known.status==='FAIL'&&known.evidence.reason==='CONTENT_LIBRARY_SIZE_CONFLICT','known excess count hidden by unavailable verify');
+  oversized.contentLibrary=async()=>{throw {response:{status:409,data:{error_code:'CONTENT_LIBRARY_SIZE_CONFLICT',diagnostic:{code:'UNKNOWN',stage:'OPERATION'},private:'PRIVATE'}}};};
+  const size=await firstShinkaPrerequisite(oversized);
+  check(size.status==='FAIL'&&size.evidence.actual.diagnostics.contentLibrary.code==='CONTENT_LIBRARY_SIZE_CONFLICT');safe(size);
   let calls=0;
   await rejected(()=>invokeHealthRead('contentLibrary',{action:'applyBatch'},async()=>{calls++;throw rate();},clock()));check(calls===1);
-  for(const change of [v=>{v.sourceHash='wrong';},v=>{v.pairIds.pop();},v=>{v.counts.message_pair.same=259;},v=>{v.conflicts=['PRIVATE'];}]){
+  for(const change of [v=>{v.sourceHash='wrong';},v=>{v.pairIds.pop();},v=>{v.pairIds[0].platform_id=' ';},v=>{v.counts.message_pair.same=259;},v=>{v.conflicts=['PRIVATE'];},v=>{v.conflicts={length:0};},v=>{v.missingKeys=[{entity:'message_pair',key:'SHF-007'}];},v=>{v.phase='PRE_IMPORT';v.ready=false;v.conflicts=['PRIVATE'];}]){
    const ctx=await ready(), value=verifiedLibrary();change(value);ctx.contentLibrary=async()=>value;
    check((await h05().run(ctx)).status==='FAIL'&&(await firstShinkaPrerequisite(ctx)).status==='FAIL');
    ctx.contentCounts=async()=>{throw rate();};check((await h05().run(ctx)).status==='FAIL','known content mismatch hidden by count rate limit');

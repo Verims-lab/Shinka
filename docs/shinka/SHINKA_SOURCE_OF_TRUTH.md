@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-094
+**Current BuildMarker:** Buildmarker-095
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 095 — SHF-002 source review
+
+OD-008 records the workbook spelling “dakikeleri”. On 29 November the same native pair contained “dakikaları” in message_tr. Its other three cells and its native category matched. The published verification identifies an unrecognized pair. Any decision to amend the approved wording must identify the cell, retain the original workbook receipt and distinguish the approved effective source. [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md)
 
 ## 094 — Release evidence and authority
 
