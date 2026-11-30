@@ -139,15 +139,39 @@ export const CALENDAR_RECOVERY_TESTS = [
  }],
  ['RC07','Passive read confirms lost APPLIED response without a write; pending checks never write; separate continuation coalesces despite double tap and foreground events',async()=>{
    for(const fault of ['applied','pending']) {
-     const f=nativeFixture();await f.change('add',{date:'2026-10-01'});let first=true;const calls=[];
-     const c=createCalendarController(async(action,body)=>{calls.push({action,...body});if(action!=='read'&&first){first=false;if(fault==='pending')f.once('after',x=>x.name==='UserPeriodRecord'&&x.method==='deleteMany');await f.cal({action,...body});throw {code:'NETWORK'};}return f.cal({action,...body});});
+     const f=nativeFixture();await f.change('add',{date:'2026-10-01'});
+     const calls=[];let first=true,time=0,hold=null,release=()=>{};
+     const c=createCalendarController(async(action,body)=>{
+       calls.push({action,...body});
+       if(hold===action){hold=null;await new Promise(resolve=>{release=()=>resolve(undefined);});}
+       if(action!=='read'&&first){first=false;if(fault==='pending')f.once('after',x=>x.name==='UserPeriodRecord'&&x.method==='deleteMany');await f.cal({action,...body});throw {code:'NETWORK'};}
+       return f.cal({action,...body});
+     },()=>time);
+     async function duringForeground(action,start) {
+       const before=calls.length;hold=action;
+       const active=start();
+       try {
+         check(c.getSnapshot().busy&&hold===null,'explicit operation did not start');
+         // Cross the passive debounce while the real request is still in flight.
+         time+=1100;
+         await Promise.all([start(),c.refresh({background:true}),c.refresh({background:true})]);
+         check(calls.slice(before).map(call=>call.action).join()===action,'foreground started a competing read during '+action);
+       } finally {release();await active;}
+     }
      try {
-       await c.load();c.select('2026-10-01');c.deletePrompt(true);await c.submit('delete');check(c.getSnapshot().outcome==='unknown'&&c.getSnapshot().confirmDelete);
+       await c.load();c.select('2026-10-01');c.deletePrompt(true);await duringForeground('delete',()=>c.submit('delete'));check(c.getSnapshot().outcome==='unknown'&&c.getSnapshot().confirmDelete);
        const id=calls.find(x=>x.action==='delete').action_id;
-       if(fault==='applied')await c.refresh();else { const before=JSON.stringify(f.tables); await Promise.all([c.retry(),c.retry(),c.refresh({background:true})]); check(JSON.stringify(f.tables)===before&&calls.filter(x=>x.action!=='read').length===1&&c.getSnapshot().canContinue,'status check wrote'); await Promise.all([c.continueIntent(),c.continueIntent()]); }
+       if(fault==='applied')await c.refresh();else {
+         const before=JSON.stringify(f.tables);
+         await duringForeground('read',()=>c.retry());
+         check(JSON.stringify(f.tables)===before&&calls.filter(x=>x.action!=='read').length===1&&c.getSnapshot().canContinue,'status check wrote');
+         await duringForeground('resume',()=>c.continueIntent());
+       }
        check(c.getSnapshot().success==='deleted'&&!c.getSnapshot().confirmDelete&&!c.getSnapshot().busy&&c.getSnapshot().outcome==='confirmed');
        check(calls.filter(x=>x.action!=='read').length===(fault==='applied'?1:2));check(calls.filter(x=>x.action!=='read').every(x=>x.action_id===id));
        check(f.state.calls.filter(x=>x.name==='UserPeriodRecord'&&x.method==='deleteMany').length===1);
+       const count=calls.length;time+=1100;await c.refresh({background:true});
+       check(calls.slice(count).map(call=>call.action).join()==='read','idle foreground did not refresh');
        c.select('2026-10-05');check(c.getSnapshot().selected==='2026-10-05'&&c.getSnapshot().outcome===null);
      }finally{c.dispose();}
    }
@@ -171,7 +195,7 @@ export const CALENDAR_RECOVERY_TESTS = [
      d.chooseDay('2026-10-02');await d.submit('add');check(writeCalls===1&&d.getSnapshot().selected==='2026-10-02'&&d.getSnapshot().pendingOperation.date==='2026-09-01','inspection after failed check replaced the original intent');
    }finally{d.dispose();}
  }],
- ['RC09','Explicit reconciliation shares the 20s budget, ignores old account check and never writes after failed/budget-exhausted status',async()=>{
+ ['RC09','Explicit reconciliation shares the 20s budget, ignores old account check and never writes after failed/budget-exhausted status',withTestClock(async clock=>{
    for(const mode of ['timeout','exhausted','account']) {
      const f=nativeFixture(),view=await f.cal();let now=0,writes=0;
      /** @type {(value:any)=>void} */
@@ -185,7 +209,40 @@ export const CALENDAR_RECOVERY_TESTS = [
      },()=>now);
      try{await c.load();c.select('2026-10-01');await c.submit('add');const checkWork=c.continueIntent();if(mode==='account'){c.invalidate();release(view);}await checkWork;check(writes===1&&!c.getSnapshot().busy&&!c.getSnapshot().checking);check(mode==='account'?c.getSnapshot().value===null:c.getSnapshot().outcome==='unknown');}finally{c.dispose();}
    }
- }],
+   for(const mode of ['read','resume','invalidate','dispose']){
+     const f=nativeFixture();
+     f.once('before',call=>call.name==='UserPeriodRecord'&&call.method==='create');
+     await rejects(()=>f.change('add',{date:'2026-10-01'}));
+     const receipt=f.tables.UserCalendarAction[0],trace=[],hint=mode==='resume'?26000:11000;
+     let limited=false;
+     const c=createCalendarController(async(action,body,options)=>{
+       trace.push({action,id:body.action_id,timeout:options.timeoutMs});
+       if(limited){limited=false;throw {code:'CALENDAR_OPERATION_FAILED',diagnostic:{code:'RATE_LIMITED',httpStatus:429},retryAfterMs:hint};}
+       return f.cal({action,...body});
+     },clock.now,clock.timers);
+     try{
+       await c.load();
+       if(mode==='resume')await c.retry();
+       limited=true;await (mode==='resume'?c.continueIntent():c.retry());
+       const count=trace.length;
+       check(c.getSnapshot().waitingToCheck&&c.getSnapshot().pendingOperation?.action_id===receipt.action_id&&clock.pending()===1);
+       await clock.advance(hint-1);
+       await Promise.all([c.retry(),c.continueIntent(),c.refresh({background:true})]);
+       check(trace.length===count&&c.getSnapshot().waitingToCheck&&!c.getSnapshot().success);
+       if(mode==='invalidate'||mode==='dispose'){
+         if(mode==='invalidate')c.invalidate();else c.dispose();
+         check(clock.pending()===0);await clock.advance(1);check(trace.length===count);
+         if(mode==='invalidate'){check(!c.getSnapshot().waitingToCheck&&!c.getSnapshot().pendingOperation);await c.load();check(trace.length===count+1);}
+         continue;
+       }
+       await clock.advance(1);
+       check(!c.getSnapshot().waitingToCheck&&!clock.pending()&&trace.length===count,'expiry sent an automatic request');
+       await c.retry();await c.continueIntent();
+       check(trace.slice(count).map(call=>call.action).join()==='read,resume'&&trace.slice(count).every(call=>call.id===receipt.action_id&&call.timeout===20000));
+       check(c.getSnapshot().success==='saved'&&f.tables.UserPeriodRecord.length===1&&f.tables.UserCalendarAction.length===1);
+     }finally{c.dispose();}
+   }
+ })],
 
  ['RC27','Only an explicit fresh same-session PENDING Check can skip the next read once; a lost resume still needs verified readback',async()=>{
    const f=nativeFixture();

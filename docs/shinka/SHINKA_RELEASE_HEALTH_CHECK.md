@@ -2,14 +2,20 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-096
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-097
+**Last Updated:** 2026-11-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-095.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-096.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 097 — Published 096 content and decision evidence
+
+The owner supplied published Full Health run `465800f2-d72e-4dd2-b31a-cf8e052c944f` for Buildmarker-096 / HC-095.0. It returned 161 PASS, 1 FAIL and 0 BLOCKED. H05-009 and H09-004 passed with both approved source receipts, all 6/240/260 records and zero missing or conflicting rows. Moon readiness passed. Preserve those acceptances with their original run. H02-006 reported the missing OD-008 resolution rule. Retain the requirement that each resolved decision cites its authority and each open decision records its impact. [097 delivery](reports/SHINKA_PUBLISHED_ACCEPTANCE_097.md)
+
+HC-096.0 retains all 188 case IDs. H02-006 gains OD01 coverage for the approved decision and for missing or blank resolution rules. H08-007 and H13-015 cover background refresh during an explicit Calendar check or mutation, the post-operation refresh, and the server’s Retry-After interval. The regression counts requests before and at expiry and checks that only an explicit user action can continue the original receipt. Three existing cases changed, with zero additions and zero retirements. Package 097 continues the existing verified-content policy under H05-009.
 
 ## 096 — Effective source and checked Calendar continuation
 

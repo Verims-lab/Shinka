@@ -2,6 +2,8 @@
 
 **Buildmarker-096 / HC-095.0 · Test teslimi · 30 Kasım 2026**
 
+Yayın sonrası kullanıcı, 096 koşusunda H05-009 ve H09-004 ile içerik ve Ay hazırlığının doğrulandığını bildirdi. Teslim anında bekleyen içerik kabulü bu koşuyla tamamlandı. H02-006’nın kaynak karar kaydı bulgusu ve Calendar gözlemleri [097 takip kaydında](SHINKA_PUBLISHED_ACCEPTANCE_097.md).
+
 Ürün sahibi, SHF-002’nin Türkçe mesajındaki “dakikaları” yazımını onayladı. Yayımlanmış 095 doğrulayıcısı bu alanı özgün çalışma kitabıyla karşılaştırıp çakışmayı gösterdi. 096, ürün kararını kaynak doğrulamasına ve günlük içerik seçimine uygular. Calendar’da daha önce oluşturulmuş ekleme makbuzu, yayımlanmış 095 üzerinde aynı işlem kimliğiyle tamamlandı.
 
 ## İçerik doğrulaması

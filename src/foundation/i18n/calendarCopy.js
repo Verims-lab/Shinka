@@ -20,6 +20,7 @@ const en = {
   continueChange: 'Continue the same change', pendingStatus: 'This change is still unconfirmed. Check status or explicitly continue the same change.',
 
   checkStatus: 'Check status', checking: 'Checking the change', deleteStatusTitle: 'Deletion status',
+  recoveryWait: 'Please wait a moment before checking this change again.',
   deleteUnknown: 'The deletion is not yet confirmed. Check its status to continue the same change',
   unconfirmed: 'The change is not yet confirmed. It may have been saved; check its status',
   pendingReview: 'A previous change is not yet confirmed. Check and try again',
@@ -60,6 +61,7 @@ const tr = {
   continueChange: 'Aynı işleme devam et', pendingStatus: 'Bu değişiklik henüz doğrulanmadı. Durumunu kontrol edebilir veya aynı işleme devam etmeyi seçebilirsin.',
 
   checkStatus: 'Durumu kontrol et', checking: 'Değişiklik kontrol ediliyor', deleteStatusTitle: 'Silme durumu',
+  recoveryWait: 'Bu değişikliği tekrar kontrol etmek için biraz bekle.',
   deleteUnknown: 'Silme henüz doğrulanamadı. Aynı işleme devam etmek için durumunu kontrol et',
   unconfirmed: 'Değişiklik henüz doğrulanamadı. Kaydedilmiş olabilir; durumunu kontrol et',
   pendingReview: 'Önceki değişiklik henüz doğrulanamadı. Kontrol edip tekrar dene',

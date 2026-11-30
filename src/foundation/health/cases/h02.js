@@ -7,6 +7,17 @@ import { makeCase } from "../caseFactory";
 
 const c = makeCase("H02");
 
+export function evaluateDecisionRegistry(decisions, undocumented) {
+  const badResolved = decisions
+    .filter((decision) => decision.status.startsWith("RESOLVED") &&
+      (typeof decision.resolution_rule !== "string" || !decision.resolution_rule.trim()))
+    .map((decision) => decision.id);
+  const badOpen = decisions.filter((decision) => decision.status === "OPEN" && (!decision.impact || !decision.recommendation)).map((decision) => decision.id);
+  return verdict(!badResolved.length && !badOpen.length && !undocumented.length,
+    ev(CLASS.STATIC, "openDecisions.js + SHINKA_SOURCE_OF_TRUTH.md", { badResolved, badOpen, undocumented },
+      { badResolved: [], badOpen: [], undocumented: [] }, `${decisions.length} decisions inspected`));
+}
+
 export const H02_CASES = [
   c("H02-001", "All canonical MD files exist", "The 13 canonical docs exist under docs/shinka/.", async (ctx) => {
     const r = (await ctx.inspection()).docs;
@@ -35,13 +46,8 @@ export const H02_CASES = [
     const dbRule = AUTHORITY_TABLE.find((a) => a.domain === "DATA_MODEL")?.primary === "SRC-05" && /SUPERSEDED/.test(SOURCE_INVENTORY.find((s) => s.id === "SRC-06").authority);
     return verdict(uncovered.length === 0 && dbRule, ev(CLASS.STATIC, "AUTHORITY_TABLE", { uncovered, dbV12Wins: dbRule }, { uncovered: [], dbV12Wins: true }, "Authority inspection"));
   }),
-  c("H02-006", "No unresolved conflict silently marked resolved", "Resolved decisions cite a rule; OPEN decisions carry impact and are listed in SOURCE_OF_TRUTH.md.", async (ctx) => {
-    const doc = (await ctx.inspection()).docs;
-    const badResolved = OPEN_DECISIONS.filter((d) => d.status.startsWith("RESOLVED") && !d.resolution_rule).map((d) => d.id);
-    const badOpen = OPEN_DECISIONS.filter((d) => d.status === "OPEN" && (!d.impact || !d.recommendation)).map((d) => d.id);
-    const undocumented = doc.undocumentedDecisions;
-    return verdict(!badResolved.length && !badOpen.length && !undocumented.length, ev(CLASS.STATIC, "openDecisions.js + SHINKA_SOURCE_OF_TRUTH.md", { badResolved, badOpen, undocumented }, { badResolved: [], badOpen: [], undocumented: [] }, `${OPEN_DECISIONS.length} decisions inspected`));
-  }),
+  c("H02-006", "No unresolved conflict silently marked resolved", "Each resolved decision cites a nonblank resolution rule. Open decisions record impact and a recommendation. All decisions appear in SOURCE_OF_TRUTH.md.", async (ctx) =>
+    evaluateDecisionRegistry(OPEN_DECISIONS, (await ctx.inspection()).docs.undocumentedDecisions)),
   c("H02-007", "Split UI/UX source reconstructed completely", "UI/UX v1.1 = 1 logical source in 4 physical parts: all registered, read, ordered 1→2→3→4, no gap/duplicate, continuity recorded, sole UI/UX authority; machine-readable companion registered as supporting artifact (not a logical source).", async (ctx) => {
     const r = checkSplitSource(SOURCE_INVENTORY, AUTHORITY_TABLE, UIUX_CONTINUITY);
     const doc = (await ctx.inspection()).docs;

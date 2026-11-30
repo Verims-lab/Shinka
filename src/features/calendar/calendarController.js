@@ -1,4 +1,4 @@
-import { PRODUCT_READ_MS, productFailureEvidence } from '@/services/productReadTransport';
+import { PRODUCT_READ_MS, PRODUCT_TIMERS, productFailureEvidence } from '@/services/productReadTransport';
 import { isCalendarDate } from '../../../base44/shared/onboardingValidation.js';
 import { isCalendarPrivacyError, assertCalendarMutation } from '@/services/calendarService';
 const isRejection = code => /^(PERIOD_|CALENDAR_(STATE_CHANGED|ACTION_CONFLICT|ACTION_INVALID|DATA_CONFLICT|ATOMIC_CAPABILITY_REQUIRED)|CYCLE_RANGE_DECISION_REQUIRED|INVALID_REQUEST|WRITE_CONFLICT|ACTION_CONFLICT|MAINTENANCE_)/.test(code || '');
@@ -10,13 +10,29 @@ const receiptMayExist = new Set(['CALENDAR_RECEIPT_CREATE', 'CALENDAR_RECEIPT_HI
 
 // Inspection and the immutable original write intent have independent lifetimes.
 // Both are account-scoped React memory only; no dates/receipts in browser storage.
-export function createCalendarController(request, now = () => Date.now()) {
-  let state = { value: null, month: null, selected: '', editing: null, moving: false, pendingOperation: null, serverPending: false, canContinue: false, confirmDelete: false, consent: false, loading: false, busy: false, checking: false, error: null, action: 'read', success: null, refreshError: null, readDiagnostic: null, outcome: null };
+export function createCalendarController(request, now = () => Date.now(), timers = PRODUCT_TIMERS) {
+  let state = { value: null, month: null, selected: '', editing: null, moving: false, pendingOperation: null, serverPending: false, canContinue: false, confirmDelete: false, consent: false, loading: false, busy: false, checking: false, waitingToCheck: false, error: null, action: 'read', success: null, refreshError: null, readDiagnostic: null, outcome: null };
   let generation = 0, readGeneration = 0, inspection = 0, disposed = false, mutationPending = null, retry = null, readPending = null;
   let checkedPending = null;
-  let ended = false, offline = false, startedAt = -Infinity, retryAt = -Infinity;
+  let ended = false, offline = false, startedAt = -Infinity, retryAt = -Infinity, retryTimer;
   const listeners = new Set();
   const set = patch => { if (!disposed) { state = { ...state, ...patch }; listeners.forEach(fn => fn()); } };
+  const clearWait = () => { timers.clear(retryTimer); retryTimer = undefined; retryAt = -Infinity; };
+  const waitBeforeRetry = delay => {
+    if (!Number.isFinite(delay) || delay <= 0) return;
+    const deadline = now() + delay;
+    if (deadline <= retryAt) return;
+    clearWait();
+    retryAt = deadline;
+    const unlock = () => {
+      if (retryAt !== deadline || disposed) return;
+      const left = deadline - now();
+      if (left > 0) { retryTimer = timers.set(unlock, Math.min(left, 2147483647)); return; }
+      clearWait(); set({ waitingToCheck: false });
+    };
+    set({ waitingToCheck: true });
+    unlock();
+  };
   const unresolved = () => !!state.pendingOperation || state.outcome === 'unknown' || state.serverPending;
   const operationView = (intent, status = 'UNCONFIRMED') => Object.freeze({
     action_id: intent.payload.action_id, revision: intent.payload.revision,
@@ -24,8 +40,8 @@ export function createCalendarController(request, now = () => Date.now()) {
     ...(intent.payload.period_id || intent.period_id ? { period_id: intent.payload.period_id || intent.period_id } : {}), status,
   });
   const hide = () => {
-    retry = null; checkedPending = null;
-    return { value: null, pendingOperation: null, serverPending: false, selected: '', editing: null, moving: false, canContinue: false, consent: false, confirmDelete: false, outcome: null };
+    retry = null; checkedPending = null; clearWait();
+    return { value: null, pendingOperation: null, serverPending: false, selected: '', editing: null, moving: false, canContinue: false, consent: false, confirmDelete: false, waitingToCheck: false, outcome: null };
   };
   // Pending receipt metadata is global, even when the month projection is kept.
   const displayed = (value, adopt = false) => ({ serverPending: value.pendingReview === true,
@@ -70,7 +86,9 @@ export function createCalendarController(request, now = () => Date.now()) {
   const load = (month = state.month, { background = false, keepFeedback = false } = {}) => {
     if (disposed || ended || offline || now() < retryAt) return Promise.resolve();
     if (readPending && month === readPending.month && now() - startedAt < PRODUCT_READ_MS) return readPending.promise;
-    if (background && now() - startedAt < 1000) return Promise.resolve();
+    // Check and writes already read the current server state. A focus/poll
+    // event during either request must not start another snapshot.
+    if (background && (mutationPending || now() - startedAt < 1000)) return Promise.resolve();
     checkedPending = null;
     readPending?.abort.abort();
     startedAt = now();
@@ -115,7 +133,7 @@ export function createCalendarController(request, now = () => Date.now()) {
           ...(value.recovery ? { action: retry.action, outcome: 'unknown', error: 'CALENDAR_PENDING_REVIEW', pendingOperation: operationView(retry, value.checkedAction?.status || 'PENDING') } : {}) });
       } catch (e) {
         if (owner !== generation || ticket !== readGeneration || disposed) return;
-        retryAt = now() + (e.retryAfterMs || 0);
+        waitBeforeRetry(e.retryAfterMs);
         set({ readDiagnostic: productFailureEvidence(e) });
         if (isCalendarPrivacyError(e.code)) set({ ...hide(), error: e.code });
         else set({ refreshError: state.value ? e.code || 'CALENDAR_READ_FAILED' : null,
@@ -158,13 +176,14 @@ export function createCalendarController(request, now = () => Date.now()) {
       // A rejection during continuation cannot erase a known unresolved intent.
       // Only receipt reconciliation can retire it; privacy still hides it below.
       const diagnostic = productFailureEvidence(e);
+      if (e.code === 'RATE_LIMITED' || diagnostic?.httpStatus === 429) waitBeforeRetry(e.retryAfterMs);
       const rejected = isRejection(e.code) && !replay && !state.serverPending && !receiptMayExist.has(diagnostic?.stage);
       set({ error: e.code || 'CALENDAR_OPERATION_FAILED', readDiagnostic: diagnostic, outcome: rejected ? 'rejected' : 'unknown',
         pendingOperation: rejected ? null : operationView(intent), ...(isCalendarPrivacyError(e.code) ? hide() : {}) });
     } finally { if (mutationPending === task) { mutationPending = null; set({ busy: false }); } }
   };
   const reconcile = async (continueRequested = false) => {
-    if (disposed || ended || offline || mutationPending) return;
+    if (disposed || ended || offline || mutationPending || now() < retryAt) return;
     if (!retry || !state.value) return load();
     const intent = retry, owner = generation, task = { abort: new AbortController() }, started = now(), wasUncertain = unresolved();
     const prior = checkedPending, observedRead = readPending ? null : readGeneration;
@@ -203,7 +222,9 @@ export function createCalendarController(request, now = () => Date.now()) {
       set({ ...displayed(value), canContinue: dateAllowed, outcome: 'unknown', pendingOperation: operationView(intent, value.checkedAction.status), error: 'CALENDAR_PENDING_REVIEW' });
     } catch (e) {
       if (owner !== generation || disposed || retry !== intent) return;
-      set({ error: e.code || 'CALENDAR_READ_FAILED', readDiagnostic: productFailureEvidence(e), ...(!wasUncertain && isRejection(e.code) ? { outcome: 'rejected' } : {}),
+      const diagnostic = productFailureEvidence(e);
+      if (e.code === 'RATE_LIMITED' || diagnostic?.httpStatus === 429) waitBeforeRetry(e.retryAfterMs);
+      set({ error: e.code || 'CALENDAR_READ_FAILED', readDiagnostic: diagnostic, ...(!wasUncertain && isRejection(e.code) ? { outcome: 'rejected' } : {}),
         ...(isCalendarPrivacyError(e.code) ? hide() : {}) });
     } finally { if (mutationPending === task) { mutationPending = null; set({ busy: false, checking: false }); } }
     if (continueAction && owner === generation && !disposed && !offline && retry === intent) {
@@ -242,6 +263,6 @@ export function createCalendarController(request, now = () => Date.now()) {
     },
     retry: () => reconcile(false), continueIntent: () => reconcile(true),
     invalidate() { generation++; readGeneration++; startedAt = retryAt = -Infinity; readPending?.abort.abort(); readPending = null; mutationPending?.abort?.abort(); mutationPending = null; set({ ...hide(), busy: false, checking: false, loading: false, error: null, refreshError: null, readDiagnostic: null, success: null }); },
-    dispose() { disposed = true; generation++; readGeneration++; mutationPending?.abort?.abort(); readPending?.abort.abort(); readPending = null; listeners.clear(); retry = null; checkedPending = null; },
+    dispose() { disposed = true; clearWait(); generation++; readGeneration++; mutationPending?.abort?.abort(); readPending?.abort.abort(); readPending = null; listeners.clear(); retry = null; checkedPending = null; },
   };
 }
