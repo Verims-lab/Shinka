@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-095",
-    "package_name": "Content verification and Calendar receipt recovery",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-11-29T20:36:16Z",
-    "health_catalog_version": "HC-094.0",
-    "short_summary": "Report approved content conflicts by source key and field. Preserve Calendar intent, native IDs and independent readback when a revision is revisited.",
-    "full_health_status": "NOT_RUN",
-    "notes": "The published 094 result and the targeted hosted checks are recorded separately in reports/SHINKA_CONTENT_CALENDAR_095.md. Active packages 091–095."
-  },
-  {
     "build_marker": "Buildmarker-096",
     "package_name": "Approved content spelling and Calendar continuation",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Use fresh owner admission at Calendar write boundaries, verify an explicit pending check without building a month view, and measure calls below the SDK wrappers under contention.",
     "full_health_status": "NOT_RUN",
     "notes": "Last verified published version is 097. Keep the original pending move for same-ID UI acceptance after release. See reports/SHINKA_CALENDAR_RECOVERY_099.md. Active packages 095–099."
+  },
+  {
+    "build_marker": "Buildmarker-100",
+    "package_name": "Calendar consecutive recovery and published acceptance",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-11-30T10:36:01.464Z",
+    "health_catalog_version": "HC-099.0",
+    "short_summary": "Avoid a duplicate Calendar read on focus and preserve a checked original intent across a server cooldown. Exercise consecutive Calendar operations and independent readbacks with a shared rolling SDK request counter.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Published 099 completed the original move and deletion in the application. The independent read retained the prior period. See reports/SHINKA_CALENDAR_CONTINUOUS_100.md for hosted and local evidence. Active packages 096–100."
   }
 ];

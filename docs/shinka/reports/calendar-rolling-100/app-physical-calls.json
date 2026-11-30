@@ -1,0 +1,1703 @@
+{
+  "regression": "RC33",
+  "scope": "LOCAL_SYNTHETIC_SDK_LOOPBACK",
+  "sdkVersion": "0.8.54",
+  "model": {
+    "serviceRoleCalls": 120,
+    "rollingWindowMs": 60000,
+    "maxConcurrent": 4,
+    "siblingScreenReads": 0,
+    "includesApplicationSessionAndHydrate": true
+  },
+  "baselineCommit": "740c324",
+  "unit": "One physical HTTP call through the actual SDK. Auth is recorded separately from the modeled service-role quota.",
+  "099": {
+    "responseMs": 25,
+    "refreshInterval": 60000,
+    "model": {
+      "serviceRoleCalls": 120,
+      "rollingWindowMs": 60000,
+      "maxConcurrent": 4,
+      "siblingScreenReads": 0,
+      "includesApplicationSessionAndHydrate": true
+    },
+    "pendingMove": {
+      "completed": true,
+      "elapsedModelMs": 244100,
+      "totalWireAttempts": 567,
+      "totals": {
+        "auth": 42,
+        "entityReads": 520,
+        "siblingReads": 0,
+        "writes": 5,
+        "committedWrites": 5
+      },
+      "appOutcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        }
+      ],
+      "sessionAndHydrateWire": 40,
+      "sdk429": 7,
+      "http429": 4,
+      "cooldowns": [
+        {
+          "startMs": 2875,
+          "retryAfterMs": 58000
+        },
+        {
+          "startMs": 63625,
+          "retryAfterMs": 57000
+        },
+        {
+          "startMs": 124450,
+          "retryAfterMs": 56000
+        },
+        {
+          "startMs": 185250,
+          "retryAfterMs": 55000
+        }
+      ],
+      "polls": [
+        {
+          "atMs": 60400,
+          "busy": false,
+          "coolingDown": true
+        },
+        {
+          "atMs": 122450,
+          "busy": true,
+          "coolingDown": false
+        },
+        {
+          "atMs": 182450,
+          "busy": true,
+          "coolingDown": false
+        }
+      ],
+      "steps": [
+        {
+          "label": "applicationSession and onboarding hydrate",
+          "startMs": 0,
+          "endMs": 400,
+          "auth": 2,
+          "entityReads": 14,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 16,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "Calendar route opens",
+          "startMs": 400,
+          "endMs": 1175,
+          "auth": 2,
+          "entityReads": 33,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "foreground Calendar refresh",
+          "startMs": 1175,
+          "endMs": 1175,
+          "auth": 0,
+          "entityReads": 0,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 0,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "edit Check",
+          "startMs": 1175,
+          "endMs": 1675,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "edit Continue",
+          "startMs": 1675,
+          "endMs": 2875,
+          "auth": 4,
+          "entityReads": 52,
+          "writes": 1,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 1,
+          "requests": [
+            {
+              "action": "resume",
+              "status": 429,
+              "code": "TEST_LIFECYCLE_UNAVAILABLE",
+              "stage": "LIFECYCLE_PRIVACY_READ",
+              "retryAfterMs": 58000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 2875,
+          "endMs": 60875,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "edit Check",
+          "startMs": 60875,
+          "endMs": 61375,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "edit Continue",
+          "startMs": 61375,
+          "endMs": 62450,
+          "auth": 4,
+          "entityReads": 44,
+          "writes": 1,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 1,
+          "requests": [
+            {
+              "action": "resume",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 62450,
+          "endMs": 63225,
+          "auth": 2,
+          "entityReads": 33,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "delete",
+          "startMs": 63225,
+          "endMs": 63625,
+          "auth": 1,
+          "entityReads": 17,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "delete",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_SNAPSHOT",
+              "retryAfterMs": 57000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 63625,
+          "endMs": 120625,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "delete Check",
+          "startMs": 120625,
+          "endMs": 122450,
+          "auth": 2,
+          "entityReads": 34,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "delete Continue",
+          "startMs": 122450,
+          "endMs": 124450,
+          "auth": 6,
+          "entityReads": 82,
+          "writes": 1,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 1,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            },
+            {
+              "action": "delete",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_RECEIPT_HISTORY",
+              "retryAfterMs": 56000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 124450,
+          "endMs": 180450,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "delete Check",
+          "startMs": 180450,
+          "endMs": 183000,
+          "auth": 2,
+          "entityReads": 22,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "delete Continue",
+          "startMs": 183000,
+          "endMs": 184800,
+          "auth": 6,
+          "entityReads": 73,
+          "writes": 2,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 2,
+          "requests": [
+            {
+              "action": "resume",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 184800,
+          "endMs": 185250,
+          "auth": 1,
+          "entityReads": 20,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_SNAPSHOT",
+              "retryAfterMs": 55000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 185250,
+          "endMs": 240300,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 240300,
+          "endMs": 244100,
+          "auth": 2,
+          "entityReads": 34,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        }
+      ]
+    },
+    "newPeriod": {
+      "completed": true,
+      "elapsedModelMs": 306175,
+      "totalWireAttempts": 769,
+      "totals": {
+        "auth": 56,
+        "entityReads": 704,
+        "siblingReads": 0,
+        "writes": 9,
+        "committedWrites": 9
+      },
+      "appOutcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        }
+      ],
+      "sessionAndHydrateWire": 46,
+      "sdk429": 9,
+      "http429": 5,
+      "cooldowns": [
+        {
+          "startMs": 2925,
+          "retryAfterMs": 58000
+        },
+        {
+          "startMs": 63625,
+          "retryAfterMs": 57000
+        },
+        {
+          "startMs": 124325,
+          "retryAfterMs": 56000
+        },
+        {
+          "startMs": 185100,
+          "retryAfterMs": 56000
+        },
+        {
+          "startMs": 245800,
+          "retryAfterMs": 55000
+        }
+      ],
+      "polls": [
+        {
+          "atMs": 60400,
+          "busy": false,
+          "coolingDown": true
+        },
+        {
+          "atMs": 122525,
+          "busy": true,
+          "coolingDown": false
+        },
+        {
+          "atMs": 182525,
+          "busy": true,
+          "coolingDown": false
+        },
+        {
+          "atMs": 244675,
+          "busy": true,
+          "coolingDown": false
+        },
+        {
+          "atMs": 304675,
+          "busy": true,
+          "coolingDown": false
+        }
+      ],
+      "steps": [
+        {
+          "label": "applicationSession and onboarding hydrate",
+          "startMs": 0,
+          "endMs": 400,
+          "auth": 2,
+          "entityReads": 14,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 16,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "Calendar route opens",
+          "startMs": 400,
+          "endMs": 1200,
+          "auth": 2,
+          "entityReads": 33,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "foreground Calendar refresh",
+          "startMs": 1200,
+          "endMs": 1200,
+          "auth": 0,
+          "entityReads": 0,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 0,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "add",
+          "startMs": 1200,
+          "endMs": 2925,
+          "auth": 5,
+          "entityReads": 72,
+          "writes": 2,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 2,
+          "requests": [
+            {
+              "action": "add",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_READBACK",
+              "retryAfterMs": 58000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 2925,
+          "endMs": 60925,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "add Check",
+          "startMs": 60925,
+          "endMs": 61425,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "add Continue",
+          "startMs": 61425,
+          "endMs": 62525,
+          "auth": 4,
+          "entityReads": 44,
+          "writes": 1,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 1,
+          "requests": [
+            {
+              "action": "resume",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 62525,
+          "endMs": 63250,
+          "auth": 2,
+          "entityReads": 33,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "edit",
+          "startMs": 63250,
+          "endMs": 63625,
+          "auth": 1,
+          "entityReads": 17,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "edit",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_SNAPSHOT",
+              "retryAfterMs": 57000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 63625,
+          "endMs": 120625,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "edit Check",
+          "startMs": 120625,
+          "endMs": 122400,
+          "auth": 2,
+          "entityReads": 34,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "edit Continue",
+          "startMs": 122400,
+          "endMs": 124325,
+          "auth": 6,
+          "entityReads": 82,
+          "writes": 1,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 1,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            },
+            {
+              "action": "edit",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_RECEIPT_HISTORY",
+              "retryAfterMs": 56000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 124325,
+          "endMs": 180325,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "edit Check",
+          "startMs": 180325,
+          "endMs": 182875,
+          "auth": 2,
+          "entityReads": 22,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "edit Continue",
+          "startMs": 182875,
+          "endMs": 184675,
+          "auth": 6,
+          "entityReads": 73,
+          "writes": 2,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 2,
+          "requests": [
+            {
+              "action": "resume",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 184675,
+          "endMs": 185100,
+          "auth": 1,
+          "entityReads": 20,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_SNAPSHOT",
+              "retryAfterMs": 56000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 185100,
+          "endMs": 241100,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 241100,
+          "endMs": 243875,
+          "auth": 2,
+          "entityReads": 34,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "delete",
+          "startMs": 243875,
+          "endMs": 245800,
+          "auth": 6,
+          "entityReads": 81,
+          "writes": 2,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 2,
+          "requests": [
+            {
+              "action": "delete",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_RECEIPT_FINISH",
+              "retryAfterMs": 55000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 245800,
+          "endMs": 300800,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "delete Check",
+          "startMs": 300800,
+          "endMs": 304325,
+          "auth": 2,
+          "entityReads": 22,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "delete Continue",
+          "startMs": 304325,
+          "endMs": 305425,
+          "auth": 4,
+          "entityReads": 44,
+          "writes": 1,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 1,
+          "requests": [
+            {
+              "action": "resume",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 305425,
+          "endMs": 306175,
+          "auth": 2,
+          "entityReads": 33,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "current": {
+    "responseMs": 25,
+    "refreshInterval": 60000,
+    "model": {
+      "serviceRoleCalls": 120,
+      "rollingWindowMs": 60000,
+      "maxConcurrent": 4,
+      "siblingScreenReads": 0,
+      "includesApplicationSessionAndHydrate": true
+    },
+    "pendingMove": {
+      "completed": true,
+      "elapsedModelMs": 183975,
+      "totalWireAttempts": 464,
+      "totals": {
+        "auth": 37,
+        "entityReads": 422,
+        "siblingReads": 0,
+        "writes": 5,
+        "committedWrites": 5
+      },
+      "appOutcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        }
+      ],
+      "sessionAndHydrateWire": 34,
+      "sdk429": 6,
+      "http429": 3,
+      "cooldowns": [
+        {
+          "startMs": 3050,
+          "retryAfterMs": 58000
+        },
+        {
+          "startMs": 63800,
+          "retryAfterMs": 57000
+        },
+        {
+          "startMs": 124650,
+          "retryAfterMs": 56000
+        }
+      ],
+      "polls": [
+        {
+          "atMs": 60400,
+          "busy": false,
+          "coolingDown": true
+        },
+        {
+          "atMs": 122625,
+          "busy": true,
+          "coolingDown": false
+        },
+        {
+          "atMs": 182625,
+          "busy": true,
+          "coolingDown": false
+        }
+      ],
+      "steps": [
+        {
+          "label": "applicationSession and onboarding hydrate",
+          "startMs": 0,
+          "endMs": 400,
+          "auth": 2,
+          "entityReads": 14,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 16,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "Calendar route opens",
+          "startMs": 400,
+          "endMs": 1100,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "foreground Calendar refresh",
+          "startMs": 1100,
+          "endMs": 1100,
+          "auth": 0,
+          "entityReads": 0,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 0,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "edit Check",
+          "startMs": 1100,
+          "endMs": 1625,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "edit Continue",
+          "startMs": 1625,
+          "endMs": 3050,
+          "auth": 4,
+          "entityReads": 58,
+          "writes": 1,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 1,
+          "requests": [
+            {
+              "action": "resume",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_RECEIPT_FINISH",
+              "retryAfterMs": 58000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 3050,
+          "endMs": 61050,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "edit Check",
+          "startMs": 61050,
+          "endMs": 61550,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "edit Continue",
+          "startMs": 61550,
+          "endMs": 62625,
+          "auth": 4,
+          "entityReads": 44,
+          "writes": 1,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 1,
+          "requests": [
+            {
+              "action": "resume",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 62625,
+          "endMs": 63300,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "delete",
+          "startMs": 63300,
+          "endMs": 63800,
+          "auth": 2,
+          "entityReads": 22,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "delete",
+              "status": 429,
+              "code": "TEST_LIFECYCLE_UNAVAILABLE",
+              "stage": "LIFECYCLE_USER_READ",
+              "retryAfterMs": 57000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 63800,
+          "endMs": 120800,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "delete Check",
+          "startMs": 120800,
+          "endMs": 122325,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "delete Continue",
+          "startMs": 122325,
+          "endMs": 124650,
+          "auth": 8,
+          "entityReads": 93,
+          "writes": 3,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 3,
+          "requests": [
+            {
+              "action": "delete",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_RESPONSE_VERIFY",
+              "retryAfterMs": 56000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 124650,
+          "endMs": 180650,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "delete Check",
+          "startMs": 180650,
+          "endMs": 183325,
+          "auth": 2,
+          "entityReads": 29,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 183325,
+          "endMs": 183975,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        }
+      ]
+    },
+    "newPeriod": {
+      "completed": true,
+      "elapsedModelMs": 245900,
+      "totalWireAttempts": 637,
+      "totals": {
+        "auth": 51,
+        "entityReads": 577,
+        "siblingReads": 0,
+        "writes": 9,
+        "committedWrites": 9
+      },
+      "appOutcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "applicationSession",
+          "status": 200
+        }
+      ],
+      "sessionAndHydrateWire": 40,
+      "sdk429": 7,
+      "http429": 4,
+      "cooldowns": [
+        {
+          "startMs": 2975,
+          "retryAfterMs": 58000
+        },
+        {
+          "startMs": 63750,
+          "retryAfterMs": 57000
+        },
+        {
+          "startMs": 124625,
+          "retryAfterMs": 56000
+        },
+        {
+          "startMs": 185600,
+          "retryAfterMs": 55000
+        }
+      ],
+      "polls": [
+        {
+          "atMs": 60400,
+          "busy": false,
+          "coolingDown": true
+        },
+        {
+          "atMs": 122575,
+          "busy": true,
+          "coolingDown": false
+        },
+        {
+          "atMs": 182575,
+          "busy": true,
+          "coolingDown": false
+        },
+        {
+          "atMs": 243350,
+          "busy": true,
+          "coolingDown": false
+        }
+      ],
+      "steps": [
+        {
+          "label": "applicationSession and onboarding hydrate",
+          "startMs": 0,
+          "endMs": 400,
+          "auth": 2,
+          "entityReads": 14,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 16,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "Calendar route opens",
+          "startMs": 400,
+          "endMs": 1125,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "foreground Calendar refresh",
+          "startMs": 1125,
+          "endMs": 1125,
+          "auth": 0,
+          "entityReads": 0,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 0,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "add",
+          "startMs": 1125,
+          "endMs": 2975,
+          "auth": 6,
+          "entityReads": 77,
+          "writes": 2,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 2,
+          "requests": [
+            {
+              "action": "add",
+              "status": 429,
+              "code": "TERMS_RATE_LIMITED",
+              "stage": "CALENDAR_RECEIPT_FINISH",
+              "retryAfterMs": 58000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 2975,
+          "endMs": 60975,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "add Check",
+          "startMs": 60975,
+          "endMs": 61475,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "add Continue",
+          "startMs": 61475,
+          "endMs": 62575,
+          "auth": 4,
+          "entityReads": 44,
+          "writes": 1,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 1,
+          "requests": [
+            {
+              "action": "resume",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 62575,
+          "endMs": 63225,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "edit",
+          "startMs": 63225,
+          "endMs": 63750,
+          "auth": 2,
+          "entityReads": 22,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "edit",
+              "status": 429,
+              "code": "TEST_LIFECYCLE_UNAVAILABLE",
+              "stage": "LIFECYCLE_USER_READ",
+              "retryAfterMs": 57000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 63750,
+          "endMs": 120750,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "edit Check",
+          "startMs": 120750,
+          "endMs": 122275,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "edit Continue",
+          "startMs": 122275,
+          "endMs": 124625,
+          "auth": 8,
+          "entityReads": 93,
+          "writes": 3,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 3,
+          "requests": [
+            {
+              "action": "edit",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_RESPONSE_VERIFY",
+              "retryAfterMs": 56000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 124625,
+          "endMs": 180625,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "edit Check",
+          "startMs": 180625,
+          "endMs": 183350,
+          "auth": 2,
+          "entityReads": 29,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 183350,
+          "endMs": 184100,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "delete",
+          "startMs": 184100,
+          "endMs": 185600,
+          "auth": 5,
+          "entityReads": 58,
+          "writes": 2,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 2,
+          "requests": [
+            {
+              "action": "delete",
+              "status": 429,
+              "code": "CALENDAR_OPERATION_FAILED",
+              "stage": "CALENDAR_READBACK",
+              "retryAfterMs": 55000
+            }
+          ]
+        },
+        {
+          "label": "Retry-After",
+          "startMs": 185600,
+          "endMs": 240600,
+          "auth": 1,
+          "entityReads": 5,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 1,
+          "sessionAndHydrateWire": 6,
+          "committedWrites": 0,
+          "requests": []
+        },
+        {
+          "label": "delete Check",
+          "startMs": 240600,
+          "endMs": 244125,
+          "auth": 2,
+          "entityReads": 22,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "delete Continue",
+          "startMs": 244125,
+          "endMs": 245250,
+          "auth": 4,
+          "entityReads": 44,
+          "writes": 1,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 1,
+          "requests": [
+            {
+              "action": "resume",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "label": "independent reopen",
+          "startMs": 245250,
+          "endMs": 245900,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "siblingReads": 0,
+          "maxConcurrentOnWire": 2,
+          "sessionAndHydrateWire": 0,
+          "committedWrites": 0,
+          "requests": [
+            {
+              "action": "read",
+              "status": 200
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

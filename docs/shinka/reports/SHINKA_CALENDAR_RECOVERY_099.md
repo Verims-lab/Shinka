@@ -60,3 +60,5 @@ Yayın sahibi Test’i main’e aldıktan sonra aynı commit’ten `calendar` ve
 3. Yalnız taşınan test dönemi arayüzden silinir. Yeniden açılışta test döneminin yokluğu ve önceki dönemin korunduğu doğrulanır.
 
 Yeni bir 429’da denemeler durdurulur. Base44 desteğinden, Calendar’ın request ID’si ve platform invocation ID’si için ilk reddedilen entity/metot, kota anahtarının kapsamı, pencere, limit ve o sıradaki kullanım istenir. Daha önce kabul edilen H02-006, içerik ve Ay sonuçları korunur.
+
+30 Kasım yayın takibinde özgün taşıma ve test döneminin silinmesi uygulama üzerinden doğrulandı. [099 yayın kabulü ve 100 ardışık kullanım ölçümü](SHINKA_CALENDAR_CONTINUOUS_100.md)

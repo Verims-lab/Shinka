@@ -26,8 +26,8 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
     </header>
     <main className="flex-1 w-full max-w-xl mx-auto px-5 py-8 space-y-6">
       <h1 className="font-heading text-shinka-h1">{copy('title')}</h1>
-      {value && <RefreshControl showButton={false} language={language} refresh={controller.refresh} loading={state.loading} error={recovering ? null : state.refreshError} disabled={state.busy || state.confirmDelete}/>}
-      {state.refreshError && !state.error && !recovering && <ShinkaButton variant="secondary" disabled={state.loading || state.busy} onClick={controller.retry}>{copy('retry')}</ShinkaButton>}
+      {value && <RefreshControl showButton={false} language={language} refresh={controller.refresh} loading={state.loading} error={recovering ? null : state.refreshError} disabled={state.busy || state.waitingToCheck || state.confirmDelete}/>}
+      {state.refreshError && !state.error && !recovering && <ShinkaButton variant="secondary" disabled={state.loading || state.busy || state.waitingToCheck} onClick={controller.retry}>{copy('retry')}</ShinkaButton>}
       {state.loading && !value && <p role="status">{copy('loading')}</p>}
       {value && <>
         <CalendarMonth value={value} selected={state.selected} editing={state.moving && !recovering ? state.editing : null} disabled={false} monthDisabled={state.loading} language={language} onSelect={controller.chooseDay} onMonth={controller.load}/>
@@ -39,7 +39,7 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
       {recovering && <CalendarRecoveryNotice state={state} language={language}/>}
       {state.error && !recovering && !state.confirmDelete && <div role="alert" data-calendar-error={state.error} className="space-y-3">
         <p>{copy(validationError && state.error === 'PERIOD_CONFLICT' ? 'spacing' : calendarErrorKey(state.error, state.action))}</p>
-        {!validationError && <ShinkaButton variant="secondary" disabled={state.busy || state.loading} onClick={controller.retry}>{copy('retry')}</ShinkaButton>}
+        {!validationError && <ShinkaButton variant="secondary" disabled={state.busy || state.loading || state.waitingToCheck} onClick={controller.retry}>{copy('retry')}</ShinkaButton>}
       </div>}
       {!value && !state.loading && !state.error && <p role="status">{copy(globalThis.navigator?.onLine === false ? 'offline' : 'loadError')}</p>}
       {state.success && <p role="status">{copy(state.success)}</p>}

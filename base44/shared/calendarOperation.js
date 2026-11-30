@@ -10,17 +10,18 @@ import { validateCalendarAccess, validateCalendarHealth, calendarRevision, planC
 import { calendarReader } from './base44CalendarReader.js';
 import { nativeCalendarRecovery, readCalendarPending, calendarRecoveryIntent, verifyInitialGrantReceipt } from './nativeCalendarRecovery.js';
 import { nativeCalendarChange } from './nativeCalendarPersistence.js';
-import { calendarActionStatus, readCalendarActionEvidence, pendingCalendarStatus } from './calendarActionStatus.js';
+import { calendarActionStatus, readCalendarActionEvidence, pendingCalendarStatus, absentCalendarStatus } from './calendarActionStatus.js';
 import { commitCalendarAction } from './domainAtomic.js';
 
 const fail = (code, status = 400) => { throw new InternalError(code, status); };
 function validateRequest(body) {
-  const allowed = { read: ['month', 'action_id', 'revision', 'status_only'], resume: [], add: ['date', 'health_consent'], edit: ['period_id', 'date'], delete: ['period_id'] };
+  const allowed = { read: ['month', 'action_id', 'revision', 'status_only', 'checked_absence'], resume: [], add: ['date', 'health_consent'], edit: ['period_id', 'date'], delete: ['period_id'] };
   if (!Object.hasOwn(allowed, body.action)) fail('INVALID_REQUEST');
   const mutation = body.action !== 'read';
   const fields = ['action', 'timezone', ...allowed[body.action], ...(mutation ? ['action_id', 'revision', 'month'] : [])];
   if (Object.keys(body).some(key => !fields.includes(key))) fail('INVALID_REQUEST');
   if (body.status_only !== undefined && (body.status_only !== true || !body.action_id)) fail('INVALID_REQUEST');
+  if (body.checked_absence !== undefined && (body.checked_absence !== true || body.status_only !== true)) fail('INVALID_REQUEST');
   if (body.month != null && !isCalendarDate(`${body.month}-01`)) fail('CALENDAR_MONTH_INVALID');
   if ((mutation || body.action_id !== undefined || body.revision !== undefined) && (typeof body.action_id !== 'string' || !/^[a-zA-Z0-9_-]{16,80}$/.test(body.action_id) || typeof body.revision !== 'string' || !/^[a-f0-9]{64}$/.test(body.revision))) fail('CALENDAR_ACTION_INVALID');
   if (['edit', 'delete'].includes(body.action) && (typeof body.period_id !== 'string' || !body.period_id || body.period_id.length > 200)) fail('PERIOD_NOT_FOUND');
@@ -38,7 +39,10 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
   stage('CALENDAR_SNAPSHOT');
   try {
     if (native && body.action !== 'read') state = await nativeCalendarChange(client, principal, body, now, stage);
-    else state = statusOnly ? await reader.observe() : await reader.confirmedSnapshot();
+    else if (native) {
+      const first = await reader.observe();
+      state = statusOnly ? first : await reader.repeatObservation(first);
+    } else state = await reader.confirmedSnapshot();
   }
   catch (error) {
     if (!native || body.action !== 'read' || error.code !== 'CONSENT_EVENT_UNCONFIRMED') throw error;
@@ -93,13 +97,18 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
   const month = body.month || today.slice(0, 7);
   // A verified PENDING receipt has independent, frozen base/result evidence.
   // Its Check needs health/revision proof, but no predictions or month projection.
-  const compact = statusOnly && consent && checkedAction?.status === 'PENDING';
-  if (statusOnly && !compact) state = await reader.confirmObservation(state);
+  const compactPending = statusOnly && consent && checkedAction?.status === 'PENDING';
+  const compactAbsent = statusOnly && body.checked_absence === true && consent && checkedAction?.status === 'ABSENT' &&
+    !pendingReview && await calendarRevision(state) === body.revision;
+  // For a full native response, ownerAccess below supplies the fresh domain
+  // confirmation after the second data observation and the journal checks.
+  if (statusOnly && !compactPending && !compactAbsent) state = await reader.repeatObservation(state);
   if (native) {
     const final = await reader.ownerAccess();
     if (['profile', 'consent', 'jobs', 'events'].some(key => JSON.stringify(final[key]) !== JSON.stringify(state[key]))) fail('CONSENT_STATE_CHANGED', 403);
   }
-  if (compact) return pendingCalendarStatus(calendarRecoveryIntent(evidence.receipt), today, month);
+  if (compactPending) return pendingCalendarStatus(recovery, today, month);
+  if (compactAbsent) return absentCalendarStatus(body, today, month);
   let calculation = { predictions: [], phases: [], observations: [], estimate: null, coverageEnd: null };
   let calculationError = null;
   if (consent) {
@@ -112,6 +121,7 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
   }
   return {
     state: consent ? 'READY' : 'CONSENT_REQUIRED', today, timezone,
+    ...(native ? { supportsCheckedAbsence: true } : {}),
     revision: await calendarRevision(state), writable: writable && !pendingReview, calculationError,
     calculationNotice: calculation.estimate?.length === null ? 'CYCLE_ESTIMATE_UNAVAILABLE' : null,
     mutationConfirmed: body.action !== 'read',

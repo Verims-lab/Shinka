@@ -36,6 +36,97 @@ export const CALENDAR_RECOVERY_TESTS = [
      check(f.state.calls.length===count && f.tables.UserCalendarAction[0].status==='PENDING');
    }finally{client.dispose();}
  }],
+ ['RC31','Only explicit unchanged ABSENT proof replays the same local write once; stale or disappeared server intents cannot continue',async()=>{
+   const legacy=nativeFixture();
+   const absent={month:'2026-10',action_id:crypto.randomUUID(),revision:(await legacy.cal()).revision,status_only:true};
+   const invoke=async(_name,body)=>({data:await legacy.cal(body)});
+   const legacyReply=await calendarRequest('read',absent,{functions:{invoke}});
+   check(!legacyReply.view && Array.isArray(legacyReply.starts) && legacyReply.checkedAction.status==='ABSENT',
+     '099 callers must receive their full ABSENT response');
+   const compactReply=await calendarRequest('read',{...absent,checked_absence:true},{functions:{invoke}});
+   check(compactReply.view==='RECEIPT_STATUS' && compactReply.checkedAction.status==='ABSENT');
+   await rejects(()=>calendarRequest('read',absent,{functions:{invoke:async()=>({data:compactReply})}}));
+   for(const mode of ['unchanged','changed','disappeared','competing','privacy-at-final','account-switch']){
+     const f=nativeFixture(), trace=[];
+     if(mode==='disappeared'){
+       f.once('after', c=>c.name==='UserCalendarAction' && c.method==='create');
+       await rejects(()=>f.change('add',{date:'2026-10-01'}));
+     }
+     let drop=mode!=='disappeared',owner='ownerA';
+     const c=createCalendarController(async(action,body)=>{
+       trace.push({action,body});
+       if(action!=='read' && drop){drop=false;throw {code:'NETWORK'};}
+       return calendarRequest(action,body,{functions:{invoke:async(_fn,payload)=>({data:await f.cal(payload,owner)})}});
+     });
+     try {
+       await c.load();
+       if(mode==='disappeared')f.tables.UserCalendarAction.length=0;
+       else{c.select('2026-10-01');await c.submit('add');}
+       const intent=c.getSnapshot().pendingOperation, initial=c.getSnapshot().value;
+       if(mode==='changed')await f.change('add',{date:'2026-09-01'});
+       if(mode==='competing'){
+         f.once('after',call=>call.name==='UserCalendarAction' && call.method==='create');
+         await rejects(()=>f.change('add',{date:'2026-09-01'}));
+       }
+       if(mode==='privacy-at-final'){
+         f.state.after=call=>{
+           if(call.name!=='UserCalendarAction' || !call.args[0].$or)return;
+           f.state.after=null;
+           f.tables.HealthDataDeletionJob.push({id:'withdrawal',user_id:owner,job_status:'PENDING'});
+         };
+       }
+       trace.length=0;await c.retry();
+       check(trace.length===1 && trace[0].action==='read');
+       if(mode==='account-switch'){
+         check(c.getSnapshot().canContinue);
+         c.invalidate();owner='ownerB';await c.continueIntent();
+         check(!c.getSnapshot().pendingOperation && trace.every(call=>call.action==='read') && !f.tables.UserPeriodRecord.length);
+       }else if(mode==='unchanged'){
+         check(c.getSnapshot().canContinue && c.getSnapshot().value===initial);
+         await Promise.all([c.continueIntent(),c.continueIntent()]);
+         check(trace.map(r=>r.action).join()==='read,add' && trace[1].body.action_id===intent.action_id &&
+           trace[1].body.revision===intent.revision && c.getSnapshot().success==='saved' && f.tables.UserPeriodRecord.length===1);
+       }else{
+         check(!c.getSnapshot().canContinue && !c.getSnapshot().success);
+         if(mode==='privacy-at-final')check(c.getSnapshot().value===null);
+         if(mode==='competing')check(f.tables.UserCalendarAction.length===1 && f.tables.UserCalendarAction[0].action_id!==intent.action_id);
+         await c.continueIntent();check(trace.every(r=>r.action==='read') && !c.getSnapshot().success);
+       }
+     }finally{c.dispose();}
+   }
+ }],
+ ['RC32','Refresh 429 and write/Check 503 honor the whole provider interval; expiry requires explicit same-intent action',withTestClock(async clock=>{
+   for(const phase of ['refresh','write','check']){
+     const f=nativeFixture(), calls=[];
+     let nextError=null;
+     const c=createCalendarController(async(action,body)=>{
+       calls.push({action,body});
+       if(nextError){const error=nextError;nextError=null;throw error;}
+       return f.cal({action,...body});
+     },clock.now,clock.timers);
+     try{
+       await c.load();c.select('2026-10-01');
+       if(phase==='check'){
+         nextError={code:'NETWORK'};
+         await c.submit('add');
+       }
+       nextError=phase==='refresh'?{code:'RATE_LIMITED',retryAfterMs:11000}:{code:'SERVICE_UNAVAILABLE',retryAfterMs:11000};
+       if(phase==='refresh')await c.refresh();
+       else if(phase==='write')await c.submit('add');
+       else await c.retry();
+       check(c.getSnapshot().waitingToCheck && !!c.getSnapshot().value);
+       const attempts=calls.length;
+       await clock.advance(10999);await Promise.all([c.submit('add'),c.retry(),c.refresh(),c.continueIntent()]);
+       check(calls.length===attempts && !f.tables.UserCalendarAction.length);
+       await clock.advance(1);check(calls.length===attempts && !c.getSnapshot().waitingToCheck);
+       if(phase==='refresh')await c.submit('add');
+       else{await c.retry();await c.continueIntent();}
+       const writes=calls.filter(call=>call.action!=='read');
+       check(writes.length===(phase==='refresh'?1:2) && writes.every(call=>call.body.action_id===writes[0].body.action_id) &&
+         c.getSnapshot().success==='saved' && f.tables.UserPeriodRecord.length===1);
+     }finally{c.dispose();}
+   }
+ })],
  ['RC16','Unsaved consent survives only unchanged admitted empty-calendar reads and is cleared by revised, restricted or private state',async()=>{
    for(const changed of ['revision','paused','pending','privacy']){
      const f=nativeFixture({granted:false}),before=JSON.stringify(f.tables);let mode=null;
@@ -170,6 +261,7 @@ export const CALENDAR_RECOVERY_TESTS = [
      const calls=[];let first=true,time=0,hold=null,release=()=>{};
      const c=createCalendarController(async(action,body)=>{
        calls.push({action,...body});
+       if(calls.length===1){time+=1300;}
        if(hold===action){hold=null;await new Promise(resolve=>{release=()=>resolve(undefined);});}
        if(action!=='read'&&first){first=false;if(fault==='pending')f.once('after',x=>x.name==='UserPeriodRecord'&&x.method==='deleteMany');await f.cal({action,...body});throw {code:'NETWORK'};}
        return f.cal({action,...body});
@@ -186,7 +278,9 @@ export const CALENDAR_RECOVERY_TESTS = [
        } finally {release();await active;}
      }
      try {
-       await c.load();c.select('2026-10-01');c.deletePrompt(true);await duringForeground('delete',()=>c.submit('delete'));check(c.getSnapshot().outcome==='unknown'&&c.getSnapshot().confirmDelete);
+       await c.load();await c.refresh({background:true});
+       check(calls.length===1,'immediate focus duplicated a slow opening read');
+       c.select('2026-10-01');c.deletePrompt(true);await duringForeground('delete',()=>c.submit('delete'));check(c.getSnapshot().outcome==='unknown'&&c.getSnapshot().confirmDelete);
        const id=calls.find(x=>x.action==='delete').action_id;
        if(fault==='applied')await c.refresh();else {
          const before=JSON.stringify(f.tables);
@@ -310,7 +404,10 @@ export const CALENDAR_RECOVERY_TESTS = [
        if(hold){hold=false;await new Promise(resolve=>{release=()=>resolve(undefined);});}
        if(mode==='slow-check'&&body.action_id)tick+=20001;
        if(mode==='false-success'&&action==='resume')return {...await g.cal(),mutationConfirmed:true};
-       const v=await g.cal({action,...body});
+       const transmitted={action,...body};
+       if(mode==='absent')check(!body.checked_absence,'legacy backend received an unadvertised option');
+       const v=await g.cal(transmitted);
+       if(mode==='absent' && 'supportsCheckedAbsence' in v)delete v.supportsCheckedAbsence;
        if(mode==='restricted'&&body.action_id)return {...v,state:'RECOVERY_REQUIRED'};
        return mode==='mismatch'&&body.action_id?{...v,writable:true}:v;
      },()=>tick);
