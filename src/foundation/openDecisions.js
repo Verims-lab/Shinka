@@ -39,6 +39,7 @@ export const OPEN_DECISIONS = Object.freeze([
     impact: "Stale version references only; no rule difference found.", recommendation: "Update references in next document revision." },
   { id: "OD-008", status: "RESOLVED_BY_PRODUCT_DECISION", blocking: false, sources: ["SRC-08 SHF-002", "Product owner approval, 095 follow-up"],
     conflict: "The workbook spells one word in SHF-002.message_tr as 'dakikeleri'.",
+    resolution_rule: "On 2026-11-30 the product owner approved replacing 'dakikeleri' with 'dakikaları' only in SHF-002.message_tr. Preserve the original SRC-08 workbook and its receipt. Verify the effective source against its separate SHA-256. Preserve all other content, native IDs and relationships.",
     impact: "The product owner approved 'dakikaları' for that cell only.", recommendation: "Preserve the original workbook and verify the effective edition against its separate SHA-256." },
   { id: "OD-009", status: "PARTIALLY_VERIFIED", classification: "EXTERNAL_RELEASE", blocking: false, sources: ["SRC-04 §3.2", "Base44 roles"],
     conflict: "Admin authority must be platform-native; only 'admin'/'user' roles exist and backend-level protection of immutable records (admin cannot UPDATE/DELETE) is unverified.",

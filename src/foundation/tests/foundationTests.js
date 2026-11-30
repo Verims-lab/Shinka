@@ -48,6 +48,8 @@ import { BUILD_MARKER } from "@/foundation/buildMarker";
 import { isValidMarker, nextMarker, validateTransition, validateLedger } from "@/foundation/buildMarkerRules";
 import { BUILD_LEDGER } from "@/foundation/buildLedger";
 import { SOURCE_INVENTORY } from "@/foundation/sourceInventory";
+import { OPEN_DECISIONS } from "@/foundation/openDecisions";
+import { H02_CASES, evaluateDecisionRegistry } from "@/foundation/health/cases/h02";
 import { UI_CONTRACT_TESTS } from "@/foundation/tests/uiContractTests";
 import { DESIGN_TOKENS } from "@/foundation/designTokens";
 import { loadStaticEvidence } from "@/foundation/inspection/sourceScanner";
@@ -135,6 +137,28 @@ export const FOUNDATION_TESTS = [
   }],
   ["T18", "Source inventory has 10 unique logical sources", () => assert(SOURCE_INVENTORY.length === 10 && new Set(SOURCE_INVENTORY.map((s) => s.file)).size === 10, "inventory")],
   ["T19", "Canonical docs exist", async () => assert((await loadStaticEvidence()).docs.missing.length === 0, "docs missing")],
+  ["OD01", "H02-006 executes against the canonical registry and rejects missing or blank resolution rules", async () => {
+    const { executeCase } = await import("@/foundation/health/runner");
+    const definition = H02_CASES.find(row => row.id === "H02-006");
+    const result = await executeCase(definition, { inspection: loadStaticEvidence });
+    assert(result.status === STATUS.PASS && result.executed && result.assertion?.passed, "canonical H02-006 failed");
+
+    const decision = OPEN_DECISIONS.find(row => row.id === "OD-008");
+    assert(decision?.status === "RESOLVED_BY_PRODUCT_DECISION", "OD-008 must remain resolved by the product owner");
+    const { resolution_rule, ...withoutRule } = decision;
+    assert(resolution_rule.includes("SHF-002.message_tr") && resolution_rule.includes("dakikeleri") &&
+      resolution_rule.includes("dakikaları"), "the recorded rule must identify the approved one-cell correction");
+    const undocumented = result.evidence.actual.undocumented;
+    for (const invalid of [withoutRule, { ...withoutRule, resolution_rule: "   " }]) {
+      const fixture = OPEN_DECISIONS.map(row => row === decision ? invalid : row);
+      const negative = evaluateDecisionRegistry(fixture, undocumented);
+      const { badResolved, badOpen } = negative.evidence.actual;
+      assert(negative.status === STATUS.FAIL && negative.assertion.evaluated && !negative.assertion.passed &&
+        badResolved.length === 1 && badResolved[0] === decision.id && badOpen.length === 0,
+        "resolved decision without its rule must fail with its own ID");
+    }
+    return { evidence: { caseId: result.id, canonical: result.status, missingRule: decision.id, blankRule: decision.id } };
+  }],
   ["T20", "Docs reference current BuildMarker", async () => assert((await loadStaticEvidence()).docs.misaligned.length === 0, "docs misaligned")],
   ["T21", "Legacy-source firewall", async () => {
     // Isolated synthetic module: a real statement-level legacy import must be caught.

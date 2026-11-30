@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-096
+**Current BuildMarker:** Buildmarker-097
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 097 — Rate-limited Calendar recovery
+
+If the service returns HTTP 429 and a waiting period for an unresolved change, retain its receipt. Check and Continue become available after the specified wait. A user must still select the recovery action. Focus and polling events during a status request or mutation do not start a competing read.
 
 ## 096 — Explicit continuation after a fresh Check
 

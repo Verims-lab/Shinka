@@ -2,6 +2,8 @@
 
 Use this repository to run and edit the app locally, then publish changes back through Base44.
 
+Buildmarker-097 / HC-096.0 records the published 096 content and Moon acceptance and corrects the OD-008 decision record that failed H02-006. [Published evidence and Calendar verification](docs/shinka/reports/SHINKA_PUBLISHED_ACCEPTANCE_097.md).
+
 Buildmarker-096 / HC-095.0 applies the approved SHF-002 spelling and the fresh Calendar status contract. [Hosted acceptance and release steps](docs/shinka/reports/SHINKA_HOSTED_FOLLOWUP_096.md).
 
 Buildmarker-095 / HC-094.0 covers the published content conflict and same-ID Calendar recovery. [Evidence and release steps](docs/shinka/reports/SHINKA_CONTENT_CALENDAR_095.md).

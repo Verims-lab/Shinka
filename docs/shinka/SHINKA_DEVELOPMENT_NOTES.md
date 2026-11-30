@@ -2,13 +2,19 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-096
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-097
+**Last Updated:** 2026-11-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 097 — Published content acceptance and decision registry
+
+The owner supplied the published 096 result of 161 PASS, 1 FAIL and 0 BLOCKED. The live Build screen confirmed the published marker, catalog and summary. H05-009 accepted the effective content edition and H09-004 passed both content and Moon readiness. H02-006 reported a missing `resolution_rule` on OD-008 after the spelling decision had been recorded as resolved. The 097 register cites the original approval. [Run ID, verification and Calendar evidence](reports/SHINKA_PUBLISHED_ACCEPTANCE_097.md)
+
+On published 096, the original action for the new test period reached APPLIED through Calendar’s Check and Continue buttons after HTTP 429. The move remained PENDING at preflight. One test period remained on its original day. The local regressions cover a foreground refresh overlapping explicit recovery and an early Check during a server-requested wait. The release owner can resume that same move following publication.
 
 ## 096 — Hosted 095 follow-up
 

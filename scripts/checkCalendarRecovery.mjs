@@ -4,6 +4,25 @@ import path from 'node:path';
 import { loadAppBackdrop, readBackdrop } from './checkAppBackdrop.mjs';
 import { inspectMobileSurface } from './mobileSurfaceMeasurements.mjs';
 
+async function clickWithForegroundRefresh(page, button, action) {
+  const count = await page.evaluate(() => window.__authFixture.calls.filter(c => c.name === 'calendar').length);
+  await page.evaluate(name => window.__authFixture.holdOperation('calendar.' + name), action);
+  try {
+    await button.click();
+    await page.waitForFunction(n => window.__authFixture.calls.filter(c => c.name === 'calendar').length > n, count);
+    await page.clock.setFixedTime(new Date(await page.evaluate(() => Date.now()) + 1100));
+    const calls = await page.evaluate(async n => {
+      window.dispatchEvent(new Event('focus'));
+      document.dispatchEvent(new Event('visibilitychange'));
+      await new Promise(requestAnimationFrame);
+      return window.__authFixture.calls.filter(c => c.name === 'calendar').slice(n).map(c => c.action);
+    }, count);
+    assert.deepEqual(calls, [action]);
+  } finally {
+    await page.evaluate(name => window.__authFixture.releaseOperation('calendar.' + name), action);
+  }
+}
+
 async function checkDeleteRefresh(page, language) {
   const dialog = page.locator('dialog[open]');
   const confirm = dialog.getByRole('button', { name: language === 'tr' ? 'Regl başlangıcını sil' : 'Delete period start', exact: true });
@@ -48,6 +67,50 @@ async function checkDeleteRefresh(page, language) {
   assert.deepEqual(await periods(), original.filter(r => r.id !== target.id));
   assert(await page.evaluate(id => window.__nativeCalendarLab.tables.UserCalendarAction.some(r =>
     r.operation === 'delete' && r.period_id === id && r.status === 'APPLIED'), target.id));
+}
+
+async function checkRecoveryCooldown(page, url, language) {
+  await page.goto(url);
+  const check = page.locator('[data-calendar-check]'), next = page.locator('[data-calendar-continue]');
+  await check.waitFor();
+  const receipt = await page.evaluate(() => window.__nativeCalendarLab.tables.UserCalendarAction.find(r => r.status === 'PENDING').action_id);
+  const start = await page.evaluate(() => Date.now());
+  await page.clock.install({ time: new Date(start) });
+  await page.clock.pauseAt(new Date(start + 1000));
+  async function limit(action, trigger, statusButton) {
+    const count = await page.evaluate(name => {
+      window.__authFixture.failOperation('calendar.' + name, { response: { status: 429, data: {
+        error_code: 'CALENDAR_OPERATION_FAILED', retry_after_ms: 11000, retry_scope: 'CALENDAR_BACKEND',
+        diagnostic: { code: 'RATE_LIMITED', httpStatus: 429, stage: 'CALENDAR_PREFLIGHT' }
+      } } });
+      return window.__authFixture.calls.filter(c => c.name === 'calendar').length;
+    }, action);
+    await trigger.click();
+    await page.locator('[data-calendar-recovery] [role=status],#calendar-delete-description').filter({hasText: language === 'tr' ? 'Bu değişikliği tekrar kontrol etmek için biraz bekle.' : 'Please wait a moment before checking this change again.'}).waitFor();
+    assert(await statusButton.isDisabled());
+    await page.clock.fastForward(10999);
+    await statusButton.evaluate(button => button.click());
+    assert(await statusButton.isDisabled());
+    await page.clock.fastForward(1);
+    assert(await statusButton.isEnabled());
+    const trace = await page.evaluate(n => window.__authFixture.calls.filter(c => c.name === 'calendar').slice(n).map(c => c.action), count);
+    assert.deepEqual(trace, [action], 'waiting or expiry dispatched another request');
+  }
+  await limit('read',check,check);
+  await check.click();await next.waitFor();
+  await limit('resume',next,check);
+  await check.click();await next.click();
+  await page.getByText(language === 'tr' ? 'Regl başlangıcı kaydedildi' : 'Period start saved', { exact: true }).waitFor();
+  assert(await page.evaluate(id => window.__nativeCalendarLab.tables.UserCalendarAction.some(r => r.action_id === id && r.status === 'APPLIED') &&
+    window.__nativeCalendarLab.tables.UserPeriodRecord.filter(r => r.period_start_date === '2026-11-11').length === 1, receipt));
+
+  await page.locator('[data-calendar-date="2026-11-11"]').click();
+  await page.locator('[data-calendar-delete]').click();
+  const dialog = page.locator('dialog[open]');
+  await limit('delete',dialog.getByRole('button',{name:language === 'tr' ? 'Regl başlangıcını sil' : 'Delete period start',exact:true}),
+    dialog.getByRole('button',{name:language === 'tr' ? 'Durumu kontrol et' : 'Check status',exact:true}));
+  await dialog.getByRole('button',{name:language === 'tr' ? 'İptal' : 'Cancel',exact:true}).click();
+  assert.equal(await page.evaluate(() => window.__nativeCalendarLab.tables.UserPeriodRecord.filter(r => r.period_start_date === '2026-11-11').length),1);
 }
 
 // Real App/native handler with CLI-only isolated SDK. No hosted IO.
@@ -96,7 +159,11 @@ export async function checkCalendarRecovery(browser, origin, directory) {
         await page.reload();await day('2026-11-11').waitFor();await insets();await day('2026-11-15').click();assert.equal(await writes(),0);
         assert.deepEqual(await page.evaluate(()=>window.__nativeCalendarLab.tables.UserCalendarAction.find(r=>r.status==='PENDING')),receipt);
         const callsBeforeCheck=await page.evaluate(()=>window.__authFixture.calls.filter(c=>c.name==='calendar').length);
-        await page.locator('[data-calendar-check]').click();await page.locator('[data-calendar-continue]').waitFor();await page.locator('[data-calendar-continue]').click();
+        const check=page.locator('[data-calendar-check]'), next=page.locator('[data-calendar-continue]');
+        if(width===360&&safe==='android'){
+          await clickWithForegroundRefresh(page,check,'read');await next.waitFor();
+          await clickWithForegroundRefresh(page,next,'resume');
+        }else{await check.click();await next.waitFor();await next.click();}
         await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).waitFor();
         assert.deepEqual(await page.evaluate(n=>window.__authFixture.calls.filter(c=>c.name==='calendar').slice(n).map(c=>c.action),callsBeforeCheck),['read','resume']);
         assert.equal(await writes(),1);assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-11-15');assert.equal(await day('2026-11-11').getAttribute('data-start'),'true');
@@ -105,6 +172,7 @@ export async function checkCalendarRecovery(browser, origin, directory) {
       }
       if(directory&&width===360&&language==='tr')await page.screenshot({path:path.join(directory,key+'.png'),fullPage:true});
       if(!baseline&&width===360&&safe==='android')await checkDeleteRefresh(page,language);
+      if(!baseline&&width===390&&safe==='android')await checkRecoveryCooldown(page,fixtureUrl,language);
       assert.deepEqual(errors,[]);rows.push({key,width,height,language,safe,paint,geometry,gap,baseline,passed:baseline?undefined:true,scope:'LOCAL_SYNTHETIC_NOT_PHYSICAL'});
     }finally{await context.close();}
   }

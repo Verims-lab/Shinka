@@ -65,7 +65,7 @@ const termsStatus = () => {
   if(!params.has('termsFixture')||event)return {state:'CURRENT',version:termsVersion,acceptance:{id:event?.id||'synthetic-acceptance',status:'ACCEPTED',acceptedAt:event?.acceptedAt||'2026-11-01T12:00:00.000Z'}};
   return {state:'REQUIRED',version:termsVersion};
 };
-const operationGates = new Map(), operationFailures = new Set();
+const operationGates = new Map(), operationFailures = new Map();
 globalThis.__sdkLabCalls = calls; // CLI-only action-name counters; never request payloads.
 let releaseHydration;
 let nextHydrationResponse;
@@ -118,7 +118,7 @@ export const authFixture = {
   settleStartup(name,index,value,refused=false) { const gate=startupGates[name][index]; if(refused)gate.reject({status:403,data:{extra_data:{reason:'user_not_registered'}}}); else gate.resolve(value); },
   holdOperation(name) { let resolve; const promise=new Promise(done=>{resolve=done;});operationGates.set(name,{promise,resolve}); },
   releaseOperation(name) { const gate=operationGates.get(name);operationGates.delete(name);gate?.resolve(); },
-  failOperation(name) { operationFailures.add(name); },
+  failOperation(name, error = new Error('SYNTHETIC_NETWORK_FAILURE')) { operationFailures.set(name,error); },
   hydrationReturned: false,
   releaseHydration() { releaseHydration?.(); },
   overrideNextHydration(data) { nextHydrationResponse = {data}; },
@@ -147,7 +147,8 @@ export const base44 = {
     calls.push({ name, action: body.action }); // Action names only; no user payload.
     const operationGate=operationGates.get(name+'.'+body.action)||operationGates.get(name);
     if(operationGate)await operationGate.promise;
-    if(operationFailures.delete(`${name}.${body.action}`)||operationFailures.delete(name))throw new Error('SYNTHETIC_NETWORK_FAILURE');
+    const failureKey=operationFailures.has(name+'.'+body.action)?name+'.'+body.action:name;
+    if(operationFailures.has(failureKey)){const error=operationFailures.get(failureKey);operationFailures.delete(failureKey);throw error;}
     if (name === 'applicationSession') {
       if (sessionUnavailable) throw new Error('SYNTHETIC_SESSION_UNAVAILABLE');
       const i=authFixture.startupStarted.session++;

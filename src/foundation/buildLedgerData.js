@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-092",
-    "package_name": "Calendar optional empty-state invitation and consent",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-11-27T17:33:23.399Z",
-    "health_catalog_version": "HC-091.0",
-    "short_summary": "Use verified empty Calendar data for an optional first-period invitation and one approved consent checkbox. Preserve explicit local checkbox intent through unchanged reads/date selection; persist only through existing save, with no repeat for GRANTED consent.",
-    "full_health_status": "NOT_RUN",
-    "notes": "188 cases retained, 4 updated; active 088–092. CU14/CU15/RC16 plus existing mobile Calendar matrix cover empty/no-consent/GRANTED, full history, unchanged/revised/blocked/pending/private reads, withdrawal and event uniqueness. Keep original mutation, native/backend/security/recovery/onboarding contracts and 088/087/083 protected surfaces. Shared Health changes are package/coverage metadata only. Actual results, failed attempts, unchanged performance budgets and hosted/device limits are in reports/SHINKA_CALENDAR_CONSENT_092.md. No automatic grant, skip flag, new model/storage, real receipt operation, main write, PR or Base44 publication."
-  },
-  {
     "build_marker": "Buildmarker-093",
     "package_name": "Calendar idempotent receipt recovery and bounded readback throttling",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Apply the product-approved SHF-002 Turkish spelling with independently verified workbook and effective source receipts. Avoid repeating a just-verified Calendar status read before explicit continuation.",
     "full_health_status": "NOT_RUN",
     "notes": "Published 095 observations and Test follow-up in reports/SHINKA_HOSTED_FOLLOWUP_096.md. Keep original native IDs and immutable action recovery. Active packages 092–096."
+  },
+  {
+    "build_marker": "Buildmarker-097",
+    "package_name": "Decision evidence and Calendar UI recovery",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-11-30T08:09:01Z",
+    "health_catalog_version": "HC-096.0",
+    "short_summary": "Record the approved OD-008 resolution rule and the published 096 content and Moon acceptance. Reduce duplicate Calendar reads during explicit recovery and preserve the same pending intent.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Published 096 recovered the new test add in the app. The move remained PENDING after HTTP 429 at preflight. Resume that action after publication. The affected local and hosted checks are in reports/SHINKA_PUBLISHED_ACCEPTANCE_097.md. Active packages 093–097."
   }
 ];
