@@ -1,0 +1,133 @@
+{
+  "scope": "LOCAL_SYNTHETIC_SAME_PERSISTED_094_RECEIPTS_NATIVE_SDK_SHAPE_WITH_TERMS_NO_NETWORK",
+  "baseline": "4482385",
+  "calendar094": {
+    "steps": {
+      "initial": {
+        "status": 200,
+        "checked": null,
+        "confirmed": false,
+        "reads": 41,
+        "writes": []
+      },
+      "oldAdd": {
+        "status": 200,
+        "checked": null,
+        "confirmed": true,
+        "reads": 189,
+        "writes": [
+          "UserCalendarAction.create",
+          "UserPeriodRecord.create",
+          "UserCalendarAction.updateMany"
+        ]
+      },
+      "oldEdit": {
+        "status": 200,
+        "checked": null,
+        "confirmed": true,
+        "reads": 189,
+        "writes": [
+          "UserCalendarAction.create",
+          "UserPeriodRecord.updateMany",
+          "UserCalendarAction.updateMany"
+        ]
+      },
+      "oldDelete": {
+        "status": 200,
+        "checked": null,
+        "confirmed": true,
+        "reads": 189,
+        "writes": [
+          "UserCalendarAction.create",
+          "UserPeriodRecord.deleteMany",
+          "UserCalendarAction.updateMany"
+        ]
+      },
+      "requestedAdd": {
+        "status": 409,
+        "code": "CALENDAR_ACTION_CONFLICT",
+        "stage": "CALENDAR_RECEIPT_CREATE",
+        "reads": 60,
+        "writes": [
+          "UserCalendarAction.create"
+        ]
+      },
+      "check": {
+        "status": 200,
+        "checked": "PENDING",
+        "confirmed": false,
+        "reads": 42,
+        "writes": []
+      },
+      "continue": {
+        "status": 409,
+        "code": "CALENDAR_ACTION_CONFLICT",
+        "stage": "CALENDAR_SNAPSHOT",
+        "reads": 34,
+        "writes": []
+      }
+    }
+  },
+  "calendar095": {
+    "steps": {
+      "check": {
+        "status": 200,
+        "checked": "PENDING",
+        "confirmed": false,
+        "reads": 45,
+        "writes": []
+      },
+      "continue": {
+        "status": 200,
+        "checked": null,
+        "confirmed": true,
+        "reads": 169,
+        "writes": [
+          "UserPeriodRecord.create",
+          "UserCalendarAction.updateMany"
+        ]
+      },
+      "confirm": {
+        "status": 200,
+        "checked": "APPLIED",
+        "confirmed": false,
+        "reads": 42,
+        "writes": []
+      },
+      "move": {
+        "status": 200,
+        "checked": null,
+        "confirmed": true,
+        "reads": 185,
+        "writes": [
+          "UserCalendarAction.create",
+          "UserPeriodRecord.updateMany",
+          "UserCalendarAction.updateMany"
+        ]
+      },
+      "delete": {
+        "status": 200,
+        "checked": null,
+        "confirmed": true,
+        "reads": 185,
+        "writes": [
+          "UserCalendarAction.create",
+          "UserPeriodRecord.deleteMany",
+          "UserCalendarAction.updateMany"
+        ]
+      },
+      "reopen": {
+        "status": 200,
+        "checked": null,
+        "confirmed": false,
+        "reads": 41,
+        "writes": []
+      }
+    },
+    "originalActionIdPreserved": true,
+    "originalReceiptIdAndFingerprintPreserved": true,
+    "moveKeptPeriodId": true,
+    "oldReceiptsUnchanged": true,
+    "finalPeriods": 0
+  }
+}

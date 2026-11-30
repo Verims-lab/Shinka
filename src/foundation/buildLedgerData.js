@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-090",
-    "package_name": "Browsable Calendar recovery and top spacing",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-11-27T08:31:08.402Z",
-    "health_catalog_version": "HC-089.0",
-    "short_summary": "Separate Calendar inspection from original unresolved writes. Keep accurate day status, one recovery notice and explicit original continuation. Reduce Calendar logo/title gap without moving artwork, profile or navigation.",
-    "full_health_status": "NOT_RUN",
-    "notes": "188 cases retained, 5 updated; active 086–090. RC13–RC15/CU12 and mandatory 20-case App/spacing baseline cover November 11 pending, in-flight/late reads, immutable intent, receipt states, refresh/tab/reload, no replacement/duplicate writes and explicit continuation. Preserve 089 functionality, native/backend/schema/service and other product screens. Actual results, failed attempts, byte budgets and hosted/device blockers are in reports/SHINKA_CALENDAR_RECOVERY_090.md. No main write, PR, force-push, Base44 publication or production mutation."
-  },
-  {
     "build_marker": "Buildmarker-091",
     "package_name": "Calendar concise selected-day messages",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Remove unreferenced UI templates and dependencies, defer optional UI code, narrow legal reads, protect owner updates and retained reports, and isolate cancelled Health runs. Exercise both browser engines and compare production entry bytes against the existing budgets.",
     "full_health_status": "NOT_RUN",
     "notes": "The Test audit starts from the published 093 baseline. Production Health, native acceptance, local browser results, entity coverage and source-specific availability are tracked separately in reports/SHINKA_CORE_AUDIT_094.md. Active packages 090–094."
+  },
+  {
+    "build_marker": "Buildmarker-095",
+    "package_name": "Content verification and Calendar receipt recovery",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-11-29T20:36:16Z",
+    "health_catalog_version": "HC-094.0",
+    "short_summary": "Report approved content conflicts by source key and field. Preserve Calendar intent, native IDs and independent readback when a revision is revisited.",
+    "full_health_status": "NOT_RUN",
+    "notes": "The published 094 result and the targeted hosted checks are recorded separately in reports/SHINKA_CONTENT_CALENDAR_095.md. Active packages 091–095."
   }
 ];

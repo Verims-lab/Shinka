@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-094
+**Current BuildMarker:** Buildmarker-095
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 095 — Published 094 follow-up
+
+The two published content failures traced to one Turkish cell of SHF-002. The 093 and 094 plans agreed on the same 506 exported reference rows. In the published Calendar a new add returned 409 and left its original PENDING action. Explicit continuation of that same action also returned 409. The 095 release record distinguishes the hosted readback, local regressions and post-publication acceptance. [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md)
 
 ## 094 — Mobile and data audit
 

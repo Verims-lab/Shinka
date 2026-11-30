@@ -1,6 +1,6 @@
 import { InternalError } from './internalAuthorization.js';
 import { validateDomainRecord } from './domainValidation.js';
-import { SUN_SIGN_CODES } from './domainSchemas.js';
+import { DOMAIN_SCHEMAS, SUN_SIGN_CODES } from './domainSchemas.js';
 import { CATEGORY_COUNTS, SIGNS, MOONS, PHASES, UNKNOWN_PHASE } from './contentArtifactValidator.ts';
 import { MOON_PHASE_ORDER } from './moonIntervals.js';
 
@@ -29,40 +29,96 @@ export function contentBlueprint(source, decision) {
 }
 export const contentIdentity = (entity, record) => JSON.stringify(entity === 'message_category_lookup' ? [record.category_code] : entity === 'message_pair' ? TEXT_FIELDS.map(field => record[field]) : [record.sun_sign_code, record.moon_phase_code, record.cycle_phase_code]);
 
+const identityFields = {
+  message_category_lookup: ['category_code'],
+  message_pair: TEXT_FIELDS,
+  message_category_mapping: ['sun_sign_code', 'moon_phase_code', 'cycle_phase_code'],
+};
+const validNativeId = id => typeof id === 'string' && id.length > 0 && id === id.trim();
+
+// A pair has no stored source key. Three identical text cells can identify a
+// candidate for review, never authorize a match, overwrite or native-ID swap.
+function pairCandidates(missing, unexpected) {
+  const candidates = new Map(), uses = new Map();
+  for (const row of unexpected) {
+    const matches = missing.filter(entry => TEXT_FIELDS.filter(field => row[field] === entry.record[field]).length === 3);
+    for (const candidate of matches) uses.set(candidate, (uses.get(candidate) || 0) + 1);
+    if (matches.length === 1) candidates.set(row, matches[0]);
+  }
+  for (const [row, candidate] of candidates) if (uses.get(candidate) !== 1) candidates.delete(row);
+  return candidates;
+}
+
 // Exact copy matching produces the source Pair ID → native ID crosswalk without
 // adding an unapproved product field or replacing platform-generated IDs.
 export function planContentImport(blueprint, actual) {
-  const categories = new Map();
-  const conflicts = [];
-  const missing = [];
-  const same = [];
-  const pairIds = [];
+  const categories = new Map(), conflicts = [], missing = [], same = [], pairIds = [];
   for (const entity of CONTENT_TABLES) {
     const rows = actual[entity] || [];
-    const index = new Map();
+    const fields = ['id', ...Object.keys(DOMAIN_SCHEMAS[entity].properties)];
+    const index = new Map(), nativeIds = new Map();
+    const issue = (key, reason, fields) => conflicts.push({ entity, key, reason, fields });
     for (const row of rows) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) {
+        issue(null, 'INVALID_ROW', []);
+        continue;
+      }
       const key = contentIdentity(entity, row);
-      index.set(key, [...(index.get(key) || []), row]);
+      if (!index.has(key)) index.set(key, []);
+      index.get(key).push(row);
+      if (validNativeId(row.id)) nativeIds.set(row.id, (nativeIds.get(row.id) || 0) + 1);
     }
-    const expectedKeys = new Set();
+    const expectedKeys = new Set(), missingHere = [];
     for (const entry of blueprint[entity]) {
       const record = { ...entry.record };
-      if (record.category_id) record.category_id = categories.get(record.category_id) || record.category_id;
-      const key = contentIdentity(entity, record);
-      expectedKeys.add(key);
-      const matches = index.get(key) || [];
-      const match = matches[0];
-      const item = { entity, key: entry.key, record };
-      if (!matches.length) missing.push(item);
-      else if (matches.length !== 1 || !match.id || Object.entries(record).some(([field, value]) => match[field] !== value)) conflicts.push({ entity, key: entry.key, reason: matches.length > 1 ? 'DUPLICATE' : 'VALUE_MISMATCH' });
+      const unresolved = record.category_id && !categories.has(record.category_id);
+      if (record.category_id && !unresolved) record.category_id = categories.get(record.category_id);
+      const identity = contentIdentity(entity, record);
+      expectedKeys.add(identity);
+      const matches = index.get(identity) || [];
+      if (!matches.length) {
+        const item = { entity, key: entry.key, record };
+        missingHere.push(item);
+        missing.push(item);
+        continue;
+      }
+      const row = matches[0];
+      const absent = fields.filter(field => !Object.hasOwn(row, field));
+      const different = Object.keys(record).filter(field => row[field] !== record[field]);
+      // Resolve by the unique code and native ID even if a label is missing
+      // or different; the label still fails its own source comparison below.
+      if (entity === 'message_category_lookup' && matches.length === 1 && nativeIds.get(row.id) === 1) {
+        categories.set(`@category:${record.category_code}`, row.id);
+      }
+      if (matches.length > 1) issue(entry.key, 'DUPLICATE', identityFields[entity]);
+      else if (absent.length) issue(entry.key, 'MISSING_FIELD', absent);
+      else if (!validNativeId(row.id)) issue(entry.key, 'INVALID_NATIVE_ID', ['id']);
+      else if (nativeIds.get(row.id) > 1) issue(entry.key, 'DUPLICATE_NATIVE_ID', ['id']);
+      else if (unresolved) issue(entry.key, 'CATEGORY_RELATION_UNRESOLVED', ['category_id']);
       else {
-        same.push({ entity, key: entry.key, id: match.id });
-        if (entity === 'message_category_lookup') categories.set(`@category:${record.category_code}`, match.id);
-        if (entity === 'message_pair') pairIds.push({ source_pair_id: entry.key, platform_id: match.id });
+        if (different.length) {
+          const reason = different.includes('category_id') ? 'CATEGORY_RELATION_MISMATCH'
+            : different.includes('is_active') ? 'ACTIVE_STATUS_MISMATCH' : 'VALUE_MISMATCH';
+          issue(entry.key, reason, different);
+        } else {
+          same.push({ entity, key: entry.key, id: row.id });
+          if (entity === 'message_pair') pairIds.push({ source_pair_id: entry.key, platform_id: row.id });
+        }
       }
     }
-    if (rows.some(row => !expectedKeys.has(contentIdentity(entity, row)))) conflicts.push({ entity, key: null, reason: 'UNRECOGNIZED_ROW' });
-    if (new Set(rows.map(row => row.id)).size !== rows.length) conflicts.push({ entity, key: null, reason: 'DUPLICATE_NATIVE_ID' });
+    const unexpected = [];
+    for (const [identity, group] of index) if (!expectedKeys.has(identity)) unexpected.push(...group);
+    const candidates = entity === 'message_pair' ? pairCandidates(missingHere, unexpected) : new Map();
+    for (const row of unexpected) {
+      const candidate = candidates.get(row);
+      const key = candidate?.key ?? null;
+      const absent = fields.filter(field => !Object.hasOwn(row, field));
+      if (absent.length) issue(key, 'MISSING_FIELD', absent);
+      else if (!validNativeId(row.id)) issue(key, 'INVALID_NATIVE_ID', ['id']);
+      else if (nativeIds.get(row.id) > 1) issue(key, 'DUPLICATE_NATIVE_ID', ['id']);
+      else if (candidate) issue(key, 'POSSIBLE_SOURCE_TEXT_CHANGE', TEXT_FIELDS.filter(field => row[field] !== candidate.record[field]));
+      else issue(null, 'UNRECOGNIZED_ROW', identityFields[entity]);
+    }
   }
   return { missing, same, conflicts, pairIds, ready: missing.length === 0 && conflicts.length === 0 };
 }

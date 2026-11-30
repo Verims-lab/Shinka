@@ -2,7 +2,7 @@ import { healthReadDiagnostic, sanitizeHealthDiagnostic } from './healthReadDiag
 import { isDatabaseBusy, retryAfterMs } from './healthReadRetry.js';
 import { InternalError } from './internalAuthorization.js';
 
-export const CALENDAR_BACKEND_VERSION = 'calendar-readback/094';
+export const CALENDAR_BACKEND_VERSION = 'calendar-readback/095';
 const entities = new Set(['AUTH', 'User', 'UserProfile', 'UserPreferences', 'UserPrivacyRequest', 'UserTermsAcceptance', 'AdminTestOperation', 'UserHealthConsent', 'UserHealthConsentEvent', 'HealthDataDeletionJob', 'UserPeriodRecord', 'UserCycleSettings', 'UserCyclePrediction', 'UserCyclePhaseDay', 'UserCalendarAction']);
 const methods = new Set(['filter', 'create', 'update', 'updateMany', 'delete', 'deleteMany']);
 // Request-local transport policy, not an authority/result cache. Each confirmation

@@ -2,6 +2,11 @@ import { PRODUCT_READ_MS, productFailureEvidence } from '@/services/productReadT
 import { isCalendarDate } from '../../../base44/shared/onboardingValidation.js';
 import { isCalendarPrivacyError, assertCalendarMutation } from '@/services/calendarService';
 const isRejection = code => /^(PERIOD_|CALENDAR_(STATE_CHANGED|ACTION_CONFLICT|ACTION_INVALID|DATA_CONFLICT|ATOMIC_CAPABILITY_REQUIRED)|CYCLE_RANGE_DECISION_REQUIRED|INVALID_REQUEST|WRITE_CONFLICT|ACTION_CONFLICT|MAINTENANCE_)/.test(code || '');
+// A business conflict in one of these server stages can leave a durable
+// receipt (and possibly the period write). Keep the original intent for Check.
+const receiptMayExist = new Set(['CALENDAR_RECEIPT_CREATE', 'CALENDAR_RECEIPT_HISTORY', 'CALENDAR_GRANT', 'CALENDAR_PREFLIGHT',
+  'CALENDAR_PERIOD_WRITE', 'CALENDAR_READBACK', 'CALENDAR_RESULT_VERIFY', 'CALENDAR_RECEIPT_FINISH',
+  'CALENDAR_RECEIPT_VERIFY', 'CALENDAR_RESPONSE_VERIFY']);
 
 // Inspection and the immutable original write intent have independent lifetimes.
 // Both are account-scoped React memory only; no dates/receipts in browser storage.
@@ -141,8 +146,9 @@ export function createCalendarController(request, now = () => Date.now()) {
       if (owner !== generation || disposed || retry !== intent) return;
       // A rejection during continuation cannot erase a known unresolved intent.
       // Only receipt reconciliation can retire it; privacy still hides it below.
-      const rejected = isRejection(e.code) && !replay && !state.serverPending;
-      set({ error: e.code || 'CALENDAR_OPERATION_FAILED', readDiagnostic: productFailureEvidence(e), outcome: rejected ? 'rejected' : 'unknown',
+      const diagnostic = productFailureEvidence(e);
+      const rejected = isRejection(e.code) && !replay && !state.serverPending && !receiptMayExist.has(diagnostic?.stage);
+      set({ error: e.code || 'CALENDAR_OPERATION_FAILED', readDiagnostic: diagnostic, outcome: rejected ? 'rejected' : 'unknown',
         pendingOperation: rejected ? null : operationView(intent), ...(isCalendarPrivacyError(e.code) ? hide() : {}) });
     } finally { if (mutationPending === task) { mutationPending = null; set({ busy: false }); } }
   };

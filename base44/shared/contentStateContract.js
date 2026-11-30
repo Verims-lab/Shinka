@@ -7,7 +7,7 @@ export function contentStatePolicy(buildMarker) {
   if(!match)return 'UNRECOGNIZED_PACKAGE';
   const version=Number(match[1]);
   // Packages 009 (maintenance) and 010 (admin navigation) are pre-content; it does not authorize content imports.
-  return [7,8,9,10].includes(version)?'PRE_CONTENT_ZERO_ROWS':[11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94].includes(version)?'VERIFIED_CONTENT_IMPORT_STAGES':'APPROVED_CONTENT_VALIDATION_REQUIRED';
+  return [7,8,9,10].includes(version)?'PRE_CONTENT_ZERO_ROWS':[11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95].includes(version)?'VERIFIED_CONTENT_IMPORT_STAGES':'APPROVED_CONTENT_VALIDATION_REQUIRED';
 }
 
 export function evaluateContentState(buildMarker, counts, importPerformed, verification=null) {
@@ -31,21 +31,54 @@ function evaluateImportStage(counts, verification) {
   const expected={policy:'VERIFIED_CONTENT_IMPORT_STAGES',preImport:[0,0,0],imported:[6,240,260],exactSourceAndRelations:true};
   const rows=counts?.results;
   const imported=exactImportedLibrary(verification);
-  const preImport=verification?.sourceHash===CONTENT_SOURCE_SHA256&&['SOURCE_DECISION_REQUIRED','PRE_IMPORT'].includes(verification.phase)&&verification.ready===false;
+  const preImport=isPreImportLibrary(verification);
   // Proven mismatch takes precedence over a different unavailable read.
   if(verification&&!imported&&!preImport)return {status:'FAIL',code:verification.sourceHash!==CONTENT_SOURCE_SHA256?'CONTENT_SOURCE_MISMATCH':'CONTENT_PARTIAL_OR_CONFLICT',expected};
-  if(counts?.source!=='LIVE_BASE44_COUNT'||!Number.isFinite(Date.parse(counts.measuredAt))||!Array.isArray(rows)||rows.length!==3||CONTENT_ENTITY_NAMES.some(entity=>rows.filter(row=>row.entity===entity&&row.state==='MEASURED'&&Number.isSafeInteger(row.count)&&row.count>=0).length!==1))return {status:'BLOCKED',code:'LIVE_CONTENT_COUNT_UNAVAILABLE',expected};
+  const sizes={MessageCategoryLookup:6,MessageCategoryMapping:240,MessagePair:260};
+  const liveCounts=counts?.source==='LIVE_BASE44_COUNT'&&Number.isFinite(Date.parse(counts.measuredAt))&&Array.isArray(rows);
+  if(liveCounts&&CONTENT_ENTITY_NAMES.some(entity=>{
+    const matches=rows.filter(row=>row?.entity===entity);
+    return matches.length===1&&matches[0].state==='MEASURED'&&Number.isSafeInteger(matches[0].count)&&matches[0].count>sizes[entity];
+  }))return {status:'FAIL',code:'CONTENT_LIBRARY_SIZE_CONFLICT',expected};
+  if(!liveCounts||rows.length!==3||CONTENT_ENTITY_NAMES.some(entity=>rows.filter(row=>row?.entity===entity&&row.state==='MEASURED'&&Number.isSafeInteger(row.count)&&row.count>=0).length!==1))return {status:'BLOCKED',code:'LIVE_CONTENT_COUNT_UNAVAILABLE',expected};
   if(!verification)return {status:'BLOCKED',code:'CONTENT_VERIFICATION_UNAVAILABLE',expected};
   const empty=rows.every(row=>row.count===0);
   if(empty&&preImport)return {status:'PASS',code:'PRE_IMPORT_VERIFIED_NOT_PRODUCTION_READY',expected};
-  const sizes={MessageCategoryLookup:6,MessageCategoryMapping:240,MessagePair:260};
   const exactIds=rows.every(row=>row.count===sizes[row.entity])&&imported;
   return {status:exactIds?'PASS':'FAIL',code:exactIds?'IMPORTED_CONTENT_VERIFIED':'CONTENT_PARTIAL_OR_CONFLICT',expected};
 }
 
+const approvedCounts = {message_category_lookup: 6, message_category_mapping: 240, message_pair: 260};
+
+export function isPreImportLibrary(verification) {
+  if (verification?.sourceHash !== CONTENT_SOURCE_SHA256 || verification.ready !== false
+      || !['SOURCE_DECISION_REQUIRED', 'PRE_IMPORT'].includes(verification.phase)) return false;
+  if (verification.conflicts !== undefined && (!Array.isArray(verification.conflicts) || verification.conflicts.length)) return false;
+  // The pre-decision receipt predates per-entity counts. When provided, they
+  // must agree with the reported empty stage.
+  return verification.counts === undefined || Object.entries(approvedCounts).every(([entity, size]) => {
+    const counts = verification.counts?.[entity];
+    return counts?.create === size && counts.same === 0 && counts.conflicts === 0;
+  });
+}
+
 export function exactImportedLibrary(verification) {
-  if (!verification || verification.sourceHash !== CONTENT_SOURCE_SHA256) return false;
-  const entities=['message_category_lookup','message_category_mapping','message_pair'];
-  const full=verification.phase==='VERIFIED_IMPORTED'&&verification.ready===true&&verification.conflicts?.length===0&&entities.every((entity,i)=>verification.counts?.[entity]?.create===0&&verification.counts[entity].conflicts===0&&verification.counts[entity].same===[6,240,260][i])&&Array.isArray(verification.pairIds)&&verification.pairIds.length===260&&verification.pairIds.every(row=>row&&typeof row==='object')&&new Set(verification.pairIds.map(row=>row.source_pair_id)).size===260&&new Set(verification.pairIds.map(row=>row.platform_id)).size===260;
-  return full&&Array.from({length:260},(_,i)=>`SHF-${String(i+1).padStart(3,'0')}`).every(id=>verification.pairIds.some(row=>row.source_pair_id===id&&typeof row.platform_id==='string'&&row.platform_id.length>0));
+  if (verification?.sourceHash !== CONTENT_SOURCE_SHA256 || verification.phase !== 'VERIFIED_IMPORTED' || verification.ready !== true
+      || !Array.isArray(verification.conflicts) || verification.conflicts.length) return false;
+  if (verification.missingKeys !== undefined && (!Array.isArray(verification.missingKeys) || verification.missingKeys.length)) return false;
+  const exactCounts = Object.entries(approvedCounts).every(([entity, size]) => {
+    const counts = verification.counts?.[entity];
+    return counts?.create === 0 && counts.same === size && counts.conflicts === 0;
+  });
+  const pairs = verification.pairIds;
+  if (!exactCounts || !Array.isArray(pairs) || pairs.length !== approvedCounts.message_pair) return false;
+  const sourceIds = new Set(), nativeIds = new Set();
+  for (const row of pairs) {
+    if (typeof row?.source_pair_id !== 'string' || typeof row.platform_id !== 'string'
+        || !row.platform_id || row.platform_id !== row.platform_id.trim()) return false;
+    sourceIds.add(row.source_pair_id);
+    nativeIds.add(row.platform_id);
+  }
+  return nativeIds.size === pairs.length && Array.from({length: pairs.length}, (_, index) =>
+    `SHF-${String(index + 1).padStart(3, '0')}`).every(id => sourceIds.has(id));
 }

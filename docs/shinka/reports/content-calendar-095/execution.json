@@ -1,0 +1,103 @@
+{
+  "package": "Buildmarker-095",
+  "catalog": "HC-094.0",
+  "scope": "LOCAL_BROWSER_SYNTHETIC_AND_BUILD_TIME_STATIC",
+  "healthCases": {
+    "registered": 188,
+    "added": 0,
+    "updated": [
+      "H05-009",
+      "H05-010",
+      "H08-004",
+      "H08-007",
+      "H09-004",
+      "H13-015",
+      "H16-007"
+    ],
+    "removed": 0
+  },
+  "foundation": {
+    "chromium": {
+      "command": "FOUNDATION_BROWSER=chromium npm run test:foundation",
+      "engine": {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "physicalDevice": false
+      },
+      "total": 843,
+      "passed": 843,
+      "failed": 0,
+      "pageErrors": 0,
+      "completeIntegrations": [
+        "calendarFlow",
+        "calendarCorrections",
+        "calendarContinuity",
+        "inAppHealth",
+        "dailyFlow",
+        "onboardingClosure",
+        "patternFlow",
+        "youFlow",
+        "privacyFlow"
+      ],
+      "logSha256": "b02f2907c4f58ff6ed06e30cacf5e69e75b96a053f36ca6480e5fc8f94d7a47e"
+    },
+    "webkit": {
+      "command": "FOUNDATION_BROWSER=webkit npm run test:foundation",
+      "engine": {
+        "engine": "webkit",
+        "version": "27.2",
+        "physicalDevice": false
+      },
+      "total": 843,
+      "passed": 843,
+      "failed": 0,
+      "pageErrors": 0,
+      "completeIntegrations": [
+        "calendarFlow",
+        "calendarCorrections",
+        "calendarContinuity",
+        "inAppHealth",
+        "dailyFlow",
+        "onboardingClosure",
+        "patternFlow",
+        "youFlow",
+        "privacyFlow"
+      ],
+      "logSha256": "3832ae5688e28d4c2a5faca679cc47c153e25ceffb2363c05f004cb9d0b37389"
+    }
+  },
+  "gates": {
+    "entryBudget": {
+      "measuredJs": {
+        "raw": 447487,
+        "gzip": 150434
+      },
+      "measuredCss": {
+        "raw": 61432,
+        "gzip": 13207
+      },
+      "gzipLimits": {
+        "js": 165000,
+        "css": 16000
+      },
+      "passed": true,
+      "lazyReload": true,
+      "cycleCount": 0
+    },
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "build": "PASS",
+    "repositoryHealth": "PASS",
+    "buildHistory": "PASS (091–095)",
+    "npmLs": "PASS",
+    "dependencyAudit": "0 vulnerabilities (includes dev dependencies)"
+  },
+  "earlierAttempts": [
+    {
+      "scope": "First local integration pass",
+      "result": "T21 and Repo Health flagged import of a new module whose name began with legacy. Renamed it for the retired-period proof it performs. The scanner and test are unchanged."
+    }
+  ],
+  "hostedEvidence": "hosted-094.json",
+  "published095": "NOT_RUN_OWNER_PUBLICATION_REQUIRED"
+}

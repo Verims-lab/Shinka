@@ -3,6 +3,7 @@ import { InternalError } from './internalAuthorization.js';
 import { assertActiveAccount } from './domainSecurity.js';
 import { validatedOnboardingGrant } from './onboardingConsent.js';
 import { HEALTH_CONSENT_VERSION } from './onboardingDependencies.js';
+import { calendarHistoryMatches } from './calendarReceiptHistory.js';
 // Read-only recovery projection. One unambiguous durable intent may resume;
 // competing intents stay visible as a conflict, never bulk-cancelled or erased.
 export async function readCalendarPending(client, owner) {
@@ -22,6 +23,7 @@ export async function nativeCalendarRecovery(client, owner) {
   const e = client.asServiceRole.entities;
   const rows = await readCalendarPending(client, owner);
   if (rows.length !== 1 || !rows[0].initial_grant) throw new InternalError('CONSENT_EVENT_UNCONFIRMED', 409);
+  if (!await calendarHistoryMatches(e.UserCalendarAction, rows[0])) throw new InternalError('CALENDAR_ACTION_CONFLICT', 409);
   const [profiles, consents, jobs] = await Promise.all([
     e.UserProfile.filter({ user_id: owner }, 'id', 2, 0, ['id', 'user_id', 'account_status']), e.UserHealthConsent.filter({ user_id: owner }, 'id', 2, 0, ['id', 'user_id', 'consent_status', 'consent_version', 'granted_at', 'withdrawn_at']),
     e.HealthDataDeletionJob.filter({ user_id: owner, job_status: { $ne: 'COMPLETED' } }, 'id', 1, 0, ['id']),

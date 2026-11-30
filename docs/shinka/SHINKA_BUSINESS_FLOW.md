@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-094
+**Current BuildMarker:** Buildmarker-095
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 095 — Continuing a Calendar change
+
+After a failure at or after receipt creation, keep the original Calendar action available for a read-only status check. When the backend proves that the original intent can continue, the user explicitly resumes that same action. A calendar read and an HTTP success alone cannot confirm a period change. [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md)
 
 ## 094 — Verified and uncertain Calendar actions
 

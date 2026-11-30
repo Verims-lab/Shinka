@@ -3,6 +3,7 @@ import { handleCalendarRequest } from '../../../base44/shared/calendarOperation.
 import { createCalendarReadContext, withCalendarReads } from '../../../base44/shared/calendarReadContext.js';
 import { withUserLifecycle } from '../../../base44/shared/userLifecycle.js';
 import { withNativeWriteChecks } from '../../../base44/shared/nativeWriteChecks.js';
+import { hashToolValue } from '../../../base44/shared/adminTestPolicy.js';
 import { check, rejects } from './dataModelTests';
 import { nativeFixture } from './nativeFixture';
 
@@ -27,7 +28,7 @@ export const CALENDAR_READBACK_TESTS = [
      f.state.before = async c => { if (afterWrite && c.name === 'UserPeriodRecord' && c.method === 'filter') throw limited('2'); };
      const logs = [], failed = await run(f, body, logs), data = await failed.json();
      check(failed.status === 429 && failed.headers.get('retry-after') === '2' && data.diagnostic.code === 'RATE_LIMITED' && data.retry_after_ms === 2000, 'readback throttle was disguised as HTTP500');
-     check(data.retry_scope === 'CALENDAR_BACKEND' && failed.headers.get('x-shinka-calendar-version') === 'calendar-readback/094');
+     check(data.retry_scope === 'CALENDAR_BACKEND' && failed.headers.get('x-shinka-calendar-version') === 'calendar-readback/095');
      check(f.tables.UserPeriodRecord.length === 1 && f.tables.UserCalendarAction[0].status === 'PENDING');
      check(!JSON.stringify([data, logs]).includes('PRIVATE_SENTINEL') && !JSON.stringify(logs).includes(body.date) && !JSON.stringify(logs).includes('ownerA'), 'diagnostics leaked private values');
      check(logs.some(([, d]) => d.entity === 'UserPeriodRecord' && d.stage === 'CALENDAR_READBACK' && d.code === 'RATE_LIMITED'), 'missing precise readback query evidence');
@@ -175,5 +176,124 @@ export const CALENDAR_READBACK_TESTS = [
    check(calls.filter(c=>c.name==='UserPreferences').every(c=>c.args[4]?.join()==='id,user_id,timezone'));
    check(calls.filter(c=>c.method!=='filter').length===1&&f.tables.UserCalendarAction[0].status==='APPLIED');
  }],
+ ['RC25', 'A restored Calendar revision admits a fresh change, fences altered or unwitnessed receipt history, and recovers the original operation after response loss', async () => {
+   const f = nativeFixture();
+   const initial = (await f.cal()).revision;
+   await f.change('add', { date: '2026-10-01' });
+   const first = f.tables.UserPeriodRecord[0].id;
+   await f.change('edit', { period_id: first, date: '2026-10-02' });
+   check(f.tables.UserPeriodRecord.length === 1 && f.tables.UserPeriodRecord[0].id === first);
+   const restored = await f.change('delete', { period_id: first });
+   check(restored.revision === initial && f.tables.UserPeriodRecord.length === 0);
+   const journal = f.tables.UserCalendarAction, history = JSON.stringify(journal);
+   const action_id = crypto.randomUUID(), revision = restored.revision;
+   const add = { action: 'add', action_id, revision, date: '2026-10-04' };
+   f.once('after', c => c.name === 'UserPeriodRecord' && c.method === 'create');
+   await rejects(() => f.cal(add));
+   const receipt = journal.find(row => row.action_id === action_id);
+   check(receipt?.status === 'PENDING' && f.tables.UserPeriodRecord.length === 1);
+   const discovery = f.state.calls.find(c => c.name === 'UserCalendarAction' && c.args[0]?.$or);
+   check(!!discovery?.args[4] && !['desired_date','previous_date','period_id','grant_at'].some(field => discovery.args[4].includes(field)));
+   const second = f.tables.UserPeriodRecord[0].id, stored = receipt.fingerprint;
+   const status = async () => (await f.cal({ action: 'read', action_id, revision })).checkedAction.status;
+   const resume = () => f.cal({ action: 'resume', action_id, revision });
+   const originalResult = journal[0].result_revision;
+   const since = f.state.calls.length;
+   for (const fault of ['legacy', 'changed', 'new-peer']) {
+     if (fault === 'legacy') receipt.fingerprint = stored.split(':')[1];
+     if (fault === 'changed') journal[0].result_revision = 'a'.repeat(64);
+     if (fault === 'new-peer') journal.push({ ...journal[0], id: 'later-peer', action_id: crypto.randomUUID() });
+     check(await status() === 'CONFLICT', fault + ' was described as resumable');
+     await rejects(resume, 'CALENDAR_ACTION_CONFLICT');
+     if (fault === 'new-peer') journal.pop();
+     receipt.fingerprint = stored; journal[0].result_revision = originalResult;
+   }
+   check(await status() === 'PENDING' && f.state.calls.slice(since).every(c => c.method === 'filter'));
+   check((await resume()).mutationConfirmed && await status() === 'APPLIED');
+   check(f.tables.UserPeriodRecord.length === 1 && f.tables.UserPeriodRecord[0].id === second);
+   check(journal.length === 4 && JSON.stringify(journal.slice(0, 3)) === history);
+   const writesSinceLoss = f.state.calls.slice(since).filter(c => c.method !== 'filter');
+   check(writesSinceLoss.length === 1 && writesSinceLoss[0].name === 'UserCalendarAction' && writesSinceLoss[0].method === 'updateMany');
 
+   await f.change('delete', { period_id: second });
+   const periodsBeforeRace = writes(f, 'UserPeriodRecord').length;
+   f.state.before = c => {
+     if (c.name === 'UserCalendarAction' && c.method === 'create') {
+       f.state.before = null;
+       journal.push({ ...journal[0], id: 'concurrent-completion', action_id: crypto.randomUUID() });
+     }
+   };
+   let writeRequests = 0;
+   const controller = createCalendarController(async (action, payload) => {
+     if (action !== 'read') writeRequests++;
+     const response = await run(f, { action, ...payload }), value = await response.json();
+     if (!response.ok) throw { code: value.error_code, diagnostic: value.diagnostic };
+     return value;
+   });
+   try {
+     await controller.load();
+     controller.select('2026-10-05'); await controller.submit('add');
+     const failed = controller.getSnapshot();
+     check(failed.error === 'CALENDAR_ACTION_CONFLICT' && failed.readDiagnostic?.stage === 'CALENDAR_RECEIPT_CREATE');
+     check(failed.outcome === 'unknown' && failed.pendingOperation?.action_id === journal.at(-1).action_id, 'post-issuance conflict discarded the unresolved intent');
+     controller.select('2026-10-08'); await controller.submit('add'); await controller.retry();
+     check(writeRequests === 1 && !controller.getSnapshot().canContinue && controller.getSnapshot().pendingOperation?.status === 'CONFLICT');
+     check(writes(f, 'UserPeriodRecord').length === periodsBeforeRace, 'a peer first visible after admission was accepted as old history');
+   } finally { controller.dispose(); }
+ }],
+ ['RC26', 'An earlier unversioned PENDING add can resume only across a uniquely proved retired-period cycle; status and repeated continuation preserve the same ID', async () => {
+   for (const move of [false, true]) {
+     const f = nativeFixture(), journal = f.tables.UserCalendarAction;
+     const initial = (await f.cal()).revision;
+     await f.change('add', { date: '2026-10-01' });
+     const retired = f.tables.UserPeriodRecord[0].id;
+     f.state.time = '2026-10-20T12:01:00.000Z';
+     if (move) await f.change('edit', { period_id: retired, date: '2026-10-02' });
+     f.state.time = '2026-10-20T12:02:00.000Z';
+     check((await f.change('delete', { period_id: retired })).revision === initial);
+     if (move) journal[1].started_at = '2026-10-20T15:01:00.000000+03:00';
+     const last = journal.at(-1);
+     last.started_at = '2026-10-20T12:02:00.000000Z';
+     const old = JSON.stringify(journal);
+     const action_id = crypto.randomUUID(), date = '2026-10-04';
+     const fingerprint = await hashToolValue(['add', null, date, false]);
+     // Persisted shape from 094: the receipt exists, the period does not.
+     const pending = { id: 'existing-receipt', user_id: 'ownerA', action_id, base_revision: initial,
+       operation: 'add', desired_date: date, initial_grant: false, fingerprint, status: 'PENDING', started_at: '2026-10-20T12:03:00.000Z' };
+     journal.push(pending);
+     const status = async () => (await f.cal({ action: 'read', action_id, revision: initial })).checkedAction.status;
+     const resume = () => f.cal({ action: 'resume', action_id, revision: initial });
+     const before = f.state.calls.length;
+     if (move) {
+       const original = { ...last };
+       for (const fault of ['order', 'zone', 'offset-tie', 'unknown-offset', 'rollover', 'period-id', 'return', 'fork', 'fingerprint']) {
+         if (fault === 'order') last.started_at = pending.started_at;
+         if (fault === 'zone') last.started_at = last.started_at.replace('Z', '');
+         if (fault === 'offset-tie') last.started_at = '2026-10-20T15:03:00.000000+03:00';
+         if (fault === 'unknown-offset') last.started_at = '2026-10-20T12:02:00-00:00';
+         if (fault === 'rollover') last.started_at = '2026-10-19T36:02:00Z';
+         if (fault === 'period-id') last.period_id = 'different-period';
+         if (fault === 'return') last.result_revision = 'e'.repeat(64);
+         if (fault === 'fork') journal.push({ ...last, id: 'fork', action_id: crypto.randomUUID() });
+         if (fault === 'fingerprint') last.fingerprint = 'e'.repeat(64);
+         check(await status() === 'CONFLICT', 'unproven cycle allowed for ' + fault);
+         await rejects(resume, 'CALENDAR_ACTION_CONFLICT');
+         if (fault === 'fork') journal.pop();
+         Object.assign(last, original);
+       }
+     }
+     check(await status() === 'PENDING' && f.state.calls.slice(before).every(c => c.method === 'filter'));
+     f.once('after', c => c.name === 'UserPeriodRecord' && c.method === 'create');
+     await rejects(resume);
+     const created = f.tables.UserPeriodRecord[0]?.id;
+     check(!!created && created !== retired && await status() === 'PENDING');
+     check((await resume()).mutationConfirmed && await status() === 'APPLIED' && (await resume()).mutationConfirmed);
+     const mutations = f.state.calls.slice(before).filter(c => c.method !== 'filter');
+     check(mutations.length === 2 && mutations[0].name === 'UserPeriodRecord' && mutations[0].method === 'create' &&
+       mutations[1].name === 'UserCalendarAction' && mutations[1].method === 'updateMany');
+     check(f.tables.UserPeriodRecord.length === 1 && f.tables.UserPeriodRecord[0].id === created &&
+       pending.id === 'existing-receipt' && pending.action_id === action_id && pending.fingerprint === fingerprint &&
+       JSON.stringify(journal.slice(0, -1)) === old);
+   }
+ }],
 ];

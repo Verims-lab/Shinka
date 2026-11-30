@@ -2,6 +2,7 @@ import { categoryIntegrity, mappingIntegrity } from "../../../../base44/shared/c
 import { CLASS, RUNNER } from "../constants";
 import { BUILD_MARKER } from '@/foundation/buildMarker';
 import { evaluateContentState, contentStatePolicy } from '../../../../base44/shared/contentStateContract.js';
+import { contentCountEvidence, contentReadinessEvidence } from '../contentReadinessEvidence';
 import { ev, verdict, blockedResult } from "../evidence";
 import { makeCase } from "../caseFactory";
 import { healthReadDiagnostic, healthReadFailureStatus, healthReadAttempt } from '../../../../base44/shared/healthReadDiagnostics.js';
@@ -44,7 +45,7 @@ export const H05_CASES = [
   })),
   c("H05-008", "No missing mandatory language cells", "All TR and EN Your Shinka / Suggestion cells are filled.", withArtifacts((a) =>
     check(a.content260.missingCellCount === 0, { missingCellCount: a.content260.missingCellCount }, { missingCellCount: 0 }, "Cell completeness"))),
-  c("H05-009", "Content import stage and exact verified readiness", "Approved 041–094 retain staged source/hash/count verification; pre-import differs from complete import and partial/conflicting rows fail. HD11–HD17 verify shared bounded 429 retry and preserved failure diagnostics.", async (ctx) => {
+  c("H05-009", "Content import stage and exact verified readiness", "Verify the approved source, native identities and relations, and independent live counts. Report per-entity create/same/conflict counts and bounded safe source keys, reasons and field names. HD11–HD13/HD19 exercise one shared verification and reject conflicting data at the correct counts.", async (ctx) => {
     let counts=null;
     const diagnostics = {}, readAttempts = {};
     try { counts=await ctx.contentCounts(); } catch (error) { diagnostics.counts = healthReadDiagnostic(error); readAttempts.counts=healthReadAttempt(error); }
@@ -54,7 +55,7 @@ export const H05_CASES = [
     if(contentStatePolicy(BUILD_MARKER)==='VERIFIED_CONTENT_IMPORT_STAGES')try{verification=await ctx.contentLibrary();}catch(error){diagnostics.verification=healthReadDiagnostic(error);readAttempts.verification=healthReadAttempt(error);}
     const result=evaluateContentState(BUILD_MARKER,counts,importPerformed,verification);
     if (Object.values(diagnostics).some(d=>healthReadFailureStatus(d)==='FAIL')) result.status='FAIL';
-    return verdict(result.status === 'PASS',ev(CLASS.LIVE_RUNTIME,'internalHealth contentCounts + validateContentArtifacts (live, read-only)',
-      {buildMarker:BUILD_MARKER,counts,importPerformed,phase:verification?.phase,ready:verification?.ready,sourceHash:verification?.sourceHash,unexpected:result.unexpected||[],diagnostics,readAttempts},result.expected,result.code), result.status);
+    return verdict(result.status === 'PASS',ev(CLASS.LIVE_RUNTIME,'internalHealth contentCounts + validateContentArtifacts + contentLibrary verify (live, read-only)',
+      {buildMarker:BUILD_MARKER,counts:contentCountEvidence(counts),importPerformed:typeof importPerformed === 'boolean' ? importPerformed : null,content:contentReadinessEvidence(verification),unexpected:result.unexpected||[],diagnostics,readAttempts},result.expected,result.code), result.status);
   }),
 ];

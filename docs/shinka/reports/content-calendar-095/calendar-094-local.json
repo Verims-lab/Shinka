@@ -1,0 +1,182 @@
+{
+  "legacy094Fixture": {
+    "add": {
+      "total": {
+        "reads": 171,
+        "writes": 3,
+        "nativeMe": 18
+      },
+      "entityReadsPerStage": {
+        "CALENDAR_ADMISSION": 4,
+        "CALENDAR_RECEIPT_READ": 3,
+        "CALENDAR_SNAPSHOT": 26,
+        "CALENDAR_RECEIPT_CREATE": 22,
+        "CALENDAR_PREFLIGHT": 31,
+        "CALENDAR_PERIOD_WRITE": 16,
+        "CALENDAR_READBACK": 26,
+        "CALENDAR_RESULT_VERIFY": 12,
+        "CALENDAR_RECEIPT_FINISH": 16,
+        "CALENDAR_RECEIPT_VERIFY": 7,
+        "CALENDAR_RESPONSE_VERIFY": 8
+      }
+    },
+    "edit": {
+      "total": {
+        "reads": 171,
+        "writes": 3,
+        "nativeMe": 18
+      },
+      "entityReadsPerStage": {
+        "CALENDAR_ADMISSION": 4,
+        "CALENDAR_RECEIPT_READ": 3,
+        "CALENDAR_SNAPSHOT": 26,
+        "CALENDAR_RECEIPT_CREATE": 22,
+        "CALENDAR_PREFLIGHT": 31,
+        "CALENDAR_PERIOD_WRITE": 16,
+        "CALENDAR_READBACK": 26,
+        "CALENDAR_RESULT_VERIFY": 12,
+        "CALENDAR_RECEIPT_FINISH": 16,
+        "CALENDAR_RECEIPT_VERIFY": 7,
+        "CALENDAR_RESPONSE_VERIFY": 8
+      }
+    },
+    "delete": {
+      "total": {
+        "reads": 171,
+        "writes": 3,
+        "nativeMe": 18
+      },
+      "entityReadsPerStage": {
+        "CALENDAR_ADMISSION": 4,
+        "CALENDAR_RECEIPT_READ": 3,
+        "CALENDAR_SNAPSHOT": 26,
+        "CALENDAR_RECEIPT_CREATE": 22,
+        "CALENDAR_PREFLIGHT": 31,
+        "CALENDAR_PERIOD_WRITE": 16,
+        "CALENDAR_READBACK": 26,
+        "CALENDAR_RESULT_VERIFY": 12,
+        "CALENDAR_RECEIPT_FINISH": 16,
+        "CALENDAR_RECEIPT_VERIFY": 7,
+        "CALENDAR_RESPONSE_VERIFY": 8
+      }
+    },
+    "checkPending": {
+      "total": {
+        "reads": 40,
+        "writes": 0,
+        "nativeMe": 2
+      },
+      "entityReadsPerStage": {
+        "CALENDAR_ADMISSION": 4,
+        "CALENDAR_SNAPSHOT": 27,
+        "CALENDAR_RESPONSE_VERIFY": 9
+      }
+    },
+    "resumePending": {
+      "total": {
+        "reads": 75,
+        "writes": 1,
+        "nativeMe": 8
+      },
+      "entityReadsPerStage": {
+        "CALENDAR_ADMISSION": 4,
+        "CALENDAR_RECEIPT_READ": 2,
+        "CALENDAR_SNAPSHOT": 26,
+        "CALENDAR_RESULT_VERIFY": 12,
+        "CALENDAR_RECEIPT_FINISH": 16,
+        "CALENDAR_RECEIPT_VERIFY": 7,
+        "CALENDAR_RESPONSE_VERIFY": 8
+      }
+    }
+  },
+  "fixtureWithTerms": {
+    "add": {
+      "total": {
+        "reads": 189,
+        "writes": 3,
+        "nativeMe": 18
+      },
+      "entityReadsPerStage": {
+        "CALENDAR_ADMISSION": 5,
+        "CALENDAR_RECEIPT_READ": 3,
+        "CALENDAR_SNAPSHOT": 26,
+        "CALENDAR_RECEIPT_CREATE": 27,
+        "CALENDAR_PREFLIGHT": 32,
+        "CALENDAR_PERIOD_WRITE": 20,
+        "CALENDAR_READBACK": 26,
+        "CALENDAR_RESULT_VERIFY": 13,
+        "CALENDAR_RECEIPT_FINISH": 20,
+        "CALENDAR_RECEIPT_VERIFY": 8,
+        "CALENDAR_RESPONSE_VERIFY": 9
+      }
+    },
+    "edit": {
+      "total": {
+        "reads": 189,
+        "writes": 3,
+        "nativeMe": 18
+      },
+      "entityReadsPerStage": {
+        "CALENDAR_ADMISSION": 5,
+        "CALENDAR_RECEIPT_READ": 3,
+        "CALENDAR_SNAPSHOT": 26,
+        "CALENDAR_RECEIPT_CREATE": 27,
+        "CALENDAR_PREFLIGHT": 32,
+        "CALENDAR_PERIOD_WRITE": 20,
+        "CALENDAR_READBACK": 26,
+        "CALENDAR_RESULT_VERIFY": 13,
+        "CALENDAR_RECEIPT_FINISH": 20,
+        "CALENDAR_RECEIPT_VERIFY": 8,
+        "CALENDAR_RESPONSE_VERIFY": 9
+      }
+    },
+    "delete": {
+      "total": {
+        "reads": 189,
+        "writes": 3,
+        "nativeMe": 18
+      },
+      "entityReadsPerStage": {
+        "CALENDAR_ADMISSION": 5,
+        "CALENDAR_RECEIPT_READ": 3,
+        "CALENDAR_SNAPSHOT": 26,
+        "CALENDAR_RECEIPT_CREATE": 27,
+        "CALENDAR_PREFLIGHT": 32,
+        "CALENDAR_PERIOD_WRITE": 20,
+        "CALENDAR_READBACK": 26,
+        "CALENDAR_RESULT_VERIFY": 13,
+        "CALENDAR_RECEIPT_FINISH": 20,
+        "CALENDAR_RECEIPT_VERIFY": 8,
+        "CALENDAR_RESPONSE_VERIFY": 9
+      }
+    },
+    "checkPending": {
+      "total": {
+        "reads": 42,
+        "writes": 0,
+        "nativeMe": 2
+      },
+      "entityReadsPerStage": {
+        "CALENDAR_ADMISSION": 5,
+        "CALENDAR_SNAPSHOT": 27,
+        "CALENDAR_RESPONSE_VERIFY": 10
+      }
+    },
+    "resumePending": {
+      "total": {
+        "reads": 83,
+        "writes": 1,
+        "nativeMe": 8
+      },
+      "entityReadsPerStage": {
+        "CALENDAR_ADMISSION": 5,
+        "CALENDAR_RECEIPT_READ": 2,
+        "CALENDAR_SNAPSHOT": 26,
+        "CALENDAR_RESULT_VERIFY": 13,
+        "CALENDAR_RECEIPT_FINISH": 20,
+        "CALENDAR_RECEIPT_VERIFY": 8,
+        "CALENDAR_RESPONSE_VERIFY": 9
+      }
+    }
+  }
+}

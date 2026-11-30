@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-094
+**Current BuildMarker:** Buildmarker-095
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-093.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-094.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 095 — HC-094.0 content and Calendar
+
+H05-009 and H09-004 share one full library verification. Retain per-entity counts, approved source keys, field names and reason counts for conflicts, including omitted-sample counts. Report Moon independently. Seven existing cases were updated (H05-009, H05-010, H08-004, H08-007, H09-004, H13-015 and H16-007). The catalog retains 188 IDs. H08-004 covers restored base revisions, immutable action recovery and independent readback. Preserve the published 094 result (160 PASS, 2 FAIL, 0 BLOCKED) with its own version. [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md)
 
 ## 094 — HC-093.0 audit evidence
 

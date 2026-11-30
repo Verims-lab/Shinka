@@ -1,0 +1,101 @@
+{
+  "published": {
+    "frontend": "Buildmarker-094",
+    "health": "HC-093.0",
+    "deployment": "PUBLISHED",
+    "fullHealthReportFromOwner": "0f23393d-6001-4d65-9430-387acb5e4488",
+    "fullHealthStarted": "2026-11-29T20:23:57.415Z",
+    "pass": 160,
+    "fail": 2,
+    "blocked": 0,
+    "newFullHealthRun": false
+  },
+  "content": {
+    "evidence": "authenticated Base44 contentLibrary Test Function and Dashboard business-field exports",
+    "dryRun": "CONFLICT",
+    "verify": "CONFLICT",
+    "independentRepeatVerify": "CONFLICT",
+    "http": 200,
+    "ready": false,
+    "sourceHash": "83ec8ad248483ef31c996b0f0782a2ce419de7d4d186590ce03b47c30cfd9a91",
+    "reviewDigest": "19aea2519e2d4a0d9113e8c4fcf2241b0ef852d15e07bcdf89cb9f47fce02f3a",
+    "referenceSourceKey": "SHF-002",
+    "differentFields": [
+      "message_tr"
+    ],
+    "exactOtherPairCells": 3,
+    "categoryMatches": true,
+    "activeMatches": true,
+    "uniqueNativePairIds": 260,
+    "originalWorkbookWord": "dakikeleri",
+    "hostedWord": "dakikaları",
+    "reportedMoon": {
+      "ready": true,
+      "actualCount": 107,
+      "missing": 0,
+      "conflicts": 0
+    },
+    "referenceMutations": 0
+  },
+  "calendar": {
+    "runtimeVersion": "calendar-readback/094",
+    "sourceOfVersion": "hosted Calendar function stage log and editor source",
+    "before": {
+      "state": "READY",
+      "writable": true,
+      "pendingReview": false,
+      "targetMonthActualStartCount": 0
+    },
+    "appAdd": {
+      "timeUtc": "2026-11-29T20:36:33.415Z",
+      "monitoringEventUtc": "2026-11-29T20:36:37Z",
+      "http": 409,
+      "platformInvocationId": "54cc77a8dae6406f9ee547156e872118",
+      "receiptActionId": "48d8d5be-84cb-40bd-b709-a0ecdffaa217",
+      "status": "PENDING",
+      "existingAppliedSameBase": 1,
+      "history": "APPLIED add, edit, delete. Delete result equals new base revision.",
+      "periodCreated": false,
+      "exactFailureDurationMs": null,
+      "observedPriorCycle": {
+        "sameOwner": true,
+        "oldAddResultIsEditBase": true,
+        "oldEditResultIsDeleteBase": true,
+        "oldDeleteResultIsPendingBase": true,
+        "sameRetiredPeriodIdOnEditAndDelete": true,
+        "editAndDeletePreviousDatesLinked": true
+      }
+    },
+    "appCheckStatus": {
+      "explicitContinueOffered": true
+    },
+    "appContinue": {
+      "sameOperation": true,
+      "periodVerified": false,
+      "http": 429,
+      "platformInvocationId": "0c4d241a0c61489999c5ece15738e696",
+      "monitoringEventUtc": "2026-11-29T20:39:36Z",
+      "failureSubstage": null
+    },
+    "diagnosticSameIdResume": {
+      "action": "resume",
+      "http": 409,
+      "code": "CALENDAR_ACTION_CONFLICT",
+      "stage": "CALENDAR_SNAPSHOT",
+      "durationMs": 1739,
+      "requestId": "e937f5bd-4c84-4b28-b666-b5e3eb46978b"
+    },
+    "finalReadById": {
+      "http": 200,
+      "sameId": true,
+      "status": "PENDING",
+      "sameBaseRevision": true,
+      "targetMonthActualStartCount": 0,
+      "mutationConfirmed": false
+    },
+    "appEdit": "NOT_RUN_NO_TEST_PERIOD_ID",
+    "appDelete": "NOT_RUN_NO_TEST_PERIOD_ID",
+    "adminPeriodCRUD": "NOT_RUN",
+    "receiptEditedManually": false
+  }
+}

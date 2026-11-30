@@ -80,7 +80,7 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
   }
   stage('CALENDAR_RESPONSE_VERIFY');
   const checkedAction = native && body.action === 'read' && (consent || !state.consent)
-    ? await calendarActionStatus(client, owner, body, state) : null;
+    ? await calendarActionStatus(client, owner, body, state, pending) : null;
   if (native) {
     await client.auth.me();
     const final = await reader.access();

@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_CONTENT_MODEL.md
 **Status:** ACTIVE — approved references imported; native daily snapshot observed; hosted acceptance remains partial
-**Current BuildMarker:** Buildmarker-094
+**Current BuildMarker:** Buildmarker-095
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-08 (copy), SRC-09 + SRC-10 (mapping), SRC-01 §6
 **Purpose:** Pair/category/mapping contract for the deterministic daily content engine.
@@ -11,6 +11,10 @@
 **Not Implemented:** Distributed physical uniqueness guarantee; scheduled lookup renewal. Remaining hosted/device evidence is tracked separately.
 **Open Decisions:** OD-005, OD-008 (noted); OD-002 RESOLVED_BY_PRODUCT_DECISION
 
+
+## 095 — Reference conflicts
+
+Business counters are independent of full source verification. A changed cell in a bilingual pair breaks its four-text identity. If exactly one missing pair corresponds to one unexpected row sharing its other three texts, report the candidate source key and differing field. The candidate still fails verification. Preserve the native row, linked assignments and original source receipt when reviewing any correction. [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md)
 
 ## 094 — Runtime reference matching
 
