@@ -14,6 +14,8 @@
 
 On published 100, session succeeded and hydrate returned HTTP 500 wrapping a provider HTTP 429. One explicit Retry restored Home. The published stage did not identify the rejected entity. Targeted changes on Test remove the second session privacy read, identify hydrate failures at the read boundary and preserve owner, Terms and lifecycle gates. The 099 Calendar acceptance remains closed. [Browser timings, SDK counts and execution](reports/SHINKA_STARTUP_READS_101.md)
 
+Published 101 returned the exact preferences substage and matching HTTP 429 on one of nine openings. One explicit Retry restored the verified Calendar in 3.907 seconds. Home and Pattern each completed all three first opens. [Published timings and scope](reports/SHINKA_STARTUP_READS_101.md)
+
 ## 100 — Published Calendar move and deletion
 
 Published 099 completed the pending move from 26 to 27 November through Check and Continue. The move and subsequent deletion both showed APPLIED for the original test period ID. Reopening Calendar and reading the owner’s period table confirmed the test period was gone and the earlier period remained. Two first reloads encountered `ONBOARDING_OPERATION_FAILED`; each recovered using the app’s Retry button.
