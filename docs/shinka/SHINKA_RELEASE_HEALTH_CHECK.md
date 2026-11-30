@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-098
+**Current BuildMarker:** Buildmarker-099
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-097.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-098.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 099 — Calendar under competing SDK traffic
+
+HC-098.0 retains 188 cases. H04-007 exercises the D22 static inspection of direct and guarded create sites, including unapproved targets. H08-004 uses RC28 for physical read ceilings and CW01 for fresh self-service write admission. H08-007 uses RC30 to verify compact status evidence, the current grid and invalid responses. H12-027 uses CW02 for missing or ambiguous grants and CW03 for health or privacy changes immediately before a physical write. Run the separate local RC29 SDK comparison for the fixed shared load, exact wire counts and Retry-After behavior. H08-901 remains the published same-receipt acceptance. [Execution and release](reports/SHINKA_CALENDAR_RECOVERY_099.md)
 
 ## 098 — Calendar read volume and recovery
 

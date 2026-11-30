@@ -10,7 +10,7 @@ const fail = code => { throw new InternalError(code, 409); };
 
 // All current owner-scoped updates use field assignments or a narrow unset.
 // The admission decision applies to an existing owner, so preserve that identity.
-function assertWriteIdentity(method, change, owner) {
+export function assertWriteIdentity(method, change, owner) {
   if (method !== 'update' && method !== 'updateMany') return;
   const operations = method === 'update' ? [['$set', change]] : Object.entries(change || {});
   for (const [operator, fields] of operations) {

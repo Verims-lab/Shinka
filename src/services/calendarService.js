@@ -30,6 +30,19 @@ export async function calendarRequest(action, payload = {}, client = base44, tim
     { ...options, readOnly: action === 'read', accepts: code => SAFE_CODES.has(code), fallback: 'CALENDAR_OPERATION_FAILED', stage: action === 'read' ? 'CALENDAR_READ' : 'CALENDAR_WRITE', timers });
   try {
     const value = response?.data;
+    if (value?.view === 'RECEIPT_STATUS') {
+      const checked = value.checkedAction, recovery = value.recovery;
+      const invalid = () => { throw Object.assign(new Error(), { code: 'CALENDAR_READBACK_CONFLICT' }); };
+      if (action !== 'read' || payload.status_only !== true || value.state !== 'READY' ||
+        value.mutationConfirmed !== false || value.pendingReview !== true || value.writable !== false ||
+        !isCalendarDate(value.today) || !isCalendarDate(`${value.month}-01`) || (payload.month && value.month !== payload.month) ||
+        !checked || !recovery || checked.status !== 'PENDING' || !/^[a-zA-Z0-9_-]{16,80}$/.test(checked.action_id) ||
+        !/^[a-f0-9]{64}$/.test(checked.revision) || checked.action_id !== payload.action_id || checked.revision !== payload.revision ||
+        !['add','edit','delete'].includes(checked.operation) || !isCalendarDate(checked.date) ||
+        (checked.operation !== 'add' && (typeof checked.period_id !== 'string' || !checked.period_id)) ||
+        ['action_id','revision','operation','date','period_id'].some(key => recovery[key] !== checked[key])) invalid();
+      return value;
+    }
     if (!['READY', 'CONSENT_REQUIRED', 'RECOVERY_REQUIRED'].includes(value?.state) || !isCalendarDate(value.today) || !isCalendarDate(`${value.month}-01`) ||
       typeof value.revision !== 'string' || !/^[a-f0-9]{64}$/.test(value.revision) || typeof value.writable !== 'boolean' ||
       !Array.isArray(value.starts) || value.starts.some(row => typeof row.id !== 'string' || !isCalendarDate(row.date)) ||

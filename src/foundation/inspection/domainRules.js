@@ -1,16 +1,41 @@
 import { syntaxNodes } from './sourceRules.js';
+const calendarPersistence = '/base44/shared/nativeCalendarPersistence.js';
+const calendarGrant = '/base44/shared/nativeCalendarGrant.js';
+const seedMethods = ['create','bulkCreate','upsert','importEntities'];
+// Calendar's guarded dispatcher receives SDK method names as arguments.
+// Count concrete call sites, once each. The two forwarding calls contain
+// no new operation; accept them only in the owning persistence module.
+function calendarWriter(file, node, name) {
+  const args = node.arguments;
+  if (name === 'shinkaCalendarWrite') {
+    if (file === calendarPersistence && args[0]?.name === 'entity' && args[1]?.name === 'method') return null;
+    if (file === calendarGrant && args[0]?.value === 'UserPeriodRecord' && args[1]?.value === 'create') return 'guarded:UserPeriodRecord.create';
+    return 'UNREVIEWED_CALENDAR_WRITE';
+  }
+  if (name !== 'writeCalendarEntity' && name !== 'writeCalendarPeriod') return null;
+  if (file !== calendarPersistence) return 'UNREVIEWED_CALENDAR_WRITE';
+  const period = name === 'writeCalendarPeriod';
+  const entity = period ? 'UserPeriodRecord' : args[1]?.value;
+  const method = args[period ? 0 : 2];
+  if (!period && entity === 'UserPeriodRecord' && method?.name === 'method') return null;
+  if (['UserCalendarAction','UserPeriodRecord'].includes(entity) && ['updateMany','deleteMany'].includes(method?.value)) return null;
+  return 'guarded:' + entity + '.' + (method?.value ?? 'DYNAMIC');
+}
 // Repository import/seed tripwire. Fixtures are isolated in the canonical test tree;
 // ordinary application/backend/scripts stay in scope. This is not a live row count.
 export function inspectProductWriteSurface(sources) {
-  const allowed={'/base44/shared/termsAcceptance.js':1,'/base44/shared/notificationDelivery.js':1,'/base44/shared/notificationScheduler.js':1,'/base44/shared/privacyOperation.js':1,'/base44/shared/privacyRepository.js':1,'/base44/shared/privacyWithdrawal.js':1,'/base44/shared/nativeDailyPersistence.js':1,'/base44/shared/nativeCalendarPersistence.js':2,'/base44/shared/nativeCalendarGrant.js':3,'/base44/shared/nativeTestJournal.js':2,'/base44/shared/nativeResetStep.js':1,'/base44/shared/domainAudit.js':2,'/base44/shared/healthPersistence.js':1,'/base44/shared/base44OnboardingAdapter.js':2,'/base44/shared/base44ContentLibrary.js':1,'/base44/shared/moonImport.js':1};
-  const methods={'/base44/shared/base44OnboardingAdapter.js':['upsert','create'],'/base44/shared/base44ContentLibrary.js':['upsert'],'/base44/shared/moonImport.js':['upsert']};
+  const allowed={'/base44/shared/termsAcceptance.js':1,'/base44/shared/notificationDelivery.js':1,'/base44/shared/notificationScheduler.js':1,'/base44/shared/privacyOperation.js':1,'/base44/shared/privacyRepository.js':1,'/base44/shared/privacyWithdrawal.js':1,'/base44/shared/nativeDailyPersistence.js':1,[calendarPersistence]:2,[calendarGrant]:4,'/base44/shared/nativeTestJournal.js':2,'/base44/shared/nativeResetStep.js':1,'/base44/shared/domainAudit.js':2,'/base44/shared/healthPersistence.js':1,'/base44/shared/base44OnboardingAdapter.js':2,'/base44/shared/base44ContentLibrary.js':1,'/base44/shared/moonImport.js':1};
+  const methods={'/base44/shared/base44OnboardingAdapter.js':['upsert','create'],'/base44/shared/base44ContentLibrary.js':['upsert'],'/base44/shared/moonImport.js':['upsert'],
+    [calendarPersistence]:['guarded:UserCalendarAction.create','guarded:UserPeriodRecord.create'],[calendarGrant]:['create','guarded:UserPeriodRecord.create']};
   const writes=[];
   for(const [file,code] of Object.entries(sources)) {
     if(file.startsWith('/src/foundation/tests/')) continue;
     for(const node of syntaxNodes(code)) {
-      if(node.type!=='CallExpression'||node.callee?.type!=='MemberExpression') continue;
-      const name=node.callee.computed?node.callee.property?.value:node.callee.property?.name;
-      if(['create','bulkCreate','upsert','importEntities'].includes(name)) writes.push({file,operation:name});
+      if(node.type!=='CallExpression') continue;
+      const fn=node.callee;
+      const name=fn.type==='Identifier'?fn.name:fn.computed?fn.property?.value:fn.property?.name;
+      const operation=fn.type==='MemberExpression' && seedMethods.includes(name) ? name : calendarWriter(file,node,name);
+      if(operation) writes.push({file,operation});
     }
   }
   const unexpected=writes.filter(w=>!Object.hasOwn(allowed,w.file)||!(methods[w.file]||['create']).includes(w.operation));

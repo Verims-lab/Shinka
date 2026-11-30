@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-098
+**Current BuildMarker:** Buildmarker-099
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,14 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 099 — Calendar owner admission and receipt checks
+
+Each Calendar request binds its authenticated native User ID. Both sides of a physical write independently read the current session, native User, privacy requests, lifecycle operations and Terms. Calendar permits only its own four entity write targets with an explicit owner. A target ID is required on updates and deletes. Account switching or revoked access stops the request. Other functions retain their own write policy.
+
+An explicit Check can request `read` with `status_only:true`, the action ID and the original revision. For a verified PENDING intent it reads the admitted period history and settings once to check the receipt's frozen revision or the reconstructed result. Its bounded journal query includes competing pending work. It returns receipt evidence after a fresh owner, profile, consent, grant-event and deletion-job check. The client keeps its inspected month. Ordinary reads and full terminal results compare two data observations. Partial first grants follow their existing restricted recovery path.
+
+The native writer inspects receipt identity, competing history and the base/result revision across write boundaries. After a period write it reads the stored result, conditionally updates the original journal row and verifies that row again. Only an explicit Check or Continue can advance the UI. These reads detect specific races. Base44 isolation, atomicity and a numeric hosted quota are unverified. [Measured operation budgets](reports/SHINKA_CALENDAR_RECOVERY_099.md)
 
 ## 098 — Calendar native read admission
 

@@ -30,10 +30,10 @@ async function fingerprintWithHistory(intent, rows, owner, revision) {
   return `v2:${intent}:${await hashToolValue(evidence)}`;
 }
 
-function revisionAndPending(journal, owner, revision, fields) {
-  return journal.filter({ user_id: owner, $or: [
-    { status: 'PENDING' }, { base_revision: revision, status: { $ne: 'CANCELLED' } },
-  ] }, 'id', 101, 0, fields);
+function revisionAndPending(journal, owner, revision, fields, actionId = null) {
+  const alternatives = [{ status: 'PENDING' }, { base_revision: revision, status: { $ne: 'CANCELLED' } },
+    ...(actionId ? [{ action_id: actionId }] : [])];
+  return journal.filter({ user_id: owner, $or: alternatives }, 'id', 101, 0, fields);
 }
 
 export async function initialCalendarReceipt(journal, owner, revision, intent) {
@@ -58,20 +58,28 @@ export async function calendarFingerprintForCreate(journal, owner, revision, int
   return fingerprint;
 }
 
-export async function calendarHistoryMatches(journal, receipt, legacyState = null) {
+// Read the exact current receipt and its peers together. Looking up the action
+// ID across all revisions also detects a changed, cancelled or duplicate row.
+export async function readCalendarReceiptEvidence(journal, receipt, legacyState = null) {
   const intent = calendarBusinessFingerprint(receipt.fingerprint);
-  const rows = await revisionAndPending(journal, receipt.user_id, receipt.base_revision, receiptFields);
-  if (!intent || !Array.isArray(rows) || rows.length > 100 || new Set(rows.map(row => row.id)).size !== rows.length ||
-    rows.some(row => row.user_id !== receipt.user_id || row.base_revision !== receipt.base_revision || (row.status === 'PENDING' && row.id !== receipt.id)) ||
-    rows.filter(row => row.id === receipt.id &&
-    ['PENDING','APPLIED'].includes(row.status) && calendarIntentSignature(row) === calendarIntentSignature(receipt)).length !== 1) return false;
+  const rows = await revisionAndPending(journal, receipt.user_id, receipt.base_revision, receiptFields, receipt.action_id);
+  if (!receipt.id || !intent || !Array.isArray(rows) || rows.length > 100 || new Set(rows.map(row => row.id)).size !== rows.length ||
+    rows.some(row => row.user_id !== receipt.user_id || row.base_revision !== receipt.base_revision || (row.status === 'PENDING' && row.id !== receipt.id))) return null;
+  const exact = found => found.length === 1 && ['PENDING','APPLIED'].includes(found[0].status) &&
+    calendarIntentSignature(found[0]) === calendarIntentSignature(receipt) ? found[0] : null;
+  const current = exact(rows.filter(row => row.action_id === receipt.action_id));
+  if (!current) return null;
   const peers = rows.filter(row => row.id !== receipt.id);
-  if (!peers.length) return intent === receipt.fingerprint;
+  if (!peers.length) return intent === receipt.fingerprint ? current : null;
   const witnessed = await fingerprintWithHistory(intent, peers, receipt.user_id, receipt.base_revision) === receipt.fingerprint;
   if (!witnessed && !(legacyState && intent === receipt.fingerprint && peers.length === 1 &&
-    await provesRetiredPeriodCycle(journal, receipt, peers[0], legacyState, receiptFields))) return false;
+    await provesRetiredPeriodCycle(journal, receipt, peers[0], legacyState, receiptFields))) return null;
   // A historical proof may inspect further revisions. Fence a competitor that
   // appeared while the peer digest or the legacy chain was being checked.
-  const pending = await journal.filter({ user_id: receipt.user_id, status: 'PENDING' }, 'id', 3, 0, ['id', 'user_id']);
-  return Array.isArray(pending) && pending.length <= 1 && pending.every(row => row.user_id === receipt.user_id && row.id === receipt.id);
+  const final = await journal.filter({ user_id: receipt.user_id, $or: [{ status: 'PENDING' }, { action_id: receipt.action_id }] }, 'id', 2, 0, receiptFields);
+  return Array.isArray(final) ? exact(final) : null;
+}
+
+export async function calendarHistoryMatches(journal, receipt, legacyState = null) {
+  return !!await readCalendarReceiptEvidence(journal, receipt, legacyState);
 }
