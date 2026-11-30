@@ -17,6 +17,26 @@ const deferred = () => {
 };
 /** @type {import('./testTypes').FoundationTest[]} */
 export const PRIVACY_STATUS_TESTS = [
+  ['PR29', 'Stale IN_PROGRESS with an INACTIVE profile stays fenced after partial cleanup and repeated protected admin sign-ins', async () => {
+    const f = privacyFixture();
+    const owner = f.tables.User.find(row => row.id === 'ownerA');
+    const profile = f.tables.UserProfile.find(row => row.user_id === owner.id);
+    f.once('after', call => call.method === 'delete' && call.name === 'UserCalendarAction');
+    await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')));
+    check(profile?.account_status === 'INACTIVE', 'profile must remain inactive');
+    check(f.tables.UserPrivacyRequest[0]?.status === 'IN_PROGRESS', 'native removal checkpoint must remain unset');
+    check(!f.tables.UserCalendarAction.some(row => row.id === 'privacy-receipt'), 'first cleanup write must survive the lost reply');
+    check(f.tables.UserPeriodRecord.some(row => row.id === 'privacy-period'), 'later cleanup must not run');
+    f.state.time = '2026-10-28T12:00:00.000Z';
+    owner.role = 'admin';
+    const snapshot = JSON.stringify(f.tables), count = writes(f);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await rejects(() => withUserLifecycle(f.raw()).auth.me(), 'ACCOUNT_DELETION_IN_PROGRESS');
+      await rejects(() => f.request('status', { kind: 'DELETE_ACCOUNT' }), 'PRIVACY_ADMIN_DELETION_REVIEW_REQUIRED');
+    }
+    await rejects(() => f.request('resume', { kind: 'DELETE_ACCOUNT' }), 'PRIVACY_ADMIN_PROTECTED');
+    check(writes(f) === count && JSON.stringify(f.tables) === snapshot);
+  }],
   ['PR28', 'Protected native admin with an interrupted deletion remains fenced and receives a read-only review outcome', async () => {
     const f = privacyFixture();
     const owner = f.tables.User.find(row => row.id === 'ownerA');

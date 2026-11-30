@@ -15,6 +15,8 @@
 
 HC-101.0, 188 vaka kimliğini korur. H13-019 artık PR28 ve Playwright korunan yönetici inceleme/çıkış senaryosunu içerir. Buildmarker-102, H05-009 ve H05-010 için mevcut içerik doğrulama kurallarını kullanır. [İnceleme ve kurtarma](reports/SHINKA_PROTECTED_ACCOUNT_RECOVERY_102.md)
 
+102 takip regresyonu PR29, yedi günlük `IN_PROGRESS` talebi, `INACTIVE` profil ve kısmi temizliğin birlikte olduğu durumda tekrarlı native giriş ve durum sorgusunun veri yazmadığını doğrular. Vaka kimliği ve uygulama davranışı korunur. [Güvenli kurtarma ve gerçek onboarding reseti](reports/SHINKA_REAL_ONBOARDING_RECOVERY_FOLLOWUP.md)
+
 ## 101 — Reopening a completed account
 
 HC-100.0 retains the 188 case IDs. H06-006 adds O35 for hydrate transport and retry, redaction and a deletion observed after Terms admission. H12-025 and H13-012 cover owner-bound retry and stable session admission during diagnostic changes. H12-037 and H13-017 cover coalescing Pattern panels after a slow read. Keep the published Calendar acceptance and the original startup failures in their historical records. Run the local SDK startup matrix separately from the hosted browser measurements. [Execution](reports/SHINKA_STARTUP_READS_101.md)
