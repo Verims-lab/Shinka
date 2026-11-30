@@ -7,12 +7,43 @@ import { nativeFixture } from 'sut:src/foundation/tests/nativeFixture.js';
 import { createCalendarController } from 'sut:src/features/calendar/calendarController.js';
 import { calendarRequest } from 'sut:src/services/calendarService.js';
 import { bindRequest } from 'calendar:platform';
+import applicationSession from 'sut:base44/functions/applicationSession/entry.ts';
+import onboarding from 'sut:base44/functions/onboarding/entry.ts';
+import { assertOnboardingSnapshot, onboardingRequest } from 'sut:src/services/onboardingService.js';
+import { createSessionCoalescer } from 'sut:src/lib/sessionCheck.js';
 
 export { nativeFixture, createCalendarController, TERMS_URL };
+export function appReads(clock, rawForRequest) {
+  const outcomes = [];
+  async function invoke(name, body) {
+    const req = new Request('http://fixture.invalid/'+name,{method:'POST',body:JSON.stringify(body)});
+    bindRequest(req,rawForRequest(() => name));
+    const response = await (name === 'applicationSession' ? applicationSession(req) : onboarding(req));
+    const data = await response.json();
+    outcomes.push({name,status:response.status,...(response.ok ? {} : {code:data.error_code})});
+    return {response,data};
+  }
+  const session = createSessionCoalescer(async () => {
+    const {response,data} = await invoke('applicationSession',{});
+    if (!response.ok) return false;
+    if (data.authority !== 'BASE44_NATIVE_V1' || data.id !== 'ownerA' || data.role !== 'user' || data.terms.state !== 'CURRENT') {
+      throw new Error('app session did not admit this fixture');
+    }
+    return true;
+  },{now:clock.now});
+  async function hydrate() {
+    const snapshot = assertOnboardingSnapshot(await onboardingRequest('hydrate',{}, {functions:{invoke}}));
+    if (snapshot.state !== 'ACTIVE_EXISTING_USER' || snapshot.profile.user_id !== 'ownerA') {
+      throw new Error('Calendar route did not admit this fixture');
+    }
+  }
+  return {session,hydrate,outcomes};
+}
 export function calendarEndpoint(f, clock, rawForRequest, scheduled) {
-  const http = [], requests = [];
+  const http = [], requests = [], dispatched = [];
   let loseNext = false;
   const invoke = async (_name, body) => {
+    dispatched.push({ action:body.action, at:clock.now() });
     const req = new Request('http://fixture.invalid/calendar', { method:'POST', body: JSON.stringify(body) });
     let stage = 'CALENDAR_READ';
     const reads = createCalendarReadContext({ now: clock.now, sleep: async ms => { clock.advance(ms); },
@@ -29,5 +60,5 @@ export function calendarEndpoint(f, clock, rawForRequest, scheduled) {
     return { data };
   };
   const request = (action, payload, options) => calendarRequest(action, payload, { functions:{ invoke } }, undefined, options);
-  return { request, http, requests, loseNextWriteReply: () => { loseNext = true; }, controller: () => createCalendarController(request, clock.now, scheduled) };
+  return { request, http, requests, dispatched, loseNextWriteReply: () => { loseNext = true; }, controller: () => createCalendarController(request, clock.now, scheduled) };
 }

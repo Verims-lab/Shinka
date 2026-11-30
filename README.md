@@ -2,6 +2,8 @@
 
 Use this repository to run and edit the app locally, then publish changes back through Base44.
 
+Buildmarker-100 / HC-099.0 records the published 099 Calendar move and deletion. Its local quota tests follow consecutive operations from opening through independent readback. [Execution and release](docs/shinka/reports/SHINKA_CALENDAR_CONTINUOUS_100.md).
+
 Buildmarker-099 / HC-098.0 reduces native Calendar reads and tests same-receipt recovery at a shared synthetic quota. [Before/after counts and hosted acceptance steps](docs/shinka/reports/SHINKA_CALENDAR_RECOVERY_099.md).
 
 Buildmarker-098 / HC-097.0 addresses the repeated HTTP 429 during Calendar move recovery and records the published H02-006 result. [Calendar evidence and rollout](docs/shinka/reports/SHINKA_CALENDAR_QUOTA_098.md).

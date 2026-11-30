@@ -3,9 +3,9 @@ import { createServer } from 'node:http';
 
 // The loopback provider executes the real SDK's HTTP requests over synthetic
 // persisted rows. Nothing here knows a Shinka hostname, identity or credential.
-export async function quotaProvider(raw, now) {
+export async function quotaProvider(raw, now, completeAt = () => {}) {
   let active = 0, accepted = [], cap = Infinity, concurrentCap = Infinity;
-  let injection, unavailableUntil = 0, overlapWindow;
+  let injection, unavailableUntil = 0, overlapWindow, continuous = false;
   const arrivals = [], denials = [];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://fixture.invalid');
@@ -17,9 +17,13 @@ export async function quotaProvider(raw, now) {
     const input = body ? JSON.parse(body) : null;
     const method = { GET: auth ? 'me' : 'filter', POST: 'create', PUT: 'update', PATCH: 'updateMany',
       DELETE: suffix ? 'delete' : 'deleteMany' }[req.method];
-    arrivals.push({ auth, method, name: auth ? 'AUTH' : name, concurrent: auth ? active : active + 1 });
+    const arrival = { auth, method, name: auth ? 'AUTH' : name, concurrent: auth ? active : active + 1, at: now(), status: null };
+    arrivals.push(arrival);
     const headers = { 'Content-Type': 'application/json' };
-    const send = (status, data) => { res.writeHead(status, headers); res.end(JSON.stringify(data)); };
+    const send = (status, data) => {
+      arrival.status = status; completeAt(arrival.at);
+      res.writeHead(status, headers); res.end(JSON.stringify(data));
+    };
     if (!auth) {
       if (injection?.entity === name && method === 'filter') {
         unavailableUntil = now() + injection.waitMs;
@@ -75,6 +79,11 @@ export async function quotaProvider(raw, now) {
       return () => roles.size === 2;
     },
     denyNextRead(entity, waitMs) { injection = { entity, waitMs }; },
-    window(limit, concurrent) { assert.equal(active, 0); accepted = []; cap = limit; concurrentCap = concurrent; },
+    startContinuous(limit, concurrent) {
+      assert.equal(arrivals.length, 0, 'start before opening the application');
+      assert.equal(continuous, false);
+      continuous = true; cap = limit; concurrentCap = concurrent;
+    },
+    window(limit, concurrent) { assert.equal(continuous, false, 'cannot reset a continuous rolling quota'); assert.equal(active, 0); accepted = []; cap = limit; concurrentCap = concurrent; },
     close: () => new Promise(resolve => server.close(resolve)) };
 }

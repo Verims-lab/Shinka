@@ -19,6 +19,19 @@ export function pendingCalendarStatus(recovery, today, month) {
     writable: false, pendingReview: true, mutationConfirmed: false };
 }
 
+/**
+ * Only used after a fresh, owner-authorized health revision matches the immutable
+ * local intent and the journal contains neither its receipt nor a competing intent.
+ * @returns {NoMonthProjection & {view:'RECEIPT_STATUS', state:'READY', today:string, month:string,
+ *   checkedAction:{action_id:string, revision:string, status:'ABSENT'}, recovery?:never,
+ *   writable:true, pendingReview:false, mutationConfirmed:false}}
+ */
+export function absentCalendarStatus(body, today, month) {
+  return { view: 'RECEIPT_STATUS', state: 'READY', today, month,
+    checkedAction: { action_id: body.action_id, revision: body.revision, status: 'ABSENT' },
+    writable: true, pendingReview: false, mutationConfirmed: false };
+}
+
 // Receipt evidence is owner-scoped and checked against the freshly admitted
 // snapshot. This read never finishes a receipt or changes a period/consent.
 export const calendarResultMatches = (state, intent) => intent.operation === 'delete'

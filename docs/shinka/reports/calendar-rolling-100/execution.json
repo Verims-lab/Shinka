@@ -1,0 +1,366 @@
+{
+  "scope": "LOCAL_LOOPBACK_AND_STATIC",
+  "buildMarker": "Buildmarker-100",
+  "healthCatalog": "HC-099.0",
+  "archived099Baseline": {
+    "chromium": {
+      "environment": "LOCAL_BROWSER_SYNTHETIC_AND_BUILD_TIME_STATIC",
+      "browser": {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "physicalDevice": false
+      },
+      "tests": 850,
+      "passed": 850,
+      "failed": 0,
+      "pageErrors": 0,
+      "healthGroups": {
+        "health": {
+          "cases": 63,
+          "passed": 63
+        },
+        "onboardingHealth": {
+          "cases": 23,
+          "passed": 23
+        },
+        "dailyHealth": {
+          "cases": 9,
+          "passed": 9
+        },
+        "calendarHealth": {
+          "cases": 6,
+          "passed": 6
+        },
+        "adminTestHealth": {
+          "cases": 3,
+          "passed": 3
+        }
+      },
+      "nativeEntryPassed": true,
+      "nativeEntryChecks": {
+        "sessionChecks": 11,
+        "termsEntryChecks": 7,
+        "nativeRoutes": 5,
+        "artifactEntryChecks": 2,
+        "internalHealthEntryChecks": 7
+      },
+      "calendarUIMatrices": {
+        "calendarFlow": 8,
+        "calendarContinuity": 2,
+        "calendarCorrections": 40
+      },
+      "calendarRecoveryUI": 20,
+      "exitCode": 0
+    },
+    "webkit": {
+      "environment": "LOCAL_BROWSER_SYNTHETIC_AND_BUILD_TIME_STATIC",
+      "browser": {
+        "engine": "webkit",
+        "version": "27.2",
+        "physicalDevice": false
+      },
+      "tests": 850,
+      "passed": 850,
+      "failed": 0,
+      "pageErrors": 0,
+      "healthGroups": {
+        "health": {
+          "cases": 63,
+          "passed": 63
+        },
+        "onboardingHealth": {
+          "cases": 23,
+          "passed": 23
+        },
+        "dailyHealth": {
+          "cases": 9,
+          "passed": 9
+        },
+        "calendarHealth": {
+          "cases": 6,
+          "passed": 6
+        },
+        "adminTestHealth": {
+          "cases": 3,
+          "passed": 3
+        }
+      },
+      "nativeEntryPassed": true,
+      "nativeEntryChecks": {
+        "sessionChecks": 11,
+        "termsEntryChecks": 7,
+        "nativeRoutes": 5,
+        "artifactEntryChecks": 2,
+        "internalHealthEntryChecks": 7
+      },
+      "calendarUIMatrices": {
+        "calendarFlow": 8,
+        "calendarContinuity": 2,
+        "calendarCorrections": 40
+      },
+      "calendarRecoveryUI": 20,
+      "exitCode": 0
+    }
+  },
+  "unfilteredFoundation": {
+    "chromium": {
+      "environment": "LOCAL_BROWSER_SYNTHETIC_AND_BUILD_TIME_STATIC",
+      "browser": {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "physicalDevice": false
+      },
+      "tests": 852,
+      "passed": 852,
+      "failed": 0,
+      "pageErrors": 0,
+      "healthGroups": {
+        "health": {
+          "cases": 63,
+          "passed": 63
+        },
+        "onboardingHealth": {
+          "cases": 23,
+          "passed": 23
+        },
+        "dailyHealth": {
+          "cases": 9,
+          "passed": 9
+        },
+        "calendarHealth": {
+          "cases": 6,
+          "passed": 6
+        },
+        "adminTestHealth": {
+          "cases": 3,
+          "passed": 3
+        }
+      },
+      "nativeEntryPassed": true,
+      "nativeEntryChecks": {
+        "sessionChecks": 11,
+        "termsEntryChecks": 7,
+        "nativeRoutes": 5,
+        "artifactEntryChecks": 2,
+        "internalHealthEntryChecks": 7
+      },
+      "calendarUIMatrices": {
+        "calendarFlow": 8,
+        "calendarContinuity": 2,
+        "calendarCorrections": 40
+      },
+      "calendarRecoveryUI": 20,
+      "exitCode": 0,
+      "catalogVersion": "HC-099.0",
+      "updatedHealthCases": {
+        "H08-004": {
+          "status": "PASS",
+          "newRegressionExecuted": "RC31"
+        },
+        "H08-007": {
+          "status": "PASS",
+          "newRegressionExecuted": "RC32"
+        }
+      }
+    },
+    "webkit": {
+      "environment": "LOCAL_BROWSER_SYNTHETIC_AND_BUILD_TIME_STATIC",
+      "browser": {
+        "engine": "webkit",
+        "version": "27.2",
+        "physicalDevice": false
+      },
+      "tests": 852,
+      "passed": 852,
+      "failed": 0,
+      "pageErrors": 0,
+      "healthGroups": {
+        "health": {
+          "cases": 63,
+          "passed": 63
+        },
+        "onboardingHealth": {
+          "cases": 23,
+          "passed": 23
+        },
+        "dailyHealth": {
+          "cases": 9,
+          "passed": 9
+        },
+        "calendarHealth": {
+          "cases": 6,
+          "passed": 6
+        },
+        "adminTestHealth": {
+          "cases": 3,
+          "passed": 3
+        }
+      },
+      "nativeEntryPassed": true,
+      "nativeEntryChecks": {
+        "sessionChecks": 11,
+        "termsEntryChecks": 7,
+        "nativeRoutes": 5,
+        "artifactEntryChecks": 2,
+        "internalHealthEntryChecks": 7
+      },
+      "calendarUIMatrices": {
+        "calendarFlow": 8,
+        "calendarContinuity": 2,
+        "calendarCorrections": 40
+      },
+      "calendarRecoveryUI": 20,
+      "exitCode": 0,
+      "catalogVersion": "HC-099.0",
+      "updatedHealthCases": {
+        "H08-004": {
+          "status": "PASS",
+          "newRegressionExecuted": "RC31"
+        },
+        "H08-007": {
+          "status": "PASS",
+          "newRegressionExecuted": "RC32"
+        }
+      }
+    }
+  },
+  "mixedClientBackendAdditionalRegressions": {
+    "chromium": {
+      "tests": [
+        "RC31",
+        "RC32",
+        "RC07",
+        "RC27"
+      ],
+      "failures": [],
+      "pageErrors": 0,
+      "exitCode": 0
+    },
+    "webkit": {
+      "tests": [
+        "RC31",
+        "RC32",
+        "RC07",
+        "RC27"
+      ],
+      "failures": [],
+      "pageErrors": 0,
+      "exitCode": 0
+    }
+  },
+  "performance": {
+    "passed": true,
+    "routes": 9,
+    "samples": 27,
+    "initialJS": {
+      "raw": 447552,
+      "gzip": 150452
+    },
+    "css": {
+      "raw": 61405,
+      "gzip": 13194
+    },
+    "budget": {
+      "initialRaw": 500000,
+      "initialGzip": 165000,
+      "cssRaw": 90000,
+      "cssGzip": 16000
+    }
+  },
+  "admissionAR": [
+    "AR01",
+    "AR02",
+    "AR03",
+    "AR04",
+    "AR05",
+    "AR06",
+    "AR07",
+    "AR08"
+  ],
+  "calendarRecoveryOnFinalSources": {
+    "chromium": {
+      "exitCode": 0,
+      "passed": 20,
+      "total": 20,
+      "pageErrors": 0,
+      "retainedGridPassive429WithDeleteDialog": {
+        "languages": [
+          "tr",
+          "en"
+        ],
+        "width": 390,
+        "retryAfterMs": 11000,
+        "deleteWritesDuringCooldownAndAtExpiry": 0
+      }
+    },
+    "webkit": {
+      "exitCode": 0,
+      "passed": 20,
+      "total": 20,
+      "pageErrors": 0,
+      "retainedGridPassive429WithDeleteDialog": {
+        "languages": [
+          "tr",
+          "en"
+        ],
+        "width": 390,
+        "retryAfterMs": 11000,
+        "deleteWritesDuringCooldownAndAtExpiry": 0
+      }
+    }
+  },
+  "gates": {
+    "cleanLockfileInstall": {
+      "command": "npm ci --offline",
+      "scope": "separate local directory with project lockfile, package and .npmrc",
+      "exitCode": 0,
+      "installedPackages": 371
+    },
+    "dependencyTree": {
+      "command": "npm ls --all",
+      "exitCode": 0
+    },
+    "dependencyAudit": {
+      "command": "npm run security:deps",
+      "exitCode": 0,
+      "knownVulnerabilities": 0
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exitCode": 0
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exitCode": 0
+    },
+    "productionBuild": {
+      "command": "npm run build",
+      "exitCode": 0
+    },
+    "repoHealth": {
+      "command": "npm run health:repo",
+      "exitCode": 0,
+      "passed": 19,
+      "total": 19
+    },
+    "activeHistory": {
+      "command": "node scripts/recordBuild.mjs --check",
+      "exitCode": 0,
+      "packages": 5
+    },
+    "performance": {
+      "command": "node scripts/measureMaintenance.mjs <temporary-output>",
+      "exitCode": 0
+    },
+    "admission": {
+      "command": "node scripts/verifyAdmissionReuse.mjs",
+      "exitCode": 0,
+      "passed": 8
+    }
+  },
+  "commands": {
+    "unfilteredFoundation": "FOUNDATION_BROWSER=<engine> npm run test:foundation",
+    "mixedClientBackendAdditionalRegressions": "FOUNDATION_TEST_IDS=RC07,RC27,RC31,RC32 FOUNDATION_BROWSER=<engine> npm run test:foundation",
+    "calendarRecoveryOnFinalSources": "FOUNDATION_CALENDAR_RECOVERY_ONLY=1 FOUNDATION_BROWSER=<engine> npm run test:foundation"
+  }
+}

@@ -2,13 +2,19 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-099
+**Current BuildMarker:** Buildmarker-100
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 100 — Published Calendar move and deletion
+
+Published 099 completed the pending move from 26 to 27 November through Check and Continue. The move and subsequent deletion both showed APPLIED for the original test period ID. Reopening Calendar and reading the owner’s period table confirmed the test period was gone and the earlier period remained. Two first reloads encountered `ONBOARDING_OPERATION_FAILED`; each recovered using the app’s Retry button.
+
+The 100 local regression starts the rolling counter before Calendar opens and keeps it through all readbacks and writes. A slow opening read had allowed an immediate duplicate focus read. The updated controller also enforces the advertised retry deadline for new mutations from retained data. [Published evidence and local measurements](reports/SHINKA_CALENDAR_CONTINUOUS_100.md)
 
 ## 099 — Calendar receipt recovery under load
 

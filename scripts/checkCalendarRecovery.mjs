@@ -107,7 +107,26 @@ async function checkRecoveryCooldown(page, url, language) {
   await page.locator('[data-calendar-date="2026-11-11"]').click();
   await page.locator('[data-calendar-delete]').click();
   const dialog = page.locator('dialog[open]');
-  await limit('delete',dialog.getByRole('button',{name:language === 'tr' ? 'Regl başlangıcını sil' : 'Delete period start',exact:true}),
+  const confirm = dialog.getByRole('button',{name:language === 'tr' ? 'Regl başlangıcını sil' : 'Delete period start',exact:true});
+  // A passive read can be throttled while an ordinary delete is still a draft.
+  const beforeRefresh = await page.evaluate(() => {
+    const count = window.__authFixture.calls.filter(call => call.name === 'calendar').length;
+    window.__authFixture.failOperation('calendar.read', {response:{status:429,data:{
+      error_code:'RATE_LIMITED',retry_after_ms:11000,retry_scope:'CALENDAR_BACKEND',
+      diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'CALENDAR_SNAPSHOT'}
+    }}});
+    window.dispatchEvent(new Event('focus'));
+    return count;
+  });
+  await dialog.locator('button[aria-busy="false"]:disabled').waitFor();
+  assert(await confirm.isDisabled());
+  await page.clock.fastForward(10999);
+  await confirm.evaluate(button => button.click());
+  assert(await confirm.isDisabled());
+  await page.clock.fastForward(1);
+  assert(await confirm.isEnabled());
+  assert.deepEqual(await page.evaluate(n => window.__authFixture.calls.filter(call => call.name === 'calendar').slice(n).map(call=>call.action),beforeRefresh),['read']);
+  await limit('delete',confirm,
     dialog.getByRole('button',{name:language === 'tr' ? 'Durumu kontrol et' : 'Check status',exact:true}));
   await dialog.getByRole('button',{name:language === 'tr' ? 'İptal' : 'Cancel',exact:true}).click();
   assert.equal(await page.evaluate(() => window.__nativeCalendarLab.tables.UserPeriodRecord.filter(r => r.period_start_date === '2026-11-11').length),1);

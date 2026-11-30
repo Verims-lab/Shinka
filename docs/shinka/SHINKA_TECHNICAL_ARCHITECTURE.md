@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-099
+**Current BuildMarker:** Buildmarker-100
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,14 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 100 — Calendar reads across consecutive changes
+
+A full native month read validates two independent period/settings observations and compares the privacy, profile, consent, grant event and deletion-job state at final owner admission. After a successful slow read, a passive focus event for the same month uses the existing one-second debounce from settlement. Explicit refresh and session invalidation retain their existing behavior.
+
+The native full response advertises optional `supportsCheckedAbsence`. Only a client that saw that capability may request `checked_absence:true` with a read-only explicit Check. When the named receipt is absent, no competing receipt is pending and the admitted current revision matches the local intent, Calendar can return the checked action and revision without rebuilding the month. Older clients receive the full response on ABSENT. The controller can use the compact observation once, on an explicit Continue for the original local payload. A receipt discovered from the server cannot be recreated from an ABSENT response. The native write rechecks admission and journal history.
+
+A server retry deadline also applies to fresh writes against a retained view. At expiry the user may Check or Continue. The expiry timer only updates controls. [Execution and release](reports/SHINKA_CALENDAR_CONTINUOUS_100.md)
 
 ## 099 — Calendar owner admission and receipt checks
 

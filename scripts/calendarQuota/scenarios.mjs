@@ -31,19 +31,21 @@ function countedSdk(raw, stage, calls, sibling = false) {
   } });
   return { auth:{ me:track('AUTH','me',raw.auth.me.bind(raw.auth)) }, asServiceRole:{ entities }, getConfig:raw.getConfig };
 }
-async function setup(runtime, sdk) {
+export async function setup(runtime, sdk, responseMs = 0) {
   const f = runtime.nativeFixture();
   f.tables.UserTermsAcceptance.push({ id:'terms', user_id:'ownerA', terms_version:'fixture', status:'ACCEPTED', document_url:runtime.TERMS_URL,
     intent_id:crypto.randomUUID(), accepted_at:f.now().toISOString() });
-  let elapsed = 0;
-  const clock = { now:() => elapsed, advance:ms => { elapsed += ms; } };
+  let elapsed = 0, observer;
+  const advanceTo = at => { if (at > elapsed) { elapsed = at; observer?.(); } };
+  const clock = { now:() => elapsed, advance:ms => advanceTo(elapsed + ms), observe:fn => { observer = fn; } };
   const timer = locked(clock);
   const data = f.raw();
   const changeOwner = owner => { data.auth.me = f.raw(owner).auth.me; };
-  const provider = await quotaProvider(data, clock.now);
+  const provider = await quotaProvider(data, clock.now, arrival => advanceTo(arrival + responseMs));
   const calls = [];
   const raw = () => sdk({ appId:'synthetic', serverUrl:provider.origin, serviceToken:'fixture', token:'fixture', analytics:{ enabled:false } });
-  const endpoint = runtime.calendarEndpoint(f, clock, stage => countedSdk(raw(), stage, calls), timer);
+  const rawForRequest = stage => countedSdk(raw(), stage, calls);
+  const endpoint = runtime.calendarEndpoint(f, clock, rawForRequest, timer);
   const grouped = (start, arrived) => {
     const list = calls.slice(start);
     const matrix = new Map();
@@ -65,7 +67,8 @@ async function setup(runtime, sdk) {
     // One independently issued service-role stream competes at the same loopback provider.
     for (let i=0; i < count; i++) await client.asServiceRole.entities.UserPreferences.filter({ user_id:'ownerB' }, 'id', 1);
   };
-  return { f, clock, timer, provider, measure, sibling, changeOwner, ...endpoint };
+  return { f, clock, timer, provider, measure, sibling, changeOwner,
+    appReads:() => runtime.appReads(clock,rawForRequest), ...endpoint };
 }
 const MONTH = '2026-10', before = '2026-10-01', after = '2026-10-02';
 function assertPeriod(f, date, id) {

@@ -34,10 +34,13 @@ export async function calendarRequest(action, payload = {}, client = base44, tim
       const checked = value.checkedAction, recovery = value.recovery;
       const invalid = () => { throw Object.assign(new Error(), { code: 'CALENDAR_READBACK_CONFLICT' }); };
       if (action !== 'read' || payload.status_only !== true || value.state !== 'READY' ||
-        value.mutationConfirmed !== false || value.pendingReview !== true || value.writable !== false ||
-        !isCalendarDate(value.today) || !isCalendarDate(`${value.month}-01`) || (payload.month && value.month !== payload.month) ||
-        !checked || !recovery || checked.status !== 'PENDING' || !/^[a-zA-Z0-9_-]{16,80}$/.test(checked.action_id) ||
-        !/^[a-f0-9]{64}$/.test(checked.revision) || checked.action_id !== payload.action_id || checked.revision !== payload.revision ||
+        value.mutationConfirmed !== false || !isCalendarDate(value.today) || !isCalendarDate(`${value.month}-01`) ||
+        (payload.month && value.month !== payload.month) || !checked || !/^[a-zA-Z0-9_-]{16,80}$/.test(checked.action_id) ||
+        !/^[a-f0-9]{64}$/.test(checked.revision) || checked.action_id !== payload.action_id || checked.revision !== payload.revision) invalid();
+      if (checked.status === 'ABSENT') {
+        if (payload.checked_absence !== true || value.pendingReview !== false || value.writable !== true || recovery != null ||
+          Object.keys(checked).some(key => !['status','action_id','revision'].includes(key))) invalid();
+      } else if (checked.status !== 'PENDING' || value.pendingReview !== true || value.writable !== false || !recovery ||
         !['add','edit','delete'].includes(checked.operation) || !isCalendarDate(checked.date) ||
         (checked.operation !== 'add' && (typeof checked.period_id !== 'string' || !checked.period_id)) ||
         ['action_id','revision','operation','date','period_id'].some(key => recovery[key] !== checked[key])) invalid();

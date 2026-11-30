@@ -14,7 +14,7 @@ export default function CalendarDeleteDialog({ date, busy, waitingToCheck = fals
     {error && !unresolved && <p role="alert" data-calendar-error={error} className="mt-4">{copy(calendarErrorKey(error, 'delete'))}</p>}
     <div className="mt-6 flex flex-col gap-2">
       <ShinkaButton autoFocus variant="secondary" disabled={busy} onClick={dismiss}>{copy('cancel')}</ShinkaButton>
-      <ShinkaButton disabled={busy || refreshing || (unresolved && waitingToCheck)} aria-busy={busy || refreshing} onClick={onConfirm}>{copy(refreshing ? 'loading' : busy ? checking ? 'checking' : 'saving' : unresolved ? 'checkStatus' : error ? 'retry' : 'delete')}</ShinkaButton>
+      <ShinkaButton disabled={busy || refreshing || waitingToCheck} aria-busy={busy || refreshing} onClick={onConfirm}>{copy(refreshing ? 'loading' : busy ? checking ? 'checking' : 'saving' : unresolved ? 'checkStatus' : error ? 'retry' : 'delete')}</ShinkaButton>
       {unresolved && canContinue && <ShinkaButton variant="secondary" disabled={busy || waitingToCheck} onClick={onContinue}>{copy('continueChange')}</ShinkaButton>}
     </div>
   </dialog>;

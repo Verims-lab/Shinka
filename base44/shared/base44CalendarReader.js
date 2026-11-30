@@ -97,7 +97,7 @@ export function calendarReader(client, principal, requestTimezone = null) {
     return data;
   };
   // Mutation callers complete this pair with a fresh domain check inside
-  // their write. Full reads complete the pair with confirmObservation.
+  // their write. Native full reads check ownerAccess after the journal read.
   const repeatObservation = async first => {
     const middle = await confirmAccess(first);
     const granted = middle.consent?.consent_status === 'GRANTED';

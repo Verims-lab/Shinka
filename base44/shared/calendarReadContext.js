@@ -3,7 +3,7 @@ import { isDatabaseBusy, retryAfterMs } from './healthReadRetry.js';
 import { InternalError } from './internalAuthorization.js';
 import { calendarNativeFailure } from './productReadDiagnostics.js';
 
-export const CALENDAR_BACKEND_VERSION = 'calendar-readback/099';
+export const CALENDAR_BACKEND_VERSION = 'calendar-readback/100';
 const entities = new Set(['AUTH', 'User', 'UserProfile', 'UserPreferences', 'UserPrivacyRequest', 'UserTermsAcceptance', 'AdminTestOperation', 'UserHealthConsent', 'UserHealthConsentEvent', 'HealthDataDeletionJob', 'UserPeriodRecord', 'UserCycleSettings', 'UserCyclePrediction', 'UserCyclePhaseDay', 'UserCalendarAction']);
 const methods = new Set(['filter', 'create', 'update', 'updateMany', 'delete', 'deleteMany']);
 function sleepForRetry(ms, signal) {
