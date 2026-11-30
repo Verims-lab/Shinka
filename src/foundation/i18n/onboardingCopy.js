@@ -4,6 +4,7 @@ import { STRINGS } from './strings.js';
 // TR entries below are the exact current onboarding package approved product copy.
 const errors=['NAME_TOO_LONG','AGE_DECLARATION_REQUIRED','AUTH_PROVIDER_FAILED','DOB_REQUIRED','DATE_INVALID','DOB_FUTURE','AGE_UNDER_18','TIME_INVALID','PLACE_SELECTION_REQUIRED','GEONAMES_EMPTY','GEONAMES_UNAVAILABLE','PERIOD_START_REQUIRED','PERIOD_START_FUTURE','DAYS_INTEGER','DURATION_INVALID','DURATION_RANGE','CYCLE_LENGTH_INVALID','CYCLE_LENGTH_RANGE','CONSENT_REQUIRED'];
 const en={
+ retryWait:'Shinka is temporarily busy. You can retry when the button becomes available.',
  timeChoose:"Choose birth time", timeSet:"Set", timeCancel:"Cancel", timeClear:"Clear", timeHour:"Hour", timeMinute:"Minute",
  GEONAMES_QUOTA_NOT_READY:'Place search is not set up yet. Your typing is kept. You can clear this optional field and continue.',
  GEONAMES_RATE_LIMITED:'Place search is temporarily limited. Your selections are kept; please try again later.',
@@ -14,6 +15,7 @@ const en={
  ...Object.fromEntries(errors.map((key,index)=>[key,APPROVED_COPY.onboarding[index]])),
 };
 const tr={
+ retryWait:'Shinka şu anda yoğun. Düğme etkinleştiğinde tekrar deneyebilirsin.',
  timeChoose:"Doğum saatini seç", timeSet:"Ayarla", timeCancel:"İptal", timeClear:"Temizle", timeHour:"Saat", timeMinute:"Dakika",
  GEONAMES_QUOTA_NOT_READY:'Yer araması henüz kullanıma hazır değil. Yazdıkların korunuyor. Bu isteğe bağlı alanı temizleyip devam edebilirsin.',
  GEONAMES_RATE_LIMITED:'Yer araması geçici olarak sınırlandı. Seçimlerin korunuyor; lütfen daha sonra tekrar dene.',

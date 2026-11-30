@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-100
+**Current BuildMarker:** Buildmarker-101
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 101 — Published reopen failure and local repair
+
+On published 100, session succeeded and hydrate returned HTTP 500 wrapping a provider HTTP 429. One explicit Retry restored Home. The published stage did not identify the rejected entity. Targeted changes on Test remove the second session privacy read, identify hydrate failures at the read boundary and preserve owner, Terms and lifecycle gates. The 099 Calendar acceptance remains closed. [Browser timings, SDK counts and execution](reports/SHINKA_STARTUP_READS_101.md)
 
 ## 100 — Published Calendar move and deletion
 

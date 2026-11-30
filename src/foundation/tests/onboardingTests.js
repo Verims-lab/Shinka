@@ -42,6 +42,41 @@ export const AUTH_TESTS=[
 ];
 /** @type {import('./testTypes').FoundationTest[]} */
 export const ONBOARDING_TESTS=[
+ ['O35','Hydrate preserves transient subread evidence, retries read-only and stops on a fresh deletion',async()=>{
+  const f=onboardingFixture({complete:true});
+  f.data.user_daily_message.push(dailyRecordFixture('dailyFixture'));
+  const entities=f.client.asServiceRole.entities, before=JSON.stringify(f.data);
+  const hydrate=()=>handleOnboardingRequest(new Request('https://fixture.invalid/onboarding',{
+    method:'POST',body:JSON.stringify({action:'hydrate'}),
+  }),()=>f.client,f.dependencies);
+  for (const [entity,stage,status] of [
+    ['UserProfile','ONBOARDING_PROFILE_READ',429],
+    ['UserPreferences','ONBOARDING_PREFERENCES_READ',503],
+    ['UserDailyMessage','ONBOARDING_DAILY_READ',429],
+  ]) {
+    const store=entities[entity], original=store.filter;
+    let calls=0;
+    store.filter=async()=>{
+      calls++;
+      throw {originalError:{response:{status,headers:{'retry-after':'2'},data:{message:'PRIVATE_FIXTURE'}}}};
+    };
+    try {
+      const response=await hydrate(), data=await response.json();
+      check(calls===1&&response.status===status&&data.error_code==='ONBOARDING_OPERATION_FAILED');
+      check(data.diagnostic.stage===stage&&data.diagnostic.httpStatus===status&&data.diagnostic.durationMs>=0);
+      check(data.diagnostic.code===(status===429?'RATE_LIMITED':'SERVICE_UNAVAILABLE'));
+      check(/^[a-f0-9-]{36}$/.test(data.diagnostic.requestId)&&data.diagnostic.requestId===response.headers.get('X-Shinka-Request-Id'));
+      check(data.retry_after_ms===2000&&response.headers.get('Retry-After')==='2'&&!data.state&&!JSON.stringify(data).includes('PRIVATE_FIXTURE'));
+    } finally {store.filter=original;}
+  }
+  check((await (await hydrate()).json()).state==='ACTIVE_EXISTING_USER'&&JSON.stringify(f.data)===before);
+  Object.assign(f.client,{shinkaLifecycle:async()=>({operation:'DELETE_USER',status:'COMPLETED'})});
+  let downstream=0;
+  for(const store of Object.values(entities))store.filter=async()=>{downstream++;return [];};
+  const denied=await hydrate(), error=await denied.json();
+  check(denied.status===403&&error.error_code==='ACCOUNT_DELETION_IN_PROGRESS'&&error.diagnostic.stage==='LIFECYCLE_OPERATION_READ');
+  check(downstream===0&&JSON.stringify(f.data)===before);
+ }],
  ['O34','Server reset/consent/lifecycle routing and malformed hydration never become a fresh account',async()=>{
   for(const bad of [null,{}, {state:'UNAUTHENTICATED_INTRO'},{state:'AUTHENTICATED_NAME_REQUIRED',profile:{id:'existing'}}])await rejects(()=>assertOnboardingSnapshot(bad),'ONBOARDING_READBACK_CONFLICT');
   const f=nativeFixture({granted:false});const request=()=>onboardingOperation(f.client(),{action:'hydrate'},{now:f.now});

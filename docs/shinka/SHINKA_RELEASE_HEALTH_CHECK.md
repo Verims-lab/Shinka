@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-100
+**Current BuildMarker:** Buildmarker-101
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-099.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-100.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 101 — Reopening a completed account
+
+HC-100.0 retains the 188 case IDs. H06-006 adds O35 for hydrate transport and retry, redaction and a deletion observed after Terms admission. H12-025 and H13-012 cover owner-bound retry and stable session admission during diagnostic changes. H12-037 and H13-017 cover coalescing Pattern panels after a slow read. Keep the published Calendar acceptance and the original startup failures in their historical records. Run the local SDK startup matrix separately from the hosted browser measurements. [Execution](reports/SHINKA_STARTUP_READS_101.md)
 
 ## 100 — Consecutive Calendar operations
 

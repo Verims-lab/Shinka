@@ -1,3 +1,4 @@
+import { responseRetryDelay } from '../../base44/shared/healthReadRetry.js';
 import { base44 } from '@/api/base44Client';
 import { TERMS_URL, PRIVACY_URL, validTermsVersion, currentTerms } from '@/foundation/termsPolicy';
 export { TERMS_URL, PRIVACY_URL, validTermsVersion, currentTerms } from '@/foundation/termsPolicy';
@@ -27,10 +28,10 @@ export async function termsRequest(action, payload = {}, client = base44, timeou
     return value;
   } catch (failure) {
     const status=failure?.response?.status ?? failure?.status;
-    const raw=failure?.response?.data?.error_code || failure?.code;
+    const raw=failure?.data?.error_code ?? failure?.response?.data?.error_code ?? failure?.code;
     const code=status===401?'AUTH_REQUIRED':status===403?(raw==='ACCOUNT_DELETION_IN_PROGRESS'?raw:'TERMS_FORBIDDEN'):status===429?'TERMS_RATE_LIMITED':status>=500&&!CODES.has(raw)?'TERMS_TEMPORARILY_UNAVAILABLE':CODES.has(raw)?raw:'TERMS_STATE_UNAVAILABLE';
     const definite = ['TERMS_VERSION_CHANGED','TERMS_CONFIRMATION_REQUIRED','TERMS_CONFIGURATION_REQUIRED','AUTH_REQUIRED','ACCOUNT_DELETION_IN_PROGRESS','TERMS_FORBIDDEN'].includes(code);
-    throw error(code, action === 'accept' && !definite);
+    throw Object.assign(error(code, action === 'accept' && !definite),{retryAfterMs:[429,503].includes(status)?responseRetryDelay(failure):null});
   } finally { clearTimeout(timer);signal?.removeEventListener('abort',abort); }
 }
 

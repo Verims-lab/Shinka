@@ -9,10 +9,11 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { beginProviderAuth } from '@/services/authService';
+import { onboardingRequest } from '@/services/onboardingService';
 import { check } from './dataModelTests';
 import { auditBackend, auditProfile } from './onboardingAuditTests';
 import { waitForFixture } from './domWait';
-import { testEventTurn } from './testClock';
+import { createTestClock, testEventTurn } from './testClock';
 import { KAN_CANDIDATES, placeFetchFor } from './geonamesSearchFixture';
 import { createGeoNamesAdapter } from '../../../base44/shared/geonamesAdapter.js';
 
@@ -149,25 +150,48 @@ export const ONBOARDING_AUDIT_UI_TESTS=[
   const a=await auditBackend('ownerA'),b=await auditBackend('ownerB');await b.request('saveProfile',{...auditProfile,display_name:null});
   let owner='ownerA',mode='hold';const gate=deferred(),host=document.createElement('div');document.body.append(host);const root=createRoot(host);let auth=/** @type {ReturnType<typeof useAuth>} */ (null);
   const client={app:{getPublicSettings:async()=>({})},auth:{logout:async()=>{}},functions:{invoke:async()=>({data:{id:owner,role:'user',authority:'BASE44_NATIVE_V1',full_name:'Provider name is not a Shinka choice'}})}};
-  const request=async action=>{check(action==='hydrate','unexpected initialization/write');if(mode==='hold')return gate.promise;if(mode==='error')throw {code:'ONBOARDING_OPERATION_FAILED'};if(mode==='malformed')return {};return (owner==='ownerA'?a:b).request('hydrate');};
+  const clock=createTestClock(context),timing={...clock.timers,now:clock.now};
+  let reads=0;
+  const requestId='00000000-0000-4000-8000-000000000101';
+  const request=async action=>{
+    reads++;check(action==='hydrate','unexpected initialization/write');
+    if(mode==='hold')return gate.promise;
+    if(mode==='error')return onboardingRequest(action,{}, {functions:{invoke:async()=>{
+      throw {name:'Base44Error',status:500,originalError:{response:{headers:{'retry-after':'2'}}},data:{retry_after_ms:1200,error_code:'ONBOARDING_OPERATION_FAILED',
+        diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'LIFECYCLE_PRIVACY_READ',durationMs:43,requestId},
+        private:'PRIVATE_FIXTURE'},message:'PRIVATE_FIXTURE'};
+    }}});
+    if(mode==='malformed')return {};
+    return (owner==='ownerA'?a:b).request('hydrate');
+  };
   function Observer(){auth=useAuth();return null;}
   const wait=fn=>waitForFixture(fn,host,context),turn=()=>testEventTurn(context.signal);
   try {
-   root.render(h(AuthProvider,{client},h(MemoryRouter,null,h(Observer),h(Onboarding,{request}))));await wait(()=>auth?.isAuthenticated);await turn();
+   root.render(h(AuthProvider,{client},h(MemoryRouter,null,h(Observer),h(Onboarding,{request,clock:timing}))));await wait(()=>auth?.isAuthenticated);await turn();
    check(!host.querySelector('#display_name,[data-provider]'));
    mode='error';gate.resolve({});await wait(()=>host.querySelector('[role=alert]'));check(!host.querySelector('#display_name'));
-   button(host,'Retry').click();await wait(()=>host.textContent.includes('ONBOARDING_OPERATION_FAILED'));check(!host.querySelector('#display_name'));
+   const retry=button(host,'Retry');retry.click();retry.click();
+   await wait(()=>host.textContent.includes('ONBOARDING_OPERATION_FAILED'));check(!host.querySelector('#display_name'));
+   const failure=host.querySelector('[data-error-stage="LIFECYCLE_PRIVACY_READ"]');
+   check(reads===2 && failure instanceof HTMLElement && failure.dataset.errorCode==='RATE_LIMITED' && failure.dataset.httpStatus==='500' &&
+     failure.dataset.upstreamStatus==='429' && failure.dataset.requestId===requestId && failure.dataset.errorDuration==='43');
+   check(!host.innerHTML.includes('PRIVATE_FIXTURE') && button(host,'Retry').disabled,'private diagnostic or missing retry hold');
+   await clock.advance(1999);button(host,'Retry').click();await turn();check(reads===2 && button(host,'Retry').disabled);
+   await clock.advance(1);await wait(()=>!button(host,'Retry').disabled);check(reads===2,'expiry issued automatic hydrate');
    mode='malformed';button(host,'Retry').click();await wait(()=>host.textContent.includes('ONBOARDING_READBACK_CONFLICT'));
    mode='ok';button(host,'Retry').click();await wait(()=>host.querySelector('#display_name'));check((/** @type {HTMLInputElement} */ (host.querySelector('#display_name'))).value==='','provider name leaked');
    type(host,'display_name','Old draft');await turn();owner='ownerB';await auth.checkAppState();await wait(()=>stateOf(host)==='AUTHENTICATED_CYCLE_STEP');
    check(!host.querySelector('#display_name')&&b.rows.user_profile[0].display_name===null);
-  }finally{gate.resolve({});root.unmount();host.remove();}
+  }finally{gate.resolve({});root.unmount();clock.dispose();host.remove();}
  }],
  ['OU10','Deletion session denial and open consent cleanup route to privacy without onboarding or mutation',async(context={})=>{
   for(const phase of ['session','hydrate']){
    const host=document.createElement('div');document.body.append(host);const root=createRoot(host);let reads=0;
    const client={app:{getPublicSettings:async()=>({})},auth:{logout:async()=>{throw new Error('unexpected logout');}},functions:{invoke:async()=>{if(phase==='session')throw {response:{status:403,data:{error_code:'ACCOUNT_DELETION_IN_PROGRESS'}}};return {data:{id:'ownerA',role:'user',authority:'BASE44_NATIVE_V1'}};}}};
-   const request=async action=>{reads++;check(action==='hydrate');throw {code:'HEALTH_DELETION_PENDING'};};
+   const request=async action=>{
+    reads++;check(action==='hydrate');
+    return onboardingRequest(action,{}, {functions:{invoke:async()=>{throw {name:'Base44Error',status:403,data:{error_code:'HEALTH_DELETION_PENDING'}};}}});
+   };
    try{
     root.render(h(AuthProvider,{client},h(MemoryRouter,null,h(Routes,null,h(Route,{path:'/',element:h(ProtectedRoute,{unauthenticatedElement:h('p',{'data-login':true})},h(Onboarding,{request}))}),h(Route,{path:'/account-privacy',element:h('p',{'data-privacy':true},'Privacy')})))));
     await waitForFixture(()=>host.querySelector('[data-privacy]'),host,context);check(!host.querySelector('[data-login],#display_name,[data-provider]')&&reads===(phase==='session'?0:1));

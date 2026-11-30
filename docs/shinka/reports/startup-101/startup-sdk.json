@@ -1,0 +1,668 @@
+{
+  "100": [
+    {
+      "injected429At": null,
+      "session": {
+        "auth": 1,
+        "entityReads": 5,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 9,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 2,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/onboardingOperations/UserDailyMessage/filter": 1,
+          "onboarding/onboardingOperations/UserPreferences/filter": 1,
+          "onboarding/onboardingOperations/UserProfile/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "onboarding/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "injected429At": "UserProfile",
+      "session": {
+        "auth": 1,
+        "entityReads": 5,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 7,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 2,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/onboardingOperations/UserProfile/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "onboarding/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 500,
+          "code": "ONBOARDING_OPERATION_FAILED",
+          "classification": "RATE_LIMITED",
+          "stage": "ONBOARDING_HYDRATE",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    },
+    {
+      "injected429At": "UserPreferences",
+      "session": {
+        "auth": 1,
+        "entityReads": 5,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 8,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 2,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/onboardingOperations/UserPreferences/filter": 1,
+          "onboarding/onboardingOperations/UserProfile/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "onboarding/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 500,
+          "code": "ONBOARDING_OPERATION_FAILED",
+          "classification": "RATE_LIMITED",
+          "stage": "ONBOARDING_HYDRATE",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    },
+    {
+      "injected429At": "UserDailyMessage",
+      "session": {
+        "auth": 1,
+        "entityReads": 5,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 9,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 2,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/onboardingOperations/UserDailyMessage/filter": 1,
+          "onboarding/onboardingOperations/UserPreferences/filter": 1,
+          "onboarding/onboardingOperations/UserProfile/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "onboarding/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 500,
+          "code": "ONBOARDING_OPERATION_FAILED",
+          "classification": "RATE_LIMITED",
+          "stage": "ONBOARDING_HYDRATE",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    },
+    {
+      "injected429At": "UserTermsAcceptance",
+      "session": {
+        "auth": 1,
+        "entityReads": 5,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 4,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 1,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "onboarding/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 429,
+          "code": "TERMS_RATE_LIMITED",
+          "classification": "RATE_LIMITED",
+          "stage": "ONBOARDING_HYDRATE",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    },
+    {
+      "injected429At": "AdminTestOperation",
+      "session": {
+        "auth": 1,
+        "entityReads": 5,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 3,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 1,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 503,
+          "code": "TEST_LIFECYCLE_UNAVAILABLE",
+          "classification": "RATE_LIMITED",
+          "stage": "LIFECYCLE_OPERATION_READ",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    },
+    {
+      "injected429At": "UserPrivacyRequest",
+      "session": {
+        "auth": 1,
+        "entityReads": 5,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 2,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 503,
+          "code": "TEST_LIFECYCLE_UNAVAILABLE",
+          "classification": "RATE_LIMITED",
+          "stage": "LIFECYCLE_PRIVACY_READ",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    }
+  ],
+  "scope": "LOCAL_SYNTHETIC_SDK_LOOPBACK",
+  "sdkVersion": "0.8.54",
+  "baselineCommit": "359152c",
+  "candidate": [
+    {
+      "injected429At": null,
+      "session": {
+        "auth": 1,
+        "entityReads": 4,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 9,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 2,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/onboardingOperations/UserDailyMessage/filter": 1,
+          "onboarding/onboardingOperations/UserPreferences/filter": 1,
+          "onboarding/onboardingOperations/UserProfile/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "onboarding/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "injected429At": "UserProfile",
+      "session": {
+        "auth": 1,
+        "entityReads": 4,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 7,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 2,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/onboardingOperations/UserProfile/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "onboarding/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 429,
+          "code": "ONBOARDING_OPERATION_FAILED",
+          "classification": "RATE_LIMITED",
+          "stage": "ONBOARDING_PROFILE_READ",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    },
+    {
+      "injected429At": "UserPreferences",
+      "session": {
+        "auth": 1,
+        "entityReads": 4,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 9,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 2,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/onboardingOperations/UserDailyMessage/filter": 1,
+          "onboarding/onboardingOperations/UserPreferences/filter": 1,
+          "onboarding/onboardingOperations/UserProfile/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "onboarding/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 429,
+          "code": "ONBOARDING_OPERATION_FAILED",
+          "classification": "RATE_LIMITED",
+          "stage": "ONBOARDING_PREFERENCES_READ",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    },
+    {
+      "injected429At": "UserDailyMessage",
+      "session": {
+        "auth": 1,
+        "entityReads": 4,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 9,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 2,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/onboardingOperations/UserDailyMessage/filter": 1,
+          "onboarding/onboardingOperations/UserPreferences/filter": 1,
+          "onboarding/onboardingOperations/UserProfile/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 2,
+          "onboarding/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 429,
+          "code": "ONBOARDING_OPERATION_FAILED",
+          "classification": "RATE_LIMITED",
+          "stage": "ONBOARDING_DAILY_READ",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    },
+    {
+      "injected429At": "UserTermsAcceptance",
+      "session": {
+        "auth": 1,
+        "entityReads": 4,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 4,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 1,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "onboarding/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 429,
+          "code": "TERMS_RATE_LIMITED",
+          "classification": "RATE_LIMITED",
+          "stage": "TERMS_READ",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    },
+    {
+      "injected429At": "AdminTestOperation",
+      "session": {
+        "auth": 1,
+        "entityReads": 4,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 3,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/AdminTestOperation/filter": 1,
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 503,
+          "code": "TEST_LIFECYCLE_UNAVAILABLE",
+          "classification": "RATE_LIMITED",
+          "stage": "LIFECYCLE_OPERATION_READ",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    },
+    {
+      "injected429At": "UserPrivacyRequest",
+      "session": {
+        "auth": 1,
+        "entityReads": 4,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "applicationSession/adminTestRepository/AdminTestOperation/filter": 1,
+          "applicationSession/adminTestRepository/User/filter": 1,
+          "applicationSession/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "applicationSession/termsAcceptance/UserTermsAcceptance/filter": 1,
+          "applicationSession/userLifecycle/AUTH/me": 1
+        }
+      },
+      "hydrate": {
+        "auth": 1,
+        "entityReads": 2,
+        "writes": 0,
+        "siblingReads": 0,
+        "maxConcurrentOnWire": 1,
+        "byStageCallerEntityMethod": {
+          "onboarding/adminTestRepository/User/filter": 1,
+          "onboarding/privacyPolicy/UserPrivacyRequest/filter": 1,
+          "onboarding/userLifecycle/AUTH/me": 1
+        }
+      },
+      "outcomes": [
+        {
+          "name": "applicationSession",
+          "status": 200
+        },
+        {
+          "name": "onboarding",
+          "status": 503,
+          "code": "TEST_LIFECYCLE_UNAVAILABLE",
+          "classification": "RATE_LIMITED",
+          "stage": "LIFECYCLE_PRIVACY_READ",
+          "upstreamHttpStatus": 429,
+          "hasRequestId": true,
+          "hasDuration": true
+        }
+      ]
+    }
+  ]
+}

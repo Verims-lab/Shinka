@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReadCooldown } from '@/hooks/useReadCooldown';
 import { useAuth } from '@/lib/AuthContext';
 import PageContainer from '@/components/shinka/PageContainer';
 import ShinkaButton from '@/components/shinka/ShinkaButton';
@@ -12,6 +13,8 @@ import LegalDeclarations from './LegalDeclarations';
 // until current legal acceptance is verified by applicationSession as well.
 export default function TermsGate() {
   const { user, checkAppState, checkUserAuth, logout } = useAuth();
+  const {hold,blocked,waiting}=useReadCooldown(user?.id);
+  const manualCheck=useRef(false);
   const language=resolveLanguage(),t=key=>termsCopy(key,language);
   const [view,setView]=useState(user?.terms),[age,setAge]=useState(false),[terms,setTerms]=useState(false);
   const [busy,setBusy]=useState(true),[error,setError]=useState(''),[unknown,setUnknown]=useState(false),[canRetry,setCanRetry]=useState(false);
@@ -28,14 +31,14 @@ export default function TermsGate() {
     return termsRequest(action,payload,undefined,15000,{signal:request.current.signal});
   };
   const save=async payload=>{
-    if(!mounted.current||lock.current)return;lock.current=true;setBusy(true);setError('');setCanRetry(false);
+    if(!mounted.current||lock.current||blocked())return;lock.current=true;setBusy(true);setError('');setCanRetry(false);
     intent.current=payload;
     try { const status=await read('accept',payload);if(!mounted.current)return;setView(status);setUnknown(false);await success(); }
-    catch(failure){if(mounted.current){setError(failure.unknown?'TERMS_WRITE_UNCONFIRMED':failure.code);setUnknown(failure.unknown);setView(previous=>({...previous,state:'UNAVAILABLE'}));if(failure.code==='TERMS_VERSION_CHANGED'){setTerms(false);setAge(false);intent.current=null;setView({state:'UNAVAILABLE'});}}}
+    catch(failure){if(mounted.current){if(failure.retryAfterMs>0)manualCheck.current=true;hold(failure.retryAfterMs);setError(failure.unknown?'TERMS_WRITE_UNCONFIRMED':failure.code);setUnknown(failure.unknown);setView(previous=>({...previous,state:'UNAVAILABLE'}));if(failure.code==='TERMS_VERSION_CHANGED'){setTerms(false);setAge(false);intent.current=null;setView({state:'UNAVAILABLE'});}}}
     finally{lock.current=false;if(mounted.current)setBusy(false);}
   };
   const check=async pending=>{
-    if(!mounted.current||lock.current)return;lock.current=true;setBusy(true);setError('');setCanRetry(false);
+    if(!mounted.current||lock.current||blocked())return;lock.current=true;setBusy(true);setError('');setCanRetry(false);
     let automatic=null;
     try {
       const status=await read('status');
@@ -46,18 +49,32 @@ export default function TermsGate() {
       if(pending&&status.state==='REQUIRED'&&pending.version===status.version)automatic={version:pending.version,confirmed:true,age_confirmed:true,intent_id:pending.nonce};
       if(status.state==='REQUIRED'&&status.version!==(intent.current?.version||view?.version)){intent.current=null;setUnknown(false);setAge(false);setTerms(false);setError('TERMS_VERSION_CHANGED');}
       else if(unknown&&status.state==='REQUIRED')setCanRetry(true);
-    }catch(failure){if(mounted.current){setView(previous=>({...previous,state:'UNAVAILABLE'}));setError(failure.code);}}
+    }catch(failure){if(mounted.current){if(failure.retryAfterMs>0)manualCheck.current=true;hold(failure.retryAfterMs);setView(previous=>({...previous,state:'UNAVAILABLE'}));setError(failure.code);}}
     finally{lock.current=false;if(mounted.current)setBusy(false);}
     if(automatic&&mounted.current)await save(automatic);
   };
+  // A session can be authenticated while its Terms lookup is unavailable.
+  // Preserve that admission boundary and the provider's wait before any status read.
+  useEffect(()=>{
+    const status=user?.terms;
+    if(status?.state!=='UNAVAILABLE' || ![429,503].includes(status.diagnostic?.httpStatus))return;
+    manualCheck.current=true;
+    hold(status.retry_after_ms);setView(status);setCanRetry(false);
+    setError(status.diagnostic.httpStatus===429?'TERMS_RATE_LIMITED':'TERMS_TEMPORARILY_UNAVAILABLE');
+    if(!lock.current)setBusy(false);
+  },[user?.terms,hold]);
   useEffect(()=>{
     mounted.current=true;
-    if(!started.current){started.current=true;void check(takeTermsIntent());}
+    if(!started.current){
+      started.current=true;
+      const callbackIntent=takeTermsIntent();
+      if(!manualCheck.current)void check(callbackIntent);
+    }
     const seal=()=>{mounted.current=false;request.current?.abort();};
     // External document return is read-only. Coalesce focus/visibility bursts;
     // it never supplies the OAuth declaration intent or retries an acceptance.
     const refresh=()=>{
-      if(document.visibilityState!=='visible'||lock.current||Date.now()-lastReturn.current<1000)return;
+      if(document.visibilityState!=='visible'||lock.current||manualCheck.current||Date.now()-lastReturn.current<1000)return;
       lastReturn.current=Date.now();void checkLatest.current?.(null);
     };
     window.addEventListener('focus',refresh);
@@ -83,9 +100,9 @@ export default function TermsGate() {
         <p>{t('termsNeeded')}</p>
         <LegalDeclarations ref={ageInput} language={language} age={age} terms={terms} busy={busy||unknown} error={error} onAge={value=>{setAge(value);clearDeclarationError();}} onTerms={value=>{setTerms(value);clearDeclarationError();}} />
         {error&&!['AGE_DECLARATION_REQUIRED','TERMS_CONFIRMATION_REQUIRED'].includes(error)&&<p role="alert" data-terms-error={error}>{t(error)==='COPY_KEY_MISSING'?t('TERMS_STATE_UNAVAILABLE'):t(error)}</p>}
-        {!unknown&&view?.state==='REQUIRED'&&<ShinkaButton className="w-full" data-terms-accept disabled={busy} onClick={accept}>{t('termsContinue')}</ShinkaButton>}
-        <ShinkaButton variant="secondary" className="w-full" data-terms-check disabled={busy} onClick={()=>error==='AUTH_REQUIRED'?checkAppState():check(null)}>{t(busy?'termsChecking':error==='AUTH_REQUIRED'?'termsReauthenticate':'termsCheck')}</ShinkaButton>
-        {unknown&&canRetry&&<ShinkaButton className="w-full" data-terms-retry disabled={busy} onClick={()=>save(intent.current)}>{t('termsContinueSame')}</ShinkaButton>}
+        {!unknown&&view?.state==='REQUIRED'&&<ShinkaButton className="w-full" data-terms-accept disabled={busy||waiting} onClick={accept}>{t('termsContinue')}</ShinkaButton>}
+        <ShinkaButton variant="secondary" className="w-full" data-terms-check disabled={busy||waiting} onClick={()=>{manualCheck.current=false;return error==='AUTH_REQUIRED'?checkAppState():check(null);}}>{t(busy?'termsChecking':error==='AUTH_REQUIRED'?'termsReauthenticate':'termsCheck')}</ShinkaButton>
+        {unknown&&canRetry&&<ShinkaButton className="w-full" data-terms-retry disabled={busy||waiting} onClick={()=>save(intent.current)}>{t('termsContinueSame')}</ShinkaButton>}
         <ShinkaButton variant="ghost" className="w-full" disabled={busy} onClick={()=>logout()}>{t('signOut')}</ShinkaButton>
       </div>
     </main>

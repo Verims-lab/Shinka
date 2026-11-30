@@ -8,7 +8,7 @@ import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 
 // Fresh actor admission; completed DELETE remains a permanent target tombstone.
 // Per-write target admission is separate and is not a distributed fence.
-export function withUserLifecycle(client, { calendar = false } = {}) {
+export function withUserLifecycle(client, { calendar = false, sessionPrivacy = null } = {}) {
   const repository = createTestRepository(client);
   const wrapped = { ...client };
   Object.defineProperty(wrapped, 'auth', { value: {
@@ -16,23 +16,30 @@ export function withUserLifecycle(client, { calendar = false } = {}) {
     async me() {
       const me = await client.auth.me();
       if (!me?.id) testToolError('AUTH_REQUIRED', 401);
-      const started = Date.now();
+      let stageStarted = Date.now();
       let stage = 'LIFECYCLE_USER_READ';
       try {
         const user = await repository.user(me.id);
         if (!user) testToolError('AUTH_REQUIRED', 401);
-        stage = 'LIFECYCLE_PRIVACY_READ';
-        await assertPrivacyAccess(client, me.id, { health: calendar });
+        const checkPrivacy = async () => {
+          stage = 'LIFECYCLE_PRIVACY_READ';
+          stageStarted = Date.now();
+          return assertPrivacyAccess(client, me.id, { health: calendar });
+        };
+        if (!sessionPrivacy) await checkPrivacy();
         stage = 'LIFECYCLE_OPERATION_READ';
+        stageStarted = Date.now();
         const current = await repository.lifecycle(me.id);
         if (current?.operation === 'DELETE_USER') testToolError('ACCOUNT_DELETION_IN_PROGRESS', 403);
         if (calendar && current) testToolError('ONBOARDING_RESTART_REQUIRED', 409);
+        // applicationSession needs the revision of the same verified privacy
+        // rows it uses for access. Read them at the end of its lifecycle check.
+        if (sessionPrivacy) sessionPrivacy(user.id, await checkPrivacy());
         return { id: user.id, role: user.role };
       } catch (error) {
-        if (error instanceof InternalError) throw error;
-        const failure = new InternalError('TEST_LIFECYCLE_UNAVAILABLE', 503);
-        failure.diagnostic = healthReadDiagnostic(error, { stage, durationMs: Date.now() - started });
-        failure.retryAfterMs = retryAfterMs(error);
+        const failure = error instanceof InternalError ? error : new InternalError('TEST_LIFECYCLE_UNAVAILABLE', 503);
+        failure.diagnostic ??= healthReadDiagnostic(error, { stage, durationMs: Date.now() - stageStarted });
+        failure.retryAfterMs ??= retryAfterMs(error);
         throw failure;
       }
     },

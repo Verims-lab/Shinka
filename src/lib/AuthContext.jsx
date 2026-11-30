@@ -7,13 +7,10 @@ import { queryClientInstance } from '@/lib/query-client';
 import { applyAppTheme } from '@/lib/appTheme';
 
 import { healthReadDiagnostic } from '../../base44/shared/healthReadDiagnostics.js';
-import { retryAfterMs } from '../../base44/shared/healthReadRetry.js';
+import { responseRetryDelay } from '../../base44/shared/healthReadRetry.js';
 
 const AuthContext = createContext(null);
-const retryHint = (error, now) => {
-  const hint = error?.response?.data?.retry_after_ms ?? error?.data?.retry_after_ms ?? retryAfterMs(error, now);
-  return Number.isFinite(hint) && hint >= 0 ? hint : 0;
-};
+const retryHint = (error, now) => responseRetryDelay(error, now) ?? 0;
 const SESSION_TIMING = { now: () => Date.now(), every: (fn, ms) => window.setInterval(fn, ms), cancel: id => window.clearInterval(id) };
 // Production uses the existing SDK and browser document/events. Embedded Health
 // fixtures inject their own event scope and detached theme document to avoid
@@ -62,7 +59,9 @@ export const AuthProvider = ({ children, client = base44, sessionTiming = SESSIO
       if (currentUser?.authority !== 'BASE44_NATIVE_V1' || !['admin','user'].includes(currentUser?.role)) throw new Error('APPLICATION_SESSION_UNVERIFIED');
       if (ticket !== generation.current) return false;
       if (!currentUser?.id) throw new Error("AUTH_SESSION_REQUIRED");
-      const legalScope = `${currentUser.id}:${JSON.stringify(currentUser.terms || null)}`;
+      const terms = currentUser.terms;
+      // Request IDs and timings describe a read, not a change of admission.
+      const legalScope = JSON.stringify([currentUser.id,terms?.state,terms?.version,terms?.acceptance]);
       if (legalVersion.current && legalVersion.current !== legalScope) {
         queryClientInstance.clear();
         events.dispatchEvent(new Event('shinka-session-ended'));
@@ -70,7 +69,8 @@ export const AuthProvider = ({ children, client = base44, sessionTiming = SESSIO
       legalVersion.current = legalScope;
       if (privacyVersion.current && privacyVersion.current !== `${currentUser.id}:${currentUser.privacyRevision || ''}`) events.dispatchEvent(new Event(privacyVersion.current.startsWith(`${currentUser.id}:`) ? 'shinka-health-access-changed' : 'shinka-session-ended'));
       privacyVersion.current = `${currentUser.id}:${currentUser.privacyRevision || ''}`;
-      retryNotBefore.current = 0;
+      const termsWait = terms?.state === 'UNAVAILABLE' && [429,503].includes(terms?.diagnostic?.httpStatus) ? terms?.retry_after_ms : 0;
+      retryNotBefore.current = Number.isSafeInteger(termsWait) && termsWait > 0 ? sessionTiming.now()+termsWait : 0;
       setUser(currentUser); setIsAuthenticated(true); setAuthError(null);
       return true;
     } catch (error) {

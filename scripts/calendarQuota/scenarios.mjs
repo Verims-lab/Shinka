@@ -18,8 +18,13 @@ function countedSdk(raw, stage, calls, sibling = false) {
       const site = sites.find(s => !['calendarReadContext','nativeClient','calendarClient'].includes(s)) || 'requestEntry';
       const fence = sites.find(s => ['nativeWriteChecks','nativeCalendarClient'].includes(s));
       const caller = !fence || fence === site ? site : fence + '>' + site;
-      calls.push({ stage:stage(), caller:sibling ? 'siblingScreen' : caller, entity:name, method });
-      return fn(...args);
+      const call = { stage:stage(), caller:sibling ? 'siblingScreen' : caller, entity:name, method };
+      calls.push(call);
+      const reply = fn(...args);
+      // A sibling read can still be in flight after a parallel read rejects.
+      // Keep only a settlement signal, never the fixture response.
+      call.settled = reply.then(() => undefined, () => undefined);
+      return reply;
     };
   }
   const entities = new Proxy(raw.asServiceRole.entities, { get(target, name) {
@@ -61,7 +66,12 @@ export async function setup(runtime, sdk, responseMs = 0) {
       writes:list.filter(c=>!read(c)).length, siblingReads:sibling, maxConcurrentOnWire: Math.max(0,...wire.map(c=>c.concurrent)),
       byStageCallerEntityMethod:Object.fromEntries([...matrix.entries()].sort()) };
   };
-  const measure = async fn => { const start = calls.length, arrived = provider.arrivals.length; await fn(); return grouped(start, arrived); };
+  const measure = async fn => {
+    const start = calls.length, arrived = provider.arrivals.length;
+    await fn();
+    await Promise.all(calls.slice(start).map(call => call.settled));
+    return grouped(start, arrived);
+  };
   const sibling = async (count = MODEL.siblingScreenReads) => {
     const client = countedSdk(raw(), ()=>'OTHER_SCREEN', calls, true);
     // One independently issued service-role stream competes at the same loopback provider.

@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-100
+**Current BuildMarker:** Buildmarker-101
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,12 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 101 — Startup admission and read failures
+
+The session endpoint hashes the same owner-bound privacy rows that authorized that request. Hydrate separately authenticates the current owner, enforces the current Terms and rechecks lifecycle and privacy before personal reads. A deletion observed at the second lifecycle check seals access. For an admitted active profile, independent preferences and previous-daily reads can overlap. Missing or failed evidence cannot route a completed account into blank onboarding.
+
+A hydrate failure carries an allowlisted stage, upstream status, bounded duration and request ID. Capture the outer HTTP status separately. A failed Terms read keeps admission closed. A scope change invalidates old controllers, while a change to the diagnostic request ID alone preserves the same legal state. A server-directed delay gates explicit Retry. Pattern coalesces foreground events across the outstanding paired section reads. [Evidence and release](reports/SHINKA_STARTUP_READS_101.md)
 
 ## 100 — Calendar reads across consecutive changes
 
