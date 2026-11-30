@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-091",
-    "package_name": "Calendar concise selected-day messages",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-11-27T15:40:25.657Z",
-    "health_catalog_version": "HC-090.0",
-    "short_summary": "Remove redundant Calendar no-record/no-prediction messages in TR/EN. Keep eligible date heading/save action, meaningful status and all existing data/recovery safeguards without layout or navigation changes.",
-    "full_health_status": "NOT_RUN",
-    "notes": "188 cases retained, 3 updated; active 087–091. CU13 adds permanent bilingual empty/selected-day and consent/saving protection; existing actual-App Calendar mobile checks assert concise content. Preserve records/predictions/future restrictions, validation and 090 recovery. Product backend/schema/service/controller, CSS/art/profile/navigation and other screens are unchanged; shared Health files change only package metadata/coverage. Actual local execution and unchanged budget failures remain separate from hosted/device NOT_RUN in reports/SHINKA_CALENDAR_MESSAGES_091.md. No live cancellation, production mutation, main write, PR or Base44 publication."
-  },
-  {
     "build_marker": "Buildmarker-092",
     "package_name": "Calendar optional empty-state invitation and consent",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Report approved content conflicts by source key and field. Preserve Calendar intent, native IDs and independent readback when a revision is revisited.",
     "full_health_status": "NOT_RUN",
     "notes": "The published 094 result and the targeted hosted checks are recorded separately in reports/SHINKA_CONTENT_CALENDAR_095.md. Active packages 091–095."
+  },
+  {
+    "build_marker": "Buildmarker-096",
+    "package_name": "Approved content spelling and Calendar continuation",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-11-30T07:24:03Z",
+    "health_catalog_version": "HC-095.0",
+    "short_summary": "Apply the product-approved SHF-002 Turkish spelling with independently verified workbook and effective source receipts. Avoid repeating a just-verified Calendar status read before explicit continuation.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Published 095 observations and Test follow-up in reports/SHINKA_HOSTED_FOLLOWUP_096.md. Keep original native IDs and immutable action recovery. Active packages 092–096."
   }
 ];

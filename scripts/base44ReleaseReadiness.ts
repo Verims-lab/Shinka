@@ -30,7 +30,7 @@ if (report.lifecycleSchema === 'READABLE') {
     try {
       const { data } = await base44.functions.invoke('contentLibrary', { action });
       report[action] = action === 'verify'
-        ? { ready: data?.ready === true, phase: data?.phase, sourceHash: data?.sourceHash, counts: data?.counts }
+        ? { backendReportedReady: data?.ready === true, phase: data?.phase, sourceHash: data?.sourceHash, effectiveSourceHash: data?.effectiveSourceHash, counts: data?.counts }
         : { ready: data?.ready === true, missing: data?.create, same: data?.same, conflictCount: Array.isArray(data?.conflicts) ? data.conflicts.length : null, coverageStart: data?.coverageStart, coverageEnd: data?.coverageEnd };
     } catch { report[action] = { ready: false, state: 'READ_FAILED' }; }
   }

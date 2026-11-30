@@ -2,6 +2,8 @@
 
 Use this repository to run and edit the app locally, then publish changes back through Base44.
 
+Buildmarker-096 / HC-095.0 applies the approved SHF-002 spelling and the fresh Calendar status contract. [Hosted acceptance and release steps](docs/shinka/reports/SHINKA_HOSTED_FOLLOWUP_096.md).
+
 Buildmarker-095 / HC-094.0 covers the published content conflict and same-ID Calendar recovery. [Evidence and release steps](docs/shinka/reports/SHINKA_CONTENT_CALENDAR_095.md).
 
 Buildmarker-094 / HC-093.0 brings Calendar read budgets, Health evidence and mobile startup costs under the checks in the [audit and release procedure](docs/shinka/reports/SHINKA_CORE_AUDIT_094.md).

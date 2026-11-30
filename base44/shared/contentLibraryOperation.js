@@ -1,6 +1,7 @@
 import { requireAdmin, assertAdmin, InternalError, handleInternalRequest } from './internalAuthorization.js';
 import { withAdminAudit } from './domainAudit.js';
 import { inspectContentLibrary, librarySummary, applyContentBatch } from './base44ContentLibrary.js';
+import { contentSourceReceipt } from './contentImportPlan.js';
 import { inspectMoonImport, applyMoonBatch } from './moonImport.js';
 const DAILY_PERSISTENCE = { strategy: 'IMMUTABLE_CANDIDATES', transaction: false, duplicates: 'RECONCILE_AND_RETAIN', hostedMutationVerified: false };
 
@@ -22,7 +23,7 @@ export async function contentLibraryOperation(client, body, { astronomy = null, 
     });
   }
   if (!source || !decision) throw new InternalError('CONTENT_NOT_READY', 503);
-  if (decision.status !== 'APPROVED_PRODUCT_DECISION' && body.action !== 'applyBatch') return { phase: 'SOURCE_DECISION_REQUIRED', ready: false, sourceHash: source.sha256, sourceSet: source.sourceSet, dailyPersistence: DAILY_PERSISTENCE };
+  if (decision.status !== 'APPROVED_PRODUCT_DECISION' && body.action !== 'applyBatch') return { phase: 'SOURCE_DECISION_REQUIRED', ready: false, ...(await contentSourceReceipt(source)), sourceSet: source.sourceSet, dailyPersistence: DAILY_PERSISTENCE };
   const inspection = await inspectContentLibrary(client, source, decision);
   if (body.action !== 'applyBatch') return { ...librarySummary(inspection), dailyPersistence: DAILY_PERSISTENCE };
   return withAdminAudit(client, principal, { target_entity: 'message_pair', action_type: 'UPDATE' }, async () => {

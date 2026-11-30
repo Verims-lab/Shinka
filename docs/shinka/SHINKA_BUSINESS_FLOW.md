@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-095
+**Current BuildMarker:** Buildmarker-096
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 096 — Explicit continuation after a fresh Check
+
+After the user checks the exact action and the server returns PENDING, the explicit Continue may consume that result once within the existing 20-second freshness window. The backend revalidates the immutable receipt, current owner, access, consent, competitors and period on every resume. An absent or expired result needs another read. Reopening, changing identity or losing the validated view invalidates the shortcut. [096 delivery](reports/SHINKA_HOSTED_FOLLOWUP_096.md).
 
 ## 095 — Continuing a Calendar change
 

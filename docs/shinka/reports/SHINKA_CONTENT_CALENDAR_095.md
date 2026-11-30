@@ -41,3 +41,5 @@ Chromium ve WebKit tam Foundation koşularında 843/843 test geçti. İki motord
 3. Aynı hesapta Calendar açılır. **Check status → Continue the same change** ile mevcut makbuz kullanılır. Ekleme doğrulanırsa yeniden açılışta aynı native dönem ID’si kontrol edilir. Yalnız bu test kaydı uygun başka tarihe taşınır, ID ve tekillik doğrulanır, ardından silinip yokluğu yeniden okunur. Durum çelişkili kalırsa aynı makbuzun tanısı saklanır.
 
 [095 yerel yürütme kaydı](content-calendar-095/execution.json)
+
+**30 Kasım 2026 güncellemesi.** Ürün sahibi OD-008 için “dakikaları” yazımını onayladı. Aynı Calendar ekleme işlemi yayımlanmış 095 üzerinde APPLIED olarak doğrulandı. Güncel içerik ve Calendar kanıtları sonraki teslim kaydındadır. [096 takip raporu](SHINKA_HOSTED_FOLLOWUP_096.md)

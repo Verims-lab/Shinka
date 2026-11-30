@@ -11,7 +11,7 @@ import { selectDailyPair, repeatWindowStart } from '../../../base44/shared/daily
 import { dailyMessageOperation, handleDailyMessageRequest } from '../../../base44/shared/dailyMessageOperation.js';
 import { serverLocalDate } from '../../../base44/shared/onboardingValidation.js';
 import { onboardingOperation } from '../../../base44/shared/onboardingOperations.js';
-import { CONTENT_SOURCE_SHA256 } from '../../../base44/shared/contentSourceReceipt.js';
+import { CONTENT_SOURCE_SHA256, EFFECTIVE_CONTENT_SHA256 } from '../../../base44/shared/contentSourceReceipt.js';
 import { evaluateContentState, CONTENT_ENTITY_NAMES } from '../../../base44/shared/contentStateContract.js';
 import { inspectMoonImport, applyMoonBatch } from '../../../base44/shared/moonImport.js';
 import { HEALTH_CONSENT_VERSION } from '../../../base44/shared/onboardingDependencies.js';
@@ -26,11 +26,15 @@ const grant = f => {
 };
 /** @type {import('./testTypes').FoundationTest[]} */
 export const DAILY_TESTS = [
- ['DM01', 'Category decision required; source blueprint preserves exact paired texts', async () => {
+ ['DM01', 'Approved editions, category decision and exact paired texts', async () => {
   const { source, decision } = contentFixture();
   await rejects(() => contentBlueprint(source, { ...decision, status: 'PENDING_PRODUCT_DECISION' }), 'CONTENT_CATEGORY_DECISION_REQUIRED');
   const b = contentBlueprint(source, decision); check(b.message_pair.length === 260 && b.message_category_mapping.length === 240 && b.message_category_lookup.length === 6);
   check(b.message_pair[0].record.message_tr === source.pairs[0][2] && b.message_pair[0].key === 'SHF-001');
+  check(OPEN_DECISIONS.find(row => row.id === 'OD-008')?.status === 'RESOLVED_BY_PRODUCT_DECISION');
+  const receipt = await inspectContentLibrary(sdkOnboardingFixture().client, source, decision);
+  check(receipt.sourceHash === source.sha256 && /^[a-f0-9]{64}$/.test(receipt.effectiveSourceHash));
+  await rejects(() => contentBlueprint({ ...source, sourceSet: 'SRC-2026-10-18' }, decision), 'CONTENT_SOURCE_MISMATCH');
  }],
  ['DM02', 'Import dry-run, bounded batches, repeat and source/native crosswalk', async () => {
   const f = sdkOnboardingFixture({ role: 'admin' }), { source, decision } = contentFixture();
@@ -218,17 +222,25 @@ export const DAILY_TESTS = [
   check(Object.keys(body).sort().join(',')==='diagnostic,error_code'&&Object.keys(diagnostic).sort().join(',')==='code,durationMs,httpStatus,requestId,stage');
   check(diagnostic.code==='SERVICE_UNAVAILABLE'&&diagnostic.httpStatus===503&&diagnostic.stage==='DAILY_EXISTING'&&Number.isSafeInteger(diagnostic.durationMs)&&diagnostic.durationMs>=0&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(diagnostic.requestId));
  }],
- ['DM23', 'Staged content Health rejects positive partial counts and wrong source hash', async () => {
+ ['DM23', 'Staged content Health requires matching original and effective source receipts, complete native crosswalk and exact counts', async () => {
   const f = dailyFixture(), { source, decision } = contentFixture();
-  const summary = librarySummary(await inspectContentLibrary(f.client, source, decision)); summary.sourceHash = CONTENT_SOURCE_SHA256;
+  const nativeSummary = librarySummary(await inspectContentLibrary(f.client, source, decision));
+  // Exercise the Health consumer with the native verifier's complete response
+  // shape. The synthetic source itself must fail the provenance check.
+  const receipts = {sourceHash: CONTENT_SOURCE_SHA256, effectiveSourceHash: EFFECTIVE_CONTENT_SHA256};
+  const summary = { ...nativeSummary, ...receipts };
   const counts = { source: 'LIVE_BASE44_COUNT', measuredAt: DAILY_NOW, results: CONTENT_ENTITY_NAMES.map((entity, i) => ({ entity, state: 'MEASURED', count: [6, 240, 260][i] })) };
   // FIXTURE role: explicit package transition, not marker authority.
   const evaluate = (data, verification) => evaluateContentState(BUILD_MARKER, data, false, verification);
+  check(evaluate(counts, nativeSummary).code === 'CONTENT_SOURCE_MISMATCH');
   check(evaluate(counts, summary).status === 'PASS');
   check(evaluate(counts, { ...summary, sourceHash: 'wrong' }).status === 'FAIL');
+  check(evaluate(counts, { ...summary, effectiveSourceHash: CONTENT_SOURCE_SHA256 }).status === 'FAIL');
   check(evaluate(counts, { ...summary, phase: 'PARTIAL_IMPORT', ready: false }).status === 'FAIL');
   const empty = { ...counts, results: counts.results.map(row => ({ ...row, count: 0 })) };
-  check(evaluate(empty, { phase: 'PRE_IMPORT', ready: false, sourceHash: CONTENT_SOURCE_SHA256 }).status === 'PASS');
+  const preImport = { phase: 'PRE_IMPORT', ready: false, ...receipts };
+  check(evaluate(empty, preImport).status === 'PASS');
+  check(evaluate(empty, { ...preImport, effectiveSourceHash: undefined }).status === 'FAIL');
   counts.results[0].count = 2; check(evaluate(counts, summary).status === 'FAIL');
  }],
  ['DM24', 'Moon import dry-run, partial tail, reviewed batches and repeat', async () => {

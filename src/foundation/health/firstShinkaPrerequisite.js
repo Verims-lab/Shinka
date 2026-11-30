@@ -28,9 +28,9 @@ export async function firstShinkaPrerequisite(ctx) {
   const status = statuses.includes('FAIL') ? 'FAIL' : statuses.every(s=>s==='PASS') ? 'PASS' : 'BLOCKED';
   return verdict(status === 'PASS', ev(CLASS.LIVE_RUNTIME, 'Base44 exact content + native contract + Moon verification', {
     state: prerequisite.evidence.actual?.state ?? status,
-    contentReady: library?.ready === true, moonReady: moon?.ready === true,
+    contentReady: contentStatus === 'PASS', moonReady: moon?.ready === true,
     contentStatus, content: contentReadinessEvidence(library), moonStatus, moon: moonEvidence.summary, native: prerequisite.evidence.actual,
     diagnostics, readAttempts,
-  }, 'verified source/hash/relations, native strategy and current Moon coverage',
+  }, 'verified original and effective source hashes, native relations and strategy, and current Moon coverage',
   'Read-only prerequisites; missing coverage remains BLOCKED, malformed/conflicting evidence FAIL. H09-901 still requires hosted mutations.'), status);
 }

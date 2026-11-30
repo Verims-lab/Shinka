@@ -1,0 +1,123 @@
+{
+  "scope": "LOCAL_SYNTHETIC_AND_REPOSITORY",
+  "affectedBrowsers": {
+    "chromium": {
+      "passed": 29,
+      "failed": 0,
+      "ids": [
+        "HD19",
+        "HD18",
+        "HD11",
+        "HD12",
+        "HD13",
+        "HD14",
+        "HD16",
+        "HD10",
+        "T19",
+        "T20",
+        "T21",
+        "HC08",
+        "HC12",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "DM01",
+        "DM02",
+        "DM03",
+        "DM04",
+        "DM23",
+        "DM28",
+        "RC25",
+        "RC26",
+        "RC27",
+        "CA15",
+        "CA16"
+      ],
+      "pageErrors": 0
+    },
+    "webkit": {
+      "passed": 29,
+      "failed": 0,
+      "ids": [
+        "HD19",
+        "HD18",
+        "HD11",
+        "HD12",
+        "HD13",
+        "HD14",
+        "HD16",
+        "HD10",
+        "T19",
+        "T20",
+        "T21",
+        "HC08",
+        "HC12",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "DM01",
+        "DM02",
+        "DM03",
+        "DM04",
+        "DM23",
+        "DM28",
+        "RC25",
+        "RC26",
+        "RC27",
+        "CA15",
+        "CA16"
+      ],
+      "pageErrors": 0
+    }
+  },
+  "cases": {
+    "added": 0,
+    "removed": 0,
+    "updated": [
+      "H05-009",
+      "H05-010",
+      "H08-004",
+      "H08-007",
+      "H09-004",
+      "H13-015",
+      "H16-007"
+    ]
+  },
+  "gates": {
+    "lint": true,
+    "typecheck": true,
+    "build": true,
+    "repoHealth": true,
+    "buildHistory": true,
+    "npmLs": true,
+    "dependencyAudit": "0 vulnerabilities",
+    "performance": {
+      "passed": true,
+      "jsGzip": 150453,
+      "cssGzip": 13207,
+      "jsLimit": 165000,
+      "cssLimit": 16000
+    }
+  },
+  "originalAndEffectiveSourceCheck": "CONTENT_OD008 PASS",
+  "calendarRecoveryUi": {
+    "chromiumLayouts": 20,
+    "webkitLayouts": 20,
+    "expectedRequests": [
+      "read",
+      "resume"
+    ],
+    "foregroundDelete": {
+      "locales": ["tr", "en"],
+      "samePeriodAndDate": "one confirmed deletion",
+      "concurrentMove": "stale confirmation dismissed without a deletion",
+      "cancelAvailableDuringRead": true
+    },
+    "physicalDevice": false
+  },
+  "fullHostedHealth": "NOT_RUN"
+}

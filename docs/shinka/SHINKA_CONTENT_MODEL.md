@@ -2,17 +2,26 @@
 
 **Document:** SHINKA_CONTENT_MODEL.md
 **Status:** ACTIVE — approved references imported; native daily snapshot observed; hosted acceptance remains partial
-**Current BuildMarker:** Buildmarker-095
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-096
+**Last Updated:** 2026-11-30
 **Authoritative Source References:** SRC-08 (copy), SRC-09 + SRC-10 (mapping), SRC-01 §6
 **Purpose:** Pair/category/mapping contract for the deterministic daily content engine.
 **Scope:** Source preparation, controlled import, daily selection and Home; shared app/prod explicitly authorized for synthetic acceptance.
 **Implemented:** Workbook validator, exact backend manifest, dry-run/apply/verify importer, Moon preparation, daily selection and snapshot protocol, ON-06/Home integration.
 **Not Implemented:** Distributed physical uniqueness guarantee; scheduled lookup renewal. Remaining hosted/device evidence is tracked separately.
-**Open Decisions:** OD-005, OD-008 (noted); OD-002 RESOLVED_BY_PRODUCT_DECISION
+**Open Decisions:** OD-005. OD-002 and OD-008 are RESOLVED_BY_PRODUCT_DECISION.
 
 
-## 095 — Reference conflicts
+## 095–096 — Reference conflicts and approved source edition
+
+The product owner approved “dakikaları” for `SHF-002.message_tr` on 30 November 2026 (OD-008). The original extraction in `firstContentSource.js` records “dakikeleri” and the three workbook byte hashes. The importer applies the approval to that cell in memory. The separate SHA-256 receipts cover the same serialized source set, workbook receipts, 260 pairs and 240 mappings.
+
+| Receipt | SHA-256 |
+| --- | --- |
+| Original logical extraction (`sourceHash`) | `83ec8ad248483ef31c996b0f0782a2ce419de7d4d186590ce03b47c30cfd9a91` |
+| OD-008 effective edition (`effectiveSourceHash`) | `8ac867af1273dc5cdc8f49937355ab42bdd04e7163b3375dff19a7abd14d185f` |
+
+Dry-run and full verification identify each effective pair by its exact four texts and verify the native category and active status. A reviewed import digest binds both source receipts and the observed rows. Daily assignments continue to resolve their original native pair ID. The approved pair therefore serves its current Turkish wording to existing assignments. Full acceptance requires both receipts and complete 6/240/260 row verification.
 
 Business counters are independent of full source verification. A changed cell in a bilingual pair breaks its four-text identity. If exactly one missing pair corresponds to one unexpected row sharing its other three texts, report the candidate source key and differing field. The candidate still fails verification. Preserve the native row, linked assignments and original source receipt when reviewing any correction. [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md)
 
@@ -131,7 +140,7 @@ This is a staged package policy, not a permanent empty-content requirement. Pack
 
 ## Historical checkpoint — Buildmarker-011 source and import contract
 
-The three original workbook files were read and hash-verified locally. `firstContentSource.js` contains the exact 260 Pair IDs/four text cells and 240 mappings; `contentSourceReceipt.js` contains only the digest. `prepareFirstContent.mjs` reuses the canonical XLSX reader/validators, requires SHF-001…SHF-260 exactly, six approved category counts, no missing texts/duplicate identity tuples, and 240 = identical 192 + 48 UNKNOWN. No punctuation correction is made, including OD-008. Sources, SHA-256 values and operational steps are in [the 011 handoff](reports/SHINKA_FIRST_SHINKA_011.md). This is repository preparation, not live data insertion.
+The three original workbook files were read and hash-verified locally. `firstContentSource.js` contains the exact 260 Pair IDs/four text cells and 240 mappings; `contentSourceReceipt.js` contains only the digest. `prepareFirstContent.mjs` reuses the canonical XLSX reader/validators, requires SHF-001…SHF-260 exactly, six approved category counts, no missing texts/duplicate identity tuples, and 240 = identical 192 + 48 UNKNOWN. The original 011 extraction preserved all four cells verbatim. The 096 effective edition separately applies the OD-008 spelling decision. Sources, SHA-256 values and operational steps are in [the 011 handoff](reports/SHINKA_FIRST_SHINKA_011.md). This is repository preparation, not live data insertion.
 
 OD-002 is resolved by the explicit user approval of 2026-10-20. `contentCategoryDecision.js` now contains that exact approved table; codes and EN names are attributed to the user, with original TR display names preserved. The importer accepts no caller-supplied source/content/category definitions. Admin-only `contentLibrary` supports dryRun, verify and applyBatch, plus moonDryRun/moonApplyBatch. Dry-run/verify write nothing. Apply requires the exact freshly observed digest, rejects any conflict, creates at most 25 missing rows, then re-reads the full bounded set. Full-value keys prevent changed text from being silently overwritten. Lost responses can leave rows durable; sequential retry re-inspects them and reuses exact matches. Concurrent import operators are unsupported because Base44 has no native uniqueness; duplicates fail readiness, never delete/reload or silently repair.
 

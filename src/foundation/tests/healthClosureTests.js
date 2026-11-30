@@ -5,7 +5,7 @@ import { CONTENT_ENTITY_NAMES, evaluateContentState } from '../../../base44/shar
 import { internalHealthOperation } from '../../../base44/shared/internalHealthOperations.js';
 import { handleInternalRequest } from '../../../base44/shared/internalAuthorization.js';
 import { H05_CASES } from '../health/cases/h05';
-import { CONTENT_SOURCE_SHA256 } from '../../../base44/shared/contentSourceReceipt.js';
+import { CONTENT_SOURCE_SHA256, EFFECTIVE_CONTENT_SHA256 } from '../../../base44/shared/contentSourceReceipt.js';
 
 const assert=(ok,message)=>{if(!ok)throw new Error(message);};
 const counts=()=>({source:'LIVE_BASE44_COUNT',measuredAt:new Date().toISOString(),results:CONTENT_ENTITY_NAMES.map(entity=>({entity,state:'MEASURED',count:0}))});
@@ -55,7 +55,7 @@ export const HEALTH_CLOSURE_TESTS=[
     }
   }],
   ['HC08','H05-009 accepts all three present empty schemas with live counts',async()=>{
-    const r=await H05_CASES.find(c=>c.id==='H05-009').run({contentCounts:async()=>counts(),artifacts:async()=>({importPerformed:false}),contentLibrary:async()=>({phase:'PRE_IMPORT',ready:false,sourceHash:CONTENT_SOURCE_SHA256})});
+    const r=await H05_CASES.find(c=>c.id==='H05-009').run({contentCounts:async()=>counts(),artifacts:async()=>({importPerformed:false}),contentLibrary:async()=>({phase:'PRE_IMPORT',ready:false,sourceHash:CONTENT_SOURCE_SHA256,effectiveSourceHash:EFFECTIVE_CONTENT_SHA256})});
     assert(r.status==='PASS'&&decide().code==='PRE_CONTENT_EMPTY_VERIFIED','schema presence treated as import');
     for(const marker of ['Buildmarker-009','Buildmarker-010'])assert(decide(counts(),false,marker).status==='PASS','non-content package must still reject imported content');
   }],
