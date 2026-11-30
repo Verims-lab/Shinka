@@ -13,6 +13,7 @@ const receiptMayExist = new Set(['CALENDAR_RECEIPT_CREATE', 'CALENDAR_RECEIPT_HI
 export function createCalendarController(request, now = () => Date.now()) {
   let state = { value: null, month: null, selected: '', editing: null, moving: false, pendingOperation: null, serverPending: false, canContinue: false, confirmDelete: false, consent: false, loading: false, busy: false, checking: false, error: null, action: 'read', success: null, refreshError: null, readDiagnostic: null, outcome: null };
   let generation = 0, readGeneration = 0, inspection = 0, disposed = false, mutationPending = null, retry = null, readPending = null;
+  let checkedPending = null;
   let ended = false, offline = false, startedAt = -Infinity, retryAt = -Infinity;
   const listeners = new Set();
   const set = patch => { if (!disposed) { state = { ...state, ...patch }; listeners.forEach(fn => fn()); } };
@@ -23,7 +24,7 @@ export function createCalendarController(request, now = () => Date.now()) {
     ...(intent.payload.period_id || intent.period_id ? { period_id: intent.payload.period_id || intent.period_id } : {}), status,
   });
   const hide = () => {
-    retry = null;
+    retry = null; checkedPending = null;
     return { value: null, pendingOperation: null, serverPending: false, selected: '', editing: null, moving: false, canContinue: false, consent: false, confirmDelete: false, outcome: null };
   };
   // Pending receipt metadata is global, even when the month projection is kept.
@@ -32,7 +33,7 @@ export function createCalendarController(request, now = () => Date.now()) {
   const refreshInspection = () => queueMicrotask(() => { if (!disposed && !ended) void load(state.month, { keepFeedback: true }); });
   const confirm = (value, operation, adopt = false) => {
     const show = adopt || !state.value || value.month === state.month;
-    retry = null;
+    retry = null; checkedPending = null;
     set({ ...displayed(value, adopt), refreshError: null, readDiagnostic: null, error: null, outcome: 'confirmed', pendingOperation: null,
       selected: state.selected && state.selected.slice(0, 7) === (show ? value.month : state.month) ? state.selected : '',
       moving: false, canContinue: false, editing: null, confirmDelete: false, consent: false,
@@ -49,7 +50,7 @@ export function createCalendarController(request, now = () => Date.now()) {
         ((retry.date || retry.payload.date) && value.checkedAction.date !== (retry.date || retry.payload.date)) ||
         ((retry.payload.period_id || retry.period_id) && value.checkedAction.period_id !== (retry.payload.period_id || retry.period_id)))) throw { code: 'CALENDAR_ACTION_CONFLICT' };
     if (status === 'APPLIED') {
-      assertCalendarMutation(retry.action, retry.payload, { ...value, mutationConfirmed: true });
+      assertCalendarMutation(expected, operationView(retry), { ...value, mutationConfirmed: true });
       confirm(value, value.checkedAction.operation, adopt); return true;
     }
     if (status === 'CONFLICT') {
@@ -70,6 +71,7 @@ export function createCalendarController(request, now = () => Date.now()) {
     if (disposed || ended || offline || now() < retryAt) return Promise.resolve();
     if (readPending && month === readPending.month && now() - startedAt < PRODUCT_READ_MS) return readPending.promise;
     if (background && now() - startedAt < 1000) return Promise.resolve();
+    checkedPending = null;
     readPending?.abort.abort();
     startedAt = now();
     const ticket = ++readGeneration, owner = generation, intent = retry, changedMonth = month && state.month && month !== state.month;
@@ -101,7 +103,12 @@ export function createCalendarController(request, now = () => Date.now()) {
           retry = { action: 'resume', payload: { action_id: value.recovery.action_id, revision: value.recovery.revision, month: value.recovery.date.slice(0, 7) },
             operation: value.recovery.operation, date: value.recovery.date, period_id: value.recovery.period_id };
         }
+        // A fresh revision can describe a period moved or removed by another client.
+        // Keep an unsubmitted delete prompt only for its original ID and displayed date.
+        const dismissDelete = state.confirmDelete && !wasUncertain && !intent &&
+          (!value.writable || !value.starts.some(start => start.id === state.editing?.id && start.date === state.editing?.date));
         set({ value, month: value.month, serverPending: value.pendingReview === true,
+          ...(dismissDelete ? { confirmDelete: false, editing: null } : {}),
           ...(!state.moving && state.selected && state.selected.slice(0, 7) !== value.month ? { selected: '' } : {}),
           ...(!retry && !value.pendingReview && state.outcome === 'unknown' ? { outcome: null, error: null, canContinue: false } : {}),
           ...(value.pendingReview ? { outcome: 'unknown', error: 'CALENDAR_PENDING_REVIEW' } : {}),
@@ -135,12 +142,16 @@ export function createCalendarController(request, now = () => Date.now()) {
       retry = { action, payload, date: action === 'delete' ? state.editing?.date : state.selected, operation: action };
     }
     const intent = retry, task = {}, owner = generation, startedInspection = inspection; mutationPending = task;
+    checkedPending = null;
     readGeneration++; readPending?.abort.abort(); readPending = null;
     set({ loading: false, busy: true, canContinue: false, error: null, success: null, action, outcome: 'pending', pendingOperation: operationView(intent) });
     try {
-      const value = await request(action, payload, { timeoutMs });
+      // A known PENDING receipt supplies the stored operation/date/consent
+      // to the backend. Only the immutable receipt identity travels on resume.
+      const body = action === 'resume' ? { action_id: payload.action_id, revision: payload.revision, month: payload.month } : payload;
+      const value = await request(action, body, { timeoutMs });
       if (owner !== generation || disposed || retry !== intent) return;
-      assertCalendarMutation(action, payload, value);
+      assertCalendarMutation(intent.operation || action, operationView(intent), value);
       confirm(value, intent.operation || action, !replay && startedInspection === inspection);
     } catch (e) {
       if (owner !== generation || disposed || retry !== intent) return;
@@ -153,33 +164,52 @@ export function createCalendarController(request, now = () => Date.now()) {
     } finally { if (mutationPending === task) { mutationPending = null; set({ busy: false }); } }
   };
   const reconcile = async (continueRequested = false) => {
-    if (disposed || ended || mutationPending) return;
+    if (disposed || ended || offline || mutationPending) return;
     if (!retry || !state.value) return load();
     const intent = retry, owner = generation, task = { abort: new AbortController() }, started = now(), wasUncertain = unresolved();
+    const prior = checkedPending, observedRead = readPending ? null : readGeneration;
+    checkedPending = null;
+    // Only a separate explicit Check may skip the repeated read. Consume the
+    // observation synchronously, before dispatch; backend admission/readback
+    // still run on every resume, including after a dropped response.
+    if (continueRequested && state.canContinue && state.pendingOperation?.status === 'PENDING' && prior?.intent === intent && prior.owner === owner &&
+      prior.read === observedRead && started >= prior.at && started - prior.at < PRODUCT_READ_MS) {
+      return submit('resume', true);
+    }
     mutationPending = task;
     set({ busy: true, checking: true, success: null, canContinue: false });
-    let continueIntent = false;
+    let continueAction = null;
     try {
       const value = await request('read', { month: state.month || intent.payload.month, action_id: intent.payload.action_id, revision: intent.payload.revision }, { timeoutMs: PRODUCT_READ_MS, signal: task.abort.signal });
       if (owner !== generation || disposed || retry !== intent) return;
+      const checkedAt = now();
+      if (checkedAt < started || checkedAt - started >= PRODUCT_READ_MS) throw { code: 'TIMEOUT' };
       if (value.state === 'CONSENT_REQUIRED' && !value.recovery && intent.payload.health_consent !== true) {
         set({ ...hide(), value, error: null }); return;
       }
       if (checked(value)) return;
       if (value.pendingReview && value.recovery?.action_id !== intent.payload.action_id) throw { code: 'CALENDAR_ACTION_CONFLICT' };
       if (value.checkedAction?.action_id !== intent.payload.action_id || !['PENDING','ABSENT'].includes(value.checkedAction?.status)) throw { code: 'CALENDAR_READBACK_CONFLICT' };
+      const pending = value.checkedAction.status === 'PENDING';
+      if (pending && (!value.pendingReview || value.writable !== false || !value.recovery || ['action_id','revision','operation','date','period_id'].some(
+        key => value.recovery[key] !== value.checkedAction[key]))) throw { code: 'CALENDAR_ACTION_CONFLICT' };
       const dateAllowed = (intent.operation || intent.action) === 'delete' || (intent.date || intent.payload.date) <= value.today;
-      continueIntent = continueRequested && wasUncertain && dateAllowed;
+      if (wasUncertain && dateAllowed) {
+        if (continueRequested) continueAction = pending ? 'resume' : intent.action;
+        else if (pending && value.state === 'READY' && !offline && observedRead === readGeneration) {
+          checkedPending = { intent, owner, read: observedRead, at: checkedAt };
+        }
+      }
       set({ ...displayed(value), canContinue: dateAllowed, outcome: 'unknown', pendingOperation: operationView(intent, value.checkedAction.status), error: 'CALENDAR_PENDING_REVIEW' });
     } catch (e) {
       if (owner !== generation || disposed || retry !== intent) return;
       set({ error: e.code || 'CALENDAR_READ_FAILED', readDiagnostic: productFailureEvidence(e), ...(!wasUncertain && isRejection(e.code) ? { outcome: 'rejected' } : {}),
         ...(isCalendarPrivacyError(e.code) ? hide() : {}) });
     } finally { if (mutationPending === task) { mutationPending = null; set({ busy: false, checking: false }); } }
-    if (continueIntent && owner === generation && !disposed && retry === intent) {
+    if (continueAction && owner === generation && !disposed && !offline && retry === intent) {
       const remaining = PRODUCT_READ_MS - (now() - started);
       if (remaining <= 0) { set({ error: 'TIMEOUT', outcome: 'unknown' }); return; }
-      await submit(intent.action, true, remaining);
+      await submit(continueAction, true, remaining);
     }
   };
   const select = date => {
@@ -212,6 +242,6 @@ export function createCalendarController(request, now = () => Date.now()) {
     },
     retry: () => reconcile(false), continueIntent: () => reconcile(true),
     invalidate() { generation++; readGeneration++; startedAt = retryAt = -Infinity; readPending?.abort.abort(); readPending = null; mutationPending?.abort?.abort(); mutationPending = null; set({ ...hide(), busy: false, checking: false, loading: false, error: null, refreshError: null, readDiagnostic: null, success: null }); },
-    dispose() { disposed = true; generation++; readGeneration++; mutationPending?.abort?.abort(); readPending?.abort.abort(); readPending = null; listeners.clear(); retry = null; },
+    dispose() { disposed = true; generation++; readGeneration++; mutationPending?.abort?.abort(); readPending?.abort.abort(); readPending = null; listeners.clear(); retry = null; checkedPending = null; },
   };
 }

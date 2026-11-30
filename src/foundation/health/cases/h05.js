@@ -45,7 +45,7 @@ export const H05_CASES = [
   })),
   c("H05-008", "No missing mandatory language cells", "All TR and EN Your Shinka / Suggestion cells are filled.", withArtifacts((a) =>
     check(a.content260.missingCellCount === 0, { missingCellCount: a.content260.missingCellCount }, { missingCellCount: 0 }, "Cell completeness"))),
-  c("H05-009", "Content import stage and exact verified readiness", "Verify the approved source, native identities and relations, and independent live counts. Report per-entity create/same/conflict counts and bounded safe source keys, reasons and field names. HD11–HD13/HD19 exercise one shared verification and reject conflicting data at the correct counts.", async (ctx) => {
+  c("H05-009", "Content import stage and exact verified readiness", "Verify the original workbook and OD-008 effective source hashes, native identities and relations, and independent live counts. Report per-entity create/same/conflict counts and bounded safe source keys, reasons and field names. HD11–HD13/HD19 exercise one shared verification and reject conflicting data at the correct counts.", async (ctx) => {
     let counts=null;
     const diagnostics = {}, readAttempts = {};
     try { counts=await ctx.contentCounts(); } catch (error) { diagnostics.counts = healthReadDiagnostic(error); readAttempts.counts=healthReadAttempt(error); }
@@ -55,6 +55,9 @@ export const H05_CASES = [
     if(contentStatePolicy(BUILD_MARKER)==='VERIFIED_CONTENT_IMPORT_STAGES')try{verification=await ctx.contentLibrary();}catch(error){diagnostics.verification=healthReadDiagnostic(error);readAttempts.verification=healthReadAttempt(error);}
     const result=evaluateContentState(BUILD_MARKER,counts,importPerformed,verification);
     if (Object.values(diagnostics).some(d=>healthReadFailureStatus(d)==='FAIL')) result.status='FAIL';
+    if (diagnostics.verification?.httpStatus === 409 && ['CONTENT_SOURCE_MISMATCH','CONTENT_LIBRARY_SIZE_CONFLICT'].includes(diagnostics.verification.code)) {
+      result.code = diagnostics.verification.code;
+    }
     return verdict(result.status === 'PASS',ev(CLASS.LIVE_RUNTIME,'internalHealth contentCounts + validateContentArtifacts + contentLibrary verify (live, read-only)',
       {buildMarker:BUILD_MARKER,counts:contentCountEvidence(counts),importPerformed:typeof importPerformed === 'boolean' ? importPerformed : null,content:contentReadinessEvidence(verification),unexpected:result.unexpected||[],diagnostics,readAttempts},result.expected,result.code), result.status);
   }),

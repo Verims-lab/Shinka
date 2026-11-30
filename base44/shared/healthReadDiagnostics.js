@@ -1,6 +1,6 @@
 // Closed diagnostic vocabulary shared by server and Health UI. Never serialize
 // messages, response bodies, URLs, query values, headers or arbitrary SDK codes.
-const CODES = new Set(['UNKNOWN', 'CONTENT_LIBRARY_SIZE_CONFLICT', 'NOT_FOUND', 'ACCESS_DENIED', 'INVALID_QUERY', 'SDK_METHOD_UNAVAILABLE', 'INVALID_RESPONSE', 'TIMEOUT', 'RATE_LIMITED', 'SERVICE_UNAVAILABLE', 'NETWORK_UNAVAILABLE', 'ARTIFACT_PARSE_FAILED', 'ARTIFACT_VALIDATION_FAILED', 'AUTH_REQUIRED', 'FORBIDDEN_INTERNAL_TOOLING', 'TEST_LIFECYCLE_UNAVAILABLE', 'PRIVACY_STATE_UNCONFIRMED', 'ACCOUNT_DELETION_IN_PROGRESS']);
+const CODES = new Set(['UNKNOWN', 'CONTENT_LIBRARY_SIZE_CONFLICT', 'CONTENT_SOURCE_MISMATCH', 'NOT_FOUND', 'ACCESS_DENIED', 'INVALID_QUERY', 'SDK_METHOD_UNAVAILABLE', 'INVALID_RESPONSE', 'TIMEOUT', 'RATE_LIMITED', 'SERVICE_UNAVAILABLE', 'NETWORK_UNAVAILABLE', 'ARTIFACT_PARSE_FAILED', 'ARTIFACT_VALIDATION_FAILED', 'AUTH_REQUIRED', 'FORBIDDEN_INTERNAL_TOOLING', 'TEST_LIFECYCLE_UNAVAILABLE', 'PRIVACY_STATE_UNCONFIRMED', 'ACCOUNT_DELETION_IN_PROGRESS']);
 const STAGES = new Set(['PUBLIC_SETTINGS', 'DAILY_REQUEST', 'CALENDAR_ADMISSION', 'CALENDAR_SNAPSHOT', 'CALENDAR_RECEIPT_READ', 'CALENDAR_RECEIPT_CREATE', 'CALENDAR_RECEIPT_HISTORY', 'CALENDAR_GRANT', 'CALENDAR_PREFLIGHT', 'CALENDAR_PERIOD_WRITE', 'CALENDAR_READBACK', 'CALENDAR_RESULT_VERIFY', 'CALENDAR_RECEIPT_VERIFY', 'CALENDAR_RESPONSE_VERIFY', 'CALENDAR_RECEIPT_FINISH', 'CALENDAR_READ', 'CALENDAR_WRITE', 'PATTERN_READ', 'ONBOARDING_HYDRATE', 'DAILY_PROFILE', 'DAILY_EXISTING', 'DAILY_CONTENT_REFERENCE', 'DAILY_SELECTION', 'DAILY_PERSISTENCE', 'DAILY_READBACK', 'SESSION_AUTH_LIFECYCLE', 'SESSION_AUTH', 'LIFECYCLE_READ', 'LIFECYCLE_USER_READ', 'LIFECYCLE_PRIVACY_READ', 'LIFECYCLE_OPERATION_READ', 'OPERATION', 'ENTITY_READ', 'CONTENT_COUNT', 'ARTIFACT_DOWNLOAD', 'ARTIFACT_PARSE', 'ARTIFACT_VALIDATION', 'FUNCTION_INVOKE']);
 const ADMISSION_CODES = new Set(['AUTH_REQUIRED', 'FORBIDDEN_INTERNAL_TOOLING', 'TEST_LIFECYCLE_UNAVAILABLE', 'PRIVACY_STATE_UNCONFIRMED', 'ACCOUNT_DELETION_IN_PROGRESS']);
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? value : null;
@@ -20,7 +20,7 @@ export function healthReadDiagnostic(error, { stage = 'FUNCTION_INVOKE', duratio
   const httpStatus = status(error?.status ?? error?.response?.status ?? error?.originalError?.response?.status);
   if ([401,403].includes(httpStatus)) return sanitizeHealthDiagnostic({ code:'ACCESS_DENIED', httpStatus, stage:saved?.stage ?? stage, durationMs:saved?.durationMs ?? durationMs, requestId:data?.request_id ?? saved?.requestId });
   const rawCode = data?.error_code ?? data?.error?.code ?? data?.code ?? error?.code;
-  if (httpStatus === 409 && rawCode === 'CONTENT_LIBRARY_SIZE_CONFLICT') {
+  if (httpStatus === 409 && ['CONTENT_LIBRARY_SIZE_CONFLICT', 'CONTENT_SOURCE_MISMATCH'].includes(rawCode)) {
     return sanitizeHealthDiagnostic({code: rawCode, httpStatus, stage: saved?.stage ?? data?.stage ?? stage, durationMs: saved?.durationMs ?? durationMs, requestId: data?.request_id ?? saved?.requestId});
   }
   if (saved) return sanitizeHealthDiagnostic({ ...saved, durationMs: saved.durationMs ?? durationMs, requestId: data?.request_id ?? saved.requestId });

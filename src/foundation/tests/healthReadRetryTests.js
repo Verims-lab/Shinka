@@ -6,6 +6,7 @@ import { firstShinkaPrerequisite } from '../health/firstShinkaPrerequisite';
 import { H05_CASES } from '../health/cases/h05';
 import { nativeReadiness } from '../../../base44/shared/nativeReadiness.js';
 import { nativeFixture } from './nativeFixture';
+import { contentFixture } from './dailyFixture';
 import { verifiedLibrary, verifiedMoon, verifiedCounts } from './healthReadFixture';
 import { handleContentLibraryRequest, contentLibraryOperation } from '../../../base44/shared/contentLibraryOperation.js';
 import { withUserLifecycle } from '../../../base44/shared/userLifecycle.js';
@@ -48,7 +49,7 @@ export const HEALTH_READ_RETRY_TESTS = [
   const [h05Result,h09Result]=await Promise.all([h05().run(ctx),firstShinkaPrerequisite(ctx)]);
   check(h05Result.status==='FAIL'&&h09Result.status==='FAIL'&&h09Result.evidence.actual.moonStatus==='PASS'&&calls===1);
   const summary=h05Result.evidence.actual.content;
-  check(JSON.stringify(summary)===JSON.stringify(h09Result.evidence.actual.content)&&summary.sourceMatches);
+  check(JSON.stringify(summary)===JSON.stringify(h09Result.evidence.actual.content)&&summary.sourceMatches&&summary.effectiveSourceMatches);
   check(summary.totalConflicts===15&&summary.conflicts.length===12&&summary.omittedConflicts===3&&summary.reasonCounts.message_pair.DUPLICATE===7&&summary.reasonCounts.message_category_lookup.DUPLICATE===1&&summary.reasonCounts.UNKNOWN.UNKNOWN===1);
   check(Object.entries(library.counts).every(([entity,counts])=>Object.entries(counts).every(([field,n])=>summary.counts[entity][field]===n)));
   check(summary.conflicts[0].key===mapping&&summary.conflicts[0].fields.join()==='category_id'&&summary.conflicts[0].reason==='CATEGORY_RELATION_MISMATCH');
@@ -60,13 +61,14 @@ export const HEALTH_READ_RETRY_TESTS = [
   // and SHF-002 absent from the verified crosswalk. No content copied.
   const legacy=await ready();
   const oldResult={...verifiedLibrary(),phase:'CONFLICT',ready:false,conflicts:[{entity:'message_pair',key:null,reason:'UNRECOGNIZED_ROW'}]};
+  delete oldResult.effectiveSourceHash;
   oldResult.counts.message_pair={create:1,same:259,conflicts:1};
   oldResult.pairIds=oldResult.pairIds.filter(row=>row.source_pair_id!=='SHF-002');
   legacy.contentLibrary=async()=>oldResult;
   for(const r of [await h05().run(legacy),await firstShinkaPrerequisite(legacy)]){
    const content=r.evidence.actual.content;
    check(r.status==='FAIL'&&content.counts.message_pair.same===259&&content.totalConflicts===1&&content.conflicts[0].reason==='UNRECOGNIZED_ROW');
-   check(content.conflicts[0].fields.length===0&&content.missingKeys===null);
+   check(content.conflicts[0].fields.length===0&&content.missingKeys===null&&content.effectiveSourceMatches===null);
   }
   legacy.contentLibrary=async()=>({...oldResult,missingKeys:[{entity:'message_pair',key:'SHF-002'}]});
   check((await h05().run(legacy)).evidence.actual.content.missingKeys[0].key==='SHF-002');
@@ -95,6 +97,7 @@ export const HEALTH_READ_RETRY_TESTS = [
   const ctx=createHealthContext(loaders);
   const results=await Promise.all([h05().run(ctx),firstShinkaPrerequisite(ctx)]);
   check(results.every(r=>r.status==='PASS')&&calls===2&&maxActive===1&&time.waits.join(',')==='1000');
+  check(results.every(r=>r.evidence.actual.content.sourceMatches&&r.evidence.actual.content.effectiveSourceMatches));
   await firstShinkaPrerequisite(ctx);check(calls===2,'later case started another read');
   check(retryAfterMs({headers:{'Retry-After':'Fri, 30 Oct 2026 00:00:02 GMT'}},time.wallClock())===2000);
   check(retryAfterMs({headers:{'retry-after':'PRIVATE'}})===null);
@@ -131,12 +134,34 @@ export const HEALTH_READ_RETRY_TESTS = [
   oversized.contentLibrary=async()=>{throw {response:{status:409,data:{error_code:'CONTENT_LIBRARY_SIZE_CONFLICT',diagnostic:{code:'UNKNOWN',stage:'OPERATION'},private:'PRIVATE'}}};};
   const size=await firstShinkaPrerequisite(oversized);
   check(size.status==='FAIL'&&size.evidence.actual.diagnostics.contentLibrary.code==='CONTENT_LIBRARY_SIZE_CONFLICT');safe(size);
+  const sourceFailure=await ready();let reads=0;
+  sourceFailure.contentLibrary=async()=>{reads++;throw {response:{status:409,data:{error_code:'CONTENT_SOURCE_MISMATCH',stage:'OPERATION',private:'PRIVATE'}}};};
+  const brokenSource=createHealthContext(sourceFailure);
+  const [sourceCase,dailyCase]=await Promise.all([h05().run(brokenSource),firstShinkaPrerequisite(brokenSource)]);
+  check(reads===1&&sourceCase.status==='FAIL'&&sourceCase.evidence.reason==='CONTENT_SOURCE_MISMATCH'&&dailyCase.status==='FAIL');
+  check(sourceCase.evidence.actual.diagnostics.verification.code==='CONTENT_SOURCE_MISMATCH'&&dailyCase.evidence.actual.diagnostics.contentLibrary.code==='CONTENT_SOURCE_MISMATCH');
+  safe(sourceCase);safe(dailyCase);
   let calls=0;
   await rejected(()=>invokeHealthRead('contentLibrary',{action:'applyBatch'},async()=>{calls++;throw rate();},clock()));check(calls===1);
   for(const change of [v=>{v.sourceHash='wrong';},v=>{v.pairIds.pop();},v=>{v.pairIds[0].platform_id=' ';},v=>{v.counts.message_pair.same=259;},v=>{v.conflicts=['PRIVATE'];},v=>{v.conflicts={length:0};},v=>{v.missingKeys=[{entity:'message_pair',key:'SHF-007'}];},v=>{v.phase='PRE_IMPORT';v.ready=false;v.conflicts=['PRIVATE'];}]){
    const ctx=await ready(), value=verifiedLibrary();change(value);ctx.contentLibrary=async()=>value;
    check((await h05().run(ctx)).status==='FAIL'&&(await firstShinkaPrerequisite(ctx)).status==='FAIL');
    ctx.contentCounts=async()=>{throw rate();};check((await h05().run(ctx)).status==='FAIL','known content mismatch hidden by count rate limit');
+  }
+  // A mixed deployment can return exact native counts and a valid workbook
+  // digest while still comparing the rows to the pre-OD-008 edition.
+  const full=verifiedLibrary();
+  for(const effectiveSourceHash of [undefined, full.sourceHash, 'PRIVATE']){
+   const loaders=await ready();let calls=0;
+   loaders.contentLibrary=async()=>{calls++;return {...full,effectiveSourceHash};};
+   const shared=createHealthContext(loaders),[content,daily]=await Promise.all([h05().run(shared),firstShinkaPrerequisite(shared)]);
+   check(content.status==='FAIL'&&content.evidence.reason==='EFFECTIVE_CONTENT_SOURCE_MISMATCH'&&daily.status==='FAIL'&&calls===1);
+   check(daily.evidence.actual.contentReady===false&&daily.evidence.actual.contentStatus==='FAIL'&&daily.evidence.actual.moonStatus==='PASS');
+   for(const result of [content,daily]){
+    const receipt=result.evidence.actual.content;
+    check(receipt.sourceMatches===true&&receipt.effectiveSourceMatches===(effectiveSourceHash===undefined?null:false)&&receipt.effectiveSourceHash===null);
+    safe(result);
+   }
   }
   for(const value of [null,{}, {ready:true}, {...verifiedMoon(),conflicts:['PRIVATE']}]){
    const ctx=await ready();ctx.moonReadiness=async()=>value;const r=await firstShinkaPrerequisite(ctx);check(r.status==='FAIL');safe(r);
@@ -177,7 +202,7 @@ export const HEALTH_READ_RETRY_TESTS = [
   const client=withUserLifecycle({auth:{me:async()=>{counters.auth++;return {id:'synthetic-admin',role};}},asServiceRole:{entities:{
    User:{filter:read('user',()=>[{id:'synthetic-admin',role}])},UserPrivacyRequest:{filter:read('privacy',()=>[])},AdminTestOperation:{filter:read('operations',()=>[])},
   }}});
-  const deps={source:{sha256:'synthetic'},decision:{status:'PENDING_PRODUCT_DECISION'}};
+  const deps={source:contentFixture().source,decision:{status:'PENDING_PRODUCT_DECISION'}};
   const request=()=>new Request('https://fixture.invalid',{method:'POST',body:JSON.stringify({action:'verify'})});
   const response=await handleContentLibraryRequest(request(),()=>client,deps);check(response.status===200&&Object.values(counters).every(n=>n===1));
   role='user';check((await handleContentLibraryRequest(request(),()=>client,deps)).status===403);role='admin';

@@ -4,6 +4,52 @@ import path from 'node:path';
 import { loadAppBackdrop, readBackdrop } from './checkAppBackdrop.mjs';
 import { inspectMobileSurface } from './mobileSurfaceMeasurements.mjs';
 
+async function checkDeleteRefresh(page, language) {
+  const dialog = page.locator('dialog[open]');
+  const confirm = dialog.getByRole('button', { name: language === 'tr' ? 'Regl başlangıcını sil' : 'Delete period start', exact: true });
+  const deletes = () => page.evaluate(() => window.__authFixture.calls.filter(c => c.name === 'calendar' && c.action === 'delete').length);
+  const periods = () => page.evaluate(() => window.__nativeCalendarLab.tables.UserPeriodRecord.map(r => ({ id: r.id, date: r.period_start_date })));
+  async function holdForegroundRead() {
+    await page.clock.setFixedTime(new Date(await page.evaluate(() => Date.now()) + 1001));
+    await page.evaluate(() => {
+      window.__authFixture.holdOperation('calendar.read');
+      window.dispatchEvent(new Event('focus'));
+    });
+    const waiting = dialog.getByRole('button', { name: language === 'tr' ? 'Takvimin yükleniyor' : 'Loading your calendar', exact: true });
+    await waiting.waitFor();
+    assert(await waiting.isDisabled());
+    assert(await dialog.getByRole('button', { name: language === 'tr' ? 'İptal' : 'Cancel', exact: true }).isEnabled());
+    await waiting.evaluate(button => button.click());
+    assert.equal(await deletes(), 0);
+  }
+  const release = () => page.evaluate(() => window.__authFixture.releaseOperation('calendar.read'));
+  const original = await periods();
+  const target = original.find(r => r.date === '2026-11-27');
+  assert(target);
+  await page.locator('[data-calendar-delete]').click();
+  await confirm.waitFor();
+  await holdForegroundRead();
+  // The second synthetic client moves the same native ID while the first
+  // client still sees the old date in its unsubmitted confirmation.
+  await page.evaluate(id => window.__nativeCalendarLab.change('edit', { period_id: id, date: '2026-11-26' }), target.id);
+  await release();
+  await dialog.waitFor({ state: 'detached' });
+  assert.equal(await deletes(), 0);
+  assert((await periods()).some(r => r.id === target.id && r.date === '2026-11-26'));
+
+  await page.locator('[data-calendar-date="2026-11-26"]').click();
+  await page.locator('[data-calendar-delete]').click();
+  await confirm.waitFor();
+  await holdForegroundRead();
+  await release();
+  await confirm.click();
+  await dialog.waitFor({ state: 'detached' });
+  assert.equal(await deletes(), 1);
+  assert.deepEqual(await periods(), original.filter(r => r.id !== target.id));
+  assert(await page.evaluate(id => window.__nativeCalendarLab.tables.UserCalendarAction.some(r =>
+    r.operation === 'delete' && r.period_id === id && r.status === 'APPLIED'), target.id));
+}
+
 // Real App/native handler with CLI-only isolated SDK. No hosted IO.
 export async function checkCalendarRecovery(browser, origin, directory) {
   const baseline=process.env.FOUNDATION_CALENDAR_SPACING_BASELINE==='1';
@@ -49,13 +95,16 @@ export async function checkCalendarRecovery(browser, origin, directory) {
         await page.evaluate(url=>history.replaceState(history.state,'',url),fixtureUrl);
         await page.reload();await day('2026-11-11').waitFor();await insets();await day('2026-11-15').click();assert.equal(await writes(),0);
         assert.deepEqual(await page.evaluate(()=>window.__nativeCalendarLab.tables.UserCalendarAction.find(r=>r.status==='PENDING')),receipt);
+        const callsBeforeCheck=await page.evaluate(()=>window.__authFixture.calls.filter(c=>c.name==='calendar').length);
         await page.locator('[data-calendar-check]').click();await page.locator('[data-calendar-continue]').waitFor();await page.locator('[data-calendar-continue]').click();
         await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).waitFor();
+        assert.deepEqual(await page.evaluate(n=>window.__authFixture.calls.filter(c=>c.name==='calendar').slice(n).map(c=>c.action),callsBeforeCheck),['read','resume']);
         assert.equal(await writes(),1);assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-11-15');assert.equal(await day('2026-11-11').getAttribute('data-start'),'true');
         assert.equal(await page.locator('[data-calendar-recovery]').count(),0);await day('2026-11-27').click();await page.locator('[data-calendar-add]').click();await page.locator('[data-calendar-move]').waitFor();assert.equal(await writes(),2);
         const measured=await inspectMobileSurface(page,true);assert(measured.scrollWidth<=width+1);assert.deepEqual(measured.small,[]);assert.deepEqual(measured.textOverflow,[]);assert.deepEqual(measured.contrastFailures,[]);
       }
       if(directory&&width===360&&language==='tr')await page.screenshot({path:path.join(directory,key+'.png'),fullPage:true});
+      if(!baseline&&width===360&&safe==='android')await checkDeleteRefresh(page,language);
       assert.deepEqual(errors,[]);rows.push({key,width,height,language,safe,paint,geometry,gap,baseline,passed:baseline?undefined:true,scope:'LOCAL_SYNTHETIC_NOT_PHYSICAL'});
     }finally{await context.close();}
   }

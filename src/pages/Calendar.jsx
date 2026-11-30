@@ -45,7 +45,7 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
       {state.success && <p role="status">{copy(state.success)}</p>}
 
     </main>
-    {state.confirmDelete && deleteDate && <CalendarDeleteDialog date={deleteDate} busy={state.busy} checking={state.checking} unresolved={unresolved} language={language} error={state.error} onCancel={() => controller.deletePrompt(false)} canContinue={state.canContinue} onContinue={controller.continueIntent} onConfirm={() => state.error ? controller.retry() : controller.submit('delete')}/>}
+    {state.confirmDelete && deleteDate && <CalendarDeleteDialog date={deleteDate} busy={state.busy} refreshing={state.loading && !state.error && !unresolved} checking={state.checking} unresolved={unresolved} language={language} error={state.error} onCancel={() => controller.deletePrompt(false)} canContinue={state.canContinue} onContinue={controller.continueIntent} onConfirm={() => state.error ? controller.retry() : controller.submit('delete')}/>}
     <ProductNavigation current="calendar" language={language}/>
   </div>;
 }

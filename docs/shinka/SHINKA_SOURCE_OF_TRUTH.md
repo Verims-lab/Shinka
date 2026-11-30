@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-095
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-096
+**Last Updated:** 2026-11-30
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
 **Scope:** Whole Shinka project (greenfield). Does not replace the uploaded source files.
@@ -14,7 +14,7 @@
 
 ## 095 — SHF-002 source review
 
-OD-008 records the workbook spelling “dakikeleri”. On 29 November the same native pair contained “dakikaları” in message_tr. Its other three cells and its native category matched. The published verification identifies an unrecognized pair. Any decision to amend the approved wording must identify the cell, retain the original workbook receipt and distinguish the approved effective source. [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md)
+On 29 November verification found one source difference. The original SRC-08 workbook spells a word in `SHF-002.message_tr` as “dakikeleri”. The native pair contained “dakikaları” in that cell. On 30 November the product owner approved “dakikaları” for that cell alone and resolved OD-008. The three workbook file receipts and the original logical extraction remain the provenance record. The approved effective edition has its own SHA-256. See the [content contract](SHINKA_CONTENT_MODEL.md) and [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md).
 
 ## 094 — Release evidence and authority
 
@@ -409,7 +409,7 @@ Illustrative UI mockups never override written business/data rules; the written 
 | OD-005 | NOTED | "Büyüyen Ay (Hilal)" label mapped to WAXING; UI/UX v1.1 does not redefine it. |
 | OD-006 | RESOLVED_BY_PRECEDENCE | notification_delivery uniqueness → DB v1.2. |
 | OD-007 | NOTED | Stale version references (Use Case v1.4, Teknik v1.1, UI/UX v1.1 header cites Teknik/DB v1.0). |
-| OD-008 | NOTED | Probable typo "dakikeleri" in SHF-002 (TR). |
+| OD-008 | RESOLVED_BY_PRODUCT_DECISION | Product owner approved “dakikaları” in SHF-002.message_tr on 2026-11-30. SRC-08 contains the original “dakikeleri”. |
 | OD-009 | PARTIALLY_VERIFIED — EXTERNAL_RELEASE | RLS and shared protected guards implemented with synthetic negative tests; deployed multi-identity enforcement required (H12-901). |
 | OD-010 | RESOLVED_BY_SOURCE_RECEIPT | Machine-readable companion exposes all 11 UI/UX tables. |
 | OD-012 | RESOLVED_BY_PRODUCT_DECISION | Explicit closure request, 2026-10-20: supported observations within the last-three window; no backfill/clamping; unavailable phase is distinct from missing history. |

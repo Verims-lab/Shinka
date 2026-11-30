@@ -3,9 +3,40 @@ import { validateDomainRecord } from './domainValidation.js';
 import { DOMAIN_SCHEMAS, SUN_SIGN_CODES } from './domainSchemas.js';
 import { CATEGORY_COUNTS, SIGNS, MOONS, PHASES, UNKNOWN_PHASE } from './contentArtifactValidator.ts';
 import { MOON_PHASE_ORDER } from './moonIntervals.js';
+import { CONTENT_SOURCE_SHA256, EFFECTIVE_CONTENT_SHA256 } from './contentSourceReceipt.js';
 
 export const CONTENT_TABLES = Object.freeze(['message_category_lookup', 'message_pair', 'message_category_mapping']);
 const TEXT_FIELDS = ['message_tr', 'suggestion_tr', 'message_en', 'suggestion_en'];
+
+// OD-008 is an amendment to one cell of one workbook edition. Preserve the
+// extracted arrays for provenance and for independently hashing that edition.
+export function effectiveContentPairs(source) {
+  if (source.sourceSet !== 'SRC-2026-10-18') {
+    if (source.sha256 === CONTENT_SOURCE_SHA256) throw new InternalError('CONTENT_SOURCE_MISMATCH', 409);
+    return source.pairs;
+  }
+  if (!Array.isArray(source.pairs)) throw new InternalError('CONTENT_SOURCE_MISMATCH', 409);
+  const matches = source.pairs.filter(row => row?.[0] === 'SHF-002');
+  const original = matches[0]?.[2];
+  if (source.sha256 !== CONTENT_SOURCE_SHA256 || matches.length !== 1 ||
+      typeof original !== 'string' || original.split('dakikeleri').length !== 2) {
+    throw new InternalError('CONTENT_SOURCE_MISMATCH', 409);
+  }
+  return source.pairs.map(row => row !== matches[0] ? row :
+    [row[0], row[1], original.replace('dakikeleri', 'dakikaları'), ...row.slice(3)]);
+}
+
+export async function contentSourceReceipt(source) {
+  const { sourceSet, sources, pairs, mappings } = source;
+  const original = { sourceSet, sources, pairs, mappings };
+  const effectiveSourceHash = await contentDigest({ ...original, pairs: effectiveContentPairs(source) });
+  if (sourceSet === 'SRC-2026-10-18' &&
+      (await contentDigest(original) !== CONTENT_SOURCE_SHA256 || effectiveSourceHash !== EFFECTIVE_CONTENT_SHA256)) {
+    throw new InternalError('CONTENT_SOURCE_MISMATCH', 409);
+  }
+  return { sourceHash: source.sha256, effectiveSourceHash };
+}
+
 export function contentBlueprint(source, decision) {
   if (decision?.status !== 'APPROVED_PRODUCT_DECISION' || !Array.isArray(decision.rows) || decision.rows.length !== 6) throw new InternalError('CONTENT_CATEGORY_DECISION_REQUIRED', 503);
   const categories = decision.rows.map(({ source_label, ...record }) => ({ key: source_label, record: validateDomainRecord('message_category_lookup', record) }));
@@ -15,7 +46,7 @@ export function contentBlueprint(source, decision) {
     if (found.length !== 1) throw new InternalError('CONTENT_CATEGORY_CONFLICT', 409);
     return `@category:${found[0].record.category_code}`;
   };
-  const pairs = source.pairs.map(([id, label, ...texts]) => ({ key: id, record: validateDomainRecord('message_pair', {
+  const pairs = effectiveContentPairs(source).map(([id, label, ...texts]) => ({ key: id, record: validateDomainRecord('message_pair', {
     category_id: category(label), ...Object.fromEntries(TEXT_FIELDS.map((field, index) => [field, texts[index]])), is_active: 'Active',
   }) }));
   const mappings = source.mappings.map(([sun, moon, cycle, label]) => {

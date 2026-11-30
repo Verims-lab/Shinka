@@ -61,7 +61,10 @@ export const CALENDAR_RECOVERY_TESTS = [
          await c.submit('add');await c.submit('edit');await c.submit('delete');check(writes.length===1,'unresolved state allowed another write');
          if(status==='PENDING_CONFLICT'){check(!c.getSnapshot().canContinue&&c.getSnapshot().pendingOperation.status==='CONFLICT');await c.continueIntent();check(writes.length===1);}
          else if(status==='PENDING_REJECTED'){await c.continueIntent();check(c.getSnapshot().outcome==='unknown'&&c.getSnapshot().pendingOperation.action_id===original.action_id&&c.getSnapshot().pendingOperation.date==='2026-11-11'&&c.getSnapshot().error==='PERIOD_START_FUTURE');await c.submit('add');await c.retry();check(!c.getSnapshot().canContinue);await c.continueIntent();check(writes.length===2&&f.tables.UserCalendarAction[0].status==='PENDING'&&!f.tables.UserPeriodRecord.length);}
-         else{await c.continueIntent();await c.refresh();check(writes.length===2&&writes[1].action_id===original.action_id&&writes[1].date==='2026-11-11'&&f.tables.UserPeriodRecord.length===1);}
+         else{await c.continueIntent();await c.refresh();
+           check(writes.length===2&&writes[1].action_id===original.action_id&&writes[1].revision===original.revision);
+           check(status==='ABSENT'?writes[1].action==='add'&&writes[1].date===original.date:writes[1].action==='resume'&&!('date' in writes[1]));
+           check(f.tables.UserPeriodRecord.length===1&&f.tables.UserPeriodRecord[0].period_start_date==='2026-11-11');}
        }else check(!c.getSnapshot().pendingOperation&&writes.length===1,'checked terminal receipt replayed');
        check(c.getSnapshot().month==='2026-12'&&c.getSnapshot().selected==='2026-12-01');
        check(['PENDING_CONFLICT','PENDING_REJECTED'].includes(status)||!c.getSnapshot().pendingOperation);
@@ -181,6 +184,85 @@ export const CALENDAR_RECOVERY_TESTS = [
        now=20001;return {...view,checkedAction:{action_id:body.action_id,status:'ABSENT'}};
      },()=>now);
      try{await c.load();c.select('2026-10-01');await c.submit('add');const checkWork=c.continueIntent();if(mode==='account'){c.invalidate();release(view);}await checkWork;check(writes===1&&!c.getSnapshot().busy&&!c.getSnapshot().checking);check(mode==='account'?c.getSnapshot().value===null:c.getSnapshot().outcome==='unknown');}finally{c.dispose();}
+   }
+ }],
+
+ ['RC27','Only an explicit fresh same-session PENDING Check can skip the next read once; a lost resume still needs verified readback',async()=>{
+   const f=nativeFixture();
+   f.once('before',c=>c.name==='UserPeriodRecord'&&c.method==='create');
+   await rejects(()=>f.change('add',{date:'2026-10-01'}));
+   const receipt=f.tables.UserCalendarAction[0], calls=[];
+   let time=0, lose=false;
+   const c=createCalendarController(async(action,body,options)=>{
+     calls.push({action,body,timeout:options.timeoutMs});
+     const value=await f.cal({action,...body});
+     if(action==='read'&&body.action_id)time+=9000;
+     if(lose&&action==='resume'){lose=false;throw {code:'NETWORK'};}
+     return value;
+   },()=>time);
+   try{
+     await c.load();calls.length=0;await c.retry();
+     check(c.getSnapshot().canContinue&&calls.length===1&&calls[0].action==='read'&&!f.tables.UserPeriodRecord.length);
+     lose=true;await Promise.all([c.continueIntent(),c.continueIntent()]);
+     check(calls.map(call=>call.action).join() === 'read,resume','explicit Continue repeated the checked read or submitted twice');
+     const resume=calls[1];
+     check(resume.timeout===20000&&resume.body.action_id===receipt.action_id&&resume.body.revision===receipt.base_revision&&
+       Object.keys(resume.body).sort().join()==='action_id,month,revision');
+     check(c.getSnapshot().outcome==='unknown'&&!c.getSnapshot().success&&f.tables.UserPeriodRecord.length===1);
+     await c.continueIntent();
+     check(calls.map(call=>call.action).join()==='read,resume,read'&&c.getSnapshot().success==='saved');
+   }finally{c.dispose();}
+
+   for(const mode of ['load-only','expired','clock-back','passive','overlap','slow-check','offline','session','unmount','restricted','mismatch','failed-check','absent','false-success','revoked-after-check','rival-after-check']){
+     const g=nativeFixture(), trace=[];let tick=1, deny=false, hold=false, release=()=>{};
+     if(mode!=='absent'){
+       g.once('before',e=>e.name==='UserPeriodRecord'&&e.method==='create');
+       await rejects(()=>g.change('add',{date:'2026-10-01'}));
+     }
+     const client=createCalendarController(async(action,body)=>{
+       trace.push(action);
+       if(action==='add'&&mode==='absent')throw {code:'NETWORK'};
+       if(deny)throw {code:'RATE_LIMITED'};
+       if(hold){hold=false;await new Promise(resolve=>{release=()=>resolve(undefined);});}
+       if(mode==='slow-check'&&body.action_id)tick+=20001;
+       if(mode==='false-success'&&action==='resume')return {...await g.cal(),mutationConfirmed:true};
+       const v=await g.cal({action,...body});
+       if(mode==='restricted'&&body.action_id)return {...v,state:'RECOVERY_REQUIRED'};
+       return mode==='mismatch'&&body.action_id?{...v,writable:true}:v;
+     },()=>tick);
+     try{
+       await client.load();
+       if(mode==='absent'){client.select('2026-10-01');await client.submit('add');}
+       if(mode==='overlap'){
+         hold=true;const background=client.refresh();
+         await client.retry();release();await background;
+       }else if(mode!=='load-only')await client.retry();
+       if(mode==='expired')tick+=20000;
+       if(mode==='clock-back')tick=0;
+       if(mode==='passive')await client.refresh();
+       if(mode==='offline'){client.connectionLost();await client.continueIntent();client.connectionRestored();}
+       if(mode==='session')client.invalidate();
+       if(mode==='unmount')client.dispose();
+       if(mode==='false-success'){
+         await client.continueIntent();
+         check(!client.getSnapshot().success&&client.getSnapshot().error==='CALENDAR_READBACK_CONFLICT'&&
+           client.getSnapshot().pendingOperation?.action_id===g.tables.UserCalendarAction[0].action_id);
+         continue;
+       }
+       if(mode==='revoked-after-check'||mode==='rival-after-check'){
+         if(mode==='revoked-after-check')g.tables.UserProfile.find(row=>row.user_id==='ownerA').account_status='INACTIVE';
+         else g.tables.UserCalendarAction.push({...g.tables.UserCalendarAction[0],id:'other-pending',action_id:crypto.randomUUID()});
+         const start=g.state.calls.length;
+         trace.length=0;await client.continueIntent();
+         check(trace.join()==='resume'&&!client.getSnapshot().success&&g.state.calls.slice(start).every(call=>call.method==='filter')&&
+           !g.tables.UserPeriodRecord.length,mode+' bypassed server admission');
+         continue;
+       }
+       deny=true;
+       if(mode==='failed-check')await client.retry();
+       trace.length=0;await client.continueIntent();
+       check(trace.join()===(mode==='unmount'?'':'read')&&!g.tables.UserPeriodRecord.length,mode+' reused an unchecked or invalidated result');
+     }finally{release();client.dispose();}
    }
  }],
 

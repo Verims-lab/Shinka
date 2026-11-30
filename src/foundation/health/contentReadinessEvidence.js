@@ -1,5 +1,5 @@
 import { CONTENT_CATEGORY_DECISION } from '../../../base44/shared/contentCategoryDecision.js';
-import { CONTENT_SOURCE_SHA256 } from '../../../base44/shared/contentSourceReceipt.js';
+import { CONTENT_SOURCE_SHA256, EFFECTIVE_CONTENT_SHA256 } from '../../../base44/shared/contentSourceReceipt.js';
 import { CONTENT_ENTITY_NAMES } from '../../../base44/shared/contentStateContract.js';
 import { CYCLE_PHASE_CODES, DOMAIN_SCHEMAS, MOON_PHASE_CODES, SUN_SIGN_CODES } from '../../../base44/shared/domainSchemas.js';
 import { sanitizeHealthDiagnostic } from '../../../base44/shared/healthReadDiagnostics.js';
@@ -43,6 +43,8 @@ export function contentReadinessEvidence(value) {
     ready: typeof value.ready === 'boolean' ? value.ready : null,
     sourceHash: value.sourceHash === CONTENT_SOURCE_SHA256 ? value.sourceHash : null,
     sourceMatches: typeof value.sourceHash === 'string' ? value.sourceHash === CONTENT_SOURCE_SHA256 : null,
+    effectiveSourceHash: value.effectiveSourceHash === EFFECTIVE_CONTENT_SHA256 ? value.effectiveSourceHash : null,
+    effectiveSourceMatches: typeof value.effectiveSourceHash === 'string' ? value.effectiveSourceHash === EFFECTIVE_CONTENT_SHA256 : null,
     counts: Object.fromEntries(entities.map(entity => {
       const bucket = value.counts?.[entity];
       return [entity, {create: count(bucket?.create), same: count(bucket?.same), conflicts: count(bucket?.conflicts)}];

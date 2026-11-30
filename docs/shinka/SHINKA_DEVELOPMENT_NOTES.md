@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-095
+**Current BuildMarker:** Buildmarker-096
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 096 — Hosted 095 follow-up
+
+The product owner approved “dakikaları” for SHF-002.message_tr on 30 November. The published 095 verifier identified that exact field. On the same hosted account, independent reads confirmed APPLIED for the original Calendar add, the subsequent move and the delete. The move preserved the native ID and the final read found zero test periods. 096 corrects a repeated status read and revalidates the displayed delete target when Calendar refreshes. Hosted verification of the approved content edition awaits publication. [096 delivery](reports/SHINKA_HOSTED_FOLLOWUP_096.md).
 
 ## 095 — Published 094 follow-up
 

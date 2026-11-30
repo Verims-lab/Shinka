@@ -1,10 +1,11 @@
 import { DOMAIN_SCHEMAS, physicalName } from './domainSchemas.js';
 import { InternalError } from './internalAuthorization.js';
-import { CONTENT_TABLES, contentBlueprint, planContentImport, contentDigest } from './contentImportPlan.js';
+import { CONTENT_TABLES, contentBlueprint, contentSourceReceipt, planContentImport, contentDigest } from './contentImportPlan.js';
 import { assertProtectedRecordMutationAllowed, SYSTEM_AUTHORITIES } from './domainSecurity.js';
 
 const LIMITS = { message_category_lookup: 7, message_pair: 261, message_category_mapping: 241 };
 export async function inspectContentLibrary(client, source, decision) {
+  const receipt = await contentSourceReceipt(source);
   const blueprint = contentBlueprint(source, decision);
   const actual = {};
   for (const entity of CONTENT_TABLES) {
@@ -13,13 +14,13 @@ export async function inspectContentLibrary(client, source, decision) {
     if (!Array.isArray(actual[entity]) || actual[entity].length >= LIMITS[entity]) throw new InternalError('CONTENT_LIBRARY_SIZE_CONFLICT', 409);
   }
   const plan = planContentImport(blueprint, actual);
-  const digest = await contentDigest({ sourceHash: source.sha256, decision, actual });
-  return { plan, actual, digest, sourceHash: source.sha256, sourceSet: source.sourceSet };
+  const digest = await contentDigest({ ...receipt, decision, actual });
+  return { plan, actual, digest, ...receipt, sourceSet: source.sourceSet };
 }
 export function librarySummary(inspection) {
-  const { plan, digest, sourceHash, sourceSet } = inspection;
+  const { plan, digest, sourceHash, effectiveSourceHash, sourceSet } = inspection;
   return { phase: plan.ready ? 'VERIFIED_IMPORTED' : plan.conflicts.length ? 'CONFLICT' : plan.same.length ? 'PARTIAL_IMPORT' : 'PRE_IMPORT',
-    ready: plan.ready, digest, sourceHash, sourceSet,
+    ready: plan.ready, digest, sourceHash, effectiveSourceHash, sourceSet,
     counts: Object.fromEntries(CONTENT_TABLES.map(entity => [entity, { create: plan.missing.filter(row => row.entity === entity).length, same: plan.same.filter(row => row.entity === entity).length, conflicts: plan.conflicts.filter(row => row.entity === entity).length }])),
     conflicts: plan.conflicts, missingKeys: plan.missing.map(({entity,key}) => ({entity,key})), pairIds: plan.pairIds };
 }

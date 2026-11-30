@@ -1,0 +1,29 @@
+{
+  "scope": "TARGETED_PUBLISHED_APP",
+  "date": "2026-11-30",
+  "frontend": "Buildmarker-095",
+  "healthCatalog": "HC-094.0",
+  "calendarStrategy": "calendar-readback/095",
+  "contentLibraryVerify": {
+    "http": 200,
+    "phase": "CONFLICT",
+    "ready": false,
+    "sourceHash": "83ec8ad248483ef31c996b0f0782a2ce419de7d4d186590ce03b47c30cfd9a91",
+    "effectiveSourceHashReturned": false,
+    "matching": { "categories": 6, "mappings": 240, "pairs": 259 },
+    "conflicts": [{ "entity": "message_pair", "key": "SHF-002", "reason": "POSSIBLE_SOURCE_TEXT_CHANGE", "fields": ["message_tr"] }],
+    "missingKeys": [{ "entity": "message_pair", "key": "SHF-002" }]
+  },
+  "calendar": {
+    "periodId": "6b0d245716a75ede4a6dea61",
+    "add": { "actionId": "48d8d5be-84cb-40bd-b709-a0ecdffaa217", "readReceipt": "APPLIED", "samePeriodOnReopen": true, "matches": 1 },
+    "move": { "actionId": "c964aa87-cc9b-4e1d-83ab-810d6450b627", "readReceipt": "APPLIED", "oldDateMatches": 0, "newDateMatches": 1, "samePeriod": true },
+    "delete": { "actionId": "be08fe2e-f851-43e8-bad5-b3061df4d621", "mutationConfirmed": true, "readReceipt": "APPLIED", "independentReadHttp": 200, "nativeIdMatchesAfterDelete": 0, "dateMatchesAfterDelete": 0, "remainingOwnerRowsInDashboard": 1, "publishedUi": "Period start deleted" },
+    "sampleDiagnostics": [
+      { "operation": "add", "http": 429, "code": "RATE_LIMITED", "stage": "CALENDAR_READBACK", "requestId": "61eadbab-7472-4c16-aee8-654cbfef4fe0", "durationMs": 17234, "retryAfterMs": 1000 },
+      { "operation": "edit", "http": 429, "code": "RATE_LIMITED", "stage": "CALENDAR_READBACK", "requestId": "6f06ffda-1910-4ed4-942b-69fe090babe3", "durationMs": 5781, "retryAfterMs": 20000 },
+      { "operation": "delete", "http": 429, "code": "RATE_LIMITED", "stage": "CALENDAR_READBACK", "requestId": "2c33ee81-08bf-478a-ac7a-a54575cacc30", "durationMs": 14287, "retryAfterMs": 3000 },
+      { "operation": "checkDelete", "http": 429, "code": "RATE_LIMITED", "stage": "CALENDAR_RESPONSE_VERIFY", "requestId": "116e72e2-fa3d-432a-b6ff-2067af372eb3", "durationMs": 4710, "retryAfterMs": 26000 }
+    ]
+  }
+}

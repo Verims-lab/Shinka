@@ -1,4 +1,4 @@
-import { CONTENT_SOURCE_SHA256 } from './contentSourceReceipt.js';
+import { CONTENT_SOURCE_SHA256, EFFECTIVE_CONTENT_SHA256 } from './contentSourceReceipt.js';
 export const CONTENT_ENTITY_NAMES = Object.freeze(['MessageCategoryLookup','MessageCategoryMapping','MessagePair']);
 
 // No permanent zero-row rule: importing content requires an approved new validation policy.
@@ -7,7 +7,7 @@ export function contentStatePolicy(buildMarker) {
   if(!match)return 'UNRECOGNIZED_PACKAGE';
   const version=Number(match[1]);
   // Packages 009 (maintenance) and 010 (admin navigation) are pre-content; it does not authorize content imports.
-  return [7,8,9,10].includes(version)?'PRE_CONTENT_ZERO_ROWS':[11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95].includes(version)?'VERIFIED_CONTENT_IMPORT_STAGES':'APPROVED_CONTENT_VALIDATION_REQUIRED';
+  return [7,8,9,10].includes(version)?'PRE_CONTENT_ZERO_ROWS':[11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96].includes(version)?'VERIFIED_CONTENT_IMPORT_STAGES':'APPROVED_CONTENT_VALIDATION_REQUIRED';
 }
 
 export function evaluateContentState(buildMarker, counts, importPerformed, verification=null) {
@@ -33,7 +33,7 @@ function evaluateImportStage(counts, verification) {
   const imported=exactImportedLibrary(verification);
   const preImport=isPreImportLibrary(verification);
   // Proven mismatch takes precedence over a different unavailable read.
-  if(verification&&!imported&&!preImport)return {status:'FAIL',code:verification.sourceHash!==CONTENT_SOURCE_SHA256?'CONTENT_SOURCE_MISMATCH':'CONTENT_PARTIAL_OR_CONFLICT',expected};
+  if(verification&&!imported&&!preImport)return {status:'FAIL',code:sourceMismatch(verification) ?? 'CONTENT_PARTIAL_OR_CONFLICT',expected};
   const sizes={MessageCategoryLookup:6,MessageCategoryMapping:240,MessagePair:260};
   const liveCounts=counts?.source==='LIVE_BASE44_COUNT'&&Number.isFinite(Date.parse(counts.measuredAt))&&Array.isArray(rows);
   if(liveCounts&&CONTENT_ENTITY_NAMES.some(entity=>{
@@ -50,8 +50,14 @@ function evaluateImportStage(counts, verification) {
 
 const approvedCounts = {message_category_lookup: 6, message_category_mapping: 240, message_pair: 260};
 
+function sourceMismatch(verification) {
+  if (verification?.sourceHash !== CONTENT_SOURCE_SHA256) return 'CONTENT_SOURCE_MISMATCH';
+  if (verification.effectiveSourceHash !== EFFECTIVE_CONTENT_SHA256) return 'EFFECTIVE_CONTENT_SOURCE_MISMATCH';
+  return null;
+}
+
 export function isPreImportLibrary(verification) {
-  if (verification?.sourceHash !== CONTENT_SOURCE_SHA256 || verification.ready !== false
+  if (sourceMismatch(verification) || verification.ready !== false
       || !['SOURCE_DECISION_REQUIRED', 'PRE_IMPORT'].includes(verification.phase)) return false;
   if (verification.conflicts !== undefined && (!Array.isArray(verification.conflicts) || verification.conflicts.length)) return false;
   // The pre-decision receipt predates per-entity counts. When provided, they
@@ -63,7 +69,7 @@ export function isPreImportLibrary(verification) {
 }
 
 export function exactImportedLibrary(verification) {
-  if (verification?.sourceHash !== CONTENT_SOURCE_SHA256 || verification.phase !== 'VERIFIED_IMPORTED' || verification.ready !== true
+  if (sourceMismatch(verification) || verification.phase !== 'VERIFIED_IMPORTED' || verification.ready !== true
       || !Array.isArray(verification.conflicts) || verification.conflicts.length) return false;
   if (verification.missingKeys !== undefined && (!Array.isArray(verification.missingKeys) || verification.missingKeys.length)) return false;
   const exactCounts = Object.entries(approvedCounts).every(([entity, size]) => {

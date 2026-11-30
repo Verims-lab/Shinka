@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-095
+**Current BuildMarker:** Buildmarker-096
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-094.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-095.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 096 — Effective source and checked Calendar continuation
+
+H05-009 and H09-004 require the approved effective SHA-256 and original workbook receipt, in addition to 6/240/260 exact records, native links and zero conflicts. A previously deployed verifier missing the effective receipt cannot establish readiness. H08-004, H08-007 and H13-015 map RC27 and the local Check → Continue UI sequence. H13-015 also checks an open delete confirmation during a foreground read, including a concurrent move by a second client. The catalog retains 188 cases. Seven existing cases changed, with zero additions and zero removals. [096 delivery](reports/SHINKA_HOSTED_FOLLOWUP_096.md).
 
 ## 095 — HC-094.0 content and Calendar
 
