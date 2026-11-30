@@ -9,6 +9,33 @@ const controller=f=>createCalendarController((action,body)=>f.cal({action,...bod
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_RECOVERY_TESTS = [
  ...CALENDAR_READBACK_TESTS,
+ ['RC30','An explicit Check validates compact pending proof, preserves the inspected grid and refuses mismatched receipt or unsolicited status responses',async()=>{
+   const f=nativeFixture();
+   const intent={action_id:crypto.randomUUID(),revision:(await f.cal()).revision};
+   f.once('after',c=>c.name==='UserCalendarAction'&&c.method==='create');
+   await rejects(()=>f.cal({action:'add',date:'2026-10-01',...intent}));
+   const body={month:'2026-10',status_only:true,...intent}, initial=await f.cal({action:'read',month:body.month});
+   const compact=await f.cal({action:'read',...body});
+   check('view' in compact && compact.view==='RECEIPT_STATUS' && !('starts' in compact) && !('predictedDays' in compact));
+   const transport=value=>({functions:{invoke:async()=>({data:value})}});
+   const count=f.state.calls.length;
+   const client=createCalendarController(async(action,payload)=>{
+     if(!payload.action_id)return initial;
+     check(action==='read' && payload.status_only===true);
+     return calendarRequest(action,payload,transport(compact));
+   });
+   try{
+     await client.load(body.month);client.chooseDay('2026-10-08');await client.retry();
+     const ui=client.getSnapshot();
+     check(ui.canContinue && ui.pendingOperation.action_id===intent.action_id && ui.value===initial && ui.selected==='2026-10-08');
+     for(const invalid of [{...compact,mutationConfirmed:true},{...compact,checkedAction:{...compact.checkedAction,status:'APPLIED'}},
+       {...compact,recovery:{...compact.recovery,date:'2026-10-02'}},{...compact,checkedAction:{...compact.checkedAction,action_id:crypto.randomUUID()}}]){
+       await rejects(()=>calendarRequest('read',body,transport(invalid)),'CALENDAR_READBACK_CONFLICT');
+     }
+     await rejects(()=>calendarRequest('read',intent,transport(compact)),'CALENDAR_READBACK_CONFLICT');
+     check(f.state.calls.length===count && f.tables.UserCalendarAction[0].status==='PENDING');
+   }finally{client.dispose();}
+ }],
  ['RC16','Unsaved consent survives only unchanged admitted empty-calendar reads and is cleared by revised, restricted or private state',async()=>{
    for(const changed of ['revision','paused','pending','privacy']){
      const f=nativeFixture({granted:false}),before=JSON.stringify(f.tables);let mode=null;

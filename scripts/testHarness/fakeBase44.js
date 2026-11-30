@@ -1,3 +1,6 @@
+import { createCalendarClient } from '../../base44/shared/nativeCalendarClient.js';
+import { calendarOperation } from '../../base44/shared/calendarOperation.js';
+import { TERMS_URL } from '../../base44/shared/termsAcceptance.js';
 import { normalizeDomainRead } from '../../base44/shared/domainValidation.js';
 import { withUserLifecycle } from '../../base44/shared/userLifecycle.js';
 
@@ -84,7 +87,10 @@ async function loadCalendarLab() {
       let interrupted=false;try{await f.cal({action:'add',date:'2026-11-11',revision,action_id:'calendar-recovery-november-11'});}catch{interrupted=true;}
       if(!interrupted||!f.tables.UserCalendarAction.some(r=>r.status==='PENDING'&&r.desired_date==='2026-11-11')||f.tables.UserPeriodRecord.some(r=>r.period_start_date==='2026-11-11'))throw new Error('NOVEMBER_11_FIXTURE_NOT_PENDING');
     }
-    return {request:(action,body)=>f.cal({...body,action})};
+    f.tables.UserTermsAcceptance.push({ id: 'terms', user_id: 'ownerA', status: 'ACCEPTED', terms_version: termsVersion,
+      document_url: TERMS_URL, intent_id: crypto.randomUUID(), accepted_at: f.now().toISOString() });
+    return { request: (action, body) => calendarOperation(createCalendarClient(f.raw(), null, () => termsVersion),
+      { ...body, action }, { native: true, now: f.now }) };
   });
   if (!calendarLab) calendarLab = import('@/foundation/tests/calendarFixture').then(async ({ calendarFixture }) => {
     const f = calendarFixture({ granted: params.get('calendarScenario') !== 'consent' });

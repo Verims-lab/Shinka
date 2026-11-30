@@ -2,6 +2,8 @@
 
 Use this repository to run and edit the app locally, then publish changes back through Base44.
 
+Buildmarker-099 / HC-098.0 reduces native Calendar reads and tests same-receipt recovery at a shared synthetic quota. [Before/after counts and hosted acceptance steps](docs/shinka/reports/SHINKA_CALENDAR_RECOVERY_099.md).
+
 Buildmarker-098 / HC-097.0 addresses the repeated HTTP 429 during Calendar move recovery and records the published H02-006 result. [Calendar evidence and rollout](docs/shinka/reports/SHINKA_CALENDAR_QUOTA_098.md).
 
 Buildmarker-097 / HC-096.0 records the published 096 content and Moon acceptance and corrects the OD-008 decision record that failed H02-006. [Published evidence and Calendar verification](docs/shinka/reports/SHINKA_PUBLISHED_ACCEPTANCE_097.md).

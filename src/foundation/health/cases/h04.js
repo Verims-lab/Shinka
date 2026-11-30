@@ -30,7 +30,7 @@ export const H04_CASES=[
    if (!covered) return verdict(false,evidence);
    return present===canonical.size ? verdict(true,evidence) : blockedResult(evidence);
  },{runnerType:RUNNER.BACKEND,classification:CLASS.LIVE_RUNTIME,applicability:APPLICABILITY.EXTERNAL,executionLocation:'EXTERNAL',blocker:false}),
- c('H04-007','Physical repository schemas match the final ID-only phase','20 logical contracts; D23 requires legacy daily fields absent, preserves assignments/RLS and rejects new text writes. Repository scope never certifies live schema publication.',tests(['D01','D03','D22','D23']),runtime),
+ c('H04-007','Physical repository schemas match the final ID-only phase','20 logical contracts. D22 inspects direct and guarded Calendar create sites and rejects unapproved seed writers. D23 requires legacy daily fields absent, preserves assignments/RLS and rejects new text writes. Repository scope never certifies live schema publication.',tests(['D01','D03','D22','D23']),runtime),
  c('H04-008','Field types and ranges enforced','Runtime schema validation covers dates, time, enums, numeric bounds and IANA timezone.',tests(['D05','D06','D07','D08','D09','D19','D20']),runtime),
  c('H04-009','Optional fields preserve logical NULL','No calculation defaults stored as user input.',tests(['D04']),runtime),
  c('H04-010','Foreign reference prechecks reject missing/cross-owner targets','Reference guard is not native FK/transaction proof.',tests(['D11']),runtime),

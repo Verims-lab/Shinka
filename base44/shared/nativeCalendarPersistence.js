@@ -6,7 +6,7 @@ import { resolveTimezone, serverLocalDate, validTimezone } from './onboardingVal
 import { completeCalendarGrant } from './nativeCalendarGrant.js';
 import { hashToolValue } from './adminTestPolicy.js';
 import { calendarResultMatches, calendarResultRevisionMatches } from './calendarActionStatus.js';
-import { calendarBusinessFingerprint, calendarFingerprintForCreate, calendarHistoryMatches, calendarIntentFields, calendarIntentSignature, initialCalendarReceipt } from './calendarReceiptHistory.js';
+import { calendarBusinessFingerprint, calendarFingerprintForCreate, calendarIntentFields, initialCalendarReceipt, readCalendarReceiptEvidence } from './calendarReceiptHistory.js';
 
 const fail = code => { throw new InternalError(code, 409); };
 const fingerprint = body => hashToolValue([body.action, body.period_id ?? null, body.date ?? null, body.health_consent === true]);
@@ -44,16 +44,23 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
   if (receipt && calendarBusinessFingerprint(receipt.fingerprint) !== digest) fail('ACTION_CONFLICT');
   if (receipt && (!['PENDING','APPLIED'].includes(receipt.status) || receipt.base_revision !== body.revision)) fail('CALENDAR_STATE_CHANGED');
   const existingReceipt = !!receipt;
-  let expected = calendarIntentSignature(receipt);
-  const freshReceipt = async () => {
-    const saved = await lookup();
-    if (!saved || calendarIntentSignature(saved) !== expected || !['PENDING','APPLIED'].includes(saved.status)) fail('CALENDAR_STATE_CHANGED');
-    return saved;
+  const receiptAndHistory = async (state = null) => {
+    const current = await readCalendarReceiptEvidence(journal, receipt, existingReceipt ? state : null);
+    if (!current) fail('CALENDAR_ACTION_CONFLICT');
+    return current;
   };
-  const rivals = async (state = null) => {
-    if (!await calendarHistoryMatches(journal, receipt, existingReceipt ? state : null)) fail('CALENDAR_ACTION_CONFLICT');
+  const reader = calendarReader(client, principal, body.timezone);
+  const writeCalendarEntity = async (state, entity, method, args, verifyIntent = null) => {
+    if (client.shinkaCalendarWrite) {
+      return client.shinkaCalendarWrite(entity, method, args, async () => {
+        if (verifyIntent) await verifyIntent();
+        await reader.confirmWriteDomain(state);
+      });
+    }
+    if (verifyIntent) await verifyIntent();
+    await reader.confirmAccess(state);
+    return entities[entity][method](...args);
   };
-  const reader = calendarReader(client, principal);
   const assertDate = async () => {
     const zone = validTimezone(body.timezone) ? body.timezone : resolveTimezone(null, (await reader.preferences())?.timezone);
     validatePeriodDate(body.action, body.date, serverLocalDate(now(), zone));
@@ -64,14 +71,8 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
     stage('CALENDAR_RESULT_VERIFY');
     await assertDate(); validateCalendarHealth(state, owner);
     if (!validateCalendarAccess(state, owner) || !sameResult(state)) fail('CALENDAR_READBACK_CONFLICT');
-    // Complete grants reuse their exact original event/timestamp; normal
-    // changes must reproduce the original revision when this change is reversed.
     if (!await calendarResultRevisionMatches(state, receipt)) fail(receipt.initial_grant ? 'CONSENT_STATE_CHANGED' : 'CALENDAR_STATE_CHANGED');
-    await client.auth.me();
-    await rivals(state);
-    const access = await reader.access();
-    for (const key of ['profile','consent','events','jobs']) if (JSON.stringify(access[key]) !== JSON.stringify(state[key])) fail('CONSENT_STATE_CHANGED');
-    const resultRevision = await calendarRevision(state), saved = await freshReceipt();
+    const resultRevision = await calendarRevision(state), saved = await receiptAndHistory(state);
     if (saved.status === 'APPLIED') {
       if (saved.result_revision !== resultRevision) fail('CALENDAR_STATE_CHANGED');
       return state;
@@ -80,24 +81,30 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
     // Narrow predicate fences changed/cancelled receipts. Ordinary SDK updateMany
     // is NOT assumed to be linearizable CAS; fresh readback still decides success.
     const predicate = Object.fromEntries(calendarIntentFields.map(key => [key, receipt[key] ?? null]));
-    const result = await journal.updateMany({ ...predicate, status: 'PENDING' }, { $set: { status: 'APPLIED', result_revision: resultRevision } });
+    const result = await writeCalendarEntity(state, 'UserCalendarAction', 'updateMany', [
+      { ...predicate, status: 'PENDING' }, { $set: { status: 'APPLIED', result_revision: resultRevision } },
+    ]);
     if (result?.success !== true || ![0,1].includes(result.updated) || result.has_more !== false) fail('CALENDAR_WRITE_UNCONFIRMED');
     stage('CALENDAR_RECEIPT_VERIFY');
-    const final = await freshReceipt();
+    const final = await receiptAndHistory(state);
     if (final.status !== 'APPLIED' || final.result_revision !== resultRevision) fail('CALENDAR_READBACK_CONFLICT');
-    await rivals(state); await client.shinkaAssertWritable?.();
+    if (!client.shinkaAssertCalendarOwner) await client.shinkaAssertWritable?.();
     return state;
   };
+  const observeTwice = async () => reader.repeatObservation(await reader.observe());
   const recoverGrant = async () => {
-    if ((await freshReceipt()).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');
-    await rivals(); stage('CALENDAR_GRANT');
+    if ((await receiptAndHistory()).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');
+    stage('CALENDAR_GRANT');
     await completeCalendarGrant(client, owner, receipt, assertDate);
     stage('CALENDAR_READBACK');
-    return finish(await reader.confirmedSnapshot());
+    return finish(await observeTwice());
   };
   stage('CALENDAR_SNAPSHOT');
   let state;
-  try { state = await reader.confirmedSnapshot(); }
+  // Observe twice before issuing a receipt. For a persisted receipt the first
+  // observation selects its recovery path; each path independently reads the
+  // data again before accepting the result or writing.
+  try { state = existingReceipt ? await reader.observe() : await observeTwice(); }
   catch (error) {
     if (error.code !== 'CONSENT_EVENT_UNCONFIRMED' || receipt?.status !== 'PENDING' || !receipt.initial_grant || body.health_consent !== true) throw error;
     return recoverGrant();
@@ -105,13 +112,18 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
   const revision = await calendarRevision(state);
   if (receipt?.status === 'APPLIED') {
     if (receipt.result_revision !== revision || !sameResult(state)) fail('CALENDAR_STATE_CHANGED');
-    await freshReceipt(); await rivals(state);
+    state = await reader.confirmObservation(state);
+    const saved = await receiptAndHistory(state);
+    if (saved.status !== 'APPLIED' || saved.result_revision !== revision) fail('CALENDAR_STATE_CHANGED');
     return state;
   }
-  if (receipt && validateCalendarAccess(state, owner) && sameResult(state)) return finish(state);
+  if (receipt && validateCalendarAccess(state, owner) && sameResult(state)) return finish(await reader.repeatObservation(state));
   // A verified same-receipt partial grant may have advanced the revision before
   // the period write. All incomplete grant safeguards stay inside its helper.
-  if (receipt?.initial_grant && body.health_consent === true && state.consent?.consent_status === 'GRANTED' && state.consent.granted_at === receipt.grant_at) return recoverGrant();
+  if (receipt?.initial_grant && body.health_consent === true && state.consent?.consent_status === 'GRANTED' && state.consent.granted_at === receipt.grant_at) {
+    await reader.confirmObservation(state);
+    return recoverGrant();
+  }
   if (revision !== (receipt?.base_revision || body.revision)) fail('CALENDAR_STATE_CHANGED');
   const today = serverLocalDate(now(), resolveTimezone(body.timezone, state.preferences?.timezone));
   const consent = validateCalendarAccess(state, owner);
@@ -120,38 +132,39 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
   validatePeriodChange(state.periods, body.action, body.period_id, body.date, today);
   if (!receipt) {
     const storedFingerprint = await calendarFingerprintForCreate(journal, owner, revision, digest, observedHistory);
-    // journal.create already performs fresh native actor and target admission
-    // immediately around the physical create.
     stage('CALENDAR_RECEIPT_CREATE');
-    await journal.create({ user_id: owner, action_id: body.action_id, fingerprint: storedFingerprint, base_revision: revision,
+    await writeCalendarEntity(state, 'UserCalendarAction', 'create', [{ user_id: owner, action_id: body.action_id, fingerprint: storedFingerprint, base_revision: revision,
       operation: body.action, ...(body.period_id ? { period_id: body.period_id } : {}), ...(body.date ? { desired_date: body.date } : {}),
       ...(body.period_id ? { previous_date: state.periods.find(row => row.id === body.period_id).period_start_date } : {}),
-      initial_grant: !consent, ...(!consent ? { grant_at: now().toISOString() } : {}), status: 'PENDING', started_at: now().toISOString() });
+      initial_grant: !consent, ...(!consent ? { grant_at: now().toISOString() } : {}), status: 'PENDING', started_at: now().toISOString() }]);
     receipt = await lookup();
     if (!receipt || receipt.fingerprint !== storedFingerprint || receipt.base_revision !== revision) fail('CALENDAR_ACTION_CONFLICT');
-    expected = calendarIntentSignature(receipt);
   }
-  if (existingReceipt) stage('CALENDAR_RECEIPT_HISTORY');
-  await rivals(state);
-  if (!consent) return recoverGrant();
+  if (!consent) {
+    if (existingReceipt) await reader.confirmObservation(state);
+    return recoverGrant();
+  }
   stage('CALENDAR_PREFLIGHT');
-  state = await reader.confirmedSnapshot();
-  if (await calendarRevision(state) !== revision) fail('CALENDAR_STATE_CHANGED');
-  await client.shinkaAssertWritable?.();
-  if ((await freshReceipt()).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');
-  await assertDate();
+  state = await reader.repeatObservation(state);
+  const verifyIntent = async () => {
+    stage('CALENDAR_RECEIPT_HISTORY');
+    if ((await receiptAndHistory(state)).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');
+    stage('CALENDAR_PERIOD_WRITE');
+    await assertDate();
+  };
+  const writeCalendarPeriod = (method, ...args) => writeCalendarEntity(state, 'UserPeriodRecord', method, args, verifyIntent);
   stage('CALENDAR_PERIOD_WRITE');
-  if (body.action === 'add') await entities.UserPeriodRecord.create({ user_id: owner, period_start_date: body.date });
+  if (body.action === 'add') await writeCalendarPeriod('create', { user_id: owner, period_start_date: body.date });
   else {
     const before = state.periods.find(row => row.id === body.period_id), query = { id: before.id, user_id: owner, period_start_date: before.period_start_date };
     if (body.action === 'edit') {
-      const result = await entities.UserPeriodRecord.updateMany(query, { $set: { period_start_date: body.date } });
+      const result = await writeCalendarPeriod('updateMany', query, { $set: { period_start_date: body.date } });
       if (result?.success !== true || result.updated !== 1 || result.has_more !== false) fail('CALENDAR_WRITE_UNCONFIRMED');
     } else {
-      const result = await entities.UserPeriodRecord.deleteMany(query);
+      const result = await writeCalendarPeriod('deleteMany', query);
       if (result?.success !== true || result.deleted !== 1) fail('CALENDAR_WRITE_UNCONFIRMED');
     }
   }
   stage('CALENDAR_READBACK');
-  return finish(await reader.confirmedSnapshot());
+  return finish(await observeTwice());
 }

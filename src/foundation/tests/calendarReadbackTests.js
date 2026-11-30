@@ -29,7 +29,7 @@ export const CALENDAR_READBACK_TESTS = [
      f.state.before = async c => { if (afterWrite && c.name === 'UserPeriodRecord' && c.method === 'filter') throw limited('2'); };
      const logs = [], failed = await run(f, body, logs), data = await failed.json();
      check(failed.status === 429 && failed.headers.get('retry-after') === '2' && data.diagnostic.code === 'RATE_LIMITED' && data.retry_after_ms === 2000, 'readback throttle was disguised as HTTP500');
-     check(data.retry_scope === 'CALENDAR_BACKEND' && failed.headers.get('x-shinka-calendar-version') === 'calendar-readback/098');
+     check(data.retry_scope === 'CALENDAR_BACKEND' && failed.headers.get('x-shinka-calendar-version') === 'calendar-readback/099');
      check(f.tables.UserPeriodRecord.length === 1 && f.tables.UserCalendarAction[0].status === 'PENDING');
      check(!JSON.stringify([data, logs]).includes('PRIVATE_SENTINEL') && !JSON.stringify(logs).includes(body.date) && !JSON.stringify(logs).includes('ownerA'), 'diagnostics leaked private values');
      check(logs.some(([, d]) => d.entity === 'UserPeriodRecord' && d.stage === 'CALENDAR_READBACK' && d.code === 'RATE_LIMITED'), 'missing precise readback query evidence');
@@ -74,7 +74,10 @@ export const CALENDAR_READBACK_TESTS = [
      if (fault === 'withdrawn') { f.tables.UserHealthConsent[0].consent_status = 'WITHDRAWN'; f.tables.UserHealthConsent[0].withdrawn_at = '2026-10-20T13:00:00Z'; }
      if (fault === 'foreign') receipt.user_id = 'ownerB';
      let lookups = 0;
-     if (fault === 'receipt') f.state.before = async c => { if (c.name === 'UserCalendarAction' && c.method === 'filter' && c.args[0].action_id && ++lookups === 2) receipt.base_revision = 'f'.repeat(64); };
+     if (fault === 'receipt') f.state.before = async c => {
+       const q = c.args[0];
+       if (c.name === 'UserCalendarAction' && c.method === 'filter' && (q.action_id || q.$or?.some(part => part.action_id)) && ++lookups === 2) receipt.base_revision = 'f'.repeat(64);
+     };
      const count = f.state.calls.length;
      if (fault === 'revision') check((await f.cal({ action: 'read', action_id: body.action_id, revision: body.revision })).checkedAction.status === 'CONFLICT', 'status check offered impossible revision recovery');
      await rejects(() => f.cal({ action: 'resume', action_id: body.action_id, revision: body.revision }));
@@ -201,17 +204,43 @@ export const CALENDAR_READBACK_TESTS = [
    await rejects(() => ctx.invoke('UserPeriodRecord','updateMany',async () => { attempts++; }, false), 'CALENDAR_REQUEST_CLOSED');
    check(attempts === 1, 'closed request dispatched SDK work');
  }],
- ['RC24', 'Same-receipt resume retains both snapshot passes and fresh finish guards while removing only the duplicate initial receipt lookup', async () => {
+ ['RC24', 'Receipt-only resume guards both observed periods, the receipt write and the response; withdrawal during either observation or the history proof stops completion', async () => {
    const f=nativeFixture(),body={action:'add',date:'2026-10-01',action_id:crypto.randomUUID(),revision:(await f.cal()).revision};
    f.once('after',c=>c.name==='UserPeriodRecord'&&c.method==='create');await rejects(()=>f.cal(body));
    const start=f.state.calls.length;await f.cal({action:'resume',action_id:body.action_id,revision:body.revision});
    const calls=f.state.calls.slice(start),firstPeriod=calls.findIndex(c=>c.name==='UserPeriodRecord');
    check(calls.slice(0,firstPeriod).filter(c=>c.name==='UserCalendarAction'&&c.args[0].action_id).length===1,'duplicate initial lookup retained');
    check(calls.filter(c=>c.name==='UserPeriodRecord'&&c.method==='filter').length===2,'confirmation pass removed or cached');
-   check(calls.filter(c=>c.name==='UserHealthConsent'&&c.method==='filter').length>=6,'fresh admission/readback guards removed');
+   const lastPeriod = calls.findLastIndex(c => c.name === 'UserPeriodRecord');
+   const receiptWrite = calls.findIndex(c => c.name === 'UserCalendarAction' && c.method === 'updateMany');
+   for (const segment of [calls.slice(0,firstPeriod), calls.slice(firstPeriod+1,lastPeriod),
+     calls.slice(lastPeriod+1,receiptWrite), calls.slice(receiptWrite+1)]) {
+     check(['UserProfile','HealthDataDeletionJob','UserHealthConsent','UserHealthConsentEvent'].every(
+       name => segment.some(call => call.name === name && call.method === 'filter')), 'missing fresh domain boundary');
+   }
    check(calls.filter(c=>c.name==='UserProfile').every(c=>c.args[4]?.join()==='id,user_id,account_status'));
    check(calls.filter(c=>c.name==='UserPreferences').every(c=>c.args[4]?.join()==='id,user_id,timezone'));
    check(calls.filter(c=>c.method!=='filter').length===1&&f.tables.UserCalendarAction[0].status==='APPLIED');
+   for (const boundary of ['first-period','second-period','history']) {
+     const race = nativeFixture(), add = { ...body, action_id: crypto.randomUUID(), revision: (await race.cal()).revision };
+     race.once('after', c => c.name === 'UserPeriodRecord' && c.method === 'create');
+     await rejects(() => race.cal(add));
+     const startRace = race.state.calls.length;
+     let passes = 0, changed = false;
+     race.state.after = call => {
+       if (call.method !== 'filter' || changed) return;
+       const period = call.name === 'UserPeriodRecord';
+       if (period) passes++;
+       if (boundary === 'first-period' && period && passes === 1 || boundary === 'second-period' && period && passes === 2 ||
+           boundary === 'history' && passes === 2 && call.name === 'UserCalendarAction' && call.args[0].$or) {
+         changed = true;
+         Object.assign(race.tables.UserHealthConsent[0], { consent_status: 'WITHDRAWN', withdrawn_at: race.now().toISOString() });
+       }
+     };
+     await rejects(() => race.cal({ action:'resume', action_id:add.action_id, revision:add.revision }));
+     check(changed && race.tables.UserCalendarAction[0].status === 'PENDING' &&
+       race.state.calls.slice(startRace).every(call => call.method === 'filter'), 'withdrawal during ' + boundary + ' allowed a write');
+   }
  }],
  ['RC25', 'A restored Calendar revision admits a fresh change, fences altered or unwitnessed receipt history, and recovers the original operation after response loss', async () => {
    const f = nativeFixture();
@@ -271,7 +300,7 @@ export const CALENDAR_READBACK_TESTS = [
      await controller.load();
      controller.select('2026-10-05'); await controller.submit('add');
      const failed = controller.getSnapshot();
-     check(failed.error === 'CALENDAR_ACTION_CONFLICT' && failed.readDiagnostic?.stage === 'CALENDAR_RECEIPT_CREATE');
+     check(failed.error === 'CALENDAR_ACTION_CONFLICT' && failed.readDiagnostic?.stage === 'CALENDAR_RECEIPT_HISTORY');
      check(failed.outcome === 'unknown' && failed.pendingOperation?.action_id === journal.at(-1).action_id, 'post-issuance conflict discarded the unresolved intent');
      controller.select('2026-10-08'); await controller.submit('add'); await controller.retry();
      check(writeRequests === 1 && !controller.getSnapshot().canContinue && controller.getSnapshot().pendingOperation?.status === 'CONFLICT');

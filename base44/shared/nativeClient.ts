@@ -1,14 +1,16 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { withCalendarReads } from './calendarReadContext.js';
+import { createCalendarClient } from './nativeCalendarClient.js';
 import { withUserLifecycle } from './userLifecycle.js';
 import { withNativeWriteChecks } from './nativeWriteChecks.js';
 import { secrets } from 'base44:runtime';
 import { withTermsAdmission } from './termsAcceptance.js';
 
-// No global write-pause flag: the 017 decision removed mandatory deletion
-// maintenance. Per-owner identity, lifecycle/tombstone, consent and privacy
-// checks remain in withNativeWriteChecks on every product mutation.
+// Calendar uses a self-service owner boundary. Other native consumers retain
+// their existing target-scoped checks, including admin-on-behalf-of writes.
 export function createNativeClient(req, { terms = true, calendarReads = null } = {}) {
-  const client = withUserLifecycle(withCalendarReads(createClientFromRequest(req), calendarReads));
-  return withNativeWriteChecks(terms ? withTermsAdmission(client, () => secrets.get('SHINKA_TERMS_VERSION')) : client);
+  const raw = createClientFromRequest(req);
+  const readVersion = () => secrets.get('SHINKA_TERMS_VERSION');
+  if (calendarReads) return createCalendarClient(raw, calendarReads, readVersion);
+  const client = withUserLifecycle(raw);
+  return withNativeWriteChecks(terms ? withTermsAdmission(client, readVersion) : client);
 }

@@ -1,21 +1,20 @@
 import { calendarOperation } from '../../../base44/shared/calendarOperation.js';
-import { withNativeWriteChecks } from '../../../base44/shared/nativeWriteChecks.js';
-import { TERMS_URL, withTermsAdmission } from '../../../base44/shared/termsAcceptance.js';
-import { withUserLifecycle } from '../../../base44/shared/userLifecycle.js';
+import { createCalendarClient } from '../../../base44/shared/nativeCalendarClient.js';
+import { TERMS_URL } from '../../../base44/shared/termsAcceptance.js';
 import { check, rejects } from './dataModelTests';
 import { nativeFixture } from './nativeFixture';
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_RECOVERY_READ_BUDGET_TESTS = [
-  ['RC28', 'A pending native edit checks and resumes within its read budget; both period passes, access boundaries and competing receipts remain enforced', async () => {
+  ['RC28', 'Calendar checks one admitted observation against a frozen receipt, then resumes with independent pre-write and post-write period observations within bounded SDK calls', async () => {
     const f = nativeFixture();
     const raw = f.raw(), originalMe = raw.auth.me;
     let authReads = 0;
     raw.auth.me = () => { authReads++; return originalMe(); };
     f.tables.UserTermsAcceptance.push({ id: 'terms', user_id: 'ownerA', terms_version: 'fixture',
       status: 'ACCEPTED', document_url: TERMS_URL, intent_id: crypto.randomUUID(), accepted_at: f.now().toISOString() });
-    const client = withNativeWriteChecks(withTermsAdmission(withUserLifecycle(raw), () => 'fixture'));
-    const run = body => calendarOperation(client, { month: '2026-10', timezone: 'Europe/Istanbul', ...body }, { native: true, now: f.now });
+    const run = body => calendarOperation(createCalendarClient(raw, null, () => 'fixture'),
+      { month: '2026-10', timezone: 'Europe/Istanbul', ...body }, { native: true, now: f.now });
     const period = { id: 'test-period', user_id: 'ownerA', period_start_date: '2026-10-01' };
     f.tables.UserPeriodRecord.push(period);
     const revision = (await run({ action: 'read' })).revision;
@@ -31,22 +30,27 @@ export const CALENDAR_RECOVERY_READ_BUDGET_TESTS = [
     await rejects(() => run({ action: 'resume', ...intent }), 'CALENDAR_ACTION_CONFLICT');
     check(f.state.calls.slice(competing).every(call => call.method === 'filter'));
     f.tables.UserCalendarAction.pop();
-    // 097 on this exact approved-terms fixture used 45 and 176 physical
-    // reads, respectively (native auth calls are included).
-    for (const [action, budget] of Object.entries({ read: 41, resume: 158 })) {
+    // Budgets include raw auth.me. One-page, explicit-zone, approved Terms
+    // and grant, one current edit receipt, no competing or historical peers.
+    // 098 on this fixture used Check 41 and Continue 158, plus two writes.
+    for (const [action, budget] of Object.entries({ read: 23, resume: 79 })) {
       const start = f.state.calls.length, startAuth = authReads;
-      const result = await run({ action, ...intent });
+      const result = await run({ action, ...(action === 'read' ? { status_only: true } : {}), ...intent });
       const calls = f.state.calls.slice(start), gets = calls.filter(call => call.method === 'filter');
       const physicalReads = gets.length + authReads - startAuth;
       check(physicalReads <= budget, `${action}: ${physicalReads} raw reads exceeds ${budget}`);
       check(gets.some(call => call.name === 'UserTermsAcceptance') && gets.some(call => call.name === 'AdminTestOperation'));
+      check(!gets.some(call => call.name === 'UserPreferences'), 'explicit timezone still fetched ignored preferences');
       if (action === 'read') {
         check(calls.length === gets.length && result.checkedAction.status === 'PENDING');
-        check(gets.filter(call => call.name === 'UserPeriodRecord').length === 2);
+        check(gets.filter(call => call.name === 'UserPeriodRecord').length === 1 && 'view' in result && result.view === 'RECEIPT_STATUS');
       } else {
         const writes = calls.filter(call => call.method !== 'filter');
         check(writes.length === 2 && writes.every(call => call.method === 'updateMany') &&
           writes[0].name === 'UserPeriodRecord' && writes[1].name === 'UserCalendarAction');
+        const periodWrite = calls.indexOf(writes[0]), receiptWrite = calls.indexOf(writes[1]);
+        const periodReads = window => window.filter(call => call.name === 'UserPeriodRecord' && call.method === 'filter').length;
+        check(periodReads(calls.slice(0, periodWrite)) === 2 && periodReads(calls.slice(periodWrite + 1, receiptWrite)) === 2);
         check(result.mutationConfirmed && receipt.status === 'APPLIED' && receipt.action_id === intent.action_id &&
           f.tables.UserPeriodRecord.length === 1 && period.id === receipt.period_id && period.period_start_date === '2026-10-02');
       }

@@ -1,4 +1,5 @@
-import { withCalendarReads, createCalendarReadContext } from '../base44/shared/calendarReadContext.js';
+import { createCalendarReadContext } from '../base44/shared/calendarReadContext.js';
+import { createCalendarClient } from '../base44/shared/nativeCalendarClient.js';
 import { handleCalendarRequest } from '../base44/shared/calendarOperation.js';
 import { handlePatternRequest } from '../base44/shared/patternOperation.js';
 import { artifactOperation } from '../base44/shared/contentArtifactOperation.ts';
@@ -43,7 +44,7 @@ export async function verifyNativeEntries(root) {
   const native = await load('base44/shared/nativeClient.ts', {
     'npm:@base44/sdk@0.8.54': { createClientFromRequest: () => client },
     'base44:runtime': runtime,
-    './calendarReadContext.js': { withCalendarReads },
+    './nativeCalendarClient.js': { createCalendarClient },
     './termsAcceptance.js': termsAcceptance,
     './userLifecycle.js': { withUserLifecycle }, './nativeWriteChecks.js': { withNativeWriteChecks },
   });

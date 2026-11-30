@@ -1,4 +1,5 @@
 import { CALENDAR_RECOVERY_TESTS } from './calendarRecoveryTests';
+import { CALENDAR_OWNER_BOUNDARY_TESTS } from './calendarOwnerBoundaryTests';
 import { CALENDAR_RECOVERY_READ_BUDGET_TESTS } from './calendarRecoveryReadBudgetTests';
 import { CALENDAR_FUTURE_TESTS } from './calendarFutureTests';
 import { CYCLE_RANGE_TESTS } from './cycleRangeTests';
@@ -20,6 +21,7 @@ const period = (id, date) => ({ id, user_id: 'ownerA', period_start_date: date }
 const read = f => f.request('read');
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_TESTS = [
+ ...CALENDAR_OWNER_BOUNDARY_TESTS,
  ...CALENDAR_RECOVERY_TESTS,
  ...CALENDAR_RECOVERY_READ_BUDGET_TESTS,
  ...CALENDAR_FUTURE_TESTS,

@@ -8,7 +8,7 @@ import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 
 // Fresh actor admission; completed DELETE remains a permanent target tombstone.
 // Per-write target admission is separate and is not a distributed fence.
-export function withUserLifecycle(client) {
+export function withUserLifecycle(client, { calendar = false } = {}) {
   const repository = createTestRepository(client);
   const wrapped = { ...client };
   Object.defineProperty(wrapped, 'auth', { value: {
@@ -22,10 +22,11 @@ export function withUserLifecycle(client) {
         const user = await repository.user(me.id);
         if (!user) testToolError('AUTH_REQUIRED', 401);
         stage = 'LIFECYCLE_PRIVACY_READ';
-        await assertPrivacyAccess(client, me.id);
+        await assertPrivacyAccess(client, me.id, { health: calendar });
         stage = 'LIFECYCLE_OPERATION_READ';
         const current = await repository.lifecycle(me.id);
         if (current?.operation === 'DELETE_USER') testToolError('ACCOUNT_DELETION_IN_PROGRESS', 403);
+        if (calendar && current) testToolError('ONBOARDING_RESTART_REQUIRED', 409);
         return { id: user.id, role: user.role };
       } catch (error) {
         if (error instanceof InternalError) throw error;

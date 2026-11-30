@@ -15,11 +15,14 @@ export async function completeCalendarGrant(client, owner, receipt, assertDate) 
     if (!Array.isArray(rows) || rows.length > 1 || rows.some(row => row.user_id !== owner)) fail('DUPLICATE_OWNER_STATE');
     return rows[0] || null;
   };
-  const guard = async () => {
+  const guard = async (actorAdmitted = false) => {
     await assertDate();
-    if (client.shinkaNative) await assertPrivacyAccess(client, owner, { health: true });
-    await client.auth.me();
-    await client.shinkaAssertWritable?.();
+    if (!actorAdmitted && client.shinkaAssertCalendarOwner) await client.shinkaAssertCalendarOwner(owner);
+    else if (!actorAdmitted) {
+      if (client.shinkaNative) await assertPrivacyAccess(client, owner, { health: true });
+      await client.auth.me();
+      await client.shinkaAssertWritable?.();
+    }
     assertActiveAccount(owner, await one('UserProfile'));
     if (await one('HealthDataDeletionJob', { job_status: { $ne: 'COMPLETED' } })) fail('HEALTH_DELETION_PENDING');
   };
@@ -52,8 +55,8 @@ export async function completeCalendarGrant(client, owner, receipt, assertDate) 
     await guard();
     await store.UserHealthConsent.create(grant);
   }
-  const confirm = async () => {
-    await guard();
+  const confirm = async (actorAdmitted = false) => {
+    await guard(actorAdmitted);
     current = await one('UserHealthConsent');
     validatedOnboardingGrant(current, HEALTH_CONSENT_VERSION);
     if (current.granted_at !== grant.granted_at) fail('CONSENT_STATE_CHANGED');
@@ -66,6 +69,15 @@ export async function completeCalendarGrant(client, owner, receipt, assertDate) 
   if (!savedEvent || Object.entries(event).some(([key, value]) => savedEvent[key] !== value)) fail('CONSENT_EVENT_UNCONFIRMED');
   const period = await one('UserPeriodRecord');
   if (period && period.period_start_date !== receipt.desired_date) fail('CALENDAR_STATE_CHANGED');
-  if (!period) { await confirm(); await store.UserPeriodRecord.create({ user_id: owner, period_start_date: receipt.desired_date }); }
+  if (!period) {
+    const record = { user_id: owner, period_start_date: receipt.desired_date };
+    const verify = async (actorAdmitted = false) => {
+      await confirm(actorAdmitted);
+      const latest = await one('UserHealthConsentEvent', { occurred_at: { $gte: grant.granted_at } });
+      if (!latest || latest.id !== savedEvent.id || Object.entries(event).some(([key,value]) => latest[key] !== value)) fail('CONSENT_EVENT_UNCONFIRMED');
+    };
+    if (client.shinkaCalendarWrite) await client.shinkaCalendarWrite('UserPeriodRecord', 'create', [record], () => verify(true));
+    else { await verify(); await store.UserPeriodRecord.create(record); }
+  }
   await confirm();
 }

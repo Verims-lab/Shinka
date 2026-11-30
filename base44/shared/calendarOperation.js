@@ -8,18 +8,19 @@ import { resolveTimezone, serverLocalDate, isCalendarDate } from './onboardingVa
 import { calculateCalendar, calendarMonthView, validatePeriodDate } from './calendarCalculation.js';
 import { validateCalendarAccess, validateCalendarHealth, calendarRevision, planCalendarChange, verifyCalendarCommit } from './calendarState.js';
 import { calendarReader } from './base44CalendarReader.js';
-import { nativeCalendarRecovery, readCalendarPending, calendarRecoveryIntent } from './nativeCalendarRecovery.js';
+import { nativeCalendarRecovery, readCalendarPending, calendarRecoveryIntent, verifyInitialGrantReceipt } from './nativeCalendarRecovery.js';
 import { nativeCalendarChange } from './nativeCalendarPersistence.js';
-import { calendarActionStatus } from './calendarActionStatus.js';
+import { calendarActionStatus, readCalendarActionEvidence, pendingCalendarStatus } from './calendarActionStatus.js';
 import { commitCalendarAction } from './domainAtomic.js';
 
 const fail = (code, status = 400) => { throw new InternalError(code, status); };
 function validateRequest(body) {
-  const allowed = { read: ['month', 'action_id', 'revision'], resume: [], add: ['date', 'health_consent'], edit: ['period_id', 'date'], delete: ['period_id'] };
+  const allowed = { read: ['month', 'action_id', 'revision', 'status_only'], resume: [], add: ['date', 'health_consent'], edit: ['period_id', 'date'], delete: ['period_id'] };
   if (!Object.hasOwn(allowed, body.action)) fail('INVALID_REQUEST');
   const mutation = body.action !== 'read';
   const fields = ['action', 'timezone', ...allowed[body.action], ...(mutation ? ['action_id', 'revision', 'month'] : [])];
   if (Object.keys(body).some(key => !fields.includes(key))) fail('INVALID_REQUEST');
+  if (body.status_only !== undefined && (body.status_only !== true || !body.action_id)) fail('INVALID_REQUEST');
   if (body.month != null && !isCalendarDate(`${body.month}-01`)) fail('CALENDAR_MONTH_INVALID');
   if ((mutation || body.action_id !== undefined || body.revision !== undefined) && (typeof body.action_id !== 'string' || !/^[a-zA-Z0-9_-]{16,80}$/.test(body.action_id) || typeof body.revision !== 'string' || !/^[a-f0-9]{64}$/.test(body.revision))) fail('CALENDAR_ACTION_INVALID');
   if (['edit', 'delete'].includes(body.action) && (typeof body.period_id !== 'string' || !body.period_id || body.period_id.length > 200)) fail('PERIOD_NOT_FOUND');
@@ -29,16 +30,20 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
   stage('CALENDAR_ADMISSION');
   const principal = await requireAuthenticatedUser(client);
   const owner = resolveAuthenticatedOwner(principal, body);
-  if (await readUserLifecycle(client, owner)) fail('ONBOARDING_RESTART_REQUIRED', 409);
+  if (!client.shinkaAssertCalendarOwner && await readUserLifecycle(client, owner)) fail('ONBOARDING_RESTART_REQUIRED', 409);
   validateRequest(body);
-  const reader = calendarReader(client, principal);
+  const reader = calendarReader(client, principal, body.timezone);
+  const statusOnly = native && body.action === 'read' && body.status_only === true;
   let state;
   stage('CALENDAR_SNAPSHOT');
-  try { state = native && body.action !== 'read' ? await nativeCalendarChange(client, principal, body, now, stage) : await reader.confirmedSnapshot(); }
+  try {
+    if (native && body.action !== 'read') state = await nativeCalendarChange(client, principal, body, now, stage);
+    else state = statusOnly ? await reader.observe() : await reader.confirmedSnapshot();
+  }
   catch (error) {
     if (!native || body.action !== 'read' || error.code !== 'CONSENT_EVENT_UNCONFIRMED') throw error;
-    const recovery = await nativeCalendarRecovery(client, owner);
     const timezone = resolveTimezone(body.timezone, (await reader.preferences())?.timezone), today = serverLocalDate(now(), timezone), month = body.month || today.slice(0, 7);
+    const recovery = await nativeCalendarRecovery(client, owner);
     if (body.action_id && (body.action_id !== recovery.action_id || body.revision !== recovery.revision)) fail('CALENDAR_ACTION_CONFLICT', 409);
     return { state: 'RECOVERY_REQUIRED', recovery, ...(body.action_id ? { checkedAction: { ...recovery, status: 'PENDING' } } : {}), today, month, timezone, revision: recovery.revision, writable: false, coverageEnd: null, calculationNotice: null, calculationError: null, mutationConfirmed: false, pendingReview: true, starts: [], recordedDays: [], predictedDays: [], hasPeriods: false };
   }
@@ -64,10 +69,37 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
     if (await calendarRevision(state) !== outcome.revision) fail('CALENDAR_STATE_CHANGED', 409);
   }
   const consent = validateCalendarAccess(state, owner);
-  const pending = native ? await readCalendarPending(client, owner) : [];
+  stage('CALENDAR_RESPONSE_VERIFY');
+  const evidence = native && body.action === 'read' && body.action_id && (consent || !state.consent)
+    ? await readCalendarActionEvidence(client, owner, body.action_id) : null;
+  const pending = evidence?.pending ?? (native ? await readCalendarPending(client, owner) : []);
+  let recovery = null;
+  if (pending.length === 1) {
+    if (consent) recovery = calendarRecoveryIntent(pending[0]);
+    else if (!state.consent && pending[0].initial_grant === true && pending[0].base_revision === await calendarRevision(state)) {
+      recovery = await verifyInitialGrantReceipt(client, owner, pending[0]);
+      const events = await client.asServiceRole.entities.UserHealthConsentEvent.filter({ user_id: owner }, 'id', 1, 0, ['id']);
+      if (!Array.isArray(events) || events.length) fail('CONSENT_STATE_CHANGED', 409);
+    }
+  }
+  let checkedAction = null;
+  if (evidence) {
+    if (consent) checkedAction = await calendarActionStatus(client, body, state, evidence);
+    else if (recovery?.action_id === body.action_id && recovery.revision === body.revision) checkedAction = { ...recovery, status: 'PENDING' };
+    else checkedAction = { action_id: body.action_id, status: evidence.receipt ? 'CONFLICT' : 'ABSENT' };
+  }
   const pendingReview = pending.length > 0;
   if (body.action !== 'read' && pendingReview) fail('CALENDAR_ACTION_CONFLICT', 409);
   const month = body.month || today.slice(0, 7);
+  // A verified PENDING receipt has independent, frozen base/result evidence.
+  // Its Check needs health/revision proof, but no predictions or month projection.
+  const compact = statusOnly && consent && checkedAction?.status === 'PENDING';
+  if (statusOnly && !compact) state = await reader.confirmObservation(state);
+  if (native) {
+    const final = await reader.ownerAccess();
+    if (['profile', 'consent', 'jobs', 'events'].some(key => JSON.stringify(final[key]) !== JSON.stringify(state[key]))) fail('CONSENT_STATE_CHANGED', 403);
+  }
+  if (compact) return pendingCalendarStatus(calendarRecoveryIntent(evidence.receipt), today, month);
   let calculation = { predictions: [], phases: [], observations: [], estimate: null, coverageEnd: null };
   let calculationError = null;
   if (consent) {
@@ -77,14 +109,6 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
       if (!(error instanceof InternalError) || !['CALENDAR_HISTORY_LIMIT', 'CALENDAR_FUTURE_RECORD'].includes(error.code)) throw error;
       calculationError = error.code;
     }
-  }
-  stage('CALENDAR_RESPONSE_VERIFY');
-  const checkedAction = native && body.action === 'read' && (consent || !state.consent)
-    ? await calendarActionStatus(client, owner, body, state, pending) : null;
-  if (native) {
-    await client.auth.me();
-    const final = await reader.access();
-    if (JSON.stringify(final.consent) !== JSON.stringify(state.consent) || JSON.stringify(final.jobs) !== JSON.stringify(state.jobs)) fail('CONSENT_STATE_CHANGED', 403);
   }
   return {
     state: consent ? 'READY' : 'CONSENT_REQUIRED', today, timezone,
@@ -96,7 +120,7 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
     // as an already persisted phase cache or a transactionally isolated read.
     ...calendarMonthView(consent ? state.periods : [], state.settings, calculation, month),
     pendingReview,
-    ...(pending.length === 1 && (consent || (!state.consent && pending[0].initial_grant)) ? { recovery: calendarRecoveryIntent(pending[0]) } : {}),
+    ...(recovery ? { recovery } : {}),
     ...(pendingReview ? { predictedDays: [], calculationError: 'CALENDAR_PENDING_REVIEW' } : {}),
     hasPeriods: consent && state.periods.length > 0,
   };

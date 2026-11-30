@@ -3,6 +3,22 @@ import { calendarRevision } from './calendarState.js';
 import { calendarRecoveryIntent } from './nativeCalendarRecovery.js';
 import { calendarHistoryMatches } from './calendarReceiptHistory.js';
 
+/**
+ * @typedef {Partial<Record<'starts'|'recordedDays'|'predictedDays'|'revision'|'hasPeriods'|'coverageEnd'|'calculationError'|'calculationNotice', never>>} NoMonthProjection
+ * @typedef {ReturnType<typeof calendarRecoveryIntent>} RecoveryIntent
+ */
+/**
+ * @param {RecoveryIntent} recovery
+ * @param {string} today
+ * @param {string} month
+ * @returns {NoMonthProjection & {view:'RECEIPT_STATUS', state:'READY', today:string, month:string, recovery:RecoveryIntent,
+ *   checkedAction:RecoveryIntent & {status:'PENDING'}, writable:false, pendingReview:true, mutationConfirmed:false}}
+ */
+export function pendingCalendarStatus(recovery, today, month) {
+  return { view: 'RECEIPT_STATUS', state: 'READY', today, month, recovery, checkedAction: { ...recovery, status: 'PENDING' },
+    writable: false, pendingReview: true, mutationConfirmed: false };
+}
+
 // Receipt evidence is owner-scoped and checked against the freshly admitted
 // snapshot. This read never finishes a receipt or changes a period/consent.
 export const calendarResultMatches = (state, intent) => intent.operation === 'delete'
@@ -25,11 +41,20 @@ export async function calendarResultRevisionMatches(state, receipt) {
   return await calendarRevision({ ...state, periods }) === receipt.base_revision;
 }
 
-export async function calendarActionStatus(client, owner, body, state, pending) {
-  if (!body.action_id) return null;
-  const rows = await client.asServiceRole.entities.UserCalendarAction.filter({ user_id: owner, action_id: body.action_id }, 'id', 2);
-  if (!Array.isArray(rows) || rows.length > 1 || rows.some(row => row.user_id !== owner)) throw new InternalError('CALENDAR_ACTION_CONFLICT', 409);
-  const receipt = rows[0];
+// A status read needs both the named receipt and any owner's competing pending
+// work. One bounded observation avoids two queries for the same pending row.
+export async function readCalendarActionEvidence(client, owner, actionId) {
+  const rows = await client.asServiceRole.entities.UserCalendarAction.filter({
+    user_id: owner, $or: [{ action_id: actionId }, { status: 'PENDING' }],
+  }, 'id', 4);
+  if (!Array.isArray(rows) || rows.length >= 4 || rows.some(row => row.user_id !== owner ||
+    (row.action_id !== actionId && row.status !== 'PENDING'))) throw new InternalError('CALENDAR_ACTION_CONFLICT', 409);
+  const named = rows.filter(row => row.action_id === actionId);
+  if (named.length > 1) throw new InternalError('CALENDAR_ACTION_CONFLICT', 409);
+  return { receipt: named[0], pending: rows.filter(row => row.status === 'PENDING') };
+}
+
+export async function calendarActionStatus(client, body, state, { receipt, pending }) {
   const result = { action_id: body.action_id, status: 'ABSENT' };
   if (!receipt) return result;
   if (receipt.base_revision !== body.revision || !['add','edit','delete'].includes(receipt.operation)) return { ...result, status: 'CONFLICT' };

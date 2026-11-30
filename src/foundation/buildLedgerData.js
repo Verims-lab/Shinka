@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-094",
-    "package_name": "Mobile and data reliability audit",
-    "package_type": "AUDIT_FIX",
-    "created_at": "2026-11-29T17:30:13Z",
-    "health_catalog_version": "HC-093.0",
-    "short_summary": "Remove unreferenced UI templates and dependencies, defer optional UI code, narrow legal reads, protect owner updates and retained reports, and isolate cancelled Health runs. Exercise both browser engines and compare production entry bytes against the existing budgets.",
-    "full_health_status": "NOT_RUN",
-    "notes": "The Test audit starts from the published 093 baseline. Production Health, native acceptance, local browser results, entity coverage and source-specific availability are tracked separately in reports/SHINKA_CORE_AUDIT_094.md. Active packages 090–094."
-  },
-  {
     "build_marker": "Buildmarker-095",
     "package_name": "Content verification and Calendar receipt recovery",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Reduce Calendar native reads during explicit receipt recovery. A request shares the longest outstanding Retry-After interval across eligible reads.",
     "full_health_status": "NOT_RUN",
     "notes": "Published 097 H02-006 passed. A single UI attempt to continue the existing move returned HTTP 429 and the same receipt remained PENDING. See reports/SHINKA_CALENDAR_QUOTA_098.md for observed rows, request evidence and release steps. Active packages 094–098."
+  },
+  {
+    "build_marker": "Buildmarker-099",
+    "package_name": "Calendar receipt checks and native query budget",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-11-30T10:00:27.833Z",
+    "health_catalog_version": "HC-098.0",
+    "short_summary": "Use fresh owner admission at Calendar write boundaries, verify an explicit pending check without building a month view, and measure calls below the SDK wrappers under contention.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Last verified published version is 097. Keep the original pending move for same-ID UI acceptance after release. See reports/SHINKA_CALENDAR_RECOVERY_099.md. Active packages 095–099."
   }
 ];

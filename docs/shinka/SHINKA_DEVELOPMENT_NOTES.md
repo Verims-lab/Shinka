@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-098
+**Current BuildMarker:** Buildmarker-099
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 099 — Calendar receipt recovery under load
+
+The 098 baseline pays the general actor/target admission cost on each side of self-owned writes and repeatedly reads the same period history. The 099 Calendar client binds the request owner and freshly verifies admission at write and response boundaries. An explicit pending Check supplies receipt evidence while the UI retains the selected month. The 097 published move remains the release acceptance target. [Before/after measurements, regressions and release steps](reports/SHINKA_CALENDAR_RECOVERY_099.md)
 
 ## 098 — Published Calendar continuation
 

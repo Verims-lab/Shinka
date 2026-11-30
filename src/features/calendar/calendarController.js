@@ -45,7 +45,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
   };
   // Pending receipt metadata is global, even when the month projection is kept.
   const displayed = (value, adopt = false) => ({ serverPending: value.pendingReview === true,
-    ...(adopt || !state.value || value.month === state.month ? { value, month: value.month } : {}) });
+    ...(value.view !== 'RECEIPT_STATUS' && (adopt || !state.value || value.month === state.month) ? { value, month: value.month } : {}) });
   const refreshInspection = () => queueMicrotask(() => { if (!disposed && !ended) void load(state.month, { keepFeedback: true }); });
   const confirm = (value, operation, adopt = false) => {
     const show = adopt || !state.value || value.month === state.month;
@@ -199,7 +199,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
     set({ busy: true, checking: true, success: null, canContinue: false });
     let continueAction = null;
     try {
-      const value = await request('read', { month: state.month || intent.payload.month, action_id: intent.payload.action_id, revision: intent.payload.revision }, { timeoutMs: PRODUCT_READ_MS, signal: task.abort.signal });
+      const value = await request('read', { status_only: true, month: state.month || intent.payload.month, action_id: intent.payload.action_id, revision: intent.payload.revision }, { timeoutMs: PRODUCT_READ_MS, signal: task.abort.signal });
       if (owner !== generation || disposed || retry !== intent) return;
       const checkedAt = now();
       if (checkedAt < started || checkedAt - started >= PRODUCT_READ_MS) throw { code: 'TIMEOUT' };
