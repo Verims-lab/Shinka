@@ -105,8 +105,10 @@ export async function verifyNativeEntries(root) {
     assert.equal(deps.native,true);
     let attempts=0;const original=client.asServiceRole.entities.User.filter;
     client.asServiceRole.entities.User.filter=async(...args)=>{if(++attempts===1)throw {response:{status:429,headers:{'retry-after':'1'}}};return original(...args);};
-    const waits=[],context=createCalendarReadContext({sleep:async ms=>{waits.push(ms);},emit:()=>{}});
-    try { const admitted=createClient({},context);assert.equal((await admitted.auth.me()).id,'synthetic-admin');assert.equal(attempts,2);assert.equal(waits[0],1000);
+    const waits = [];
+    let elapsed = 0;
+    const context = createCalendarReadContext({ now: () => elapsed, sleep: async ms => { waits.push(ms); elapsed += ms; }, emit() {} });
+    try { const admitted=createClient({},context);assert.equal((await admitted.auth.me()).id,'synthetic-admin');assert.equal(attempts,2);assert.deepEqual(waits,[1000]);
       const originalTermsRead=client.asServiceRole.entities.UserTermsAcceptance.filter;
       client.asServiceRole.entities.UserTermsAcceptance.filter=async()=>{throw{response:{status:429,headers:{'retry-after':'60'}}};};
       try {

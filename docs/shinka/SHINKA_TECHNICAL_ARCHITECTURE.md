@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-097
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-098
+**Last Updated:** 2026-11-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
 **Scope:** Client, backend, data, integrations, internal tooling, Health framework.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 098 — Calendar native read admission
+
+During a Calendar invocation, eligible entity reads share the maximum outstanding Retry-After deadline. A later 429 may extend it. New reads and retries recheck that deadline before dispatch and remain bounded by the request’s existing time and retry budgets. An explicit continuation still uses the original owner, operation and period and verifies its result by reading the stored data. [Calendar recovery evidence](reports/SHINKA_CALENDAR_QUOTA_098.md)
 
 ## 094 — Request budgets and mobile startup
 

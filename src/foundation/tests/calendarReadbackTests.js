@@ -6,6 +6,7 @@ import { withNativeWriteChecks } from '../../../base44/shared/nativeWriteChecks.
 import { hashToolValue } from '../../../base44/shared/adminTestPolicy.js';
 import { check, rejects } from './dataModelTests';
 import { nativeFixture } from './nativeFixture';
+import { checkCalendarSiblingRetry } from './calendarSiblingRetry';
 
 const limited = (delay = '0') => ({ response: { status: 429, headers: { 'retry-after': delay }, data: { private: 'PRIVATE_SENTINEL' } }, message: 'PRIVATE_SENTINEL' });
 const writes = (f, name) => f.state.calls.filter(c => c.name === name && c.method !== 'filter');
@@ -28,10 +29,16 @@ export const CALENDAR_READBACK_TESTS = [
      f.state.before = async c => { if (afterWrite && c.name === 'UserPeriodRecord' && c.method === 'filter') throw limited('2'); };
      const logs = [], failed = await run(f, body, logs), data = await failed.json();
      check(failed.status === 429 && failed.headers.get('retry-after') === '2' && data.diagnostic.code === 'RATE_LIMITED' && data.retry_after_ms === 2000, 'readback throttle was disguised as HTTP500');
-     check(data.retry_scope === 'CALENDAR_BACKEND' && failed.headers.get('x-shinka-calendar-version') === 'calendar-readback/095');
+     check(data.retry_scope === 'CALENDAR_BACKEND' && failed.headers.get('x-shinka-calendar-version') === 'calendar-readback/098');
      check(f.tables.UserPeriodRecord.length === 1 && f.tables.UserCalendarAction[0].status === 'PENDING');
      check(!JSON.stringify([data, logs]).includes('PRIVATE_SENTINEL') && !JSON.stringify(logs).includes(body.date) && !JSON.stringify(logs).includes('ownerA'), 'diagnostics leaked private values');
      check(logs.some(([, d]) => d.entity === 'UserPeriodRecord' && d.stage === 'CALENDAR_READBACK' && d.code === 'RATE_LIMITED'), 'missing precise readback query evidence');
+     const terminal = logs.filter(([event]) => event === 'SHINKA_CALENDAR_FAILURE');
+     check(terminal.length === 1 && terminal[0][1].requestId === data.diagnostic.requestId &&
+       terminal[0][1].reads > 0 && terminal[0][1].writes > 0 &&
+       terminal[0][1].observedFailures.some(failure => failure.entity === 'UserPeriodRecord' && failure.method === 'filter' &&
+         failure.httpStatus === 429 && failure.stage === 'CALENDAR_READBACK') && !('observedFailures' in data),
+       'terminal server log lost the failed native operation or exposed it in the response');
      f.state.before = null; f.state.after = null;
      const period = JSON.stringify(f.tables.UserPeriodRecord), consent = JSON.stringify([f.tables.UserHealthConsent, f.tables.UserHealthConsentEvent]);
      const count = f.state.calls.length;
@@ -74,7 +81,7 @@ export const CALENDAR_READBACK_TESTS = [
      check(f.state.calls.slice(count).every(c => c.method === 'filter') && receipt.status === 'PENDING', `${fault} allowed a write`);
    }
  }],
- ['RC19', 'Read retries honor Retry-After, have a shared budget, never retry authorization errors or SDK writes', async () => {
+ ['RC19', 'Parallel reads honor the longest Retry-After and the shared budget; authorization errors and writes are never retried', async context => {
    let time = 0, attempts = 0; const waits = [], logs = [];
    const ctx = createCalendarReadContext({ now: () => time, sleep: async ms => { waits.push(ms); time += ms; }, emit: (e, d) => logs.push([e, d]) });
    const raw = { auth: { me: async () => ({ id: 'secret-owner' }) }, asServiceRole: { entities: { UserPeriodRecord: {
@@ -83,16 +90,21 @@ export const CALENDAR_READBACK_TESTS = [
    const wrapped = withCalendarReads(raw, ctx); ctx.stage('CALENDAR_READBACK');
    await wrapped.asServiceRole.entities.UserPeriodRecord.filter({ user_id: 'secret-owner' }); check(attempts === 2 && waits[0] >= 2000 && waits[0] < 2500);
    await rejects(() => wrapped.asServiceRole.entities.UserPeriodRecord.create({ privateSample: 'PRIVATE_SENTINEL' })); check(attempts === 3, 'SDK mutation retried');
+   time += 2000; // Let the failed write's provider window expire before testing real refusals.
    for (const status of [401, 403, 500]) {
      attempts = 0; raw.asServiceRole.entities.UserPeriodRecord.filter = async () => { attempts++; throw { status }; };
      await rejects(() => wrapped.asServiceRole.entities.UserPeriodRecord.filter({})); check(attempts === 1, 'non-429 read retried');
    }
    attempts = 0; raw.asServiceRole.entities.UserPeriodRecord.filter = async () => { attempts++; throw limited('60'); };
    await rejects(() => wrapped.asServiceRole.entities.UserPeriodRecord.filter({})); check(attempts === 1 && waits.length === 1, 'Retry-After was shortened to fit');
-   raw.asServiceRole.entities.UserPeriodRecord.filter = async () => { attempts++; throw limited(); };
-   for (let i = 0; i < 3; i++) await rejects(() => wrapped.asServiceRole.entities.UserPeriodRecord.filter({}));
-   check(waits.length === 2, 'request retry budget was not shared'); ctx.close();
+   await rejects(() => wrapped.asServiceRole.entities.UserPeriodRecord.filter({}), 'RATE_LIMITED');
+   check(attempts === 1 && waits.length === 1, 'a new physical read was sent during a long provider wait'); ctx.close();
+   let physical = 0, clock = 0;
+   const shared = createCalendarReadContext({ now: () => clock, sleep: async ms => { clock += ms; }, emit() {} });
+   for (let i = 0; i < 3; i++) await rejects(() => shared.invoke('UserPeriodRecord', 'filter', async () => { physical++; throw limited(); }, true));
+   check(physical === 5 && clock === 1000, 'three reads exceeded their shared two-retry budget'); shared.close();
    check(!JSON.stringify(logs).includes('PRIVATE_SENTINEL') && !JSON.stringify(logs).includes('secret-owner'));
+   await checkCalendarSiblingRetry(context);
    for (const [status, code, hint, readOnly, expected] of [
      [503,'database_unavailable','2',true,2000], [503,'database_unavailable',null,true,5000],
      [503,'database_unavailable','60',true,0], [503,'unknown','2',true,0],
@@ -122,6 +134,23 @@ export const CALENDAR_READBACK_TESTS = [
      check(response.status===expectedStatus && calls===expectedCalls && body.diagnostic.httpStatus===status);
      check(response.headers.get('retry-after')===(expectedCalls===2?'2':null) && body.retry_scope==='CALENDAR_BACKEND');
      check(!JSON.stringify(body).includes('PRIVATE_SENTINEL') && fixture.state.calls.every(call=>call.method==='filter'));
+   }
+   for (const [entity, status, innerCode, innerStatus, expected, callsExpected] of [
+     ['UserProfile',503,'RATE_LIMITED',429,500,1],
+     ['UserProfile',401,'RATE_LIMITED',429,401,1],
+     ['User',429,'SERVICE_UNAVAILABLE',503,429,2],
+   ]) {
+     const fixture = nativeFixture(); let calls = 0;
+     fixture.state.before = call => {
+       if (call.name !== entity) return;
+       calls++;
+       throw {response: {status, headers:{'retry-after':'2'}, data:{diagnostic:{code:innerCode,httpStatus:innerStatus}}}};
+     };
+     const response = await run(fixture, {action:'read'}), body = await response.json();
+     check(response.status === expected && body.diagnostic.httpStatus === status && calls === callsExpected, 'native status was replaced by conflicting SDK response metadata');
+     check(body.diagnostic.code === ({401:'ACCESS_DENIED',429:'RATE_LIMITED',503:'SERVICE_UNAVAILABLE'})[status]);
+     check(response.headers.get('retry-after') === (status === 429 ? '2' : null));
+     if (entity === 'User') check(body.error_code === 'TEST_LIFECYCLE_UNAVAILABLE', 'lost the verified 429 from the lifecycle wrapper');
    }
  }],
  ['RC20', 'Receipt write 429 or lost applied acknowledgement never repeats the written period and explicit recovery reads APPLIED', async () => {
@@ -163,6 +192,14 @@ export const CALENDAR_READBACK_TESTS = [
      await rejects(()=>withCalendarReads(raw,context).auth.me());
      check(attempts===(mode==='http-date'?2:1)&&waits.length===1&&(mode!=='http-date'||waits[0]===2000));context.close();
    }
+   let started = () => {}, attempts = 0;
+   const retryScheduled = new Promise(resolve => { started = () => resolve(undefined); });
+   const ctx = createCalendarReadContext({emit: event => { if (event === 'SHINKA_CALENDAR_READ_RETRY') started(); }});
+   const sleeping = rejects(() => ctx.invoke('UserPeriodRecord','filter',async () => { attempts++; throw limited('15'); }, true));
+   await retryScheduled; ctx.close(); await sleeping;
+   await rejects(() => ctx.invoke('UserPeriodRecord','filter',async () => { attempts++; }, true), 'CALENDAR_REQUEST_CLOSED');
+   await rejects(() => ctx.invoke('UserPeriodRecord','updateMany',async () => { attempts++; }, false), 'CALENDAR_REQUEST_CLOSED');
+   check(attempts === 1, 'closed request dispatched SDK work');
  }],
  ['RC24', 'Same-receipt resume retains both snapshot passes and fresh finish guards while removing only the duplicate initial receipt lookup', async () => {
    const f=nativeFixture(),body={action:'add',date:'2026-10-01',action_id:crypto.randomUUID(),revision:(await f.cal()).revision};

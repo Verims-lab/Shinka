@@ -30,10 +30,14 @@ async function fingerprintWithHistory(intent, rows, owner, revision) {
   return `v2:${intent}:${await hashToolValue(evidence)}`;
 }
 
-export async function initialCalendarReceipt(journal, owner, revision, intent) {
-  const rows = await journal.filter({ user_id: owner, $or: [
+function revisionAndPending(journal, owner, revision, fields) {
+  return journal.filter({ user_id: owner, $or: [
     { status: 'PENDING' }, { base_revision: revision, status: { $ne: 'CANCELLED' } },
-  ] }, 'id', 101, 0, discoveryFields);
+  ] }, 'id', 101, 0, fields);
+}
+
+export async function initialCalendarReceipt(journal, owner, revision, intent) {
+  const rows = await revisionAndPending(journal, owner, revision, discoveryFields);
   if (!Array.isArray(rows) || rows.length > 100 || rows.some(row => row.user_id !== owner)) conflict();
   const pending = rows.filter(row => row.status === 'PENDING');
   if (pending.length > 1 || pending.some(row => calendarBusinessFingerprint(row.fingerprint) !== intent)) conflict();
@@ -56,12 +60,18 @@ export async function calendarFingerprintForCreate(journal, owner, revision, int
 
 export async function calendarHistoryMatches(journal, receipt, legacyState = null) {
   const intent = calendarBusinessFingerprint(receipt.fingerprint);
-  const rows = await journal.filter({ user_id: receipt.user_id, base_revision: receipt.base_revision, status: { $ne: 'CANCELLED' } }, 'id', 101, 0, receiptFields);
+  const rows = await revisionAndPending(journal, receipt.user_id, receipt.base_revision, receiptFields);
   if (!intent || !Array.isArray(rows) || rows.length > 100 || new Set(rows.map(row => row.id)).size !== rows.length ||
+    rows.some(row => row.user_id !== receipt.user_id || row.base_revision !== receipt.base_revision || (row.status === 'PENDING' && row.id !== receipt.id)) ||
     rows.filter(row => row.id === receipt.id &&
     ['PENDING','APPLIED'].includes(row.status) && calendarIntentSignature(row) === calendarIntentSignature(receipt)).length !== 1) return false;
   const peers = rows.filter(row => row.id !== receipt.id);
-  if (await fingerprintWithHistory(intent, peers, receipt.user_id, receipt.base_revision) === receipt.fingerprint) return true;
-  return legacyState && intent === receipt.fingerprint && peers.length === 1
-    ? provesRetiredPeriodCycle(journal, receipt, peers[0], legacyState, receiptFields) : false;
+  if (!peers.length) return intent === receipt.fingerprint;
+  const witnessed = await fingerprintWithHistory(intent, peers, receipt.user_id, receipt.base_revision) === receipt.fingerprint;
+  if (!witnessed && !(legacyState && intent === receipt.fingerprint && peers.length === 1 &&
+    await provesRetiredPeriodCycle(journal, receipt, peers[0], legacyState, receiptFields))) return false;
+  // A historical proof may inspect further revisions. Fence a competitor that
+  // appeared while the peer digest or the legacy chain was being checked.
+  const pending = await journal.filter({ user_id: receipt.user_id, status: 'PENDING' }, 'id', 3, 0, ['id', 'user_id']);
+  return Array.isArray(pending) && pending.length <= 1 && pending.every(row => row.user_id === receipt.user_id && row.id === receipt.id);
 }

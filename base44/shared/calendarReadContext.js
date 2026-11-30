@@ -1,15 +1,35 @@
 import { healthReadDiagnostic, sanitizeHealthDiagnostic } from './healthReadDiagnostics.js';
 import { isDatabaseBusy, retryAfterMs } from './healthReadRetry.js';
 import { InternalError } from './internalAuthorization.js';
+import { calendarNativeFailure } from './productReadDiagnostics.js';
 
-export const CALENDAR_BACKEND_VERSION = 'calendar-readback/095';
+export const CALENDAR_BACKEND_VERSION = 'calendar-readback/098';
 const entities = new Set(['AUTH', 'User', 'UserProfile', 'UserPreferences', 'UserPrivacyRequest', 'UserTermsAcceptance', 'AdminTestOperation', 'UserHealthConsent', 'UserHealthConsentEvent', 'HealthDataDeletionJob', 'UserPeriodRecord', 'UserCycleSettings', 'UserCyclePrediction', 'UserCyclePhaseDay', 'UserCalendarAction']);
 const methods = new Set(['filter', 'create', 'update', 'updateMany', 'delete', 'deleteMany']);
-// Request-local transport policy, not an authority/result cache. Each confirmation
-// pass and every lifecycle/privacy/Terms/write guard still performs its own read.
-export function createCalendarReadContext({ now = () => Date.now(), sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), emit = (event, data) => console.info(event, data) } = {}) {
+function sleepForRetry(ms, signal) {
+  return new Promise(resolve => {
+    const finish = () => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', finish);
+      resolve(undefined);
+    };
+    const timer = setTimeout(finish, ms);
+    signal.addEventListener('abort', finish, { once: true });
+  });
+}
+
+function emitCalendarLog(event, data) {
+  if (event === 'SHINKA_CALENDAR_FAILURE') console.error(event, data);
+  else console.info(event, data);
+}
+
+// Each Calendar invocation owns its physical read budget and provider delays.
+export function createCalendarReadContext({ now = () => Date.now(), sleep = sleepForRetry, emit = emitCalendarLog } = {}) {
   const started = now(), requestId = crypto.randomUUID();
-  let current = 'CALENDAR_READ', closed = false, retries = 0, reads = 0, writes = 0, cooldown = null;
+  const controller = new AbortController(), retryDeadline = started + 18000 - 1000;
+  let current = 'CALENDAR_READ', retries = 0, reads = 0, writes = 0, cooldown = null;
+  const observedFailures = [];
+  const retryDelay = () => cooldown === null ? null : Math.max(0, cooldown.until - now());
   const log = (event, data = {}) => emit(event, { sourceVersion: CALENDAR_BACKEND_VERSION, requestId, stage: current, elapsedMs: Math.max(0, now() - started), reads, writes, retries, ...data });
   const stage = name => {
     const safe = sanitizeHealthDiagnostic({ stage: name }).stage;
@@ -17,7 +37,27 @@ export function createCalendarReadContext({ now = () => Date.now(), sleep = ms =
   };
   const invoke = async (entity, method, work, readOnly) => {
     const atStage = current;
+    if (controller.signal.aborted) throw new InternalError('CALENDAR_REQUEST_CLOSED', 503);
+    if (retryDelay() > 0) {
+      // A newly requested operation has no SDK attempt to retry. In particular
+      // a write must return to explicit review, never be queued behind a 429.
+      const denied = new InternalError(cooldown.code, cooldown.diagnostic.httpStatus);
+      denied.diagnostic = cooldown.diagnostic;
+      denied.retryAfterMs = retryDelay();
+      throw denied;
+    }
+    let retryAt = 0, retryFailure;
     for (let attempt = 1; attempt <= 2; attempt++) {
+      if (attempt === 2) {
+        // A sibling may extend the provider's wait while this read is asleep.
+        // Recheck synchronously at dispatch as well as after each wake-up.
+        for (;;) {
+          const at = now(), due = Math.max(retryAt, cooldown?.until ?? 0);
+          if (controller.signal.aborted || Math.max(due, at) > retryDeadline) throw retryFailure;
+          if (due <= at) break;
+          await sleep(due - at, controller.signal);
+        }
+      }
       if (readOnly) reads++; else writes++;
       const write = !readOnly && entities.has(entity) && methods.has(method);
       if (write) log('SHINKA_CALENDAR_WRITE', { entity, method, phase: 'START', stage: atStage });
@@ -27,16 +67,24 @@ export function createCalendarReadContext({ now = () => Date.now(), sleep = ms =
         return result;
       }
       catch (error) {
+        const hint = retryAfterMs(error, now());
+        error = calendarNativeFailure(error, atStage, now());
         const diagnostic = healthReadDiagnostic(error, { stage: atStage });
         const safe = { entity: entities.has(entity) ? entity : 'OTHER', method: methods.has(method) || method === 'me' ? method : 'OTHER', attempt, stage: atStage, code: diagnostic.code, httpStatus: diagnostic.httpStatus };
+        // Keep bounded, allowlisted evidence for the final error log even when
+        // the platform samples individual info lines from parallel reads.
+        if (observedFailures.length < 6) observedFailures.push(safe);
         log('SHINKA_CALENDAR_IO_FAILURE', safe);
         // Only raw limited/busy reads share this request budget. Uncertain
         // writes and arbitrary 503 responses always return to explicit review.
         const status = error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
         const busy = isDatabaseBusy(error);
         const transient = status === 429 || busy;
-        const hint = retryAfterMs(error, now());
-        if (transient && hint !== null) cooldown = Math.max(cooldown ?? 0, now() + hint);
+        const sharedDelay = hint ?? (busy ? 5000 : null);
+        if (transient && sharedDelay !== null) {
+          const until = now() + sharedDelay;
+          if (!cooldown || until > cooldown.until) cooldown = { until, diagnostic, code: busy ? 'CALENDAR_DATABASE_UNAVAILABLE' : 'RATE_LIMITED' };
+        }
         const delay = Math.max(500, hint ?? (busy ? 5000 : 0));
         // Preserve exact SDK provenance through the authorization wrappers,
         // without retaining the response body or attaching the original error.
@@ -45,14 +93,22 @@ export function createCalendarReadContext({ now = () => Date.now(), sleep = ms =
           failure.diagnostic = diagnostic;
           failure.retryAfterMs = hint ?? 5000;
         }
-        if (!readOnly || !transient || attempt !== 1 || retries >= 2 || closed || now() - started + delay + 1000 > 18000) throw failure;
-        retries++; log('SHINKA_CALENDAR_READ_RETRY', { ...safe, delayMs: delay });
-        await sleep(delay);
-        if (closed || now() - started + 1000 > 18000) throw failure;
+        retryAt = Math.max(now() + delay, cooldown?.until ?? 0);
+        if (!readOnly || !transient || attempt !== 1 || retries >= 2 || controller.signal.aborted || retryAt > retryDeadline) throw failure;
+        retryFailure = failure;
+        retries++; log('SHINKA_CALENDAR_READ_RETRY', { ...safe, delayMs: Math.max(0, retryAt - now()) });
       }
     }
   };
-  return { requestId, stage, invoke, retryDelay: () => cooldown === null ? null : Math.max(0, cooldown - now()), close: () => { if (!closed) log('SHINKA_CALENDAR_STAGE', { phase: 'END' }); closed = true; } };
+  const close = () => {
+    if (controller.signal.aborted) return;
+    controller.abort();
+    log('SHINKA_CALENDAR_STAGE', { phase: 'END' });
+  };
+  return { requestId, stage, invoke, retryDelay, close,
+    reportFailure: (calendarStage, errorCode, diagnostic) =>
+      log('SHINKA_CALENDAR_FAILURE', { calendarStage, errorCode, diagnostic, observedFailures: [...observedFailures] }),
+  };
 }
 
 // Install BELOW lifecycle/Terms/write wrappers so their real GETs are covered,

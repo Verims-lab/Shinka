@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-097
+**Current BuildMarker:** Buildmarker-098
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-096.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-097.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 098 — Calendar read volume and recovery
+
+H02-006 passed in stored published 097 run `4cb1db56-6a2d-46e5-a655-e6db5b18a3c1`. Its assertion executed and the resolved, open and undocumented decision error lists were empty. HC-097.0 retains all 188 case IDs. H08-004 exercises the number of native reads for receipt recovery and the shared Retry-After deadline for parallel reads. Hosted completion still requires an APPLIED move, verification of the same native period on the new date and verification after deletion. [098 delivery](reports/SHINKA_CALENDAR_QUOTA_098.md)
 
 ## 097 — Published 096 content and decision evidence
 
