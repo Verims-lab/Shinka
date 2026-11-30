@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-101
+**Current BuildMarker:** Buildmarker-102
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 102 — Korunan yönetici hesabı
+
+102, korunan yöneticinin bekleyen kişisel silme talebini salt okunur inceleme durumuna yönlendirir. 064 reset emekliliği ve 085 simülasyon kararı geçerlidir. [İnceleme ve kurtarma](reports/SHINKA_PROTECTED_ACCOUNT_RECOVERY_102.md)
 
 ## 097 — Published acceptance of OD-008
 

@@ -17,6 +17,34 @@ const deferred = () => {
 };
 /** @type {import('./testTypes').FoundationTest[]} */
 export const PRIVACY_STATUS_TESTS = [
+  ['PR28', 'Protected native admin with an interrupted deletion remains fenced and receives a read-only review outcome', async () => {
+    const f = privacyFixture();
+    const owner = f.tables.User.find(row => row.id === 'ownerA');
+    owner.role = 'admin';
+    check((await withUserLifecycle(f.raw()).auth.me()).role === 'admin');
+    check((await f.request('status', { kind: 'DELETE_ACCOUNT' })).state === 'IDLE');
+    await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')), 'PRIVACY_ADMIN_PROTECTED');
+    check(writes(f) === 0 && f.tables.UserPrivacyRequest.length === 0);
+
+    owner.role = 'user';
+    f.once('before', call => call.method === 'delete' && call.name === 'User');
+    await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')));
+    owner.role = 'admin';
+    check(f.tables.UserPrivacyRequest[0]?.status === 'NATIVE_REMOVAL_PENDING');
+    check(!f.tables.UserProfile.some(row => row.user_id === 'ownerA'));
+    const count = writes(f), saved = JSON.stringify(f.tables.UserPrivacyRequest);
+    const c = createPrivacyController(f.request, memoryRecovery(), { deletionRestricted: true, signal: () => {} });
+    await rejects(() => withUserLifecycle(f.raw()).auth.me(), 'ACCOUNT_DELETION_IN_PROGRESS');
+    await c.load();
+    await c.check();
+    await c.resume();
+    check(c.getSnapshot().error === 'PRIVACY_ADMIN_DELETION_REVIEW_REQUIRED' && !c.getSnapshot().value);
+    await rejects(() => f.request('read'), 'PRIVACY_ADMIN_DELETION_REVIEW_REQUIRED');
+    await rejects(() => f.request('resume', { kind: 'DELETE_ACCOUNT' }), 'PRIVACY_ADMIN_PROTECTED');
+    check((await f.request('status', { kind: 'DELETE_ACCOUNT' }, 'ownerB')).state === 'IDLE');
+    check(writes(f) === count && JSON.stringify(f.tables.UserPrivacyRequest) === saved && owner.role === 'admin');
+    c.dispose();
+  }],
   ['PR21', 'Status separates HTTP auth, transient service/network, timeout and malformed success without automatic writes/retries', withTestClock(async clock => {
     for (const [fault, code] of [[{ response: { status: 429 } }, 'PRIVACY_STATUS_UNAVAILABLE'], [{ response: { status: 500 } }, 'PRIVACY_STATUS_UNAVAILABLE'], [{ response: { status: 503 } }, 'PRIVACY_STATUS_UNAVAILABLE'], [{ code: 'ERR_NETWORK' }, 'PRIVACY_STATUS_UNAVAILABLE'], [{ response: { status: 401 } }, 'AUTH_REQUIRED'], [{ response: { status: 403 } }, 'AUTH_REQUIRED']]) {
       let calls = 0;

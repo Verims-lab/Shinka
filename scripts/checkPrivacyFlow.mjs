@@ -140,5 +140,16 @@ export async function checkPrivacyFlow(page, origin, directory) {
     })), { ids: [original], userPresent: false, actions: ['resume'] });
     results.push({ scenario: `restricted-deletion-${provider}-callback`, passed: true, physicalDevice: false });
   }
+  await page.goto(`${origin}/account-privacy?appFixture=1&sdkSession=user&termsFixture=1&privacyReturn=protected`);
+  const protectedReview = page.getByRole('alert').filter({ hasText: privacyCopy('protectedReview') });
+  await protectedReview.waitFor();
+  await page.getByRole('button', { name: privacyCopy('check'), exact: true }).click();
+  await protectedReview.waitFor();
+  assert.equal(await page.getByRole('button', { name: privacyCopy('resume'), exact: true }).count(), 0);
+  assert.equal(await page.getByRole('link', { name: privacyCopy('login') }).count(), 0);
+  assert(await page.evaluate(() => window.__sdkLabCalls.every(c => c.name !== 'onboarding' && c.action !== 'begin' && c.action !== 'resume')));
+  await page.getByRole('button', { name: privacyCopy('signOut'), exact: true }).click();
+  await page.waitForFunction(() => globalThis.__authFixture.logoutCalls === 1);
+  results.push({ scenario: 'protected-admin-deletion-review-and-sign-out', passed: true, physicalDevice: false });
   return results;
 }

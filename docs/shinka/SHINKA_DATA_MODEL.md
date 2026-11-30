@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_DATA_MODEL.md
 **Status:** ACTIVE — 20 domain schemas, eight private schemas and native User. Deployed coverage is partial.
-**Current BuildMarker:** Buildmarker-101
+**Current BuildMarker:** Buildmarker-102
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-05 DB v1.2, SRC-07 Entity_Iliskiler v1.2 (SRC-06 v1.1 superseded)
 **Purpose:** Authoritative 20-entity product contract and its Base44 dependencies.
@@ -14,6 +14,10 @@
 Common: every user entity owns `user_id` → Base44 User.id (owner from auth context). Date = local YYYY-MM-DD; instant = UTC; time = local HH:mm; timezone = IANA. Optional user inputs stay NULL. 5/28 are cycle calculation defaults; the approved Sun rule uses only birth_date and has no time fallback.
 
 
+
+## 102 — Korunan yönetici hesabı
+
+AdminTestOperation ve UserPrivacyRequest farklı silme iş akışlarının kayıtlarıdır. 102 inceleme sonucu uygulama yanıtıdır. Veri şeması ve saklama kuralları değişmez. [İnceleme ve kurtarma](reports/SHINKA_PROTECTED_ACCOUNT_RECOVERY_102.md)
 
 ## 095 — Calendar revision reuse
 

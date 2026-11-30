@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-101
+**Current BuildMarker:** Buildmarker-102
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 102 — Korunan yönetici hesabı
+
+applicationSession her iki silme kanalında ürün erişimini kısıtlayabilir. accountPrivacy, mevcut kişisel talep ve native yönetici rolü birlikte doğrulanırsa inceleme sonucu döndürür. [İnceleme ve kurtarma](reports/SHINKA_PROTECTED_ACCOUNT_RECOVERY_102.md)
 
 ## 101 — Startup admission and read failures
 

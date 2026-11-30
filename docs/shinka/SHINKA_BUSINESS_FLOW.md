@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-101
+**Current BuildMarker:** Buildmarker-102
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 102 — Korunan yönetici hesabı
+
+Yönetici, onboarding tekrarını Test Tools simülasyonunda başlatır. Silme nedeniyle kısıtlı oturumda durum kontrolü ve çıkış kullanılabilir, korunan talep destek incelemesine alınır. [İnceleme ve kurtarma](reports/SHINKA_PROTECTED_ACCOUNT_RECOVERY_102.md)
 
 ## 097 — Rate-limited Calendar recovery
 

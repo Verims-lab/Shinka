@@ -5,6 +5,7 @@ import { resolveLanguage } from '@/foundation/i18n/strings';
 import { privacyCopy } from '@/foundation/i18n/privacyCopy';
 import PrivacyActions from '@/features/privacy/PrivacyActions';
 import ShinkaCard from '@/components/shinka/ShinkaCard';
+import ShinkaButton from '@/components/shinka/ShinkaButton';
 import { privacyRecoveryStore } from '@/services/privacyService';
 
 // Also an external web entry for Play's deletion pathway. Publicly discoverable;
@@ -29,5 +30,6 @@ export default function AccountPrivacy() {
     <h1 ref={heading} tabIndex={-1} className="font-heading text-shinka-h1 focus:outline-none">{copy('title')}</h1>
     {!isAuthenticated && !deletionRestricted && !recovery.read() && <ShinkaCard title={copy('external')}><p>{copy('loginBody')}</p><Link className="flex min-h-11 items-center text-shinka-plum" to={`/login?returnTo=${encodeURIComponent(`/account-privacy?lang=${language}`)}`}>{copy('login')}</Link></ShinkaCard>}
     <ShinkaCard><PrivacyActions language={language} recovery={recovery} authenticated={isAuthenticated} deletionRestricted={deletionRestricted} intent={intent} onRemoved={() => isAuthenticated || deletionRestricted ? logout(false, { preservePrivacyRecovery: true }) : Promise.resolve()}/></ShinkaCard>
+    {deletionRestricted && <ShinkaButton variant="secondary" onClick={() => void logout(true, { preservePrivacyRecovery: true })}>{copy('signOut')}</ShinkaButton>}
   </main></div>;
 }
