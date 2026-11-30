@@ -25,12 +25,14 @@ export async function quotaProvider(raw, now, completeAt = () => {}) {
       res.writeHead(status, headers); res.end(JSON.stringify(data));
     };
     if (!auth) {
+      let deniedUntil = unavailableUntil;
       if (injection?.entity === name && method === 'filter') {
-        unavailableUntil = now() + injection.waitMs;
+        deniedUntil = now() + injection.waitMs;
+        if (!injection.onlyMatchingEntity) unavailableUntil = deniedUntil;
         injection = null;
       }
-      if (unavailableUntil > now()) {
-        const retryAfterSeconds = Math.ceil((unavailableUntil - now()) / 1000);
+      if (deniedUntil > now()) {
+        const retryAfterSeconds = Math.ceil((deniedUntil - now()) / 1000);
         headers['Retry-After'] = String(retryAfterSeconds);
         denials.push({ method, name, retryAfterSeconds });
         return send(429, { code: 'RATE_LIMITED' });
@@ -78,7 +80,7 @@ export async function quotaProvider(raw, now, completeAt = () => {}) {
       arrival.then(()=>clearTimeout(expiry));
       return () => roles.size === 2;
     },
-    denyNextRead(entity, waitMs) { injection = { entity, waitMs }; },
+    denyNextRead(entity, waitMs, { onlyMatchingEntity = false } = {}) { injection = { entity, waitMs, onlyMatchingEntity }; },
     startContinuous(limit, concurrent) {
       assert.equal(arrivals.length, 0, 'start before opening the application');
       assert.equal(continuous, false);

@@ -20,6 +20,14 @@ export function retryAfterMs(error, now = Date.now()) {
   return Number.isFinite(date) ? Math.max(0, date - now) : null;
 }
 
+// An SDK response can contain both the millisecond body hint and a stricter
+// HTTP Retry-After header rounded up to whole seconds.
+export function responseRetryDelay(error, now = Date.now()) {
+  const body = (error?.data ?? error?.response?.data ?? error?.originalError?.response?.data)?.retry_after_ms;
+  const hints = [body, retryAfterMs(error, now)].filter(ms => Number.isSafeInteger(ms) && ms >= 0);
+  return hints.length ? Math.max(...hints) : null;
+}
+
 export function healthReadRetryAllowed(name, body, error, diagnostic) {
   const readOnly = (name === 'contentLibrary' && ['verify', 'moonDryRun'].includes(body?.action)) ||
     (name === 'internalHealth' && ['contentCounts', 'nativeReadiness'].includes(body?.action)) ||

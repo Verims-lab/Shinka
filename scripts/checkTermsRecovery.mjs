@@ -65,6 +65,27 @@ export async function checkTermsRecovery(browser, origin) {
    await page.evaluate(()=>window.__authFixture.termsVersion('test-terms-v2'));await page.locator('[data-policy-check]').click();await page.locator('[data-policy-check]').waitFor({state:'detached'});
    assert(!await page.locator('#terms-declaration').isChecked());assert.equal(await page.evaluate(()=>window.__authFixture.providerCalls.length),0);
    results.push({language,scenario:'anonymous-policy-retry-ready-without-provider-or-accept',passed:true});
+   await open();
+   const reads=()=>page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='termsAcceptance'&&c.action==='status').length);
+   const baseline=await reads();
+   await page.evaluate(async()=>{
+     window.__authFixture.termsSession({state:'UNAVAILABLE',version:'test-terms-v1',diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'TERMS_READ'},retry_after_ms:30000});
+     await window.__appAuth.checkUserAuth();
+   });
+   const checkStatus=page.locator('[data-terms-check]');
+   await page.locator('[data-terms-error=TERMS_RATE_LIMITED]').waitFor();
+   assert(await checkStatus.isDisabled());await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+   assert.equal(await reads(),baseline);assert.equal(await writes(),0);
+   await page.clock.fastForward(30001);
+   await page.locator('[data-terms-check]:not(:disabled)').waitFor();
+   assert.equal(await reads(),baseline,'expiry issued a status request');
+   await page.evaluate(()=>window.__authFixture.failOperation('termsAcceptance.status',{status:503,data:{error_code:'TERMS_TEMPORARILY_UNAVAILABLE',retry_after_ms:1000},originalError:{response:{headers:{'retry-after':'5'}}}}));
+   await checkStatus.click();await page.locator('[data-terms-error=TERMS_TEMPORARILY_UNAVAILABLE]').waitFor();
+   await page.clock.fastForward(1200);assert(await checkStatus.isDisabled(),'short body hint overrode header');
+   await page.clock.fastForward(5000);await page.locator('[data-terms-check]:not(:disabled)').waitFor();
+   assert.equal(await reads(),baseline+1);await checkStatus.click();await page.locator('[data-terms-accept]:not(:disabled)').waitFor();
+   assert.equal(await reads(),baseline+2);assert.equal(await writes(),0);
+   results.push({language,scenario:'session-and-direct-terms-throttle-no-automatic-read-or-acceptance',passed:true});
 
   } finally {await context.close();}
  }

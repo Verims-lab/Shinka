@@ -44,7 +44,7 @@ export const SESSION_INTEGRATION_TESTS = [
   ['SS14','Session Retry-After stays within the shared budget; 403 refuses without retry and safe stages survive',async context=>{
     await fixture('/private',async(f,q,wait)=>{
       await wait(()=>q('[data-private]'));
-      let attempts=0;f.me=async()=>{if(++attempts===1)throw {response:{status:429,headers:{'retry-after':'2'}}};return identity();};
+      let attempts=0;f.me=async()=>{if(++attempts===1)throw {response:{status:429,headers:{'retry-after':'2'},data:{retry_after_ms:1200}}};return identity();};
       await f.auth.checkUserAuth();check(attempts===2&&f.waits.at(-1)===2000,'Retry-After ignored');
       const before=f.calls;f.me=async()=>{throw {response:{status:503,data:{retry_after_ms:15000,diagnostic:{code:'SERVICE_UNAVAILABLE',httpStatus:503,stage:'LIFECYCLE_OPERATION_READ',durationMs:12,requestId:'12345678-1234-1234-1234-123456789012'}}}};};
       await f.auth.checkUserAuth();await wait(()=>f.auth.authError);
@@ -72,6 +72,11 @@ export const SESSION_INTEGRATION_TESTS = [
         window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
         await wait(()=>!f.auth.isLoadingAuth&&!f.auth.authError&&f.auth.user?.id==='synthetic-B');
         check(f.calls===beforeRestore+1,'fresh restore inherited old retry lock');
+        let sequence=0;
+        f.me=async()=>({...identity('synthetic-B','user'),terms:{state:'UNAVAILABLE',version:'test-v1',diagnostic:{durationMs:++sequence}}});
+        const beforeBlocked=sealed;await f.auth.checkUserAuth();
+        check(sealed===beforeBlocked+1,'real legal-state change kept stale scope');
+        await f.auth.checkUserAuth();check(sealed===beforeBlocked+1,'new diagnostic on same legal state sealed scope');
       }finally{gate.resolve(identity());window.removeEventListener('shinka-session-ended',ended);window.removeEventListener('shinka-health-access-changed',changed);}
     },context);
   }],

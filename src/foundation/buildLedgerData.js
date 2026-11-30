@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-096",
-    "package_name": "Approved content spelling and Calendar continuation",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-11-30T07:24:03Z",
-    "health_catalog_version": "HC-095.0",
-    "short_summary": "Apply the product-approved SHF-002 Turkish spelling with independently verified workbook and effective source receipts. Avoid repeating a just-verified Calendar status read before explicit continuation.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Published 095 observations and Test follow-up in reports/SHINKA_HOSTED_FOLLOWUP_096.md. Keep original native IDs and immutable action recovery. Active packages 092–096."
-  },
-  {
     "build_marker": "Buildmarker-097",
     "package_name": "Decision evidence and Calendar UI recovery",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Avoid a duplicate Calendar read on focus and preserve a checked original intent across a server cooldown. Exercise consecutive Calendar operations and independent readbacks with a shared rolling SDK request counter.",
     "full_health_status": "NOT_RUN",
     "notes": "Published 099 completed the original move and deletion in the application. The independent read retained the prior period. See reports/SHINKA_CALENDAR_CONTINUOUS_100.md for hosted and local evidence. Active packages 096–100."
+  },
+  {
+    "build_marker": "Buildmarker-101",
+    "package_name": "Startup admission and measured reopen",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-11-30T11:34:12.388Z",
+    "health_catalog_version": "HC-100.0",
+    "short_summary": "Preserve transport failures and read stages during onboarding hydration, remove a duplicate session privacy read and coalesce Pattern foreground reads.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Published 100 reproduced an upstream 429 behind onboarding HTTP 500. Published 099 Calendar acceptance remains closed. See reports/SHINKA_STARTUP_READS_101.md. Active packages 097–101."
   }
 ];

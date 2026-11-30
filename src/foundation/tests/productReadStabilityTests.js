@@ -117,6 +117,36 @@ export const PRODUCT_READ_STABILITY_TESTS = [
      await p.load('lunar');check(pc===8&&!p.getSnapshot().lunar.error);
    } finally {c.dispose();stop();}
    check(clock.pending()===0);
+
+   const calls=[]; let resolveLunar=()=>{}, time=0;
+   const slow=createPatternController(async section=>{
+     calls.push(section);
+     if(section==='lunar' && calls.length===2)await new Promise(resolve=>{resolveLunar=()=>resolve(undefined);});
+     return {state:'READY'};
+   },()=>time);
+   try{
+     const first=slow.refresh();await testEventTurn();
+     time=1500;
+     const whileLoading=slow.refresh({background:true});
+     check(calls.join()==='themes,lunar','foreground duplicated the settled sibling of a slow panel');
+     resolveLunar();await Promise.all([first,whileLoading]);
+     time=2000; await slow.refresh({background:true});
+     check(calls.length===2,'foreground duplicated freshly settled Pattern data');
+     time=2501; await slow.refresh({background:true});
+     check(calls.join()==='themes,lunar,themes,lunar','later visible read did not verify both panels');
+     await slow.refresh();check(calls.length===6,'explicit refresh was throttled');
+   }finally{resolveLunar();slow.dispose();}
+   const independent=[];
+   const manual=createPatternController(async section=>{
+     independent.push(section);
+     if(section==='lunar')await new Promise(resolve=>{resolveLunar=()=>resolve(undefined);});
+   },()=>time);
+   try{
+     const one=manual.load('lunar');time+=1500;
+     const both=manual.refresh({background:true});await testEventTurn();
+     check(independent.join()==='lunar,themes','slow manual retry blocked unrelated panel');
+     resolveLunar();await Promise.all([one,both]);
+   }finally{resolveLunar();manual.dispose();}
  })],
  ['CP07','Backend error envelopes retain safe admission HTTP/stage/request ID without leaking raw exception',async()=>{
    for(const {handler,action} of [{handler:handleCalendarRequest,action:'read'},{handler:handlePatternRequest,action:'themes'}]) {

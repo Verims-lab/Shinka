@@ -20,7 +20,14 @@ export function appReads(clock, rawForRequest) {
     bindRequest(req,rawForRequest(() => name));
     const response = await (name === 'applicationSession' ? applicationSession(req) : onboarding(req));
     const data = await response.json();
-    outcomes.push({name,status:response.status,...(response.ok ? {} : {code:data.error_code})});
+    const diagnostic = data.diagnostic;
+    outcomes.push({name,status:response.status,...(response.ok ? {} : {
+      code:data.error_code, classification:diagnostic?.code ?? null, stage:diagnostic?.stage ?? null, upstreamHttpStatus:diagnostic?.httpStatus ?? null,
+      hasRequestId:!!diagnostic?.requestId, hasDuration:Number.isFinite(diagnostic?.durationMs),
+    })});
+    if (name === 'onboarding' && !response.ok) {
+      throw Object.assign(new Error('SYNTHETIC_HTTP_FAILURE'), {response:{status:response.status,data}});
+    }
     return {response,data};
   }
   const session = createSessionCoalescer(async () => {

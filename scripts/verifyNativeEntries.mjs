@@ -84,6 +84,44 @@ export async function verifyNativeEntries(root) {
   token = true; assert.equal((await call('{')).status,400); assert.equal((await call('{"role":"admin"}')).status,400);
   assert.equal((await call(' '.repeat(1001))).status,413);
   const originalPrivacyRead=client.asServiceRole.entities.UserPrivacyRequest.filter;
+  const originalOperationRead=client.asServiceRole.entities.AdminTestOperation.filter;
+  const originalTermsRead=client.asServiceRole.entities.UserTermsAcceptance.filter;
+  let lifecycleSeen=false, privacyReads=0, termsReads=0;
+  client.asServiceRole.entities.AdminTestOperation.filter=async()=>{lifecycleSeen=true;return [];};
+  client.asServiceRole.entities.UserPrivacyRequest.filter=async()=>{
+    assert.equal(lifecycleSeen,true);
+    privacyReads++;
+    return [{id:'synthetic-privacy',user_id:'synthetic-admin',request_key:'synthetic-key',kind:'DELETE_ACCOUNT',
+      status:'IN_PROGRESS',requested_at:'2026-11-01T12:00:00.000Z'}];
+  };
+  client.asServiceRole.entities.UserTermsAcceptance.filter=async()=>{termsReads++;return [];};
+  try {
+    const denied=await call('{}');
+    const blocked=await denied.json();
+    assert.equal(denied.status,403);assert.equal(blocked.error_code,'ACCOUNT_DELETION_IN_PROGRESS');
+    assert.equal(blocked.diagnostic.stage,'LIFECYCLE_PRIVACY_READ');
+    assert.equal(privacyReads,1);assert.equal(termsReads,0);
+    client.asServiceRole.entities.UserPrivacyRequest.filter=async()=>{privacyReads++;return [];};
+    client.asServiceRole.entities.UserTermsAcceptance.filter=async()=>{throw {originalError:{response:{status:429,headers:{'Retry-After':'3'},data:{private:'PRIVATE_RAW'}}}};};
+    const sessionResponse=await call('{}'),data=await sessionResponse.json();
+    assert.equal(privacyReads,2);assert.equal(sessionResponse.status,200);
+    assert.equal(data.terms.state,'UNAVAILABLE');assert.equal(data.terms.diagnostic.code,'RATE_LIMITED');
+    assert.equal(data.terms.diagnostic.httpStatus,429);assert.equal(data.terms.diagnostic.stage,'TERMS_READ');
+    assert.match(data.terms.diagnostic.requestId,/^[a-f0-9-]{36}$/);assert.equal(data.terms.retry_after_ms,3000);
+    const limited=await termsCall({action:'status'});
+    assert.equal(limited.status,429);assert.equal(limited.headers.get('Retry-After'),'3');
+    assert.equal((await limited.json()).retry_after_ms,3000);
+    await assert.rejects(native.createNativeClient({}).auth.me(),{status:429,code:'TERMS_RATE_LIMITED',retryAfterMs:3000});
+    client.asServiceRole.entities.UserTermsAcceptance.filter=async()=>[null];
+    const malformed=(await (await call('{}')).json()).terms;
+    assert.equal(malformed.state,'UNAVAILABLE');assert.equal(malformed.diagnostic.stage,'TERMS_READ');
+    assert.equal(malformed.diagnostic.code,'INVALID_RESPONSE');assert.equal(malformed.retry_after_ms,undefined);
+    await assert.rejects(native.createNativeClient({}).auth.me(),{status:503,code:'TERMS_STATE_UNAVAILABLE'});
+  } finally {
+    client.asServiceRole.entities.AdminTestOperation.filter=originalOperationRead;
+    client.asServiceRole.entities.UserTermsAcceptance.filter=originalTermsRead;
+    client.asServiceRole.entities.UserPrivacyRequest.filter=originalPrivacyRead;
+  }
   for(const status of [429,503,504]) {
     client.asServiceRole.entities.UserPrivacyRequest.filter=async()=>{throw {status,message:'PRIVATE_RAW_ERROR',response:{status,headers:{'retry-after':'2'},data:{private:'PRIVATE_RESPONSE'}}};};
     const response=await call('{}'),data=await response.json();
@@ -169,5 +207,5 @@ export async function verifyNativeEntries(root) {
   assert.equal((await healthCall({action:'healthRetention',request:{action:'dryRun'}})).status,409);
   assert.equal((await healthCall({action:'delete',entity:'User'})).status,400);
   assert.equal(historyReads,1);
-  return { scope: 'LOCAL_PLATFORM_IMPORT_SUBSTITUTION', sessionChecks: 11, termsEntryChecks:7, nativeRoutes: 5, artifactEntryChecks: 2, internalHealthEntryChecks:7, legalConfigurationReads: secretReads, otherLoginSecretReads:0, hostedVerified: false, passed: true };
+  return { scope: 'LOCAL_PLATFORM_IMPORT_SUBSTITUTION', sessionChecks: 13, termsEntryChecks:8, nativeRoutes: 5, artifactEntryChecks: 2, internalHealthEntryChecks:7, legalConfigurationReads: secretReads, otherLoginSecretReads:0, hostedVerified: false, passed: true };
 }

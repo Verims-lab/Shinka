@@ -1,4 +1,6 @@
 import { InternalError, requireAuthenticatedUser, assertAuthenticatedPrincipal } from './internalAuthorization.js';
+import { healthReadDiagnostic } from './healthReadDiagnostics.js';
+import { retryAfterMs } from './healthReadRetry.js';
 import { readBoundedJson } from './boundedJson.js';
 
 export const TERMS_URL = 'https://shinkadaily.com/terms/';
@@ -6,12 +8,17 @@ export const PRIVACY_URL = 'https://shinkadaily.com/privacy/';
 const fail = (code, status = 503) => { throw new InternalError(code, status); };
 // Preserve safe transport distinctions without returning provider messages.
 function readFailure(error) {
-  const status=error?.diagnostic?.httpStatus ?? error?.response?.status ?? error?.status;
+  const trustedStatus=error instanceof InternalError ? error.diagnostic?.httpStatus : null;
+  const status=trustedStatus ?? error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
   if(status===429)return new InternalError('TERMS_RATE_LIMITED',429);
   if(error instanceof InternalError)return error;
   if(status===401)return new InternalError('AUTH_REQUIRED',401);
   if(status===403)return new InternalError('TERMS_FORBIDDEN',403);
   return new InternalError(status>=500?'TERMS_TEMPORARILY_UNAVAILABLE':'TERMS_STATE_UNAVAILABLE',503);
+}
+function readBackoff(error) {
+  const hint = error?.retryAfterMs;
+  return [429,503].includes(error?.diagnostic?.httpStatus) && Number.isFinite(hint) && hint >= 0 ? hint : null;
 }
 const versionValid = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(value);
 const intentValid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
@@ -27,18 +34,36 @@ export async function readTermsStatus(client, principal, policy) {
   assertAuthenticatedPrincipal(principal);
   if (policy.state !== 'READY') return { state: 'CONFIGURATION_REQUIRED', version: null };
   let rows;
+  const started=Date.now();
   try {
     rows = await client.asServiceRole.entities.UserTermsAcceptance.filter({ user_id: principal.id, terms_version: policy.version }, 'accepted_at', 101, 0, acceptanceFields);
-  } catch (error) { throw readFailure(error); }
-  if (!Array.isArray(rows) || rows.length > 100 || rows.some(row => !row.id || row.user_id !== principal.id || row.terms_version !== policy.version || row.status !== 'ACCEPTED' || row.document_url !== TERMS_URL || !intentValid(row.intent_id) || typeof row.accepted_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T.*Z$/.test(row.accepted_at) || !Number.isFinite(Date.parse(row.accepted_at)))) fail('TERMS_STATE_UNAVAILABLE');
+  } catch (error) {
+    const failure=readFailure(error);
+    if (!failure.diagnostic) {
+      const status=error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
+      failure.diagnostic=error instanceof InternalError && error.diagnostic
+        ? error.diagnostic : healthReadDiagnostic({status,code:error?.code,name:error?.name},{stage:'TERMS_READ',durationMs:Date.now()-started});
+    }
+    failure.retryAfterMs ??= error?.retryAfterMs ?? retryAfterMs(error);
+    throw failure;
+  }
+  if (!Array.isArray(rows) || rows.length > 100 || rows.some(row => !row?.id || row.user_id !== principal.id || row.terms_version !== policy.version || row.status !== 'ACCEPTED' || row.document_url !== TERMS_URL || !intentValid(row.intent_id) || typeof row.accepted_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T.*Z$/.test(row.accepted_at) || !Number.isFinite(Date.parse(row.accepted_at)))) {
+    const failure=new InternalError('TERMS_STATE_UNAVAILABLE',503);
+    failure.diagnostic=healthReadDiagnostic({code:'INVALID_RESPONSE'},{stage:'TERMS_READ',durationMs:Date.now()-started});
+    throw failure;
+  }
   // Concurrent creates may coexist: preserve all evidence and deterministically
   // use the first verified event. Native UNIQUE/transaction support is not assumed.
   const first = [...rows].sort((a, b) => a.accepted_at.localeCompare(b.accepted_at) || a.id.localeCompare(b.id))[0];
   return first ? { state: 'CURRENT', version: policy.version, acceptance: { id: first.id, acceptedAt: first.accepted_at, status: first.status } } : { state: 'REQUIRED', version: policy.version };
 }
-export async function sessionTermsStatus(client, principal, policy) {
+export async function sessionTermsStatus(client, principal, policy, onUnavailable = null) {
   try { return await readTermsStatus(client, principal, policy); }
-  catch { return { state: 'UNAVAILABLE', version: policy.version }; }
+  catch (error) {
+    const delay=readBackoff(error);
+    return { state:'UNAVAILABLE', version:policy.version, ...(onUnavailable ? {diagnostic:onUnavailable(error)} : {}),
+      ...(delay !== null ? {retry_after_ms:delay} : {}) };
+  }
 }
 export function withTermsAdmission(client, readVersion) {
   const wrapped = { ...client };
@@ -89,6 +114,8 @@ export async function handleTermsRequest(req, createClient, dependencies) {
     return Response.json(await termsOperation(createClient(req), body, dependencies));
   } catch (error) {
     const failure=readFailure(error);
-    return Response.json({error_code:failure.code},{status:failure.status});
+    const delay=readBackoff(error);
+    return Response.json({error_code:failure.code,...(delay !== null ? {retry_after_ms:delay} : {})},
+      {status:failure.status,...(delay !== null ? {headers:{'Retry-After':String(Math.ceil(delay/1000))}} : {})});
   }
 }

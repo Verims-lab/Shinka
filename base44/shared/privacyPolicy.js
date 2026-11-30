@@ -25,4 +25,5 @@ export async function assertPrivacyAccess(client, owner, { health = false } = {}
   const rows = await readPrivacyRequests(client, owner);
   if (rows.some(row => row.kind === 'DELETE_ACCOUNT')) privacyFail('ACCOUNT_DELETION_IN_PROGRESS', 403);
   if (health && rows.some(row => row.kind === 'WITHDRAW_HEALTH' && row.status !== 'COMPLETED')) privacyFail('HEALTH_DELETION_PENDING', 403);
+  return rows;
 }

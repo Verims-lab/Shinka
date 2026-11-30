@@ -152,26 +152,29 @@ export async function checkAuthFirstOnboarding(browser, origin) {
     results.push({language,width,scenario:`${scenario}-held-hydrate-and-reload`,passed:true});
    }
 
-   await openVerified('/login','cycle');
-   await pending();
-   await page.evaluate(()=>{
-    window.__authFixture.overrideNextHydration({state:'ACTIVE_EXISTING_USER',completionReady:true,
-     profile:null,preferences:{timezone:'UTC',language_code:'en'},today:'2026-10-20'});
-    window.__authFixture.releaseHydration();
-   });
-   await page.getByText('ONBOARDING_READBACK_CONFLICT',{exact:true}).waitFor();
-   assert.deepEqual(await observed(),[]);
-   assert.equal(await page.locator('[data-home-root]').count(),0);
-   const retry=page.getByRole('button',{name:/Retry|Tekrar dene/i});
-   await page.evaluate(()=>window.__authFixture.failOperation('onboarding.hydrate'));
-   await retry.click();
-   await page.getByText('ONBOARDING_OPERATION_FAILED',{exact:true}).waitFor();
-   assert.deepEqual(await observed(),[]);
-   assert.equal(await page.locator('[data-home-root]').count(),0);
-   await retry.click();await state(cycleStep);
-   assert.deepEqual(await observed(),[cycleStep]);
-   await assertReadOnly();
-   results.push({language,width,scenario:'invalid-then-unavailable-progress-retry',passed:true});
+   for(const retryScenario of ['cycle','complete']){
+    await openVerified('/login',retryScenario);
+    await pending();
+    await page.evaluate(()=>{
+     window.__authFixture.overrideNextHydration({state:'ACTIVE_EXISTING_USER',completionReady:true,
+      profile:null,preferences:{timezone:'UTC',language_code:'en'},today:'2026-10-20'});
+     window.__authFixture.releaseHydration();
+    });
+    await page.getByText('ONBOARDING_READBACK_CONFLICT',{exact:true}).waitFor();
+    assert.deepEqual(await observed(),[]);
+    assert.equal(await page.locator('[data-home-root]').count(),0);
+    const retry=page.getByRole('button',{name:/Retry|Tekrar dene/i});
+    await page.evaluate(()=>window.__authFixture.failOperation('onboarding.hydrate'));
+    await retry.click();
+    await page.getByText('ONBOARDING_OPERATION_FAILED',{exact:true}).waitFor();
+    assert.deepEqual(await observed(),[]);
+    assert.equal(await page.locator('[data-home-root]').count(),0);
+    await retry.click();
+    if(retryScenario==='complete')await home.waitFor();else await state(cycleStep);
+    assert.deepEqual(await observed(),retryScenario==='complete'?[]:[cycleStep]);
+    await assertReadOnly();
+    results.push({language,width,scenario:retryScenario==='complete'?'completed-user-unavailable-retry-home':'invalid-then-unavailable-progress-retry',passed:true});
+   }
    assert.deepEqual(errors,[]);
   }catch(error){
    console.error(JSON.stringify({authFirstFailure:{language,width,state:await page.evaluate(()=>document.querySelector('[data-onboarding-state]')?.getAttribute('data-onboarding-state')),alerts:await page.locator('[role=alert]').allTextContents(),calls:await page.evaluate(()=>window.__sdkLabCalls)}}));throw error;

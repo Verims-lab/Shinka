@@ -2,6 +2,7 @@ import { lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import SessionRetry from '@/components/SessionRetry';
 import RouteBoundary from '@/components/RouteBoundary';
+import { useReadCooldown } from '@/hooks/useReadCooldown';
 import { useAuth } from '@/lib/AuthContext';
 import { resolveLanguage } from '@/foundation/i18n/strings';
 import { onboardingCopy } from '@/foundation/i18n/onboardingCopy';
@@ -12,20 +13,23 @@ import Home from './Home';
 import ProfileAccess from '@/components/profile/ProfileAccess';
 import { OnboardingError, validTimezone } from '../../base44/shared/onboardingValidation.js';
 import { applyAppTheme } from '@/lib/appTheme';
+import { sanitizeHealthDiagnostic } from '../../base44/shared/healthReadDiagnostics.js';
 import ProductTabs from '@/components/shinka/ProductTabs';
 const You = lazy(() => import('./You'));
 const Pattern = lazy(() => import('./Pattern'));
 const Calendar = lazy(() => import('./Calendar'));
 const OnboardingScreen = lazy(() => import('@/features/onboarding/OnboardingScreen'));
 const needsInitialization = value => value.state !== 'INACTIVE_ACCOUNT' && !validTimezone(value.preferences?.timezone);
-export default function Onboarding({initialEntry='UNAUTHENTICATED_INTRO',destination='home',request=onboardingRequest}){
+export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATED_INTRO',destination='home',request=onboardingRequest}){
   const {user,isAuthenticated,isAdmin,logout,authError,isLoadingAuth,isLoadingPublicSettings}=useAuth();
   const [snapshot,setSnapshot]=useState(null),[entry,setEntry]=useState(initialEntry),[error,setError]=useState(''),[language]=useState(resolveLanguage);
-  const [admissionEpoch,setAdmissionEpoch]=useState(0);
-  const generation=useRef(0),initialization=useRef(crypto.randomUUID());
+  const [admissionEpoch,setAdmissionEpoch]=useState(0),[failure,setFailure]=useState(null);
+  const { hold,blocked,clear,waiting }=useReadCooldown(user?.id,clock);
+  const generation=useRef(0),pending=useRef(null),initialization=useRef(crypto.randomUUID());
   useEffect(()=>{setEntry(initialEntry);},[initialEntry]);
   const load=useCallback(async()=>{
-    const ticket=++generation.current;setError('');setSnapshot(null);
+    if(pending.current===generation.current || blocked())return;
+    const ticket=++generation.current;pending.current=ticket;setError('');setFailure(null);setSnapshot(null);
     try {
       let value=assertOnboardingSnapshot(await request('hydrate'));
       if(ticket!==generation.current)return;
@@ -37,15 +41,23 @@ export default function Onboarding({initialEntry='UNAUTHENTICATED_INTRO',destina
         if(needsInitialization(value))throw new OnboardingError('ONBOARDING_READBACK_CONFLICT');
       }
       if(ticket===generation.current)setSnapshot({...value,ownerSession:user.id});
-    }catch(e){if(ticket===generation.current)setError(e.code || 'ONBOARDING_OPERATION_FAILED');}
-  },[language,user?.id,request]);
+    }catch(e){
+      if(ticket===generation.current){
+        setError(e.code || 'ONBOARDING_OPERATION_FAILED');
+        if(e.diagnostic){
+          hold(e.retryAfterMs);
+          setFailure({...sanitizeHealthDiagnostic(e.diagnostic),responseStatus:e.responseStatus});
+        }
+      }
+    }finally{if(pending.current===ticket)pending.current=null;}
+  },[user?.id,request,hold,blocked]);
   useEffect(()=>{
     // Even a synchronously coalesced same-owner re-admission seals old product
     // controllers. Force a new verified snapshot rather than retaining a sealed view.
-    const ended=()=>{generation.current++;setSnapshot(null);setError('');setAdmissionEpoch(value=>value+1);};
+    const ended=()=>{generation.current++;clear();setFailure(null);setSnapshot(null);setError('');setAdmissionEpoch(value=>value+1);};
     window.addEventListener('shinka-session-ended',ended);
     return()=>window.removeEventListener('shinka-session-ended',ended);
-  },[]);
+  },[clear]);
   useEffect(()=>{if(isAuthenticated&&!isLoadingAuth&&!isLoadingPublicSettings)load();else {generation.current++;setSnapshot(null);}return()=>{generation.current++;};},[isAuthenticated,isLoadingAuth,isLoadingPublicSettings,user?.id,admissionEpoch,load]);
   useEffect(()=>{
     const invalidate=()=>{generation.current++;setSnapshot(null);if(isAuthenticated)void load();};
@@ -61,7 +73,8 @@ export default function Onboarding({initialEntry='UNAUTHENTICATED_INTRO',destina
   if(isLoadingAuth||isLoadingPublicSettings)return <PageContainer><p role="status" aria-label="Shinka">…</p></PageContainer>;
   if(!isAuthenticated)return <RouteBoundary><OnboardingScreen state={entry} initialLanguage={language} onState={setEntry}/></RouteBoundary>;
   if(!snapshot||snapshot.ownerSession!==user?.id)return <PageContainer><main className="mx-auto max-w-md space-y-5 py-10" aria-busy={!error}>
-    {error?<><p role="alert">{onboardingCopy('systemError',language)}</p><p className="break-words text-shinka-small">{error}</p><ShinkaButton onClick={load}>{onboardingCopy('retry',language)}</ShinkaButton></>:<p role="status" aria-label="Shinka">…</p>}
+    {error?<><p role="alert" data-error-code={failure?.code} data-error-stage={failure?.stage} data-upstream-status={failure?.httpStatus}
+      data-http-status={failure?.responseStatus} data-request-id={failure?.requestId} data-error-duration={failure?.durationMs}>{onboardingCopy(waiting?'retryWait':'systemError',language)}</p><p className="break-words text-shinka-small">{error}</p><ShinkaButton disabled={waiting} onClick={load}>{onboardingCopy('retry',language)}</ShinkaButton></>:<p role="status" aria-label="Shinka">…</p>}
   </main></PageContainer>;
   if(snapshot.state==='ACTIVE_EXISTING_USER') {
     const displayLanguage = snapshot.uiLanguage||snapshot.preferences?.language_code||language;

@@ -1,0 +1,405 @@
+{
+  "scope": "PUBLISHED_DESKTOP_CHROME",
+  "build": "Buildmarker-100",
+  "catalog": "HC-099.0",
+  "calendarResponseHeader": {
+    "X-Shinka-Calendar-Version": "calendar-readback/100"
+  },
+  "method": "Same signed-in macOS Chrome, same profile, product language EN, no throttling, normal HTTP cache. Timing starts immediately before the browser navigation key. Poll native visible accessibility tree and DevTools Network locally in the same measurement. Stop only on finished function response(s) and the loaded route content. Network times below reflect the precision displayed in DevTools. No request replay or test probes. Samples exclude route warmups, foreground, explicit Retry and SPA navigation unless individually identified.",
+  "contentReadiness": {
+    "Home": "Verified daily suggestion heading and dailyMessage HTTP 200.",
+    "Calendar": "Calendar table and legend with calendar HTTP 200.",
+    "Pattern": "Category heading and current phase with both panel requests HTTP 200."
+  },
+  "samples": [
+    {
+      "startUtc": "2026-11-30T11:28:42.837Z",
+      "screen": "Home",
+      "method": "address-navigation",
+      "outcome": "ERROR",
+      "lastIncompleteMs": 1983,
+      "observedMs": 2118,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 645
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 500,
+          "networkMs": 560
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T11:31:01.816Z",
+      "screen": "Calendar",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4840,
+      "observedMs": 4979,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 999
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1100
+        },
+        {
+          "name": "calendar",
+          "httpStatus": 200,
+          "networkMs": 2080
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T11:31:24.327Z",
+      "screen": "Pattern",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4497,
+      "observedMs": 4621,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 942
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1010
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1550
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1560
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T11:33:42.169Z",
+      "screen": "Home",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4369,
+      "observedMs": 4489,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 781
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1330
+        },
+        {
+          "name": "dailyMessage",
+          "httpStatus": 200,
+          "networkMs": 1540
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T11:34:41.078Z",
+      "screen": "Calendar",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 5024,
+      "observedMs": 5175,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 658
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1140
+        },
+        {
+          "name": "calendar",
+          "httpStatus": 200,
+          "networkMs": 1970
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T11:35:05.567Z",
+      "screen": "Pattern",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 5224,
+      "observedMs": 5356,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 983
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 872
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 2000
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1480
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T11:36:41.673Z",
+      "screen": "Home",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4201,
+      "observedMs": 4350,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 789
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1010
+        },
+        {
+          "name": "dailyMessage",
+          "httpStatus": 200,
+          "networkMs": 1320
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T11:37:11.665Z",
+      "screen": "Calendar",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4312,
+      "observedMs": 4488,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 714
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1050
+        },
+        {
+          "name": "calendar",
+          "httpStatus": 200,
+          "networkMs": 1780
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T11:38:17.898Z",
+      "screen": "Pattern",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4113,
+      "observedMs": 4254,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 784
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 830
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1620
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1470
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T11:39:14.922Z",
+      "screen": "Home",
+      "method": "browser-reload",
+      "outcome": "READY",
+      "lastIncompleteMs": 4767,
+      "observedMs": 4930,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 631
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1420
+        },
+        {
+          "name": "dailyMessage",
+          "httpStatus": 200,
+          "networkMs": 1690
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T11:40:06.874Z",
+      "screen": "Home",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4948,
+      "observedMs": 5153,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 753
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 805
+        },
+        {
+          "name": "dailyMessage",
+          "httpStatus": 200,
+          "networkMs": 2140
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "Home": {
+      "samples": 3,
+      "medianMs": 4489,
+      "worstMs": 5153
+    },
+    "Calendar": {
+      "samples": 3,
+      "medianMs": 4979,
+      "worstMs": 5175
+    },
+    "Pattern": {
+      "samples": 3,
+      "medianMs": 4621,
+      "worstMs": 5356
+    }
+  },
+  "networkCrossCheck": {
+    "method": "Expanded existing DevTools rows after the final content observation. Browser totals include all static/cache traffic. Other API requests were User/me, public-settings, route log and analytics batch. These are distinct from backend-internal SDK reads.",
+    "HomeReload": {
+      "function": 3,
+      "api": 7,
+      "all": 45
+    },
+    "CalendarLast": {
+      "function": 3,
+      "api": 7,
+      "all": 48
+    },
+    "PatternLast": {
+      "function": 4,
+      "api": 8,
+      "all": 48
+    }
+  },
+  "failure": {
+    "requestId": "a26ed8ac-5753-429b-81da-2bda9c0fd8c5",
+    "platformRequestId": "fb11707a-a525-496e-8068-7b2b1edc08a5",
+    "action": "onboarding/hydrate",
+    "outerHttp": 500,
+    "errorCode": "ONBOARDING_OPERATION_FAILED",
+    "diagnostic": {
+      "code": "RATE_LIMITED",
+      "httpStatus": 429,
+      "stage": "ONBOARDING_HYDRATE",
+      "durationMs": 288
+    },
+    "wireMs": 560,
+    "retryAfter": "not observed",
+    "monitoring": "2026-11-30 14:28:44 Europe/Istanbul, api.function.call onboarding 500. Separate Pattern 503 at the same second. No event linking their quota scopes or showing the rejected entity. Three route warmups preceded the failing navigation.",
+    "explicitRetry": {
+      "observedReadyMs": 4042,
+      "sessionMs": 905,
+      "hydrateMs": 1490,
+      "dailyMs": 1480,
+      "allHttp": 200
+    }
+  },
+  "patternForeground": {
+    "backgroundMs": 61625,
+    "freshRequests": [
+      {
+        "name": "applicationSession",
+        "status": 200,
+        "ms": 745
+      },
+      {
+        "name": "pattern",
+        "status": 200,
+        "ms": 1590
+      },
+      {
+        "name": "pattern",
+        "status": 200,
+        "ms": 1540
+      }
+    ],
+    "allResponsesObservedByMs": 3446,
+    "content": "Both panels verified after return. The first observation was after all three responses. Immediate retained content and sub-frame paint timing were not measured."
+  },
+  "spaTransitions": [
+    {
+      "screen": "Home",
+      "observedMs": 2192,
+      "functionsMs": [
+        1280
+      ]
+    },
+    {
+      "screen": "Calendar",
+      "observedMs": 3275,
+      "functionsMs": [
+        2340
+      ]
+    },
+    {
+      "screen": "Pattern",
+      "observedMs": 2985,
+      "functionsMs": [
+        1780,
+        1380
+      ]
+    }
+  ]
+}

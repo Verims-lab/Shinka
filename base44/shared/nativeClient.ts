@@ -7,10 +7,10 @@ import { withTermsAdmission } from './termsAcceptance.js';
 
 // Calendar uses a self-service owner boundary. Other native consumers retain
 // their existing target-scoped checks, including admin-on-behalf-of writes.
-export function createNativeClient(req, { terms = true, calendarReads = null } = {}) {
+export function createNativeClient(req, { terms = true, calendarReads = null, sessionPrivacy = null } = {}) {
   const raw = createClientFromRequest(req);
   const readVersion = () => secrets.get('SHINKA_TERMS_VERSION');
   if (calendarReads) return createCalendarClient(raw, calendarReads, readVersion);
-  const client = withUserLifecycle(raw);
+  const client = withUserLifecycle(raw, { sessionPrivacy });
   return withNativeWriteChecks(terms ? withTermsAdmission(client, readVersion) : client);
 }
