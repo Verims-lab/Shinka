@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-097
+**Current BuildMarker:** Buildmarker-098
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -15,6 +15,8 @@
 ## 097 — Published acceptance of OD-008
 
 The owner's published 096 report accepted the approved SHF-002 edition in H05-009 and H09-004. It verified the original and effective SHA-256 receipts, all six categories, 240 mappings and 260 native pairs, with zero missing and zero conflicting records. H09-004 also passed Moon readiness. H02-006 separately failed because the resolved OD-008 registry entry lacked its resolution rule. The authority for this single-cell correction is the product owner's explicit decision of 30 November 2026. [Published run and follow-up](reports/SHINKA_PUBLISHED_ACCEPTANCE_097.md)
+
+The published 097 report subsequently recorded an executed H02-006 PASS with all three decision-error lists empty. [097 published decision evidence](reports/SHINKA_CALENDAR_QUOTA_098.md)
 
 ## 095 — SHF-002 source review
 

@@ -111,9 +111,10 @@ export async function handleCalendarRequest(req, createClient, dependencies = {}
     const value = await calendarOperation(createClient(req, reads), body, { ...dependencies, stage: name => { stage = name; reads.stage(name); } });
     return Response.json(value, { headers: { 'X-Shinka-Calendar-Version': CALENDAR_BACKEND_VERSION } });
   } catch (error) {
+    reads.close();
     const response = productFailureResponse(error, 'CALENDAR_OPERATION_FAILED', 500, stage, started, { rateLimited: true, requestId: reads.requestId, retryDelay: reads.retryDelay(), retryScope: 'CALENDAR_BACKEND' });
     const safe = await response.clone().json();
-    console.error('SHINKA_CALENDAR_FAILURE', { sourceVersion: CALENDAR_BACKEND_VERSION, requestId: reads.requestId, errorCode: safe.error_code, calendarStage: stage, diagnostic: safe.diagnostic });
+    reads.reportFailure(stage, safe.error_code, safe.diagnostic);
     response.headers.set('X-Shinka-Calendar-Version', CALENDAR_BACKEND_VERSION);
     return response;
   } finally { reads.close(); }

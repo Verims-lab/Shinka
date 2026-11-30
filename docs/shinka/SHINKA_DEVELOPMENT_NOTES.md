@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-097
+**Current BuildMarker:** Buildmarker-098
 **Last Updated:** 2026-11-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 098 — Published Calendar continuation
+
+The published 097 Build screen and stored H02-006 evidence matched HC-096.0. One explicit Calendar continuation of the checked move returned HTTP 429. Readback found the test period once on its original date and the previous period intact. The move remained PENDING and deletion was deferred. [Receipt, invocation and readback](reports/SHINKA_CALENDAR_QUOTA_098.md)
 
 ## 097 — Published content acceptance and decision registry
 

@@ -49,8 +49,7 @@ export function calendarReader(client, principal) {
     }
     fail('CALENDAR_HISTORY_LIMIT');
   };
-  const snapshot = async () => {
-    const state = await access();
+  const readData = async state => {
     if (!validateCalendarAccess(state, owner)) return { ...state, preferences: await one('user_preferences'), periods: [], settings: null, predictions: [], phases: [] };
     // Only after owner/ACTIVE/privacy/consent admission. Independent read-only
     // collections overlap (max three); pagination and both confirmation passes
@@ -58,11 +57,20 @@ export function calendarReader(client, principal) {
     const [preferences, all, settings] = await Promise.all([
       one('user_preferences'), periods(), one('user_cycle_settings'),
     ]);
-    const finalAccess = await access();
-    if (JSON.stringify(state) !== JSON.stringify(finalAccess)) fail('CONSENT_STATE_CHANGED');
-    const result = { ...state, preferences, periods: all, settings, predictions: [], phases: [] };
-    validateCalendarHealth(result, owner);
-    return result;
+    return { ...state, preferences, periods: all, settings, predictions: [], phases: [] };
+  };
+  const confirmAccess = async state => {
+    const fresh = await access();
+    if (JSON.stringify(state) !== JSON.stringify(fresh)) fail('CONSENT_STATE_CHANGED');
+    return fresh;
+  };
+  const snapshot = async () => {
+    const first = await access(), data = await readData(first);
+    if (first.consent?.consent_status === 'GRANTED') {
+      await confirmAccess(first);
+      validateCalendarHealth(data, owner);
+    }
+    return data;
   };
   return {
     access,
@@ -70,7 +78,20 @@ export function calendarReader(client, principal) {
     snapshot,
     // Best-effort detection of read races, NOT a native snapshot transaction.
     async confirmedSnapshot() {
-      const first = await snapshot(), second = await snapshot();
+      const initial = await access(), first = await readData(initial);
+      let second;
+      if (initial.consent?.consent_status === 'GRANTED') {
+        // The boundary after pass one also admits pass two. Re-read the consent
+        // row after its event lookup, before reading any more health data.
+        const middle = await confirmAccess(initial);
+        validateCalendarHealth(first, owner);
+        if (JSON.stringify(middle.consent) !== JSON.stringify(await one('user_health_consent'))) fail('CONSENT_STATE_CHANGED');
+        second = await readData(middle);
+        await confirmAccess(middle);
+        validateCalendarHealth(second, owner);
+      } else {
+        second = await snapshot();
+      }
       if (await calendarRevision(first) !== await calendarRevision(second)) fail('CALENDAR_STATE_CHANGED');
       return second;
     },

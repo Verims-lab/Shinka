@@ -2,7 +2,7 @@ import { InternalError } from './internalAuthorization.js';
 import { calendarReader } from './base44CalendarReader.js';
 import { calendarRevision, validateCalendarAccess, validateCalendarHealth } from './calendarState.js';
 import { validatePeriodChange, validatePeriodDate } from './calendarCalculation.js';
-import { resolveTimezone, serverLocalDate } from './onboardingValidation.js';
+import { resolveTimezone, serverLocalDate, validTimezone } from './onboardingValidation.js';
 import { completeCalendarGrant } from './nativeCalendarGrant.js';
 import { hashToolValue } from './adminTestPolicy.js';
 import { calendarResultMatches, calendarResultRevisionMatches } from './calendarActionStatus.js';
@@ -52,13 +52,11 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
   };
   const rivals = async (state = null) => {
     if (!await calendarHistoryMatches(journal, receipt, existingReceipt ? state : null)) fail('CALENDAR_ACTION_CONFLICT');
-    const pending = await journal.filter({ user_id: owner, status: 'PENDING' }, 'id', 3);
-    if (!Array.isArray(pending) || pending.length > 1 || pending.some(row => row.user_id !== owner || row.id !== receipt.id)) fail('CALENDAR_ACTION_CONFLICT');
   };
   const reader = calendarReader(client, principal);
   const assertDate = async () => {
-    const preferences = await reader.preferences();
-    validatePeriodDate(body.action, body.date, serverLocalDate(now(), resolveTimezone(body.timezone, preferences?.timezone)));
+    const zone = validTimezone(body.timezone) ? body.timezone : resolveTimezone(null, (await reader.preferences())?.timezone);
+    validatePeriodDate(body.action, body.date, serverLocalDate(now(), zone));
   };
   await assertDate();
   const sameResult = state => calendarResultMatches(state, { operation: body.action, period_id: body.period_id, desired_date: body.date });
