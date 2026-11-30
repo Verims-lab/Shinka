@@ -15,6 +15,8 @@
 
 HC-100.0 retains the 188 case IDs. H06-006 adds O35 for hydrate transport and retry, redaction and a deletion observed after Terms admission. H12-025 and H13-012 cover owner-bound retry and stable session admission during diagnostic changes. H12-037 and H13-017 cover coalescing Pattern panels after a slow read. Keep the published Calendar acceptance and the original startup failures in their historical records. Run the local SDK startup matrix separately from the hosted browser measurements. [Execution](reports/SHINKA_STARTUP_READS_101.md)
 
+Published 101 supplied targeted external evidence for H06-006, H12-025 and the Pattern foreground path. Eight of nine first opens reached fresh content. One Calendar entry stopped on an upstream UserPreferences 429 and recovered with a single explicit Retry after the advertised delay. The intermittent first-open issue remains open. The catalog and historical Full Health evidence are unchanged. [Published acceptance](reports/SHINKA_STARTUP_READS_101.md)
+
 ## 100 — Consecutive Calendar operations
 
 HC-099.0 retains 188 cases. H08-004 executes RC31 for explicit ABSENT recovery, compatibility, original action identity and conflicting or restricted state. H08-007 executes RC32 for a retained view and server cooldowns, and RC07 for focus following a slow read. H13-015 covers the ordinary delete dialog during a throttled passive read in both languages. RC33 is a separate local executable SDK regression covering two continuous sequences and their independent readbacks. The published 099 acceptance covers the selected move and deletion within H08-901. Other external checks in that case retain their own evidence requirements. [Execution](reports/SHINKA_CALENDAR_CONTINUOUS_100.md)

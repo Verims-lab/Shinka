@@ -226,7 +226,8 @@
     "calendarMoveAndDelete": "CLOSED_ON_PUBLISHED_099",
     "hosted101": "NOT_RUN",
     "hostedFullHealth": "NOT_RUN",
-    "hostedSecurityScan": "NOT_RUN"
+    "hostedSecurityScan": "NOT_RUN",
+    "asOf": "local delivery, before owner publication"
   },
   "intermediatePerformance": {
     "outcome": "TIMEOUT",
@@ -236,5 +237,19 @@
     "baseTest": "359152c",
     "fetchedMain": "90d301e",
     "differenceAtStart": "Only the Vite plugin dependency and lock changed on main. No main-to-Test synchronization performed."
+  },
+  "subsequentPublished101": {
+    "evidence": "published-101.json",
+    "successfulFirstOpens": 8,
+    "firstOpenAttempts": 9,
+    "hydrateRejection": "ONBOARDING_PREFERENCES_READ / HTTP 429",
+    "explicitRetry": "RECOVERED",
+    "patternForeground": "READY",
+    "intermittentStartup": "OPEN",
+    "caseChanges": {
+      "added": 0,
+      "updated": 0,
+      "removed": 0
+    }
   }
 }

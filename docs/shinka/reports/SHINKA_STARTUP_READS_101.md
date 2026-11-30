@@ -1,6 +1,32 @@
-# 100 yayımlanmış açılış ölçümü ve 101 düzeltmesi
+# 100 ve 101 yayımlanmış açılış ölçümleri
 
-## Yayımlanmış kabul · 30 Kasım 2026
+## 101 yayımlanmış kabulü · 30 Kasım 2026
+
+İlk denemede dokuz açılıştan sekizi tamamlandı. Yeni alt aşama tanısı, bekleme sonrası açık Retry ve tamamlanmış hesabın doğru ekrana dönmesi yayımlanmış uygulamada doğrulandı. Aralıklı açılış sorunu devam ediyor.
+
+Build ekranında PUBLISHED, Buildmarker-101 ve HC-100.0 görüldü. Calendar HTTP 200 yanıtının sürüm başlığı `calendar-readback/100` idi. Base44 Version History, 101 commit başlığını Current Live olarak gösterdi. Main’deki `ea9cf1a` ile Test teslimi `1062b18` aynı frontend ve backend kaynaklarını içeriyor. Base44 Code görünümünde applicationSession içinde `sessionPrivacy`, onboardingOperations içinde `SHINKA_HYDRATE_FAILURE`, termsAcceptance içinde `readBackoff` bulundu. Aşağıdaki gerçek hydrate yanıtı yeni shared kodun çalıştığını da doğruladı. Başarılı session ve Terms yanıtlarında tekil worker sürüm özeti bulunmuyor.
+
+### Aynı hesaptaki dokuz tam açılış
+
+Önceki macOS Chrome profili, doğrulanmış aynı native hesap, ürün dili EN, normal HTTP önbelleği, hız kısıtlaması kapalı. Adres çubuğunda Enter ile başlayıp gereken HTTP yanıtlarının tamamlanmasını ve aynı içeriğin erişilebilirlik ağacına gelmesini bekledik. Bu turda DevTools responsive görünümü 1032 × 1376 idi. 100 kaydında boyut belirtilmemişti. Ölçüm sırasındaki ekran ve ağ gözlemleri uygulamaya ek sorgu göndermedi. Tablo başarılı ilk açılışların medyanını karşılaştırıyor.
+
+| Ekran | 100 medyan | 101’de üç ilk deneme | 101 medyan | 101 − 100 | Ürün işlevleri |
+| --- | ---: | --- | ---: | ---: | --- |
+| Home | 4,489 sn | 4,247 · 4,104 · 4,048 sn | 4,104 sn | −0,385 sn | Her açılışta 3 |
+| Calendar | 4,979 sn | 6,577 · 6,100 sn · hydrate 429 | 6,339 sn (2 başarılı) | +1,360 sn | Başarılı açılışta 3, başarısız açılışta 2 |
+| Pattern | 4,621 sn | 4,776 · 4,406 · 4,316 sn | 4,406 sn | −0,215 sn | Her açılışta 4 |
+
+Calendar işlevi başarılı iki açılışta 3,91 ve 3,01 sn sürdü. 100’de üç gözlem 1,78–2,08 sn aralığındaydı. Üçüncü açılış Calendar işlevine ulaşmadan durdu. Önceki sürümün Calendar medyanı üç başarılı örneğe dayanıyor. Küçük örneklem, süre farkını tek başına 101’e bağlamak için yetersiz.
+
+Pattern 66,968 sn arka planda kaldı. Öne dönüşten sonraki ilk gözlemde, 2,735 sn içinde, güncel iki panel ile üç başarılı yanıt birlikte görüldü. Oturum isteği 888 ms, Pattern okumaları 1,95 ve 2,08 sn sürdü. 100’de 61,625 sn arka plan sonrasında üç yanıtın ilk gözlemi 3,446 sn idi. Bunlar ilk gözlem üst sınırlarıdır.
+
+### 429 ve toparlanma
+
+15.22.12 Türkiye saatiyle başlayan Calendar açılışında `applicationSession` 563 ms’de HTTP 200 döndü. `onboarding/hydrate` için dış ve iç durum HTTP 429, güvenli kodlar `ONBOARDING_OPERATION_FAILED` ve `RATE_LIMITED` idi. Reddedilen okuma `ONBOARDING_PREFERENCES_READ` (UserPreferences), alt aşama 50 ms, ağ süresi 922 ms. İstek kimliği `6434e865-b2fd-4bd7-92d7-4c3941fb6349`, platform kimliği `7e931e3c-b5bc-46af-90c3-2fe83bcaa906`. `Retry-After: 1` ile gövdedeki 1000 ms eşleşti.
+
+Bekleme geçtikten sonra tek açık Retry ile hydrate 878 ms, Calendar okuması 2,07 sn sürdü. Güncel tablo ve açıklamaları Retry’dan 3,907 sn sonra görüldü. Arada otomatik hydrate tekrarı, yanlış yeni kullanıcı adımı veya Calendar yazması gözlenmedi. Kaynak ve SDK kaydında her hydrate girişinde bir zorunlu tercih okuması var. Sağlayıcının kota anahtarı, bu okumanın hangi trafiğe karşı sınıra ulaştığı ve 100’deki genel 429’un aynı entity’ye ait olup olmadığı açık. Bu kabul turunda uygulama kodu ve 188 Health case’i korunmuştur. [Tekil ölçümler ve ağ kanıtı](startup-101/published-101.json)
+
+## 100 açılış hatasının yayımlanmış kanıtı · 30 Kasım 2026
 
 Shinka Build ekranı PUBLISHED, Buildmarker-100 ve HC-099.0 gösterdi. Normal Calendar okuması HTTP 200 ve `X-Shinka-Calendar-Version: calendar-readback/100` döndürdü. 099’da bağımsız okumayla doğrulanan taşıma ve silme kabulü kapalı kaldı. [099 kabul kaydı](SHINKA_CALENDAR_CONTINUOUS_100.md)
 
@@ -8,7 +34,7 @@ Shinka Build ekranı PUBLISHED, Buildmarker-100 ve HC-099.0 gösterdi. Normal Ca
 
 Base44 Monitoring aynı saniyede onboarding 500 ve ayrı bir Pattern 503 kaydetti. Olaylar, reddedilen entity veya ortak bir kota anahtarı vermedi. Hatalı örnekten önce yapılan üç hazırlık açılışı da gerçek uygulama yükü oluşturdu. Önceki iki açılışın kesin nedeni, bu 429’un hangi entity okumasına ait olduğu ve Calendar ile ortak kota kullanılıp kullanılmadığı açık kaldı.
 
-## Gerçek kullanıcı gecikmesi
+## 100 yayımlanmış performans ölçümü
 
 Aynı hesap, masaüstü macOS Chrome, EN, normal tarayıcı önbelleği ve ağ sınırlaması kapalı. Her satırda üç bağımsız tam sayfa açılışı var. Zaman, adres çubuğunda Enter ile başladı. Sonuç için gereken işlevlerin HTTP 200 ile bitmesi ve Home’daki günlük önerinin, Calendar’daki tablo ve açıklamaların ya da Pattern’deki kişisel tema ve güncel Ay evresinin erişilebilirlik ağacında birlikte görünmesi beklendi. Örneklerin son iki gözlemi arasındaki fark 120–205 ms. Medyanlar gözlenen üst sınırdır. Tarayıcı gözlemleri arasında modele dönüş olmadı.
 
@@ -35,8 +61,8 @@ Ayrı bir normal tarayıcı yenilemesinde Home 4,930 saniyede, üç işlev iste�
 
 Tamamlanmış sentetik hesabın başarılı açılışında yerel SDK, 100’de 16, 101’de 15 fiziksel istek ölçtü. `applicationSession` 6 → 5 ve hydrate 10 → 10. İkisinde de yazma sayısı sıfır. İki uç toplamında SDK auth 2, native User 2, yaşam döngüsü operasyonu 3, güncel Terms 2, gizlilik 4 → 3 ve profil/tercih/günlük okuması birer kez. Altı ayrı okumaya 429 enjekte edildi. [SDK karşılaştırması](startup-101/startup-sdk.json) · [Yerel yürütme](startup-101/execution.json)
 
-Her iki tarayıcıda Foundation 853/853 geçti. Sayfa hatası sıfır, yerelde yürütülen Health satırları 104/104. Son düzeltmelerden sonra her motorda ayrıca 12/12 odaklı regresyon, 86/86 Terms ve 36/36 giriş senaryosu geçti. Gerçek bfcache dönüşü gözlenmedi. Typecheck, lint, build, Repo Health (19), son beş paket ve 9 rota × 3 örneklik performans kapıları geçti. HC-100.0 içinde beş mevcut case güncellendi, ekleme ve silme sıfır. Yayın karşılaştırması için yalnızca 100 ölçümleri mevcut.
+Her iki tarayıcıda Foundation 853/853 geçti. Sayfa hatası sıfır, yerelde yürütülen Health satırları 104/104. Son düzeltmelerden sonra her motorda ayrıca 12/12 odaklı regresyon, 86/86 Terms ve 36/36 giriş senaryosu geçti. Gerçek bfcache dönüşü gözlenmedi. Typecheck, lint, build, Repo Health (19), son beş paket ve 9 rota × 3 örneklik performans kapıları geçti. HC-100.0 içinde beş mevcut case güncellendi, ekleme ve silme sıfır. Bu yerel teslim sırasında karşılaştırma için yalnızca yayımlanmış 100 ölçümleri mevcuttu.
 
 Test dalı 359152c üzerinden ilerledi. Main 90d301e’deki paket ve lock dosyalarında bulunan Vite eklentisi güncellemesi main’de korunuyor. Eşitleme ve yayın kullanıcıya ait.
 
-Yayın sahibi Test’i main’e alıp Base44’e senkronize eder. Değişen shared kodunu kullanan backend işlevlerini, özellikle applicationSession, onboarding ve termsAcceptance’ı birlikte günceller, sonra 101 / HC-100.0 frontend’ini yayımlar. Mevcut Calendar sözleşmesi calendar-readback/100 olarak kalır. Bir sonraki normal açılışta oturum, hydrate ve görünür içeriği aynı yöntemle karşılaştırabilir. 101’in yayımlanmış gecikmesi ve fiziksel cihaz kabulü henüz ölçülmedi.
+101 için teslim edilen yayın sırası, ortak backend koduyla applicationSession, onboarding ve termsAcceptance güncellemesinin ardından frontend yayınıydı. Kullanıcı bu yayını tamamladı. Calendar sözleşmesi calendar-readback/100 olarak korundu.

@@ -1,0 +1,398 @@
+{
+  "scope": "PUBLISHED_DESKTOP_CHROME",
+  "build": "Buildmarker-101",
+  "catalog": "HC-100.0",
+  "releaseEvidence": {
+    "app": "6ad5190f4845d4e3af03b420",
+    "buildScreen": "PUBLISHED",
+    "calendarRead": {
+      "http": 200,
+      "X-Shinka-Calendar-Version": "calendar-readback/100"
+    },
+    "base44CurrentLive": "Preserve startup read failures and avoid redundant admission traffic",
+    "sourceCommit": "1062b18ac415ec1d41bc17ede606b6f0db99f417",
+    "mainMerge": "ea9cf1a31b9469c393edf17608e3b575c73b0f3e",
+    "syncedEditorMarkers": {
+      "base44/functions/applicationSession/entry.ts": "sessionPrivacy",
+      "base44/shared/onboardingOperations.js": "SHINKA_HYDRATE_FAILURE",
+      "base44/shared/termsAcceptance.js": "readBackoff"
+    },
+    "limit": "The release record and synced-source markers identify the release. Successful startup responses do not expose an individual backend worker bundle hash."
+  },
+  "baseline": "published-timings.json",
+  "conditions": {
+    "session": "Same established account and macOS Chrome profile, English",
+    "tool": "Native Chrome accessibility tree and visible Network panel. Responsive viewport read 1032 x 1376 on 101. Previous record identifies desktop Chrome but does not specify dimensions.",
+    "network": "No throttling, normal HTTP cache, Keep log off. DevTools cleared its displayed request list between trials.",
+    "timer": "Local wall clock from immediately before the Enter key through the first observation of completed required responses and visible content. No model/tool round trips inside each measurement. Upper bounds; overlapping calls are counted individually.",
+    "setup": "Internal Build screen and one uncounted Calendar opening to read the existing response header. No injected requests, artificial faults or replays."
+  },
+  "contentReadiness": {
+    "Home": "Verified daily suggestion heading and dailyMessage HTTP 200.",
+    "Calendar": "Calendar table and legend with calendar HTTP 200.",
+    "Pattern": "Category heading and current phase with both panel requests HTTP 200."
+  },
+  "samples": [
+    {
+      "startUtc": "2026-11-30T12:17:38.108Z",
+      "screen": "Home",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4126,
+      "observedMs": 4247,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 539
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 950
+        },
+        {
+          "name": "dailyMessage",
+          "httpStatus": 200,
+          "networkMs": 1610
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T12:18:06.030Z",
+      "screen": "Calendar",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 6445,
+      "observedMs": 6577,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 617
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1050
+        },
+        {
+          "name": "calendar",
+          "httpStatus": 200,
+          "networkMs": 3910
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T12:18:35.987Z",
+      "screen": "Pattern",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4651,
+      "observedMs": 4776,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 588
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 737
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1750
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1540
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T12:20:05.066Z",
+      "screen": "Home",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 3974,
+      "observedMs": 4104,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 570
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1010
+        },
+        {
+          "name": "dailyMessage",
+          "httpStatus": 200,
+          "networkMs": 1380
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T12:20:29.183Z",
+      "screen": "Calendar",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 5964,
+      "observedMs": 6100,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 862
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1340
+        },
+        {
+          "name": "calendar",
+          "httpStatus": 200,
+          "networkMs": 3010
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T12:21:14.914Z",
+      "screen": "Pattern",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4277,
+      "observedMs": 4406,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 617
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 758
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1470
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1700
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T12:21:48.197Z",
+      "screen": "Home",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 3921,
+      "observedMs": 4048,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 612
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 1090
+        },
+        {
+          "name": "dailyMessage",
+          "httpStatus": 200,
+          "networkMs": 1290
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T12:22:12.213Z",
+      "screen": "Calendar",
+      "method": "address-navigation",
+      "outcome": "ERROR",
+      "lastIncompleteMs": 2464,
+      "observedMs": 2577,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 563
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 429,
+          "networkMs": 922
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-30T12:23:58.566Z",
+      "screen": "Pattern",
+      "method": "address-navigation",
+      "outcome": "READY",
+      "lastIncompleteMs": 4196,
+      "observedMs": 4316,
+      "functions": [
+        {
+          "name": "applicationSession",
+          "httpStatus": 200,
+          "networkMs": 658
+        },
+        {
+          "name": "onboarding/hydrate",
+          "httpStatus": 200,
+          "networkMs": 824
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1800
+        },
+        {
+          "name": "pattern",
+          "httpStatus": 200,
+          "networkMs": 1660
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "Home": {
+      "attempts": 3,
+      "ready": 3,
+      "baselineMedianMs": 4489,
+      "medianMs": 4104,
+      "medianChangeMs": -385,
+      "baselineWorstMs": 5153,
+      "worstMs": 4247
+    },
+    "Calendar": {
+      "attempts": 3,
+      "ready": 2,
+      "baselineMedianMs": 4979,
+      "medianMs": 6338.5,
+      "medianChangeMs": 1359.5,
+      "baselineWorstMs": 5175,
+      "worstMs": 6577
+    },
+    "Pattern": {
+      "attempts": 3,
+      "ready": 3,
+      "baselineMedianMs": 4621,
+      "medianMs": 4406,
+      "medianChangeMs": -215,
+      "baselineWorstMs": 5356,
+      "worstMs": 4776
+    }
+  },
+  "patternForeground": {
+    "backgroundMs": 66968,
+    "firstObservationMs": 2735,
+    "uiReady": true,
+    "calls": [
+      {
+        "name": "applicationSession",
+        "http": 200,
+        "ms": 888
+      },
+      {
+        "name": "pattern",
+        "http": 200,
+        "ms": 1950
+      },
+      {
+        "name": "pattern",
+        "http": 200,
+        "ms": 2080
+      }
+    ]
+  },
+  "failure": {
+    "route": "Calendar",
+    "endpoint": "onboarding",
+    "action": "hydrate",
+    "outerHttp": 429,
+    "wireMs": 922,
+    "publicCode": "ONBOARDING_OPERATION_FAILED",
+    "innerHttp": 429,
+    "classification": "RATE_LIMITED",
+    "stage": "ONBOARDING_PREFERENCES_READ",
+    "stageMs": 50,
+    "requestId": "6434e865-b2fd-4bd7-92d7-4c3941fb6349",
+    "platformRequestId": "7e931e3c-b5bc-46af-90c3-2fe83bcaa906",
+    "retryAfterHeaderSeconds": 1,
+    "retryAfterBodyMs": 1000,
+    "manualRetry": {
+      "startUtc": "2026-11-30T12:23:04.979Z",
+      "lastIncompleteMs": 3773,
+      "observedReadyMs": 3907,
+      "calendarReady": true,
+      "newCalls": [
+        {
+          "name": "onboarding/hydrate",
+          "http": 200,
+          "networkMs": 878
+        },
+        {
+          "name": "calendar",
+          "http": 200,
+          "networkMs": 2070
+        }
+      ]
+    },
+    "automaticRetriesBeforeManual": 0
+  },
+  "networkCrossCheck": {
+    "Calendar": {
+      "function": 3,
+      "api": 7,
+      "all": 55
+    },
+    "Pattern": {
+      "function": 4,
+      "api": 8,
+      "all": 55
+    },
+    "Home": {
+      "function": 3,
+      "api": 7,
+      "all": 50
+    },
+    "otherApi": [
+      "User/me",
+      "route-log",
+      "public-settings",
+      "analytics"
+    ]
+  },
+  "identity": {
+    "priorAccountMatched": true,
+    "roleMatched": true,
+    "terms": "CURRENT",
+    "authority": "BASE44_NATIVE_V1"
+  },
+  "health": {
+    "runtimeCaseChanges": {
+      "added": 0,
+      "updated": 0,
+      "removed": 0
+    },
+    "scope": "Published observations only; catalog expectations retained",
+    "liveFullHealth": "NOT_RUN",
+    "liveSecurityScan": "NOT_RUN",
+    "calendar099Acceptance": "CLOSED"
+  }
+}
