@@ -1,0 +1,32 @@
+{
+  "scope": "LOCAL_SYNTHETIC_BROWSER_LAB",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "win32",
+    "arch": "x64",
+    "browser": "Playwright Chromium, headless, cold context, 360x740, loopback, no throttling; SDK transport stubbed, external fonts blocked; not user metrics"
+  },
+  "vitalsAcceptance": {
+    "status": "NOT_MEASURED",
+    "reason": "No field p75 or INP; local LCP/CLS only, not a production acceptance gate"
+  },
+  "initialJS": {
+    "raw": 450247,
+    "gzip": 151671
+  },
+  "css": {
+    "raw": 61405,
+    "gzip": 13204
+  },
+  "budget": {
+    "initialRaw": 500000,
+    "initialGzip": 165000,
+    "cssRaw": 90000,
+    "cssGzip": 16000
+  },
+  "routes": 9,
+  "samples": 27,
+  "cycles": [],
+  "pageErrors": [],
+  "passed": true
+}

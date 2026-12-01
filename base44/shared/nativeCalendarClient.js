@@ -26,7 +26,7 @@ export function createCalendarClient(raw, reads, readVersion) {
     if (owner !== undefined && actor.id !== owner) throw new InternalError('OWNER_REQUIRED', 403);
     return actor;
   };
-  const write = async (name, method, args, verifyDomain = null) => {
+  const write = async (name, method, args, verifyDomain = null, verifyAfter = null) => {
     const owner = args[0]?.user_id;
     if (!writes.get(name)?.includes(method) || typeof owner !== 'string' || !owner ||
         (method === 'create' ? args[0].id !== undefined : typeof args[0].id !== 'string' || !args[0].id)) {
@@ -41,10 +41,16 @@ export function createCalendarClient(raw, reads, readVersion) {
     // boundary, after all asynchronous actor checks. Do not reuse the proof.
     if (name === 'UserPeriodRecord' || name === 'UserCalendarAction') {
       if (typeof verifyDomain !== 'function') throw new InternalError('WRITE_TARGET_UNCONFIRMED', 409);
-      await verifyDomain();
     }
+    if (typeof verifyDomain === 'function') await verifyDomain();
     const result = await client.asServiceRole.entities[name][method](...args);
     await admit(owner);
+    // Invocation-local handoff of this fresh post-write admission, never a cached
+    // authority token. The helper still re-reads its domain state here.
+    if (typeof verifyAfter === 'function') {
+      await assertPrivacyAccess(sdk, owner, { health: true });
+      await verifyAfter();
+    }
     return result;
   };
   const entities = new Proxy(client.asServiceRole.entities, { get(target, name) {

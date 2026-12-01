@@ -13,7 +13,7 @@ const sdkVersion = JSON.parse(await readFile(path.join(sdkRoot,'package.json'),'
 const require = createRequire(import.meta.url);
 const { createClient } = await import(pathToFileURL(require.resolve(sdkRoot)).href);
 const temp = await mkdtemp(path.join(tmpdir(),'shinka-calendar-quota-'));
-await symlink(path.join(root,'node_modules'),path.join(temp,'node_modules'),'dir');
+await symlink(path.join(root,'node_modules'),path.join(temp,'node_modules'),process.platform==='win32'?'junction':'dir');
 process.setSourceMapsEnabled(true);
 Error.stackTraceLimit = 30;
 const withApp = process.argv.includes('--app-rolling-compare');
@@ -38,7 +38,7 @@ try {
       source = path.join(temp,'baseline');
       await mkdir(source); const archive = path.join(temp,name+'.tar');
       execFileSync('git',['archive','--format=tar','--output',archive,name === '099' ? '740c324' : 'f6a68d7','src','base44'],{cwd:root});
-      execFileSync('tar',['-xf',archive,'-C',source]); await symlink(path.join(root,'node_modules'),path.join(source,'node_modules'),'dir');
+      execFileSync('tar',['-xf',archive,'-C',source]); await symlink(path.join(root,'node_modules'),path.join(source,'node_modules'),process.platform==='win32'?'junction':'dir');
     }
     const runtime = await bundle(root,source,path.join(temp,'build-'+name));
     if (name !== '098') {
