@@ -7,7 +7,7 @@
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-100.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-101.0. Repository, synthetic and external evidence have separate results.
 
 
 

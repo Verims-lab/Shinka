@@ -15,6 +15,10 @@ Common: every user entity owns `user_id` → Base44 User.id (owner from auth con
 
 
 
+## 102 — Korunan yönetici hesabı
+
+AdminTestOperation ve UserPrivacyRequest farklı silme iş akışlarının kayıtlarıdır. 102 inceleme sonucu uygulama yanıtıdır. Veri şeması ve saklama kuralları değişmez. [İnceleme ve kurtarma](reports/SHINKA_PROTECTED_ACCOUNT_RECOVERY_102.md)
+
 ## 095 — Calendar revision reuse
 
 An add followed by an edit and deletion can return to an earlier business revision. A new receipt records evidence of already completed peers in its existing fingerprint field when it encounters that revision. Before finishing, the backend independently checks the intent, competing receipts, native period and resulting revision. An older unversioned pending add can reuse its original action when an owner-scoped completed chain proves the retired native period and reproduces the base and all intermediate revisions. Business instants require explicit zones. Incomplete histories block the write. The schema and existing native IDs are preserved. [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md)

@@ -24,6 +24,7 @@ export default function PrivacyActions({ language = 'en', request = privacyActio
   const value = state.value, platform = ['PLATFORM_PENDING', 'PLATFORM_REVIEW_REQUIRED'].includes(value?.state), working = value?.state === 'IN_PROGRESS' || state.pending && !platform && value?.state !== 'HEALTH_CLEANUP_COMPLETED';
   const needsLogin = ['AUTH_REQUIRED', 'PRIVACY_RECOVERY_INVALID'].includes(state.error);
   const errorCopy = state.error === 'PRIVACY_ADMIN_PROTECTED' ? 'protected' : state.error === 'PRIVACY_OTHER_OPERATION_PENDING' ? 'collision'
+    : state.error === 'PRIVACY_ADMIN_DELETION_REVIEW_REQUIRED' ? 'protectedReview'
     : needsLogin ? deletionRestricted ? 'restrictedUnavailable' : 'signInRequired'
       : state.error === 'PRIVACY_STATUS_TIMEOUT' ? 'timeout' : state.error === 'PRIVACY_STATUS_UNAVAILABLE' ? 'unavailable' : 'unknown';
   const loginHref = `/login?returnTo=${encodeURIComponent(`/account-privacy?lang=${language}`)}`;
@@ -31,7 +32,7 @@ export default function PrivacyActions({ language = 'en', request = privacyActio
     {state.busy && <p role="status">{copy(['read', 'status'].includes(state.action) ? 'loading' : 'progress')}</p>}
     {value?.state === 'PLATFORM_PENDING' ? <p role="status" data-privacy-platform-pending>{copy('platform')}</p> : value?.state === 'HEALTH_CLEANUP_COMPLETED' ? <p role="status">{copy('cleaned')}</p> : working ? <p role="status">{copy(value?.consentWithdrawn ? 'withdrawn' : value?.state === 'IN_PROGRESS' ? 'inProgress' : 'partial')}</p> : null}
     {value?.state === 'PLATFORM_REVIEW_REQUIRED' && <p role="status">{copy('platformReview')}</p>}
-    {state.error && <p role="alert">{copy(errorCopy)}</p>}
+    {state.error && <p role="alert">{copy(deletionRestricted && errorCopy === 'collision' ? 'restrictedCollision' : errorCopy)}</p>}
     {deletionRestricted && value?.state === 'IDLE' && <p role="status">{copy('restrictedUnavailable')}</p>}
     {!deletionRestricted && (needsLogin || !authenticated && value?.state === 'IN_PROGRESS') && <a className="inline-flex min-h-11 items-center text-shinka-plum" href={loginHref}>{copy('login')}</a>}
     {(deletionRestricted || working || state.error || platform) && <ShinkaButton variant="secondary" disabled={state.busy} onClick={controller.check}>{copy('check')}</ShinkaButton>}

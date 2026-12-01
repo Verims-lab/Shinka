@@ -32,6 +32,7 @@ const loadPrivacyLab = () => privacyLab ||= import('@/foundation/tests/privacyFi
     f.once('before', c => c.name === 'User' && c.method === 'delete');
     await f.request('begin', privacyIntent('DELETE_ACCOUNT')).catch(() => {});
     if (f.tables.UserPrivacyRequest[0]?.status !== 'NATIVE_REMOVAL_PENDING') throw new Error('Deletion interruption fixture failed');
+    if (params.get('privacyReturn') === 'protected') f.tables.User.find(row => row.id === 'ownerA').role = 'admin';
   }
   globalThis.__privacyLab=f;return f;
 });

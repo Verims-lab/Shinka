@@ -49,25 +49,28 @@ export async function privacyOperation(client, body, { now = () => new Date(), g
     if (kind === 'WITHDRAW_HEALTH' && requests.some(row => row.kind === 'DELETE_ACCOUNT')) privacyFail('ACCOUNT_DELETION_IN_PROGRESS', 403);
     // Native role does not identify the builder-owner separately. Keep admin
     // self-removal closed rather than silently remove the owner/last admin.
-    if (kind === 'DELETE_ACCOUNT' && user.role === 'admin') privacyFail('PRIVACY_ADMIN_PROTECTED', 403);
+    if (kind === 'DELETE_ACCOUNT' && user.role === 'admin' && body.action !== 'status') privacyFail('PRIVACY_ADMIN_PROTECTED', 403);
     if (kind === 'WITHDRAW_HEALTH') {
       const profile = await repo.one('UserProfile', { user_id: owner });
       if (profile?.account_status !== 'ACTIVE') privacyFail('ACTIVE_ACCOUNT_REQUIRED', 403);
     }
+    return { user, requests };
   };
-  await admit(body.action === 'read' ? null : body.kind);
+  const { user, requests } = await admit(body.action === 'read' ? null : body.kind);
+  const deletionRequest = requests.find(row => row.kind === 'DELETE_ACCOUNT');
+  if (user.role === 'admin' && deletionRequest && (body.action === 'read' || body.action === 'status' && body.kind === 'DELETE_ACCOUNT')) {
+    privacyFail('PRIVACY_ADMIN_DELETION_REVIEW_REQUIRED', 409);
+  }
   // Product applicationSession may deny a pending-deletion account. The raw
   // native session is admitted above solely for this request-bound status read.
   if (recoveryDenied) return project(await repo.recover(body.recovery_key, owner));
   if (body.action === 'read') {
-    const rows = await readPrivacyRequests(client, owner);
-    const request = rows.find(row => row.kind === 'DELETE_ACCOUNT') || rows.find(row => row.status !== 'COMPLETED') || rows[0];
+    const request = deletionRequest || requests.find(row => row.status !== 'COMPLETED') || requests[0];
     const consent = await repo.one('UserHealthConsent', { user_id: owner });
-    return { ...await project(request), canWithdraw: consent?.consent_status === 'GRANTED' && !rows.some(row => row.kind === 'DELETE_ACCOUNT'), accountProtected: (await repo.user(owner))?.role === 'admin' };
+    return { ...await project(request), canWithdraw: consent?.consent_status === 'GRANTED' && !deletionRequest, accountProtected: user.role === 'admin' };
   }
   if (body.action === 'status') {
-    const rows = await readPrivacyRequests(client, owner);
-    return project(rows.find(row => row.kind === body.kind));
+    return project(requests.find(row => row.kind === body.kind));
   }
   if (body.action === 'begin' && (body.confirmed !== true || !secretValid(body.recovery_key))) privacyFail('PRIVACY_CONFIRMATION_REQUIRED', 400);
   return gate.run(owner, body.kind, async () => {

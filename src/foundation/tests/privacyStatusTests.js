@@ -17,6 +17,54 @@ const deferred = () => {
 };
 /** @type {import('./testTypes').FoundationTest[]} */
 export const PRIVACY_STATUS_TESTS = [
+  ['PR29', 'Stale IN_PROGRESS with an INACTIVE profile stays fenced after partial cleanup and repeated protected admin sign-ins', async () => {
+    const f = privacyFixture();
+    const owner = f.tables.User.find(row => row.id === 'ownerA');
+    const profile = f.tables.UserProfile.find(row => row.user_id === owner.id);
+    f.once('after', call => call.method === 'delete' && call.name === 'UserCalendarAction');
+    await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')));
+    check(profile?.account_status === 'INACTIVE', 'profile must remain inactive');
+    check(f.tables.UserPrivacyRequest[0]?.status === 'IN_PROGRESS', 'native removal checkpoint must remain unset');
+    check(!f.tables.UserCalendarAction.some(row => row.id === 'privacy-receipt'), 'first cleanup write must survive the lost reply');
+    check(f.tables.UserPeriodRecord.some(row => row.id === 'privacy-period'), 'later cleanup must not run');
+    f.state.time = '2026-10-28T12:00:00.000Z';
+    owner.role = 'admin';
+    const snapshot = JSON.stringify(f.tables), count = writes(f);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await rejects(() => withUserLifecycle(f.raw()).auth.me(), 'ACCOUNT_DELETION_IN_PROGRESS');
+      await rejects(() => f.request('status', { kind: 'DELETE_ACCOUNT' }), 'PRIVACY_ADMIN_DELETION_REVIEW_REQUIRED');
+    }
+    await rejects(() => f.request('resume', { kind: 'DELETE_ACCOUNT' }), 'PRIVACY_ADMIN_PROTECTED');
+    check(writes(f) === count && JSON.stringify(f.tables) === snapshot);
+  }],
+  ['PR28', 'Protected native admin with an interrupted deletion remains fenced and receives a read-only review outcome', async () => {
+    const f = privacyFixture();
+    const owner = f.tables.User.find(row => row.id === 'ownerA');
+    owner.role = 'admin';
+    check((await withUserLifecycle(f.raw()).auth.me()).role === 'admin');
+    check((await f.request('status', { kind: 'DELETE_ACCOUNT' })).state === 'IDLE');
+    await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')), 'PRIVACY_ADMIN_PROTECTED');
+    check(writes(f) === 0 && f.tables.UserPrivacyRequest.length === 0);
+
+    owner.role = 'user';
+    f.once('before', call => call.method === 'delete' && call.name === 'User');
+    await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')));
+    owner.role = 'admin';
+    check(f.tables.UserPrivacyRequest[0]?.status === 'NATIVE_REMOVAL_PENDING');
+    check(!f.tables.UserProfile.some(row => row.user_id === 'ownerA'));
+    const count = writes(f), saved = JSON.stringify(f.tables.UserPrivacyRequest);
+    const c = createPrivacyController(f.request, memoryRecovery(), { deletionRestricted: true, signal: () => {} });
+    await rejects(() => withUserLifecycle(f.raw()).auth.me(), 'ACCOUNT_DELETION_IN_PROGRESS');
+    await c.load();
+    await c.check();
+    await c.resume();
+    check(c.getSnapshot().error === 'PRIVACY_ADMIN_DELETION_REVIEW_REQUIRED' && !c.getSnapshot().value);
+    await rejects(() => f.request('read'), 'PRIVACY_ADMIN_DELETION_REVIEW_REQUIRED');
+    await rejects(() => f.request('resume', { kind: 'DELETE_ACCOUNT' }), 'PRIVACY_ADMIN_PROTECTED');
+    check((await f.request('status', { kind: 'DELETE_ACCOUNT' }, 'ownerB')).state === 'IDLE');
+    check(writes(f) === count && JSON.stringify(f.tables.UserPrivacyRequest) === saved && owner.role === 'admin');
+    c.dispose();
+  }],
   ['PR21', 'Status separates HTTP auth, transient service/network, timeout and malformed success without automatic writes/retries', withTestClock(async clock => {
     for (const [fault, code] of [[{ response: { status: 429 } }, 'PRIVACY_STATUS_UNAVAILABLE'], [{ response: { status: 500 } }, 'PRIVACY_STATUS_UNAVAILABLE'], [{ response: { status: 503 } }, 'PRIVACY_STATUS_UNAVAILABLE'], [{ code: 'ERR_NETWORK' }, 'PRIVACY_STATUS_UNAVAILABLE'], [{ response: { status: 401 } }, 'AUTH_REQUIRED'], [{ response: { status: 403 } }, 'AUTH_REQUIRED']]) {
       let calls = 0;
