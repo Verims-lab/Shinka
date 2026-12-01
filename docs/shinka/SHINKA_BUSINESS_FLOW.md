@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-102
+**Current BuildMarker:** Buildmarker-103
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 103 — Calendar confirmation and refresh feedback
+
+A confirmed Calendar write remains confirmed if a later month refresh fails. That failure is a read/view problem, not a reason to repeat the write. Browsing retained data stays available; new add/change/delete actions wait for an authorized fresh projection. PENDING, uncertain, consent or access failures never produce success. Original read-only Check and explicit same-operation Continue remain distinct. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
 
 ## 102 — First health grant and Calendar recovery
 

@@ -11,12 +11,23 @@ const receiptMayExist = new Set(['CALENDAR_RECEIPT_CREATE', 'CALENDAR_RECEIPT_HI
 // Inspection and the immutable original write intent have independent lifetimes.
 // Both are account-scoped React memory only; no dates/receipts in browser storage.
 export function createCalendarController(request, now = () => Date.now(), timers = PRODUCT_TIMERS) {
-  let state = { value: null, month: null, selected: '', editing: null, moving: false, pendingOperation: null, serverPending: false, canContinue: false, confirmDelete: false, consent: false, loading: false, busy: false, checking: false, waitingToCheck: false, error: null, action: 'read', success: null, refreshError: null, readDiagnostic: null, outcome: null };
+  let state = { value: null, viewStale: false, month: null, selected: '', editing: null, moving: false, pendingOperation: null, serverPending: false, canContinue: false, confirmDelete: false, consent: false, loading: false, busy: false, checking: false, waitingToCheck: false, error: null, action: 'read', success: null, refreshError: null, readDiagnostic: null, outcome: null };
   let generation = 0, readGeneration = 0, inspection = 0, disposed = false, mutationPending = null, retry = null, readPending = null;
   let explicitCheck = null;
-  let ended = false, offline = false, startedAt = -Infinity, retryAt = -Infinity, retryTimer;
+  let ended = false, offline = false, startedAt = -Infinity, retryAt = -Infinity, retryTimer, successTimer, successSequence = 0;
   const listeners = new Set();
-  const set = patch => { if (!disposed) { state = { ...state, ...patch }; listeners.forEach(fn => fn()); } };
+  // Feedback expires independently of the verified receipt and view freshness.
+  // Timers only clear presentation; they never retry a read or a write.
+  const set = patch => {
+    if (disposed) return;
+    if (patch.error || patch.refreshError || patch.pendingOperation || patch.serverPending) patch = { ...patch, success: null };
+    if ('success' in patch) {
+      timers.clear(successTimer); successTimer = undefined;
+      const ticket = ++successSequence;
+      if (patch.success) successTimer = timers.set(() => { if (ticket === successSequence) set({ success: null }); }, 4000);
+    }
+    state = { ...state, ...patch }; listeners.forEach(fn => fn());
+  };
   const clearWait = () => { timers.clear(retryTimer); retryTimer = undefined; retryAt = -Infinity; };
   const waitBeforeRetry = delay => {
     if (!Number.isFinite(delay) || delay <= 0) return;
@@ -46,19 +57,19 @@ export function createCalendarController(request, now = () => Date.now(), timers
   });
   const hide = () => {
     retry = null; explicitCheck = null; clearWait();
-    return { value: null, pendingOperation: null, serverPending: false, selected: '', editing: null, moving: false, canContinue: false, consent: false, confirmDelete: false, waitingToCheck: false, outcome: null };
+    return { value: null, viewStale: false, success: null, refreshError: null, pendingOperation: null, serverPending: false, selected: '', editing: null, moving: false, canContinue: false, consent: false, confirmDelete: false, waitingToCheck: false, outcome: null };
   };
   // Pending receipt metadata is global, even when the month projection is kept.
   const displayed = (value, adopt = false) => ({ serverPending: value.pendingReview === true,
-    ...(value.view !== 'RECEIPT_STATUS' && (adopt || !state.value || value.month === state.month) ? { value, month: value.month } : {}) });
+    ...(value.view !== 'RECEIPT_STATUS' && (adopt || !state.value || value.month === state.month) ? { value, month: value.month, viewStale: false } : {}) });
   const refreshInspection = () => queueMicrotask(() => { if (!disposed && !ended) void load(state.month, { keepFeedback: true }); });
   const confirm = (value, operation, adopt = false) => {
-    const show = adopt || !state.value || value.month === state.month;
+    const show = value.view !== 'RECEIPT_STATUS' && (adopt || !state.value || value.month === state.month);
     retry = null; explicitCheck = null;
     set({ ...displayed(value, adopt), refreshError: null, readDiagnostic: null, error: null, outcome: 'confirmed', pendingOperation: null,
       selected: state.selected && state.selected.slice(0, 7) === (show ? value.month : state.month) ? state.selected : '',
       moving: false, canContinue: false, editing: null, confirmDelete: false, consent: false,
-      success: operation === 'delete' ? 'deleted' : 'saved', ...(!show ? { loading: true } : {}) });
+      success: operation === 'delete' ? 'deleted' : 'saved', viewStale: !show, ...(!show ? { loading: true } : {}) });
     // Never replace an inspected month with the original operation's projection.
     // Refresh that month by read; no repeat mutation or local data projection.
     if (!show) refreshInspection();
@@ -102,7 +113,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
     readPending = task;
     const wasUncertain = unresolved();
     if (changedMonth) inspection++;
-    set({ loading: true, ...(month ? { month } : {}), refreshError: null, readDiagnostic: null,
+    set({ loading: true, ...(month ? { month } : {}), viewStale: !!state.value && (state.viewStale || !!changedMonth), readDiagnostic: null,
       ...(changedMonth && (!state.moving || wasUncertain) ? { selected: '', editing: null, moving: false, consent: state.value?.state === 'CONSENT_REQUIRED' && !wasUncertain ? state.consent : false } : {}),
       ...(!wasUncertain && !keepFeedback ? { error: null, success: null } : {}) });
     task.promise = (async () => {
@@ -120,7 +131,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
         }
         if (checked(value, true)) return;
         if (retry && value.recovery && value.recovery.action_id !== retry.payload.action_id) {
-          set({ value, month: value.month, serverPending: value.pendingReview === true, error: 'CALENDAR_ACTION_CONFLICT', outcome: 'unknown', canContinue: false, pendingOperation: operationView(retry, 'CONFLICT') }); return;
+          set({ value, month: value.month, viewStale: false, refreshError: null, serverPending: value.pendingReview === true, error: 'CALENDAR_ACTION_CONFLICT', outcome: 'unknown', canContinue: false, pendingOperation: operationView(retry, 'CONFLICT') }); return;
         }
         if (!retry && value.recovery) {
           retry = { action: 'resume', payload: { action_id: value.recovery.action_id, revision: value.recovery.revision, month: value.recovery.date.slice(0, 7) },
@@ -130,7 +141,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
         // Keep an unsubmitted delete prompt only for its original ID and displayed date.
         const dismissDelete = state.confirmDelete && !wasUncertain && !intent &&
           (!value.writable || !value.starts.some(start => start.id === state.editing?.id && start.date === state.editing?.date));
-        set({ value, month: value.month, serverPending: value.pendingReview === true,
+        set({ value, month: value.month, viewStale: false, refreshError: null, serverPending: value.pendingReview === true,
           ...(dismissDelete ? { confirmDelete: false, editing: null } : {}),
           ...(!state.moving && state.selected && state.selected.slice(0, 7) !== value.month ? { selected: '' } : {}),
           ...(!retry && !value.pendingReview && state.outcome === 'unknown' ? { outcome: null, error: null, canContinue: false } : {}),
@@ -141,7 +152,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
         waitBeforeRetry(e.retryAfterMs);
         set({ readDiagnostic: productFailureEvidence(e) });
         if (isCalendarPrivacyError(e.code)) set({ ...hide(), error: e.code });
-        else set({ refreshError: state.value ? e.code || 'CALENDAR_READ_FAILED' : null,
+        else set({ viewStale: !!state.value, success: null, refreshError: state.value ? e.code || 'CALENDAR_READ_FAILED' : null,
           ...(wasUncertain ? { canContinue: false } : {}),
           ...(!state.value && !wasUncertain ? { error: e.code || 'CALENDAR_READ_FAILED', action: 'read' } : {}) });
       } finally {
@@ -157,7 +168,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
     return task.promise;
   };
   const submit = async (action, replay = false, timeoutMs = PRODUCT_READ_MS) => {
-    if (disposed || ended || offline || now() < retryAt || mutationPending || (state.loading && !replay) || !state.value || (unresolved() && !replay)) return;
+    if (disposed || ended || offline || now() < retryAt || mutationPending || ((state.loading || state.viewStale) && !replay) || !state.value || (unresolved() && !replay)) return;
     let payload = replay ? retry?.payload : null;
     if (!payload) {
       if (!['delete','resume'].includes(action) && !isCalendarDate(state.selected)) { set({ error: state.selected ? 'PERIOD_DATE_INVALID' : 'PERIOD_DATE_REQUIRED', action }); return; }
@@ -269,22 +280,22 @@ export function createCalendarController(request, now = () => Date.now(), timers
     getSnapshot: () => state, subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     load, submit, select, chooseDay: select,
     refresh: (options = {}) => load(state.month, options),
-    connectionLost() { offline = true; readGeneration++; readPending?.abort.abort(); readPending = null; set({ loading: false, readDiagnostic: null, ...(state.value ? { refreshError: 'NETWORK' } : { error: 'NETWORK', refreshError: null }) }); },
+    connectionLost() { offline = true; readGeneration++; readPending?.abort.abort(); readPending = null; set({ loading: false, viewStale: !!state.value, success: null, readDiagnostic: null, ...(state.value ? { refreshError: 'NETWORK' } : { error: 'NETWORK', refreshError: null }) }); },
     connectionRestored() { if (offline) { offline = false; startedAt = -Infinity; } },
     endSession() { ended = true; this.invalidate(); },
     beginMove() {
       const start = state.value?.starts.find(row => row.date === state.selected);
-      if (!state.busy && !state.loading && !unresolved() && state.value?.writable && start) { retry = null; set({ moving: true, editing: start, canContinue: false, error: null, success: null, outcome: null }); }
+      if (!state.busy && !state.loading && !state.viewStale && !unresolved() && state.value?.writable && start) { retry = null; set({ moving: true, editing: start, canContinue: false, error: null, success: null, outcome: null }); }
     },
     cancelMove() { if (!state.busy && !unresolved()) { const date=state.value?.starts.find(row=>row.id===state.editing?.id)?.date || ''; retry = null; set({ editing: null, selected: date, consent: false, moving: false, canContinue: false, confirmDelete: false, error: null, outcome: null, success: null }); } },
     consent(value) { if (!state.busy && !unresolved()) { retry = null; set({ consent: value }); } },
     deletePrompt(open) {
       if (!open) { set({ confirmDelete: false }); return; }
       const start=state.value?.starts.find(row=>row.date===state.selected);
-      if (!state.busy && !state.loading && !unresolved() && state.value?.writable && start) set({ confirmDelete: true, editing: start, moving: false });
+      if (!state.busy && !state.loading && !state.viewStale && !unresolved() && state.value?.writable && start) set({ confirmDelete: true, editing: start, moving: false });
     },
     retry: () => reconcile(false), continueIntent: () => reconcile(true),
     invalidate() { generation++; readGeneration++; startedAt = retryAt = -Infinity; readPending?.abort.abort(); readPending = null; mutationPending?.abort?.abort(); mutationPending = null; set({ ...hide(), busy: false, checking: false, loading: false, error: null, refreshError: null, readDiagnostic: null, success: null }); },
-    dispose() { disposed = true; clearWait(); generation++; readGeneration++; mutationPending?.abort?.abort(); readPending?.abort.abort(); readPending = null; listeners.clear(); retry = null; explicitCheck = null; },
+    dispose() { disposed = true; timers.clear(successTimer); successSequence++; clearWait(); generation++; readGeneration++; mutationPending?.abort?.abort(); readPending?.abort.abort(); readPending = null; listeners.clear(); retry = null; explicitCheck = null; },
   };
 }

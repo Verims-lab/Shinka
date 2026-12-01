@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-102
+**Current BuildMarker:** Buildmarker-103
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 103 — Calendar confirmation and refresh feedback
+
+Calendar controller adds account-scoped in-memory viewStale independently of outcome/pendingOperation. Cross-month APPLIED responses retain the inspected month and read it separately. Failed reads preserve the verified mutation outcome but mark the grid stale and clear the transient announcement. Successful reads replace the projection and clear refresh feedback without reannouncing old success. UI and controller both block new stale-view writes. Existing service admission, immutable intent, receipt verification, cooldowns and backend/model remain unchanged. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
 
 ## 102 — First health grant and Calendar recovery
 
