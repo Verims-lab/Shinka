@@ -3,8 +3,9 @@ import { isCalendarDate } from '../../../base44/shared/onboardingValidation.js';
 import { isCalendarPrivacyError, assertCalendarMutation } from '@/services/calendarService';
 const isRejection = code => /^(PERIOD_|CALENDAR_(STATE_CHANGED|ACTION_CONFLICT|ACTION_INVALID|DATA_CONFLICT|ATOMIC_CAPABILITY_REQUIRED)|CYCLE_RANGE_DECISION_REQUIRED|INVALID_REQUEST|WRITE_CONFLICT|ACTION_CONFLICT|MAINTENANCE_)/.test(code || '');
 // A business conflict in one of these server stages can leave a durable
-// receipt (and possibly the period write). Keep the original intent for Check.
-const receiptMayExist = new Set(['CALENDAR_RECEIPT_CREATE', 'CALENDAR_RECEIPT_HISTORY', 'CALENDAR_GRANT', 'CALENDAR_PREFLIGHT',
+// receipt (and possibly the period write). Keep the original intent for verification.
+const receiptMayExist = new Set(['CALENDAR_RECEIPT_CREATE', 'CALENDAR_RECEIPT_HISTORY', 'CALENDAR_GRANT', 'CALENDAR_GRANT_CONSENT',
+  'CALENDAR_GRANT_EVENT', 'CALENDAR_GRANT_PERIOD', 'CALENDAR_PREFLIGHT',
   'CALENDAR_PERIOD_WRITE', 'CALENDAR_READBACK', 'CALENDAR_RESULT_VERIFY', 'CALENDAR_RECEIPT_FINISH',
   'CALENDAR_RECEIPT_VERIFY', 'CALENDAR_RESPONSE_VERIFY']);
 
@@ -57,7 +58,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
   });
   const hide = () => {
     retry = null; explicitCheck = null; clearWait();
-    return { value: null, viewStale: false, success: null, refreshError: null, pendingOperation: null, serverPending: false, selected: '', editing: null, moving: false, canContinue: false, consent: false, confirmDelete: false, waitingToCheck: false, outcome: null };
+    return { value: null, viewStale: false, action: 'read', success: null, refreshError: null, pendingOperation: null, serverPending: false, selected: '', editing: null, moving: false, canContinue: false, consent: false, confirmDelete: false, waitingToCheck: false, outcome: null };
   };
   // Pending receipt metadata is global, even when the month projection is kept.
   const displayed = (value, adopt = false) => ({ serverPending: value.pendingReview === true,
@@ -94,7 +95,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
       return true;
     }
     if (status === 'ABSENT' && state.outcome === 'rejected' && !value.pendingReview && !value.recovery) {
-      retry = null; set({ ...displayed(value, adopt), pendingOperation: null, canContinue: false }); return true;
+      retry = null; set({ ...displayed(value, adopt), pendingOperation: null, canContinue: false, error: null, refreshError: null }); return true;
     }
     if (state.outcome === 'unknown') set({ pendingOperation: operationView(retry, status) });
     return false;
@@ -168,7 +169,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
     return task.promise;
   };
   const submit = async (action, replay = false, timeoutMs = PRODUCT_READ_MS) => {
-    if (disposed || ended || offline || now() < retryAt || mutationPending || ((state.loading || state.viewStale) && !replay) || !state.value || (unresolved() && !replay)) return;
+    if (disposed || ended || offline || now() < retryAt || mutationPending || ((state.loading || state.viewStale) && !replay) || !state.value || (!replay && (unresolved() || !state.value.writable))) return;
     let payload = replay ? retry?.payload : null;
     if (!payload) {
       if (!['delete','resume'].includes(action) && !isCalendarDate(state.selected)) { set({ error: state.selected ? 'PERIOD_DATE_INVALID' : 'PERIOD_DATE_REQUIRED', action }); return; }
@@ -201,9 +202,13 @@ export function createCalendarController(request, now = () => Date.now(), timers
       // Only receipt reconciliation can retire it; privacy still hides it below.
       const diagnostic = productFailureEvidence(e);
       applyRetryHint(e, diagnostic);
-      const rejected = isRejection(e.code) && !replay && !state.serverPending && !receiptMayExist.has(diagnostic?.stage);
+      // A server 429 at initial admission happened before the action handler.
+      // Require a fresh month read before allowing an ordinary save again.
+      const admissionLimited = !replay && diagnostic?.httpStatus === 429 && diagnostic.stage === 'CALENDAR_ADMISSION';
+      const rejected = !replay && !state.serverPending && (admissionLimited || isRejection(e.code) && !receiptMayExist.has(diagnostic?.stage));
       set({ error: e.code || 'CALENDAR_OPERATION_FAILED', readDiagnostic: diagnostic, outcome: rejected ? 'rejected' : 'unknown',
-        pendingOperation: rejected ? null : operationView(intent), ...(isCalendarPrivacyError(e.code) ? hide() : {}) });
+        pendingOperation: rejected ? null : operationView(intent), ...(admissionLimited && rejected ? { viewStale: true, confirmDelete: false } : {}),
+        ...(isCalendarPrivacyError(e.code) ? hide() : {}) });
     } finally { if (mutationPending === task) { mutationPending = null; set({ busy: false }); } }
   };
   const reconcile = async (continueRequested = false) => {

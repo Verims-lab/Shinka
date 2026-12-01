@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-104
+**Current BuildMarker:** Buildmarker-105
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 105 — Calendar actions and feedback
+
+Calendar presents normal date browsing, save, move, confirmed deletion and required health consent. Verified saves show a four-second confirmation. While a change cannot be confirmed, the grid remains available with one TR/EN notice and a normal read-only Calendar refresh. The original receipt still gates writes. A durable incomplete operation cannot be finalized by a month read. The user is never asked to manage that operation or its receipt. [105 decision and evidence](reports/SHINKA_CALENDAR_USER_FLOW_105.md).
 
 ## 104 — Calendar first-grant read budget
 

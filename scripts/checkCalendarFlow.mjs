@@ -1,3 +1,4 @@
+import { assertNormalCalendar } from './testHarness/calendarPresentation.mjs';
 import assert from 'node:assert/strict';
 import { FIRST_CONTENT_SOURCE } from '../base44/shared/firstContentSource.js';
 import { mkdir } from 'node:fs/promises';
@@ -98,27 +99,26 @@ export async function checkCalendarContinuity(page, origin) {
     assert.equal(await writes(),0);
     await page.evaluate(()=>{window.__authFixture.holdOperation('calendar.edit');window.__calendarLab.fault('lostResponse');});
     await page.locator('[data-calendar-save]').click();await page.locator('[data-calendar-feedback="pending"]').waitFor();
-    assert.equal(await page.locator('[data-calendar-recovery]').count(),1);assert.equal(await page.locator('[data-calendar-save],[data-calendar-move],[data-calendar-delete]').count(),0);
+    await assertNormalCalendar(page);assert.equal(await page.locator('[data-calendar-save],[data-calendar-move],[data-calendar-delete]').count(),0);
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);
     await page.locator('nav a:visible').nth(2).click();await page.locator('[data-pattern-root]:visible').waitFor();
     await page.locator('nav a:visible').nth(1).click();await page.locator('[data-calendar-feedback="pending"]:visible').waitFor();assert.equal(await writes(),1);
-    // Read-only tab-return refresh is now permitted during the write. Let that
-    // ABSENT read finish before releasing the intentionally lost edit response.
+    // Read-only tab return coalesces during an in-flight edit.
     await page.locator('[data-calendar-root] [data-refresh-control][aria-busy=false]').waitFor({state:'attached'});
     await page.evaluate(()=>window.__authFixture.releaseOperation('calendar.edit'));
-    await page.locator('[data-calendar-error]').waitFor();
-    assert.equal(await page.locator('[data-calendar-feedback]').count(),0);assert.equal(await page.locator('[data-calendar-date][data-draft]').count(),0);
-    assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-09-01');assert.equal(await page.locator('[data-calendar-recovery] time').getAttribute('datetime'),'2026-09-01');
+    await page.locator('[data-calendar-feedback=limited]').waitFor();
+    await assertNormalCalendar(page);assert.equal(await page.locator('[data-calendar-feedback]').count(),1);assert.equal(await page.locator('[data-calendar-date][data-draft]').count(),0);
+    assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-09-01');
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);
     assert.equal(await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).count(),0);
     await page.evaluate(()=>window.__calendarLab.fault(null));
-    await page.getByRole('button',{name:language==='tr'?'Durumu kontrol et':'Check status',exact:true}).click();
+    await page.locator('[data-calendar-refresh]').click();
     await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).waitFor();
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);assert.equal(await writes(),1);
     await page.locator('[data-calendar-delete]').click();await page.locator('dialog[open]').waitFor();
     const before=page.url();await page.goBack();await page.locator('dialog').waitFor({state:'detached'});
     assert.equal(page.url(),before);assert.equal(await writes(),1);assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-09-01');
-    rows.push({scenario:`calendar-scroll-month-draft-pending-unknown-retry-layer-back-${language}`,passed:true,scroll,scope:'LOCAL_REAL_APP_SYNTHETIC_PROTOCOL_TRANSPORT'});
+    rows.push({scenario:`calendar-scroll-month-draft-unknown-refresh-layer-back-${language}`,passed:true,scroll,scope:'LOCAL_REAL_APP_SYNTHETIC_PROTOCOL_TRANSPORT'});
   }
   return rows;
 }

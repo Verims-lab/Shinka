@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { doubleText, inspectMobileSurface } from './mobileSurfaceMeasurements.mjs';
 import { loadAppBackdrop, readBackdrop } from './checkAppBackdrop.mjs';
+import { assertNormalCalendar, completeSyntheticReceipt } from './testHarness/calendarPresentation.mjs';
 
 // Real App/guards and native Calendar handler; only SDK IO is substituted.
 export async function checkCalendarCorrections(browser, origin, directory) {
@@ -51,8 +52,15 @@ export async function checkCalendarCorrections(browser, origin, directory) {
       await save().click();await page.locator('[data-calendar-move]').waitFor();assert.deepEqual((await rows()).find(r=>r.id===added.id),{id:added.id,date:'2026-10-19'});assert.equal(await writes(),2);
       await remove().click();await page.locator('dialog[open]').waitFor();await page.keyboard.press('Escape');await page.locator('dialog').waitFor({state:'detached'});assert(await remove().evaluate(el=>document.activeElement===el));assert.equal(await writes(),2);
       await remove().click();await page.locator('dialog[open]').waitFor();await scaleText();await capture('delete-confirm');const dialog=await page.locator('dialog').evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,scroll:e.scrollWidth,client:e.clientWidth}));assert(dialog.width<=width&&dialog.height<=height&&dialog.scroll<=dialog.client+1);
-      await page.evaluate(()=>window.__nativeCalendarLab.once('after',c=>c.name==='UserPeriodRecord'&&c.method==='deleteMany'));await page.locator('dialog').getByRole('button',{name:language==='tr'?'Regl başlangıcını sil':'Delete period start',exact:true}).click();await page.locator('dialog [data-calendar-error]').waitFor();assert.equal(await page.locator('[data-calendar-error]').count(),1);assert.equal(await writes(),3);
-      const check=page.locator('dialog').getByRole('button',{name:language==='tr'?'Durumu kontrol et':'Check status',exact:true});await check.click();const continuation=page.locator('dialog').getByRole('button',{name:language==='tr'?'Aynı işleme devam et':'Continue the same change',exact:true});await continuation.waitFor();await check.click();assert.equal(await writes(),3);await continuation.click();await page.locator('dialog').waitFor({state:'detached'});await page.getByText(language==='tr'?'Regl başlangıcı silindi':'Period start deleted',{exact:true}).waitFor();assert.equal(await writes(),4);assert.deepEqual(await rows(),original);assert.equal(await page.locator('[data-calendar-error]').count(),0);
+      await page.evaluate(()=>window.__nativeCalendarLab.once('after',c=>c.name==='UserPeriodRecord'&&c.method==='deleteMany'));await page.locator('dialog').getByRole('button',{name:language==='tr'?'Regl başlangıcını sil':'Delete period start',exact:true}).click();await page.locator('[data-calendar-feedback=limited]').waitFor();
+      assert.equal(await page.locator('dialog,[data-calendar-feedback=success]').count(),0);assert.equal(await writes(),3);
+      await assertNormalCalendar(page);
+      const refresh=page.locator('[data-calendar-refresh]');
+      await refresh.click();await page.locator('[data-calendar-refresh]:enabled').waitFor();
+      assert(await page.locator('[data-calendar-feedback=limited]').isVisible());assert.equal(await writes(),3);
+      await completeSyntheticReceipt(page);await refresh.click();
+      await page.getByText(language==='tr'?'Regl başlangıcı silindi':'Period start deleted',{exact:true}).waitFor();
+      assert.equal(await writes(),3);assert.deepEqual(await rows(),original);assert.equal(await page.locator('[data-calendar-error]').count(),0);await assertNormalCalendar(page);
       assert.equal(await page.evaluate(()=>window.__nativeCalendarLab.state.calls.filter(c=>c.name==='UserPeriodRecord'&&c.method==='deleteMany').length),1);
       await day('2026-10-01').click();await page.locator('[data-calendar-move]').click();await day('2026-10-02').click();await page.evaluate(()=>window.__authFixture.failOperation('calendar.read'));await page.evaluate(()=>{window.dispatchEvent(new Event('offline'));window.dispatchEvent(new Event('online'));});await page.locator('[data-calendar-feedback=refresh]').waitFor();await page.locator('[data-calendar-refresh]').click();await page.locator('[data-calendar-feedback=refresh]').waitFor({state:'detached'});assert.equal(await day('2026-10-02').getAttribute('data-draft'),'edit');await page.locator('[data-calendar-cancel]').click();await scaleText();
       assert.deepEqual(await chrome(),protectedChrome,'profile, heading and bottom navigation changed');const afterPaint=await readBackdrop(page);for(const key of['artWidth','artHeight','artLeft','artTop','inset','logo','position','filter','opacity','documentTop'])assert.deepEqual(afterPaint[key],paint[key],'protected artwork '+key);assert.deepEqual(errors,[]);
@@ -75,6 +83,8 @@ export async function checkCalendarCorrections(browser, origin, directory) {
         assert.deepEqual(await page.evaluate(()=>[window.__nativeCalendarLab.tables.UserHealthConsent.length,window.__nativeCalendarLab.tables.UserHealthConsentEvent.length,window.__nativeCalendarLab.tables.UserPeriodRecord.length]),[1,1,1]);assert.equal(await consent().count(),0);assert.deepEqual(errors,[]);
       }
       results.push({language,width,height,scale,theme,geometry,dialog,pullSupported,pullRefresh:pullSupported?'READ_AND_DRAFT_RETAINED':'UNSUPPORTED_CAPABILITY_GESTURE_IGNORED_DRAFT_RETAINED',passed:true,scope:'LOCAL_REAL_APP_NATIVE_SYNTHETIC',physicalDevice:false});
+    }catch(error){
+      throw new Error(`Calendar corrections failed (${language}, ${width}x${height}, ${scale * 100}% text, ${theme})`, {cause:error});
     }finally{await context.close();}
   }
   if(directory)await writeFile(path.join(directory,'execution.json'),JSON.stringify(results,null,2));return results;

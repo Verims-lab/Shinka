@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createCalendarController } from './calendarController';
 import { calendarInvoke } from '@/services/calendarService';
 import { useTabVisibility } from '@/hooks/useTabVisibility';
@@ -28,5 +28,20 @@ export function useCalendar(request = calendarInvoke, active = true) {
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [controller, visible]);
+  const actionId = state.outcome === 'unknown' && state.pendingOperation?.status === 'UNCONFIRMED'
+    ? state.pendingOperation.action_id : undefined;
+  const lastChecked = useRef('');
+  useEffect(() => {
+    if (!active || !actionId || lastChecked.current === actionId || state.waitingToCheck) return;
+    // One prompt read per intent, paced after Retry-After. Subsequent reads use
+    // the ordinary tab, reconnect, polling and Refresh triggers.
+    const timer = setTimeout(() => {
+      const current = controller.getSnapshot();
+      if (!visible() || current.waitingToCheck || current.outcome !== 'unknown' || current.pendingOperation?.action_id !== actionId) return;
+      lastChecked.current = actionId;
+      void controller.refresh({ background: true });
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [active, actionId, controller, state.waitingToCheck, visible]);
   return { ...state, controller };
 }

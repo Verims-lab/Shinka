@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-100",
-    "package_name": "Calendar consecutive recovery and published acceptance",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-11-30T10:36:01.464Z",
-    "health_catalog_version": "HC-099.0",
-    "short_summary": "Avoid a duplicate Calendar read on focus and preserve a checked original intent across a server cooldown. Exercise consecutive Calendar operations and independent readbacks with a shared rolling SDK request counter.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Published 099 completed the original move and deletion in the application. The independent read retained the prior period. See reports/SHINKA_CALENDAR_CONTINUOUS_100.md for hosted and local evidence. Active packages 096–100."
-  },
-  {
     "build_marker": "Buildmarker-101",
     "package_name": "Startup admission and measured reopen",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Reduce first Calendar read, first grant and partial recovery SDK calls using the existing admitted observations and write/readback checks.",
     "full_health_status": "NOT_RUN",
     "notes": "Matched loopback SDK 0.8.54 and 0.8.64: open 22→18, save 145→129, partial continuation 123→110. See reports/SHINKA_CALENDAR_FIRST_READS_104.md. Active packages 100–104. Hosted acceptance NOT_RUN."
+  },
+  {
+    "build_marker": "Buildmarker-105",
+    "package_name": "Calendar user actions and read-only verification",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-01T20:13:01.403Z",
+    "health_catalog_version": "HC-104.0",
+    "short_summary": "Keep ordinary Calendar actions and brief verification feedback, with read-only refresh and background confirmation for uncertain changes.",
+    "full_health_status": "NOT_RUN",
+    "notes": "P3 removes user-facing receipt controls and notices. Preserve P1 guarded writes, SDK budgets, and original-intent evidence. A durable operation that needs a write remains fenced. See reports/SHINKA_CALENDAR_USER_FLOW_105.md. Active packages 101–105. Hosted acceptance NOT_RUN."
   }
 ];
