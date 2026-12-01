@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-098",
-    "package_name": "Calendar native read volume and shared retry deadline",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-11-30T09:20:54.673Z",
-    "health_catalog_version": "HC-097.0",
-    "short_summary": "Reduce Calendar native reads during explicit receipt recovery. A request shares the longest outstanding Retry-After interval across eligible reads.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Published 097 H02-006 passed. A single UI attempt to continue the existing move returned HTTP 429 and the same receipt remained PENDING. See reports/SHINKA_CALENDAR_QUOTA_098.md for observed rows, request evidence and release steps. Active packages 094–098."
-  },
-  {
     "build_marker": "Buildmarker-099",
     "package_name": "Calendar receipt checks and native query budget",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Reduce repeated first-health-grant admission reads without caching authority. Fence consent/event/period writes with fresh domain/receipt checks and test Terms/lifecycle throttling through explicit same-receipt recovery.",
     "full_health_status": "NOT_RUN",
     "notes": "Canonical tests 858/858 in Chromium and Windows WebKit; full Chromium PASS. Full Windows WebKit FAIL at native link-keyboard traversal; owner approved AydanTest-only delivery with the limitation retained. Existing RC26 Health 5s timeout also reproduces on101; both101/102 pass20s. SDK first-grant reads157→145; Continue136→123. Security audit0 after approved cross-spawn7.1.2. OPEN102-WK-KEYBOARD and102-WK-RC26 require macOS/Linux follow-up. No Base44 publication or live continuation. See reports/SHINKA_CALENDAR_FIRST_GRANT_102.md. Active packages098–102."
+  },
+  {
+    "build_marker": "Buildmarker-103",
+    "package_name": "Calendar confirmed-write and refresh feedback",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-01T18:03:04.536Z",
+    "health_catalog_version": "HC-102.0",
+    "short_summary": "Separate verified Calendar writes from later month refresh failures. Expire saved feedback and show one honest retained-view notice, preserving recovery and stale-view write locks.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local Calendar 94/94, feedback20/20, recovery20/20 and corrections40/40 pass in each engine; H08-007 passes. Full selected Windows WebKit remains FAIL (serial U06; isolated PASS), as does its report-save flow. Full published Health/device acceptance NOT_RUN. See reports/SHINKA_CALENDAR_FEEDBACK_103.md. Active packages 099–103. No backend/model change, publication or live data action."
   }
 ];

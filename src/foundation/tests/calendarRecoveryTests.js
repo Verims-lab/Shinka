@@ -119,7 +119,7 @@ export const CALENDAR_RECOVERY_TESTS = [
        await clock.advance(10999);await Promise.all([c.submit('add'),c.retry(),c.refresh(),c.continueIntent()]);
        check(calls.length===attempts && !f.tables.UserCalendarAction.length);
        await clock.advance(1);check(calls.length===attempts && !c.getSnapshot().waitingToCheck);
-       if(phase==='refresh')await c.submit('add');
+       if(phase==='refresh'){await c.submit('add');check(calls.length===attempts,'stale view admitted a new write');await c.refresh();await c.submit('add');}
        else{await c.retry();await c.continueIntent();}
        const writes=calls.filter(call=>call.action!=='read');
        check(writes.length===(phase==='refresh'?1:2) && writes.every(call=>call.body.action_id===writes[0].body.action_id) &&

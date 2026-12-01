@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-102
+**Current BuildMarker:** Buildmarker-103
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 103 — Calendar confirmation and refresh feedback
+
+A verified APPLIED Calendar receipt and the freshness of the displayed month are independent facts. A later failed read must not undo a confirmed operation or imply that retained data is current. Show one primary localized notice; keep recovery, consent, privacy and write admission intact. No backend/model change or hosted acceptance is part of this UI package. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
 
 ## 102 — First health grant and Calendar recovery
 

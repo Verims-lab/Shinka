@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-102
+**Current BuildMarker:** Buildmarker-103
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 103 — Calendar confirmation and refresh feedback
+
+Clean AydanTest fast-forwarded from 484cdac to origin/main eb0f6f6 before editing. Work is limited to Calendar client presentation/state, tests and package records; Calendar backend and data schemas stay unchanged. Record 103 / HC-102.0 and retain 099–103. Require RC34–RC36/CU16, both-engine Calendar feedback/recovery matrices and applicable quality/repo/performance gates. Preserve every failed attempt and the historical 102 Windows WebKit limitations; do not label targeted runs as full WebKit acceptance. Deliver only AydanTest, without publication or live data actions. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
 
 ## 102 — First health grant and Calendar recovery
 

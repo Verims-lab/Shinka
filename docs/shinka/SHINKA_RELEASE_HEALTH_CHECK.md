@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-102
+**Current BuildMarker:** Buildmarker-103
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
@@ -10,6 +10,10 @@
 **Scope:** Health catalog HC-100.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 103 — Calendar confirmation and refresh feedback
+
+HC-102.0 retains 188 registered case IDs: 0 added / 2 updated / 0 retired (H08-007, H13-015). RC34 reproduces 16 November PENDING → APPLIED while inspecting December, followed by read429, full cooldown and one explicit fresh read with no duplicate writes. RC35 checks 4-second expiry/replacement/privacy cleanup without IO; RC36 checks stale writable snapshots, all mutation locks, month change and access loss. CU16 verifies one honest TR/EN notice and no stale success in the real Calendar component. Mandatory checkCalendarRecovery/default/Calendar runs now include checkCalendarFeedback: 320/360/390/430, tablet/desktop, TR/EN and Android/iOS insets, 500/429, explicit Refresh, timer expiry and protected artwork/profile/nav geometry. Targeted and historical failed/full-suite results remain separate; hosted/device acceptance is NOT_RUN. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
 
 ## 102 — First health grant and Calendar recovery
 
