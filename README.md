@@ -1,5 +1,7 @@
 # Base44 Project
 
+Buildmarker-105 / HC-104.0 keeps normal Calendar actions, briefly confirms verified saves and handles uncertain results through read-only verification. [User flow and regression results](docs/shinka/reports/SHINKA_CALENDAR_USER_FLOW_105.md).
+
 Buildmarker-104 / HC-103.0 reduces measured first Calendar reads while keeping fresh owner, consent and receipt checks. [SDK measurements and verification](docs/shinka/reports/SHINKA_CALENDAR_FIRST_READS_104.md).
 
 Buildmarker-103 / HC-102.0 separates confirmed Calendar writes from later refresh failures, with brief feedback and one retained-view notice. [Results and hosted acceptance](docs/shinka/reports/SHINKA_CALENDAR_FEEDBACK_103.md).

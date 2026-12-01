@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-104
+**Current BuildMarker:** Buildmarker-105
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-103.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-104.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 105 — Calendar user-flow simplification
+
+HC-104.0 retains 188 case IDs. H08-007 records the separation between guarded backend recovery and user-facing reads. H13-015 requires CU06–CU17 and the updated Calendar browser suites for TR/EN, mobile/desktop, normal actions, four-second feedback, retained view, reload, partial consent, rate limits and absence of technical controls or copy. The tests distinguish approved refresh reads from any automatic write and verify that no write is dispatched on cooldown expiry. RC and CG protocol checks and the P1 SDK budgets remain required. Hosted acceptance is a separate gate. [105 implementation and execution](reports/SHINKA_CALENDAR_USER_FLOW_105.md).
 
 ## 104 — Calendar first-grant read budget
 

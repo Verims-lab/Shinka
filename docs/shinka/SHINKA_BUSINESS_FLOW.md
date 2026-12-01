@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-104
+**Current BuildMarker:** Buildmarker-105
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 105 — Period changes in Calendar
+
+Only explicit save, move and confirmed delete can write. When the result is uncertain, the user can browse and refresh. Confirmation requires the current server projection and matching original receipt. An explicit admission 429 before dispatch can unlock ordinary actions after a verified, writable read with no pending work. A missing receipt after a lost response does not prove that a request failed. Durable incomplete operations remain protected until authoritative resolution. [105 decision](reports/SHINKA_CALENDAR_USER_FLOW_105.md).
 
 ## 103 — Calendar confirmation and refresh feedback
 
@@ -310,7 +314,7 @@ Intro → optional name (trim, ≤50) → sign-in → birth date (required, vali
 Shows the pair for the device's current local calendar day. Reopen/Retry/profile/language changes never create a second Pair ID. Greeting is a fixed Hello / Merhaba in the saved Profile language plus optional name; it no longer depends on time and does not affect selection.
 
 ## Calendar (UC-12/13/15/27, KK-15…20, 29/30)
-Only distinguishes recorded vs predicted period days. Selecting a date never saves. "Mark period start" creates; selecting an existing start + new date updates the same ID. Delete requires confirmation. ≥15 days between distinct starts. Recalculation derives from confirmed actual dates on read; failed writes may have persisted and require retry/review. Last start deleted ⇒ predictions/phases removed, settings kept, messages use UNKNOWN.
+Only distinguishes recorded vs predicted period days. Selecting a date never saves. "Mark period start" creates; selecting an existing start + new date updates the same ID. Delete requires confirmation. ≥15 days between distinct starts. Recalculation derives from confirmed actual dates on read; unconfirmed writes stay protected while the client verifies the original change by read. The user can browse or refresh. Last start deleted ⇒ predictions/phases removed, settings kept, messages use UNKNOWN.
 
 ## Pattern (UC-16/17, KK-21/22/34)
 Recurring Themes: 1–29 days use all history, ≥30 rolling last 30; based on user_daily_message.category_id actually assigned; one dominant category; ties → most recently seen; no inference. Historical 038 Moon card (superseded by 059): current phase and strictly next FULL start as a local date only; no graph/count/time/zone text.

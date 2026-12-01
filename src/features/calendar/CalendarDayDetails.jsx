@@ -21,7 +21,7 @@ export default function CalendarDayDetails({ state, language }) {
       {needsConsent && consentField}
     </section> : null;
   }
-  const status = day.start ? 'recordedStart' : value.state === 'RECOVERY_REQUIRED' ? 'unverifiedDay' : !unknown && state.moving && day.action ? 'notSaved' : day.recorded ? 'recordedInterval' : day.predicted ? 'predictedInterval' : day.future ? 'futureInfo' : needsConsent ? 'consent' : null;
+  const status = day.start ? 'recordedStart' : value.state === 'RECOVERY_REQUIRED' ? null : !unknown && state.moving && day.action ? 'notSaved' : day.recorded ? 'recordedInterval' : day.predicted ? 'predictedInterval' : day.future ? 'futureInfo' : !unknown && needsConsent ? 'consent' : null;
   const invalid = !!day.error || /^PERIOD_/.test(state.error || '');
   const canAdd = day.action === 'add' && !day.future;
   const save = event => {
@@ -38,7 +38,7 @@ export default function CalendarDayDetails({ state, language }) {
     {day.predicted && !state.moving && <p className="text-shinka-caption">{copy(day.future ? 'predictedFuture' : 'predictionNote')}</p>}
     {!unknown && state.moving && state.editing && <p id="calendar-move-hint" className="text-shinka-body">{copy('moveFrom')}: {formatCalendarDate(state.editing.date, language)}. {copy('moveHint')}</p>}
     {!unknown && state.moving && day.action && (day.recorded || day.predicted) && <p className="text-shinka-caption">{copy(day.recorded ? 'recordedInterval' : 'predictionNote')}</p>}
-    {!unknown && day.error && !state.error && (state.moving || !day.future) && <p id="calendar-draft-error" role={state.moving ? 'alert' : 'status'} className="text-shinka-body">{copy(day.error === 'PERIOD_CONFLICT' ? 'spacing' : day.error === 'PERIOD_DUPLICATE' ? 'duplicate' : 'future')}</p>}
+    {!locked && day.error && !state.error && (state.moving || !day.future) && <p id="calendar-draft-error" role={state.moving ? 'alert' : 'status'} className="text-shinka-body">{copy(day.error === 'PERIOD_CONFLICT' ? 'spacing' : day.error === 'PERIOD_DUPLICATE' ? 'duplicate' : 'future')}</p>}
     {!unknown && needsConsent && canAdd && consentField}
     {!unknown && (state.moving || day.start || canAdd) && <div className="flex flex-wrap gap-2" role="group" aria-label={copy('dateActions')} aria-busy={state.busy}>
       {state.moving ? <>

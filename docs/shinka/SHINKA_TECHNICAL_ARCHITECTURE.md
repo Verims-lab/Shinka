@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-104
+**Current BuildMarker:** Buildmarker-105
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 105 — Calendar read-only verification in the user flow
+
+Full month reads carry the original action ID and revision while in memory. The Calendar hook schedules one prompt read for a newly uncertain response after its cooldown, then uses existing focus, tab, reconnect and polling behavior. Refresh uses the same read path. P1's guarded native write and recovery contracts are preserved. An admitted APPLIED result must match the original operation and observed records. Missing or competing evidence keeps the necessary write fence. [105 state and limitations](reports/SHINKA_CALENDAR_USER_FLOW_105.md).
 
 ## 104 — Calendar first-grant read budget
 

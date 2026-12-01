@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-104
+**Current BuildMarker:** Buildmarker-105
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 105 — Calendar user feedback
+
+Show at most one primary notice in the screen or its ordinary delete confirmation. Keep dates and months browsable during uncertainty. Use the standard Calendar refresh action and neutral text when a change is unavailable. Label retained results as the last verified view. Keep save, move, delete, consent and their accessibility semantics. A confirmed save appears for four seconds. The screen and delete modal have no status-check, continuation or receipt-facing controls in either language. [105 scope](reports/SHINKA_CALENDAR_USER_FLOW_105.md).
 
 ## 103 — Calendar confirmation and refresh feedback
 
@@ -471,7 +475,7 @@ Introduction → Welcome / Sign In → Optional name → Personal Details → Yo
 Greeting is followed directly by the cards; the technical `DAILY_DUPLICATE_RECONCILED` notice is not rendered (no hidden/empty placeholder). Greeting is a fixed **Hello** / **Merhaba** at every hour in the saved Profile language (+ optional name as “Hello, Name”; no comma without a name); only **Your Shinka** and **Today’s Suggestion** cards from the day's immutable snapshot; no new pair on reload; IANA timezone auto-detected (fallback last saved); Loading / offline / load failure / not-ready / Retry states.
 
 ## Calendar UX
-Monthly view; actual period pastel pink, predicted light lavender, selected day ring; legend Period / Predicted / Selected; phases not color-split. Mark period start (select date → validate → save). Correction: select existing start → new date → same action updates. Delete period start only on actual starts, with confirmation (date + prediction update explained; Cancel changes nothing); busy state blocks re-taps; success only after actual-date readback and recalculation; error keeps prior state + Retry; last start deleted → empty state, mark action available. Health display hidden without consent.
+Monthly view; actual period pastel pink, predicted light lavender, selected day ring; legend Period / Predicted / Selected; phases not color-split. Mark period start (select date → validate → save). Correction: select existing start → new date → same action updates. Delete period start only on actual starts, with confirmation (date + prediction update explained; Cancel changes nothing); busy state blocks re-taps; success only after actual-date readback and recalculation; the 105 notice keeps the last verified view and offers ordinary Calendar refresh; last start deleted → empty state, mark action available. Health display hidden without consent.
 
 ## Pattern UX
 Read-only: **Your Recurring Themes** (one dominant assigned category; approved copy/art only) and **Lunar Timeline / Ay Zaman Çizelgesi** (proportional five transitions and Today, with accessible ordered local date/time labels). See 063 above for presentation and preserved incomplete-source behavior.

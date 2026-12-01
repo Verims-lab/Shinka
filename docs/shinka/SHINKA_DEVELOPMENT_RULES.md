@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-104
+**Current BuildMarker:** Buildmarker-105
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 105 — Calendar user-flow release checks
+
+Use the existing Foundation and Calendar browser gates with both engines. Verify ordinary first and later saves, moves and deletion, APPLIED readback, 429 pacing, tab return and reload, both languages, and the absence of technical choices in the rendered screen and delete confirmation. Keep the same-receipt backend contract tests and P1 physical SDK budgets. [105 verification and release evidence](reports/SHINKA_CALENDAR_USER_FLOW_105.md).
 
 ## 104 — Calendar first-grant read budget
 
