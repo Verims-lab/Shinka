@@ -1,3 +1,4 @@
+import { checkCalendarFeedback } from './checkCalendarFeedback.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -118,14 +119,16 @@ async function checkRecoveryCooldown(page, url, language) {
     window.dispatchEvent(new Event('focus'));
     return count;
   });
-  await dialog.locator('button[aria-busy="false"]:disabled').waitFor();
-  assert(await confirm.isDisabled());
+  const refreshCalendar=dialog.getByRole('button',{name:language === 'tr' ? 'Takvimi yenile' : 'Refresh calendar',exact:true});
+  await refreshCalendar.waitFor();
+  assert(await refreshCalendar.isDisabled());
   await page.clock.fastForward(10999);
-  await confirm.evaluate(button => button.click());
-  assert(await confirm.isDisabled());
+  await refreshCalendar.evaluate(button => button.click());
+  assert(await refreshCalendar.isDisabled());
   await page.clock.fastForward(1);
-  assert(await confirm.isEnabled());
+  assert(await refreshCalendar.isEnabled());
   assert.deepEqual(await page.evaluate(n => window.__authFixture.calls.filter(call => call.name === 'calendar').slice(n).map(call=>call.action),beforeRefresh),['read']);
+  await refreshCalendar.click();await confirm.waitFor();assert(await confirm.isEnabled());
   await limit('delete',confirm,
     dialog.getByRole('button',{name:language === 'tr' ? 'Durumu kontrol et' : 'Check status',exact:true}));
   await dialog.getByRole('button',{name:language === 'tr' ? 'İptal' : 'Cancel',exact:true}).click();
@@ -195,5 +198,7 @@ export async function checkCalendarRecovery(browser, origin, directory) {
       assert.deepEqual(errors,[]);rows.push({key,width,height,language,safe,paint,geometry,gap,baseline,passed:baseline?undefined:true,scope:'LOCAL_SYNTHETIC_NOT_PHYSICAL'});
     }finally{await context.close();}
   }
-  if(directory)await writeFile(path.join(directory,'execution.json'),JSON.stringify(rows,null,2));return rows;
+  if(directory)await writeFile(path.join(directory,'execution.json'),JSON.stringify(rows,null,2));
+  if(!baseline)console.log(JSON.stringify({calendarFeedback:await checkCalendarFeedback(browser,origin,directory?path.join(directory,'feedback-103'):undefined)}));
+  return rows;
 }

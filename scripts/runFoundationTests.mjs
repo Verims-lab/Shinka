@@ -1,3 +1,4 @@
+import { checkCalendarFeedback } from './checkCalendarFeedback.mjs';
 import { execFileSync } from 'node:child_process';
 import { checkAuthFirstOnboarding } from './checkAuthFirstOnboarding.mjs';
 import { checkTermsAcceptance } from './checkTermsAcceptance.mjs';
@@ -65,6 +66,7 @@ try {
   const focused = process.env.FOUNDATION_TEST_IDS || Object.keys(process.env).some(k => /^FOUNDATION_.*_ONLY$/.test(k) && process.env[k] === '1');
   if (browserName === 'chromium' && (!focused || process.env.FOUNDATION_CALENDAR_ONLY === '1')) {
     execFileSync(process.execPath, ['scripts/measureCalendarQuota.mjs'], { cwd: root, stdio: 'inherit' });
+    execFileSync(process.execPath, ['scripts/measureCalendarGrant.mjs'], { cwd: root, stdio: 'inherit' });
   }
   console.log(JSON.stringify(await verifyGeoNamesQuotaEntries(root)));
   console.log(JSON.stringify(await verifyDailyEntitySdk()));
@@ -125,6 +127,9 @@ try {
     console.log(JSON.stringify({termsAcceptance:await checkTermsAcceptance(browser,origin,process.env.FOUNDATION_TERMS_DIR),pageErrors}));
   } else if (process.env.FOUNDATION_AUTH_FIRST_ONLY === '1') {
     console.log(JSON.stringify({authFirstOnboarding:await checkAuthFirstOnboarding(browser,origin),pageErrors}));
+  } else if (process.env.FOUNDATION_CALENDAR_FEEDBACK_ONLY === '1') {
+    console.log(JSON.stringify({calendarFeedback:await checkCalendarFeedback(browser,origin,process.env.FOUNDATION_CALENDAR_FEEDBACK_DIR),pageErrors}));
+    if(pageErrors.length)process.exitCode=1;
   } else if (process.env.FOUNDATION_CALENDAR_RECOVERY_ONLY === '1') {
     console.log(JSON.stringify({calendarRecovery:await checkCalendarRecovery(browser,origin,process.env.FOUNDATION_CALENDAR_RECOVERY_DIR),pageErrors}));
     if(pageErrors.length)process.exitCode=1;

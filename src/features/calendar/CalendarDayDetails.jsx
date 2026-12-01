@@ -7,7 +7,7 @@ import { calendarSelection } from './calendarSelection';
 export default function CalendarDayDetails({ state, language }) {
   const { controller, value } = state, copy = key => calendarCopy(key, language);
   const day = calendarSelection(state), unknown = !!state.pendingOperation || state.outcome === 'unknown' || state.serverPending;
-  const locked = state.busy || state.loading || state.waitingToCheck || unknown || !value.writable;
+  const locked = state.viewStale || state.busy || state.loading || state.waitingToCheck || unknown || !value.writable;
   const needsConsent = value.state === 'CONSENT_REQUIRED' && !value.recovery;
   const consentField = <label className="flex gap-3 items-start min-h-11 cursor-pointer">
       <span className="min-h-11 min-w-11 flex items-center justify-center"><input type="checkbox" checked={state.consent} disabled={locked} onChange={event => controller.consent(event.target.checked)} className="h-6 w-6 accent-shinka-plum"/></span>

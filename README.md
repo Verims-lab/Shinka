@@ -1,5 +1,9 @@
 # Base44 Project
 
+Buildmarker-103 / HC-102.0 separates confirmed Calendar writes from later refresh failures, with brief feedback and one retained-view notice. [Results and hosted acceptance](docs/shinka/reports/SHINKA_CALENDAR_FEEDBACK_103.md).
+
+Buildmarker-102 / HC-101.0 reduces repeated first-consent Calendar reads and validates same-receipt recovery after Terms/lifecycle HTTP429. Local tests do not establish hosted acceptance. [Measurements and rollout](docs/shinka/reports/SHINKA_CALENDAR_FIRST_GRANT_102.md).
+
 Use this repository to run and edit the app locally, then publish changes back through Base44.
 
 Buildmarker-100 / HC-099.0 records the published 099 Calendar move and deletion. Its local quota tests follow consecutive operations from opening through independent readback. [Execution and release](docs/shinka/reports/SHINKA_CALENDAR_CONTINUOUS_100.md).

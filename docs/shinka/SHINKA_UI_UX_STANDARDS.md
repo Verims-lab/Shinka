@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-102
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-103
+**Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
 **Scope:** Tokens, primitives, navigation, screens, states, accessibility, localization.
@@ -13,9 +13,9 @@
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
 
-## 102 — Korunan yönetici hesabı
+## 103 — Calendar confirmation and refresh feedback
 
-Kısıtlı Hesap ve Gizlilik ekranı Türkçe ve İngilizce inceleme açıklaması, durum kontrolü ve açık oturum kapatma sunar. [İnceleme ve kurtarma](reports/SHINKA_PROTECTED_ACCOUNT_RECOVERY_102.md)
+Calendar announces a verified save/deletion briefly (4 seconds, polite caption status). A subsequent refresh failure replaces it with one TR/EN retained-view explanation and one Refresh calendar action. Suppress duplicate generic availability/calculation warnings while a higher-priority notice applies. Keep retained days browsable, mark the view as last verified, and disable new changes until a fresh authorized read. A stale ordinary deletion dialog offers Refresh before confirmation; unresolved deletion retains Check/Continue. Artwork, profile, grid markers and navigation are unchanged. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
 
 ## 097 — Calendar recovery wait
 

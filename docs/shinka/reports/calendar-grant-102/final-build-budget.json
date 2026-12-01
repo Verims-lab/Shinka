@@ -1,0 +1,18 @@
+{
+  "scope": "FINAL_PRODUCTION_BUILD_ASSET_BUDGET",
+  "js": {
+    "raw": 452874,
+    "gzip": 152800
+  },
+  "css": {
+    "raw": 61369,
+    "gzip": 13169
+  },
+  "budgets": {
+    "jsRaw": 500000,
+    "jsGzip": 165000,
+    "cssRaw": 90000,
+    "cssGzip": 16000
+  },
+  "passed": true
+}

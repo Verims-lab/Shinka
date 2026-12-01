@@ -1,0 +1,3179 @@
+{
+  "101": {
+    "normal": {
+      "phases": {
+        "open": {
+          "reads": 22,
+          "auth": 2,
+          "entityReads": 20,
+          "writes": 0,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "save": {
+          "reads": 157,
+          "auth": 17,
+          "entityReads": 140,
+          "writes": 5,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 22,
+              "writes": 1
+            },
+            "CONSENT": {
+              "auth": 4,
+              "entityReads": 29,
+              "writes": 1
+            },
+            "EVENT": {
+              "auth": 4,
+              "entityReads": 24,
+              "writes": 1
+            },
+            "PERIOD": {
+              "auth": 2,
+              "entityReads": 15,
+              "writes": 1
+            },
+            "RECEIPT": {
+              "auth": 3,
+              "entityReads": 36,
+              "writes": 1
+            },
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 14,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserHealthConsent/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserHealthConsentEvent/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserPeriodRecord/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 11,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 11,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 14,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 11,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 11,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 5,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCyclePhaseDay/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCyclePrediction/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCycleSettings/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 4,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsentEvent/filter": 3,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserPeriodRecord/filter": 2,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 5,
+            "CALENDAR_READBACK/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_READBACK/privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient/UserCalendarAction/create": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient/UserCalendarAction/updateMany": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_READ/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_RESULT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "appliedCheck": {
+          "reads": 30,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "byGrantStep": {
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 28,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        }
+      },
+      "outcome": {
+        "status": "APPLIED",
+        "events": 1,
+        "periods": 1
+      },
+      "sameOriginalAction": true,
+      "sameGrantInstant": true,
+      "http": [
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "add",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        }
+      ],
+      "failures": [],
+      "quotaAssumption": "none: deterministic injected HTTP429 with Retry-After=60s; no live tenant threshold inferred"
+    },
+    "partial": {
+      "phases": {
+        "open": {
+          "reads": 22,
+          "auth": 2,
+          "entityReads": 20,
+          "writes": 0,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "save": {
+          "reads": 62,
+          "auth": 7,
+          "entityReads": 55,
+          "writes": 2,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 22,
+              "writes": 1
+            },
+            "CONSENT": {
+              "auth": 4,
+              "entityReads": 29,
+              "writes": 1
+            },
+            "EVENT": {
+              "auth": 1,
+              "entityReads": 4,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserHealthConsent/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 4,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 4,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 5,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 4,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 4,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCyclePhaseDay/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCyclePrediction/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCycleSettings/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient/UserCalendarAction/create": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "blockedCheck": {
+          "reads": 5,
+          "auth": 1,
+          "entityReads": 4,
+          "writes": 0,
+          "byGrantStep": {
+            "EVENT": {
+              "auth": 1,
+              "entityReads": 4,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1
+          }
+        },
+        "check": {
+          "reads": 21,
+          "auth": 2,
+          "entityReads": 19,
+          "writes": 0,
+          "byGrantStep": {
+            "EVENT": {
+              "auth": 2,
+              "entityReads": 19,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 1
+          }
+        },
+        "blockedContinue": {
+          "reads": 37,
+          "auth": 4,
+          "entityReads": 33,
+          "writes": 0,
+          "byGrantStep": {
+            "EVENT": {
+              "auth": 4,
+              "entityReads": 33,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/calendarReceiptHistory/UserCalendarAction/filter": 2,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "continue": {
+          "reads": 136,
+          "auth": 14,
+          "entityReads": 122,
+          "writes": 3,
+          "byGrantStep": {
+            "EVENT": {
+              "auth": 7,
+              "entityReads": 57,
+              "writes": 1
+            },
+            "PERIOD": {
+              "auth": 2,
+              "entityReads": 15,
+              "writes": 1
+            },
+            "RECEIPT": {
+              "auth": 3,
+              "entityReads": 36,
+              "writes": 1
+            },
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 14,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT/nativeCalendarClient/UserHealthConsentEvent/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserPeriodRecord/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 8,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 8,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 10,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 8,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 8,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 4,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 4,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 4,
+            "CALENDAR_READBACK/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_READBACK/privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient/UserCalendarAction/updateMany": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_RESULT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/calendarReceiptHistory/UserCalendarAction/filter": 2,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "appliedCheck": {
+          "reads": 30,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "byGrantStep": {
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 28,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        }
+      },
+      "outcome": {
+        "status": "APPLIED",
+        "events": 1,
+        "periods": 1
+      },
+      "sameOriginalAction": true,
+      "sameGrantInstant": true,
+      "http": [
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "add",
+          "status": 429,
+          "code": "TERMS_RATE_LIMITED",
+          "stage": "TERMS_READ",
+          "retryAfterMs": 60000,
+          "retryAfterHeader": "60"
+        },
+        {
+          "action": "read",
+          "status": 429,
+          "code": "TERMS_RATE_LIMITED",
+          "stage": "TERMS_READ",
+          "retryAfterMs": 60000,
+          "retryAfterHeader": "60"
+        },
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "resume",
+          "status": 429,
+          "code": "TEST_LIFECYCLE_UNAVAILABLE",
+          "stage": "LIFECYCLE_OPERATION_READ",
+          "retryAfterMs": 60000,
+          "retryAfterHeader": "60"
+        },
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "resume",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        }
+      ],
+      "failures": [
+        {
+          "event": "SHINKA_CALENDAR_FAILURE",
+          "sourceVersion": "calendar-readback/100",
+          "requestId": "40de6bc6-fa08-4a71-a596-7a643bcba43a",
+          "stage": "CALENDAR_GRANT",
+          "elapsedMs": 0,
+          "reads": 62,
+          "writes": 2,
+          "retries": 0,
+          "calendarStage": "CALENDAR_GRANT",
+          "errorCode": "TERMS_RATE_LIMITED",
+          "diagnostic": {
+            "code": "RATE_LIMITED",
+            "httpStatus": 429,
+            "stage": "TERMS_READ",
+            "durationMs": 2,
+            "requestId": "40de6bc6-fa08-4a71-a596-7a643bcba43a"
+          },
+          "observedFailures": [
+            {
+              "entity": "UserTermsAcceptance",
+              "method": "filter",
+              "attempt": 1,
+              "stage": "CALENDAR_GRANT",
+              "code": "RATE_LIMITED",
+              "httpStatus": 429
+            }
+          ]
+        },
+        {
+          "event": "SHINKA_CALENDAR_FAILURE",
+          "sourceVersion": "calendar-readback/100",
+          "requestId": "ee654767-3001-43b7-b40e-b9daa4ea9d9b",
+          "stage": "CALENDAR_ADMISSION",
+          "elapsedMs": 0,
+          "reads": 5,
+          "writes": 0,
+          "retries": 0,
+          "calendarStage": "CALENDAR_ADMISSION",
+          "errorCode": "TERMS_RATE_LIMITED",
+          "diagnostic": {
+            "code": "RATE_LIMITED",
+            "httpStatus": 429,
+            "stage": "TERMS_READ",
+            "durationMs": 2,
+            "requestId": "ee654767-3001-43b7-b40e-b9daa4ea9d9b"
+          },
+          "observedFailures": [
+            {
+              "entity": "UserTermsAcceptance",
+              "method": "filter",
+              "attempt": 1,
+              "stage": "CALENDAR_ADMISSION",
+              "code": "RATE_LIMITED",
+              "httpStatus": 429
+            }
+          ]
+        },
+        {
+          "event": "SHINKA_CALENDAR_FAILURE",
+          "sourceVersion": "calendar-readback/100",
+          "requestId": "3108ac57-6ddc-4db3-a27c-eb9e3f956f15",
+          "stage": "CALENDAR_GRANT",
+          "elapsedMs": 0,
+          "reads": 16,
+          "writes": 0,
+          "retries": 0,
+          "calendarStage": "CALENDAR_GRANT",
+          "errorCode": "TEST_LIFECYCLE_UNAVAILABLE",
+          "diagnostic": {
+            "code": "RATE_LIMITED",
+            "httpStatus": 429,
+            "stage": "LIFECYCLE_OPERATION_READ",
+            "durationMs": 1,
+            "requestId": "3108ac57-6ddc-4db3-a27c-eb9e3f956f15"
+          },
+          "observedFailures": [
+            {
+              "entity": "AdminTestOperation",
+              "method": "filter",
+              "attempt": 1,
+              "stage": "CALENDAR_GRANT",
+              "code": "RATE_LIMITED",
+              "httpStatus": 429
+            }
+          ]
+        }
+      ],
+      "quotaAssumption": "none: deterministic injected HTTP429 with Retry-After=60s; no live tenant threshold inferred"
+    },
+    "short-read-retry": {
+      "phases": {
+        "open": {
+          "reads": 22,
+          "auth": 2,
+          "entityReads": 20,
+          "writes": 0,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "save": {
+          "reads": 158,
+          "auth": 17,
+          "entityReads": 141,
+          "writes": 5,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 22,
+              "writes": 1
+            },
+            "CONSENT": {
+              "auth": 4,
+              "entityReads": 29,
+              "writes": 1
+            },
+            "EVENT": {
+              "auth": 4,
+              "entityReads": 25,
+              "writes": 1
+            },
+            "PERIOD": {
+              "auth": 2,
+              "entityReads": 15,
+              "writes": 1
+            },
+            "RECEIPT": {
+              "auth": 3,
+              "entityReads": 36,
+              "writes": 1
+            },
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 14,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserHealthConsent/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserHealthConsentEvent/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserPeriodRecord/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 11,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 11,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 14,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 12,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 11,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 5,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCyclePhaseDay/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCyclePrediction/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCycleSettings/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 4,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsentEvent/filter": 3,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserPeriodRecord/filter": 2,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 5,
+            "CALENDAR_READBACK/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_READBACK/privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient/UserCalendarAction/create": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient/UserCalendarAction/updateMany": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_READ/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_RESULT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "appliedCheck": {
+          "reads": 30,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "byGrantStep": {
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 28,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        }
+      },
+      "outcome": {
+        "status": "APPLIED",
+        "events": 1,
+        "periods": 1
+      },
+      "sameOriginalAction": true,
+      "sameGrantInstant": true,
+      "http": [
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "add",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        }
+      ],
+      "failures": [],
+      "quotaAssumption": "none: deterministic injected HTTP429 with Retry-After=60s; no live tenant threshold inferred"
+    },
+    "event-reply-lost": {
+      "phases": {
+        "open": {
+          "reads": 22,
+          "auth": 2,
+          "entityReads": 20,
+          "writes": 0,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "save": {
+          "reads": 85,
+          "auth": 10,
+          "entityReads": 75,
+          "writes": 3,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 22,
+              "writes": 1
+            },
+            "CONSENT": {
+              "auth": 4,
+              "entityReads": 29,
+              "writes": 1
+            },
+            "EVENT": {
+              "auth": 4,
+              "entityReads": 24,
+              "writes": 1
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserHealthConsent/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserHealthConsentEvent/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 7,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 7,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 9,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 7,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 7,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 4,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCyclePhaseDay/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCyclePrediction/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCycleSettings/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 3,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 4,
+            "CALENDAR_RECEIPT_CREATE/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient/UserCalendarAction/create": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "check": {
+          "reads": 23,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "byGrantStep": {
+            "PERIOD": {
+              "auth": 2,
+              "entityReads": 21,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/calendarActionStatus/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 1
+          }
+        },
+        "continue": {
+          "reads": 111,
+          "auth": 9,
+          "entityReads": 102,
+          "writes": 2,
+          "byGrantStep": {
+            "PERIOD": {
+              "auth": 4,
+              "entityReads": 52,
+              "writes": 1
+            },
+            "RECEIPT": {
+              "auth": 3,
+              "entityReads": 36,
+              "writes": 1
+            },
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 14,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserPeriodRecord/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 5,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 5,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 6,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 5,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 5,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 3,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 3,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 3,
+            "CALENDAR_READBACK/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_READBACK/privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient/UserCalendarAction/updateMany": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_RESULT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 4,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 3,
+            "CALENDAR_SNAPSHOT/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 3
+          }
+        },
+        "appliedCheck": {
+          "reads": 30,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "byGrantStep": {
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 28,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        }
+      },
+      "outcome": {
+        "status": "APPLIED",
+        "events": 1,
+        "periods": 1
+      },
+      "sameOriginalAction": true,
+      "sameGrantInstant": true,
+      "http": [
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "add",
+          "status": 500,
+          "code": "CALENDAR_OPERATION_FAILED",
+          "stage": "CALENDAR_GRANT",
+          "retryAfterHeader": null
+        },
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "resume",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        }
+      ],
+      "failures": [
+        {
+          "event": "SHINKA_CALENDAR_FAILURE",
+          "sourceVersion": "calendar-readback/100",
+          "requestId": "4a74acb7-c561-4750-aa03-3992dc9ebb4c",
+          "stage": "CALENDAR_GRANT",
+          "elapsedMs": 0,
+          "reads": 85,
+          "writes": 3,
+          "retries": 0,
+          "calendarStage": "CALENDAR_GRANT",
+          "errorCode": "CALENDAR_OPERATION_FAILED",
+          "diagnostic": {
+            "code": "SERVICE_UNAVAILABLE",
+            "httpStatus": 500,
+            "stage": "CALENDAR_GRANT",
+            "durationMs": 112,
+            "requestId": "4a74acb7-c561-4750-aa03-3992dc9ebb4c"
+          },
+          "observedFailures": [
+            {
+              "entity": "UserHealthConsentEvent",
+              "method": "create",
+              "attempt": 1,
+              "stage": "CALENDAR_GRANT",
+              "code": "SERVICE_UNAVAILABLE",
+              "httpStatus": 500
+            }
+          ]
+        }
+      ],
+      "quotaAssumption": "none: deterministic injected HTTP429 with Retry-After=60s; no live tenant threshold inferred"
+    },
+    "period-reply-lost": {
+      "phases": {
+        "open": {
+          "reads": 22,
+          "auth": 2,
+          "entityReads": 20,
+          "writes": 0,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "save": {
+          "reads": 102,
+          "auth": 12,
+          "entityReads": 90,
+          "writes": 4,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 22,
+              "writes": 1
+            },
+            "CONSENT": {
+              "auth": 4,
+              "entityReads": 29,
+              "writes": 1
+            },
+            "EVENT": {
+              "auth": 4,
+              "entityReads": 24,
+              "writes": 1
+            },
+            "PERIOD": {
+              "auth": 2,
+              "entityReads": 15,
+              "writes": 1
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserHealthConsent/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserHealthConsentEvent/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient/UserPeriodRecord/create": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 9,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 9,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 12,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 9,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 9,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 4,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCyclePhaseDay/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCyclePrediction/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserCycleSettings/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 3,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsentEvent/filter": 3,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserPeriodRecord/filter": 2,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 4,
+            "CALENDAR_RECEIPT_CREATE/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient/UserCalendarAction/create": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "check": {
+          "reads": 23,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "byGrantStep": {
+            "RECEIPT": {
+              "auth": 2,
+              "entityReads": 21,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/calendarActionStatus/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 1
+          }
+        },
+        "continue": {
+          "reads": 48,
+          "auth": 4,
+          "entityReads": 44,
+          "writes": 1,
+          "byGrantStep": {
+            "RECEIPT": {
+              "auth": 2,
+              "entityReads": 30,
+              "writes": 1
+            },
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 14,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient/UserCalendarAction/updateMany": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_RESULT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "appliedCheck": {
+          "reads": 30,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "byGrantStep": {
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 28,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        }
+      },
+      "outcome": {
+        "status": "APPLIED",
+        "events": 1,
+        "periods": 1
+      },
+      "sameOriginalAction": true,
+      "sameGrantInstant": true,
+      "http": [
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "add",
+          "status": 500,
+          "code": "CALENDAR_OPERATION_FAILED",
+          "stage": "CALENDAR_GRANT",
+          "retryAfterHeader": null
+        },
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "resume",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        }
+      ],
+      "failures": [
+        {
+          "event": "SHINKA_CALENDAR_FAILURE",
+          "sourceVersion": "calendar-readback/100",
+          "requestId": "af213d85-e0c7-4dc2-bc0e-e0e023bd10f8",
+          "stage": "CALENDAR_GRANT",
+          "elapsedMs": 0,
+          "reads": 102,
+          "writes": 4,
+          "retries": 0,
+          "calendarStage": "CALENDAR_GRANT",
+          "errorCode": "CALENDAR_OPERATION_FAILED",
+          "diagnostic": {
+            "code": "SERVICE_UNAVAILABLE",
+            "httpStatus": 500,
+            "stage": "CALENDAR_GRANT",
+            "durationMs": 130,
+            "requestId": "af213d85-e0c7-4dc2-bc0e-e0e023bd10f8"
+          },
+          "observedFailures": [
+            {
+              "entity": "UserPeriodRecord",
+              "method": "create",
+              "attempt": 1,
+              "stage": "CALENDAR_GRANT",
+              "code": "SERVICE_UNAVAILABLE",
+              "httpStatus": 500
+            }
+          ]
+        }
+      ],
+      "quotaAssumption": "none: deterministic injected HTTP429 with Retry-After=60s; no live tenant threshold inferred"
+    }
+  },
+  "scope": "LOCAL_SYNTHETIC_ACTUAL_SDK_LOOPBACK",
+  "baselineCommit": "b1f29ee809c358904d9aff3a89fe92e1801d41c7",
+  "sdkVersion": "0.8.54",
+  "unit": "Every physical SDK HTTP attempt; auth GETs separate from entity reads. No live app/user/credential.",
+  "current": {
+    "normal": {
+      "phases": {
+        "open": {
+          "reads": 22,
+          "auth": 2,
+          "entityReads": 20,
+          "writes": 0,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "save": {
+          "reads": 145,
+          "auth": 13,
+          "entityReads": 132,
+          "writes": 5,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 22,
+              "writes": 1
+            },
+            "CONSENT": {
+              "auth": 3,
+              "entityReads": 27,
+              "writes": 1
+            },
+            "EVENT": {
+              "auth": 2,
+              "entityReads": 19,
+              "writes": 1
+            },
+            "PERIOD": {
+              "auth": 2,
+              "entityReads": 17,
+              "writes": 1
+            },
+            "RECEIPT": {
+              "auth": 2,
+              "entityReads": 33,
+              "writes": 1
+            },
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 14,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient/UserHealthConsent/create": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCyclePhaseDay/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCyclePrediction/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCycleSettings/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 4,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient/UserHealthConsentEvent/create": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarGrant/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient/UserPeriodRecord/create": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 4,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_READBACK/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_READBACK/privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient/UserCalendarAction/create": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient/UserCalendarAction/updateMany": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_READ/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_RESULT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "appliedCheck": {
+          "reads": 30,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "byGrantStep": {
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 28,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        }
+      },
+      "outcome": {
+        "status": "APPLIED",
+        "events": 1,
+        "periods": 1
+      },
+      "sameOriginalAction": true,
+      "sameGrantInstant": true,
+      "http": [
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "add",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        }
+      ],
+      "failures": [],
+      "quotaAssumption": "none: deterministic injected HTTP429 with Retry-After=60s; no live tenant threshold inferred"
+    },
+    "partial": {
+      "phases": {
+        "open": {
+          "reads": 22,
+          "auth": 2,
+          "entityReads": 20,
+          "writes": 0,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "save": {
+          "reads": 59,
+          "auth": 6,
+          "entityReads": 53,
+          "writes": 2,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 22,
+              "writes": 1
+            },
+            "CONSENT": {
+              "auth": 3,
+              "entityReads": 27,
+              "writes": 1
+            },
+            "EVENT": {
+              "auth": 1,
+              "entityReads": 4,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient/UserHealthConsent/create": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCyclePhaseDay/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCyclePrediction/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCycleSettings/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient/UserCalendarAction/create": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "blockedCheck": {
+          "reads": 5,
+          "auth": 1,
+          "entityReads": 4,
+          "writes": 0,
+          "byGrantStep": {
+            "EVENT": {
+              "auth": 1,
+              "entityReads": 4,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1
+          }
+        },
+        "check": {
+          "reads": 21,
+          "auth": 2,
+          "entityReads": 19,
+          "writes": 0,
+          "byGrantStep": {
+            "EVENT": {
+              "auth": 2,
+              "entityReads": 19,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 1
+          }
+        },
+        "blockedContinue": {
+          "reads": 37,
+          "auth": 4,
+          "entityReads": 33,
+          "writes": 0,
+          "byGrantStep": {
+            "EVENT": {
+              "auth": 4,
+              "entityReads": 33,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/calendarReceiptHistory/UserCalendarAction/filter": 2,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "continue": {
+          "reads": 123,
+          "auth": 11,
+          "entityReads": 112,
+          "writes": 3,
+          "byGrantStep": {
+            "EVENT": {
+              "auth": 5,
+              "entityReads": 48,
+              "writes": 1
+            },
+            "PERIOD": {
+              "auth": 2,
+              "entityReads": 17,
+              "writes": 1
+            },
+            "RECEIPT": {
+              "auth": 2,
+              "entityReads": 33,
+              "writes": 1
+            },
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 14,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient/UserHealthConsentEvent/create": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarGrant/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient/UserPeriodRecord/create": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 4,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_READBACK/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_READBACK/privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient/UserCalendarAction/updateMany": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_RESULT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/calendarReceiptHistory/UserCalendarAction/filter": 2,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/nativeCalendarRecovery/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "appliedCheck": {
+          "reads": 30,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "byGrantStep": {
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 28,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        }
+      },
+      "outcome": {
+        "status": "APPLIED",
+        "events": 1,
+        "periods": 1
+      },
+      "sameOriginalAction": true,
+      "sameGrantInstant": true,
+      "http": [
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "add",
+          "status": 429,
+          "code": "TERMS_RATE_LIMITED",
+          "stage": "TERMS_READ",
+          "retryAfterMs": 60000,
+          "retryAfterHeader": "60"
+        },
+        {
+          "action": "read",
+          "status": 429,
+          "code": "TERMS_RATE_LIMITED",
+          "stage": "TERMS_READ",
+          "retryAfterMs": 60000,
+          "retryAfterHeader": "60"
+        },
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "resume",
+          "status": 429,
+          "code": "TEST_LIFECYCLE_UNAVAILABLE",
+          "stage": "LIFECYCLE_OPERATION_READ",
+          "retryAfterMs": 60000,
+          "retryAfterHeader": "60"
+        },
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "resume",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        }
+      ],
+      "failures": [
+        {
+          "event": "SHINKA_CALENDAR_FAILURE",
+          "sourceVersion": "calendar-readback/102",
+          "requestId": "7b22bccc-cba7-4c23-a005-9e125ddaeae1",
+          "stage": "CALENDAR_GRANT_CONSENT",
+          "elapsedMs": 0,
+          "reads": 59,
+          "writes": 2,
+          "retries": 0,
+          "calendarStage": "CALENDAR_GRANT_CONSENT",
+          "errorCode": "TERMS_RATE_LIMITED",
+          "diagnostic": {
+            "code": "RATE_LIMITED",
+            "httpStatus": 429,
+            "stage": "TERMS_READ",
+            "durationMs": 1,
+            "requestId": "7b22bccc-cba7-4c23-a005-9e125ddaeae1"
+          },
+          "observedFailures": [
+            {
+              "entity": "UserTermsAcceptance",
+              "method": "filter",
+              "attempt": 1,
+              "stage": "CALENDAR_GRANT_CONSENT",
+              "code": "RATE_LIMITED",
+              "httpStatus": 429
+            }
+          ]
+        },
+        {
+          "event": "SHINKA_CALENDAR_FAILURE",
+          "sourceVersion": "calendar-readback/102",
+          "requestId": "8812a18b-7ab8-4794-9382-cea236aec2b6",
+          "stage": "CALENDAR_ADMISSION",
+          "elapsedMs": 0,
+          "reads": 5,
+          "writes": 0,
+          "retries": 0,
+          "calendarStage": "CALENDAR_ADMISSION",
+          "errorCode": "TERMS_RATE_LIMITED",
+          "diagnostic": {
+            "code": "RATE_LIMITED",
+            "httpStatus": 429,
+            "stage": "TERMS_READ",
+            "durationMs": 2,
+            "requestId": "8812a18b-7ab8-4794-9382-cea236aec2b6"
+          },
+          "observedFailures": [
+            {
+              "entity": "UserTermsAcceptance",
+              "method": "filter",
+              "attempt": 1,
+              "stage": "CALENDAR_ADMISSION",
+              "code": "RATE_LIMITED",
+              "httpStatus": 429
+            }
+          ]
+        },
+        {
+          "event": "SHINKA_CALENDAR_FAILURE",
+          "sourceVersion": "calendar-readback/102",
+          "requestId": "6146a3c5-dae9-4533-b8a1-38880d5c0ef0",
+          "stage": "CALENDAR_GRANT",
+          "elapsedMs": 0,
+          "reads": 16,
+          "writes": 0,
+          "retries": 0,
+          "calendarStage": "CALENDAR_GRANT",
+          "errorCode": "TEST_LIFECYCLE_UNAVAILABLE",
+          "diagnostic": {
+            "code": "RATE_LIMITED",
+            "httpStatus": 429,
+            "stage": "LIFECYCLE_OPERATION_READ",
+            "durationMs": 1,
+            "requestId": "6146a3c5-dae9-4533-b8a1-38880d5c0ef0"
+          },
+          "observedFailures": [
+            {
+              "entity": "AdminTestOperation",
+              "method": "filter",
+              "attempt": 1,
+              "stage": "CALENDAR_GRANT",
+              "code": "RATE_LIMITED",
+              "httpStatus": 429
+            }
+          ]
+        }
+      ],
+      "quotaAssumption": "none: deterministic injected HTTP429 with Retry-After=60s; no live tenant threshold inferred"
+    },
+    "short-read-retry": {
+      "phases": {
+        "open": {
+          "reads": 22,
+          "auth": 2,
+          "entityReads": 20,
+          "writes": 0,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "save": {
+          "reads": 146,
+          "auth": 13,
+          "entityReads": 133,
+          "writes": 5,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 22,
+              "writes": 1
+            },
+            "CONSENT": {
+              "auth": 3,
+              "entityReads": 27,
+              "writes": 1
+            },
+            "EVENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 1
+            },
+            "PERIOD": {
+              "auth": 2,
+              "entityReads": 17,
+              "writes": 1
+            },
+            "RECEIPT": {
+              "auth": 2,
+              "entityReads": 33,
+              "writes": 1
+            },
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 14,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient/UserHealthConsent/create": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCyclePhaseDay/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCyclePrediction/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCycleSettings/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 4,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 3,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient/UserHealthConsentEvent/create": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarGrant/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient/UserPeriodRecord/create": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 4,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_READBACK/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_READBACK/privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient/UserCalendarAction/create": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient/UserCalendarAction/updateMany": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_READ/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_RESULT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "appliedCheck": {
+          "reads": 30,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "byGrantStep": {
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 28,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        }
+      },
+      "outcome": {
+        "status": "APPLIED",
+        "events": 1,
+        "periods": 1
+      },
+      "sameOriginalAction": true,
+      "sameGrantInstant": true,
+      "http": [
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "add",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        }
+      ],
+      "failures": [],
+      "quotaAssumption": "none: deterministic injected HTTP429 with Retry-After=60s; no live tenant threshold inferred"
+    },
+    "event-reply-lost": {
+      "phases": {
+        "open": {
+          "reads": 22,
+          "auth": 2,
+          "entityReads": 20,
+          "writes": 0,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "save": {
+          "reads": 75,
+          "auth": 7,
+          "entityReads": 68,
+          "writes": 3,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 22,
+              "writes": 1
+            },
+            "CONSENT": {
+              "auth": 3,
+              "entityReads": 27,
+              "writes": 1
+            },
+            "EVENT": {
+              "auth": 2,
+              "entityReads": 19,
+              "writes": 1
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient/UserHealthConsent/create": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCyclePhaseDay/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCyclePrediction/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCycleSettings/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 4,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient/UserHealthConsentEvent/create": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient/UserCalendarAction/create": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "check": {
+          "reads": 23,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "byGrantStep": {
+            "PERIOD": {
+              "auth": 2,
+              "entityReads": 21,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/calendarActionStatus/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 1
+          }
+        },
+        "continue": {
+          "reads": 101,
+          "auth": 7,
+          "entityReads": 94,
+          "writes": 2,
+          "byGrantStep": {
+            "PERIOD": {
+              "auth": 3,
+              "entityReads": 47,
+              "writes": 1
+            },
+            "RECEIPT": {
+              "auth": 2,
+              "entityReads": 33,
+              "writes": 1
+            },
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 14,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarGrant/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient/UserPeriodRecord/create": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 4,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_READBACK/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_READBACK/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_READBACK/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_READBACK/privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient/UserCalendarAction/updateMany": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_RESULT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 4,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 3,
+            "CALENDAR_SNAPSHOT/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 3
+          }
+        },
+        "appliedCheck": {
+          "reads": 30,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "byGrantStep": {
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 28,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        }
+      },
+      "outcome": {
+        "status": "APPLIED",
+        "events": 1,
+        "periods": 1
+      },
+      "sameOriginalAction": true,
+      "sameGrantInstant": true,
+      "http": [
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "add",
+          "status": 500,
+          "code": "CALENDAR_OPERATION_FAILED",
+          "stage": "CALENDAR_GRANT_EVENT",
+          "retryAfterHeader": null
+        },
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "resume",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        }
+      ],
+      "failures": [
+        {
+          "event": "SHINKA_CALENDAR_FAILURE",
+          "sourceVersion": "calendar-readback/102",
+          "requestId": "a95c2662-38fa-491e-a467-04e972ae7dca",
+          "stage": "CALENDAR_GRANT_EVENT",
+          "elapsedMs": 0,
+          "reads": 75,
+          "writes": 3,
+          "retries": 0,
+          "calendarStage": "CALENDAR_GRANT_EVENT",
+          "errorCode": "CALENDAR_OPERATION_FAILED",
+          "diagnostic": {
+            "code": "SERVICE_UNAVAILABLE",
+            "httpStatus": 500,
+            "stage": "CALENDAR_GRANT_EVENT",
+            "durationMs": 117,
+            "requestId": "a95c2662-38fa-491e-a467-04e972ae7dca"
+          },
+          "observedFailures": [
+            {
+              "entity": "UserHealthConsentEvent",
+              "method": "create",
+              "attempt": 1,
+              "stage": "CALENDAR_GRANT_EVENT",
+              "code": "SERVICE_UNAVAILABLE",
+              "httpStatus": 500
+            }
+          ]
+        }
+      ],
+      "quotaAssumption": "none: deterministic injected HTTP429 with Retry-After=60s; no live tenant threshold inferred"
+    },
+    "period-reply-lost": {
+      "phases": {
+        "open": {
+          "reads": 22,
+          "auth": 2,
+          "entityReads": 20,
+          "writes": 0,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 20,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "save": {
+          "reads": 94,
+          "auth": 9,
+          "entityReads": 85,
+          "writes": 4,
+          "byGrantStep": {
+            "INTENT": {
+              "auth": 2,
+              "entityReads": 22,
+              "writes": 1
+            },
+            "CONSENT": {
+              "auth": 3,
+              "entityReads": 27,
+              "writes": 1
+            },
+            "EVENT": {
+              "auth": 2,
+              "entityReads": 19,
+              "writes": 1
+            },
+            "PERIOD": {
+              "auth": 2,
+              "entityReads": 17,
+              "writes": 1
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT/nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient/UserHealthConsent/create": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCyclePhaseDay/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCyclePrediction/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserCycleSettings/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 4,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_CONSENT/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient/UserHealthConsentEvent/create": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_GRANT_EVENT/nativeCalendarGrant/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient/UserPeriodRecord/create": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserHealthConsent/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>nativeCalendarGrant/UserProfile/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 2,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_GRANT_PERIOD/nativeCalendarGrant/UserPeriodRecord/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient/UserCalendarAction/create": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_CREATE/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "check": {
+          "reads": 23,
+          "auth": 2,
+          "entityReads": 21,
+          "writes": 0,
+          "byGrantStep": {
+            "RECEIPT": {
+              "auth": 2,
+              "entityReads": 21,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/calendarActionStatus/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 1
+          }
+        },
+        "continue": {
+          "reads": 48,
+          "auth": 4,
+          "entityReads": 44,
+          "writes": 1,
+          "byGrantStep": {
+            "RECEIPT": {
+              "auth": 2,
+              "entityReads": 30,
+              "writes": 1
+            },
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 14,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient/UserCalendarAction/updateMany": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>adminTestRepository/User/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 3,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 2,
+            "CALENDAR_RECEIPT_FINISH/nativeCalendarClient>userLifecycle/AUTH/me": 2,
+            "CALENDAR_RECEIPT_READ/nativeCalendarPersistence/UserCalendarAction/filter": 1,
+            "CALENDAR_RECEIPT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_RESULT_VERIFY/calendarReceiptHistory/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        },
+        "appliedCheck": {
+          "reads": 30,
+          "auth": 2,
+          "entityReads": 28,
+          "writes": 0,
+          "byGrantStep": {
+            "COMPLETE": {
+              "auth": 2,
+              "entityReads": 28,
+              "writes": 0
+            }
+          },
+          "byStageCallerEntityMethod": {
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_ADMISSION/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/HealthDataDeletionJob/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserHealthConsentEvent/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/base44CalendarReader/UserProfile/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/AdminTestOperation/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>adminTestRepository/User/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>privacyPolicy/UserPrivacyRequest/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>termsAcceptance/UserTermsAcceptance/filter": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarClient>userLifecycle/AUTH/me": 1,
+            "CALENDAR_RESPONSE_VERIFY/nativeCalendarRecovery/UserCalendarAction/filter": 1,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/HealthDataDeletionJob/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserCycleSettings/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsent/filter": 3,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserHealthConsentEvent/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserPeriodRecord/filter": 2,
+            "CALENDAR_SNAPSHOT/base44CalendarReader/UserProfile/filter": 2,
+            "CALENDAR_SNAPSHOT/privacyPolicy/UserPrivacyRequest/filter": 2
+          }
+        }
+      },
+      "outcome": {
+        "status": "APPLIED",
+        "events": 1,
+        "periods": 1
+      },
+      "sameOriginalAction": true,
+      "sameGrantInstant": true,
+      "http": [
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "add",
+          "status": 500,
+          "code": "CALENDAR_OPERATION_FAILED",
+          "stage": "CALENDAR_GRANT_PERIOD",
+          "retryAfterHeader": null
+        },
+        {
+          "action": "read",
+          "status": 200
+        },
+        {
+          "action": "resume",
+          "status": 200
+        },
+        {
+          "action": "read",
+          "status": 200
+        }
+      ],
+      "failures": [
+        {
+          "event": "SHINKA_CALENDAR_FAILURE",
+          "sourceVersion": "calendar-readback/102",
+          "requestId": "9f5e4950-58db-4d58-a078-ca1ac11943c1",
+          "stage": "CALENDAR_GRANT_PERIOD",
+          "elapsedMs": 0,
+          "reads": 94,
+          "writes": 4,
+          "retries": 0,
+          "calendarStage": "CALENDAR_GRANT_PERIOD",
+          "errorCode": "CALENDAR_OPERATION_FAILED",
+          "diagnostic": {
+            "code": "SERVICE_UNAVAILABLE",
+            "httpStatus": 500,
+            "stage": "CALENDAR_GRANT_PERIOD",
+            "durationMs": 131,
+            "requestId": "9f5e4950-58db-4d58-a078-ca1ac11943c1"
+          },
+          "observedFailures": [
+            {
+              "entity": "UserPeriodRecord",
+              "method": "create",
+              "attempt": 1,
+              "stage": "CALENDAR_GRANT_PERIOD",
+              "code": "SERVICE_UNAVAILABLE",
+              "httpStatus": 500
+            }
+          ]
+        }
+      ],
+      "quotaAssumption": "none: deterministic injected HTTP429 with Retry-After=60s; no live tenant threshold inferred"
+    }
+  }
+}

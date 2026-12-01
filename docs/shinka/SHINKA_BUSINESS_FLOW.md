@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-102
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-103
+**Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
 **Scope:** Account, Onboarding, Home, Calendar, Pattern, You, Health Consent, Daily Content, Notifications, Data Protection.
@@ -13,9 +13,13 @@
 
 
 
-## 102 — Korunan yönetici hesabı
+## 103 — Calendar confirmation and refresh feedback
 
-Yönetici, onboarding tekrarını Test Tools simülasyonunda başlatır. Silme nedeniyle kısıtlı oturumda durum kontrolü ve çıkış kullanılabilir, korunan talep destek incelemesine alınır. [İnceleme ve kurtarma](reports/SHINKA_PROTECTED_ACCOUNT_RECOVERY_102.md)
+A confirmed Calendar write remains confirmed if a later month refresh fails. That failure is a read/view problem, not a reason to repeat the write. Browsing retained data stays available; new add/change/delete actions wait for an authorized fresh projection. PENDING, uncertain, consent or access failures never produce success. Original read-only Check and explicit same-operation Continue remain distinct. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
+
+## 102 — First health grant and Calendar recovery
+
+An explicit first period save may persist consent before its event or period. PENDING is not failure evidence. Read-only Check preserves the intent; a separate explicit Continue after the server wait can complete that same receipt once, using the original grant instant. Changed owner, current Terms, withdrawal, deletion, mismatched revision/result or a competitor blocks continuation. There is no automatic live resume. [102](reports/SHINKA_CALENDAR_FIRST_GRANT_102.md).
 
 ## 097 — Rate-limited Calendar recovery
 

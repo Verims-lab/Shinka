@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_CODE_STANDARDS.md
 **Status:** ACTIVE — enforceable
-**Current BuildMarker:** Buildmarker-102
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-103
+**Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-04 §14, SRC-05 §2
 **Purpose:** Engineering rules every package must satisfy.
 **Scope:** All source (client, backend, internal tooling).
@@ -37,6 +37,14 @@
 - **X. Repository data health:** run `npm run health:repo` along with existing required checks. Preserve exactly 20 product entities, one logical/physical mapping, only explicitly allowlisted guarded content-import writers and no duplicate timestamp fields. Synthetic fixtures must remain isolated and must not write live product rows.
 
 
+
+## 103 — Calendar confirmation and refresh feedback
+
+Keep Calendar receipt outcome separate from month-view freshness. Only verified receipt/result evidence produces success. Presentation timers expire after 4 seconds, cancel on replacement/privacy/dispose and never dispatch IO. A stale view cannot authorize a new mutation, even when its retained snapshot formerly said writable; only a fresh server projection unlocks it. Do not copy shared RefreshControl behavior or alter other screens: Calendar owns its single primary notice while retaining the existing passive gesture observer. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
+
+## 102 — First health grant and Calendar recovery
+
+Measure raw SDK HTTP attempts below security wrappers, separating auth and filter calls, with fixed-source comparison and an explicit fixture scope. Reduce a repeated admission only when the same physical write's pre/post guard covers it; never cache owner, current Terms, privacy or consent across requests/writes. Place receipt/rival and grant/event absence checks after asynchronous Terms admission. Preserve independent final observations, original IDs/timestamps, read-only Check and GET-only retry budgets. CG01–CG06 and D22 protect those boundaries. [102](reports/SHINKA_CALENDAR_FIRST_GRANT_102.md).
 
 ## 094 — Verify data projections and optional UI
 

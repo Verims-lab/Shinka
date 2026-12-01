@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-102
-**Last Updated:** 2026-11-30
+**Current BuildMarker:** Buildmarker-103
+**Last Updated:** 2026-12-01
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
 **Scope:** Whole Shinka project (greenfield). Does not replace the uploaded source files.
@@ -12,9 +12,13 @@
 
 
 
-## 102 — Korunan yönetici hesabı
+## 103 — Calendar confirmation and refresh feedback
 
-102, korunan yöneticinin bekleyen kişisel silme talebini salt okunur inceleme durumuna yönlendirir. 064 reset emekliliği ve 085 simülasyon kararı geçerlidir. [İnceleme ve kurtarma](reports/SHINKA_PROTECTED_ACCOUNT_RECOVERY_102.md)
+A verified APPLIED Calendar receipt and the freshness of the displayed month are independent facts. A later failed read must not undo a confirmed operation or imply that retained data is current. Show one primary localized notice; keep recovery, consent, privacy and write admission intact. No backend/model change or hosted acceptance is part of this UI package. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
+
+## 102 — First health grant and Calendar recovery
+
+An incomplete Calendar grant retains the original owner receipt, consent instant and health authority. GRANTED alone does not prove its event/period completed. Recovery requires fresh current Terms/lifecycle/privacy/health and peer/revision evidence; a read-only Check never writes. The 102 implementation reduces proven redundant admission reads and remains unverified on Base44 until separately synchronized/published. [102 implementation, measurements and acceptance](reports/SHINKA_CALENDAR_FIRST_GRANT_102.md).
 
 ## 097 — Published acceptance of OD-008
 

@@ -1,0 +1,348 @@
+{
+  "scope": "LOCAL_SYNTHETIC_STATIC_AND_BROWSER",
+  "buildMarker": "Buildmarker-102",
+  "healthCatalog": "HC-101.0",
+  "recordedAt": "2026-12-01T16:32:35.117Z",
+  "branch": "AydanTest",
+  "baseCommit": "b1f29ee809c358904d9aff3a89fe92e1801d41c7",
+  "fastForward": {
+    "from": "40d15c6d056fe02f4e0e2399f0bd6a89d08de51a",
+    "missing": 21,
+    "unique": 0,
+    "mainChanged": false
+  },
+  "chromium": {
+    "fullPipeline": "PASS",
+    "exitCode": 0,
+    "browser": {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "physicalDevice": false
+    },
+    "canonical": {
+      "total": 858,
+      "passed": 858,
+      "failed": 0
+    },
+    "healthGroups": {
+      "health": 63,
+      "onboardingHealth": 23,
+      "dailyHealth": 9,
+      "calendarHealth": 6,
+      "adminTestHealth": 3
+    },
+    "pageErrors": []
+  },
+  "webkit": {
+    "fullPipeline": "FAIL",
+    "exitCode": 1,
+    "canonical": {
+      "total": 858,
+      "passed": 858,
+      "failed": 0
+    },
+    "failure": {
+      "stage": "checkOnboardingFocus",
+      "selector": "Terms link",
+      "assertion": "can receive keyboard focus",
+      "environment": "Windows Playwright WebKit 27.2",
+      "causeEvidence": "Plain HTML fixture without Shinka code: both Tab and Alt+Tab skip links",
+      "appOrAssertionWeakened": false
+    },
+    "calendarGate": {
+      "status": "PASS",
+      "exitCode": 0,
+      "flows": 8,
+      "continuity": 2,
+      "corrections": 40,
+      "recovery": 20,
+      "pageErrors": []
+    },
+    "localHealth": {
+      "status": "FAIL",
+      "exitCode": 1,
+      "confirmedPassedCases": 98,
+      "groups": [
+        {
+          "evidenceGroup": "health",
+          "total": 63,
+          "failed": []
+        },
+        {
+          "evidenceGroup": "onboarding",
+          "total": 23,
+          "failed": []
+        },
+        {
+          "evidenceGroup": "daily",
+          "total": 9,
+          "failed": []
+        },
+        {
+          "evidenceGroup": "admin",
+          "total": 3,
+          "failed": []
+        },
+        {
+          "evidenceGroup": "calendar",
+          "error": "page.evaluate: Error: CALENDAR_HEALTH_CASE_FAILED:H08-004:RC26:TEST_TIMEOUT"
+        }
+      ],
+      "failedProbe": "H08-004 / RC26 TEST_TIMEOUT",
+      "setup": "canonical→Health order; original 5s subtest budgets unchanged",
+      "coldEvidenceOnly": "same RC26 timeout",
+      "baselineComparison": {
+        "scope": "ISOLATED_WEBKIT_ACTUAL_RC26_SOURCE_FUNCTION",
+        "fixture": "in-memory only; no SDK/live traffic; original assertions and budgets",
+        "results": [
+          {
+            "version": "101",
+            "budgetMs": 5000,
+            "status": "FAIL",
+            "code": "TEST_TIMEOUT",
+            "elapsedMs": 5003
+          },
+          {
+            "version": "101",
+            "budgetMs": 20000,
+            "status": "PASS",
+            "elapsedMs": 6946
+          },
+          {
+            "version": "102",
+            "budgetMs": 5000,
+            "status": "FAIL",
+            "code": "TEST_TIMEOUT",
+            "elapsedMs": 5003
+          },
+          {
+            "version": "102",
+            "budgetMs": 20000,
+            "status": "PASS",
+            "elapsedMs": 6903
+          }
+        ]
+      }
+    },
+    "generalAppChecksAfterFocusAbort": "NOT_RUN in full WebKit attempt; dedicated Calendar/Health gates executed separately"
+  },
+  "postSecurityCore": {
+    "engine": "chromium",
+    "total": 858,
+    "passed": 858,
+    "failed": 0
+  },
+  "sdk": [
+    {
+      "version": "0.8.54",
+      "firstGrantReads": [
+        157,
+        145
+      ],
+      "partialGrantContinueReads": [
+        136,
+        123
+      ],
+      "scenarioCount": 5,
+      "passed": true
+    },
+    {
+      "version": "0.8.64",
+      "firstGrantReads": [
+        157,
+        145
+      ],
+      "partialGrantContinueReads": [
+        136,
+        123
+      ],
+      "scenarioCount": 5,
+      "passed": true
+    }
+  ],
+  "cleanInstall": "PASS",
+  "dependencyTree": "PASS",
+  "securityDeps": "PASS",
+  "knownVulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "typecheck": "PASS",
+  "lint": "PASS",
+  "productionBuild": "PASS",
+  "repoHealthChecks": 19,
+  "lastFiveHistory": "PASS",
+  "performance": {
+    "scope": "LOCAL_SYNTHETIC_BROWSER_LAB",
+    "environment": {
+      "node": "v26.13.1",
+      "platform": "win32",
+      "arch": "x64",
+      "browser": "Playwright Chromium, headless, cold context, 360x740, loopback, no throttling; SDK transport stubbed, external fonts blocked; not user metrics"
+    },
+    "vitalsAcceptance": {
+      "status": "NOT_MEASURED",
+      "reason": "No field p75 or INP; local LCP/CLS only, not a production acceptance gate"
+    },
+    "initialJS": {
+      "raw": 450247,
+      "gzip": 151671
+    },
+    "css": {
+      "raw": 61405,
+      "gzip": 13204
+    },
+    "budget": {
+      "initialRaw": 500000,
+      "initialGzip": 165000,
+      "cssRaw": 90000,
+      "cssGzip": 16000
+    },
+    "routes": 9,
+    "samples": 27,
+    "cycles": [],
+    "pageErrors": [],
+    "passed": true
+  },
+  "approval": {
+    "security": {
+      "scope": "cross-spawn 7.1.2 only",
+      "kind": "explicit owner approval",
+      "date": "2026-12-01",
+      "commandFlag": "--min-release-age-exclude=cross-spawn",
+      "generalMinReleaseAgeDays": 7,
+      "projectConfigUnchanged": true,
+      "packageJsonUnchanged": true,
+      "newExclusionsForOtherPackages": false
+    },
+    "delivery": {
+      "kind": "explicit owner approval",
+      "date": "2026-12-01",
+      "scope": "commit/push only AydanTest with Windows WebKit limitation disclosed",
+      "fullWebkitMayBeReportedAsPass": false,
+      "mainWrite": false,
+      "base44Publication": false
+    }
+  },
+  "failuresPreserved": [
+    {
+      "attempt": "first full Chromium",
+      "result": "EPERM directory symlink on Windows; test-only junction correction; later full run PASS"
+    },
+    {
+      "attempt": "first full WebKit",
+      "canonicalPassed": 857,
+      "canonicalFailed": [
+        "U05"
+      ],
+      "laterFailure": "field focus outline expected solid, observed none",
+      "result": "FAIL; original assertions unchanged; later U05 and this field-focus matrix passed; timing cause not established"
+    },
+    {
+      "attempt": "first approved clean install",
+      "result": "EPERM unlinking loaded Windows native CSS module; clean install after closing tests PASS"
+    },
+    {
+      "attempt": "second full WebKit",
+      "result": "NOT_RUN: invocation omitted configured browser cache path; corrected next attempt"
+    },
+    {
+      "attempt": "cold WebKit evidence-only",
+      "result": "FAIL: H08-004 / RC26 TEST_TIMEOUT; 5s budget unchanged; canonical→Health rerun also timed out; baseline 101 and current 102 both fail 5s and pass 20s"
+    },
+    {
+      "attempt": "third full WebKit",
+      "result": "FAIL: 858/858 canonical tests passed; onboarding field corrections passed; keyboard traversal skipped Terms link; full pipeline not PASS"
+    }
+  ],
+  "openFollowup": [
+    {
+      "id": "102-WK-RC26",
+      "status": "OPEN",
+      "required": "Investigate existing Windows WebKit H08-004 legacy RC26 5s Health budget; preserve timeout and assertions. Baseline101/current102 both time out at5s and pass20s. Reverify on macOS/Linux; do not mark Calendar Health cleared."
+    },
+    {
+      "id": "102-WK-KEYBOARD",
+      "status": "OPEN",
+      "required": "Rerun unchanged complete WebKit keyboard/onboarding gate on macOS or Linux; record exact environment and results before clearing full WebKit acceptance",
+      "windowsProbe": "webkit-keyboard-probe.json"
+    }
+  ],
+  "live": {
+    "publicationPerformed": false,
+    "userDataMutated": false,
+    "pendingActionAutomaticallyContinued": false,
+    "acceptance": "NOT_RUN",
+    "physicalDevice": "NOT_RUN",
+    "tenantQuota": "UNKNOWN",
+    "priorSourceParity": {
+      "source": "preceding read-only inspection",
+      "commit": "b1f29ee",
+      "matchedCalendarGraphFiles": 44,
+      "recheckedThisImplementation": false
+    },
+    "current102Deployed": "NOT_VERIFIED"
+  },
+  "catalogDelta": {
+    "total": 188,
+    "added": 0,
+    "updated": [
+      "H04-007",
+      "H05-009",
+      "H08-004",
+      "H08-007",
+      "H12-027"
+    ],
+    "retired": 0
+  },
+  "finalBuildBudget": {
+    "scope": "FINAL_PRODUCTION_BUILD_ASSET_BUDGET",
+    "js": {
+      "raw": 452874,
+      "gzip": 152800
+    },
+    "css": {
+      "raw": 61369,
+      "gzip": 13169
+    },
+    "budgets": {
+      "jsRaw": 500000,
+      "jsGzip": 165000,
+      "cssRaw": 90000,
+      "cssGzip": 16000
+    },
+    "passed": true
+  },
+  "finalQuality": {
+    "typecheck": {
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    "lint": {
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    "build": {
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    "repoHealth": {
+      "exitCode": 0,
+      "checks": 19,
+      "status": "PASS"
+    },
+    "securityDeps": {
+      "exitCode": 0,
+      "knownVulnerabilities": 0,
+      "status": "PASS"
+    },
+    "dependencyTree": {
+      "exitCode": 0,
+      "status": "PASS"
+    }
+  }
+}

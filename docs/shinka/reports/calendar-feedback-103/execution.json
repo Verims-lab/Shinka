@@ -1,0 +1,398 @@
+{
+  "build": "Buildmarker-103",
+  "catalog": "HC-102.0",
+  "date": "2026-12-01",
+  "scope": "LOCAL_SYNTHETIC_NOT_BASE44_NOT_PHYSICAL",
+  "branch": {
+    "working": "AydanTest",
+    "base": "eb0f6f6f98e30bc621f4fa679cd9512e021b7037",
+    "fastForwardFrom": "484cdacfe307c6f69ecd06e473d201a93c2e17d3",
+    "mainChangedByTask": false
+  },
+  "reproduction": {
+    "log": "reproduction-RC34",
+    "total": 1,
+    "passed": 0,
+    "failures": [
+      {
+        "id": "RC34",
+        "detail": "RC34:START:a later refresh error retained the saved announcement"
+      }
+    ],
+    "pageErrors": []
+  },
+  "canonical": {
+    "chromium": {
+      "log": "canonical-chromium-final",
+      "total": 862,
+      "passed": 862,
+      "failures": [],
+      "pageErrors": []
+    },
+    "webkitInitial": {
+      "log": "canonical-webkit-final",
+      "total": 862,
+      "passed": 860,
+      "failures": [
+        {
+          "id": "CU11",
+          "detail": "CU11:START:contract failed"
+        },
+        {
+          "id": "AU01",
+          "detail": "AU01:START:preview focus"
+        }
+      ],
+      "pageErrors": []
+    },
+    "webkitSerial": {
+      "log": "canonical-webkit-serial",
+      "total": 862,
+      "passed": 861,
+      "failures": [
+        {
+          "id": "U06",
+          "detail": "U06:INTERACTION:contract failed"
+        }
+      ],
+      "pageErrors": []
+    },
+    "webkitFocusIsolated": {
+      "log": "webkit-focus-isolated",
+      "total": 2,
+      "passed": 2,
+      "failures": [],
+      "pageErrors": []
+    },
+    "webkitU06Isolated": {
+      "total": 1,
+      "passed": 1,
+      "failures": []
+    }
+  },
+  "focused": {
+    "chromium": {
+      "log": "focused-chromium",
+      "total": 19,
+      "passed": 19,
+      "failures": [],
+      "pageErrors": []
+    },
+    "webkit": {
+      "log": "focused-webkit",
+      "total": 19,
+      "passed": 19,
+      "failures": [],
+      "pageErrors": []
+    }
+  },
+  "feedback": {
+    "chromium": {
+      "log": "feedback-chromium-final",
+      "total": 20,
+      "passed": 20,
+      "failures": [],
+      "pageErrors": []
+    },
+    "webkit": {
+      "log": "feedback-webkit-final",
+      "total": 20,
+      "passed": 20,
+      "failures": [],
+      "pageErrors": []
+    }
+  },
+  "recovery": {
+    "chromium": {
+      "log": "recovery-chromium",
+      "total": 20,
+      "passed": 20,
+      "failures": [],
+      "pageErrors": []
+    },
+    "webkit": {
+      "log": "recovery-webkit",
+      "total": 20,
+      "passed": 20,
+      "failures": [],
+      "pageErrors": []
+    }
+  },
+  "corrections": {
+    "chromium": {
+      "log": "corrections-chromium",
+      "total": 40,
+      "passed": 40,
+      "failures": [],
+      "pageErrors": []
+    },
+    "webkit": {
+      "log": "corrections-webkit",
+      "total": 40,
+      "passed": 40,
+      "failures": [],
+      "pageErrors": []
+    }
+  },
+  "health": {
+    "chromium": {
+      "log": "health-chromium",
+      "scope": "LOCAL_REAL_UI_SYNTHETIC_TRANSPORT",
+      "passed": true,
+      "caseCount": 162,
+      "counts": {
+        "PASS": 149,
+        "BLOCKED": 13
+      },
+      "calendar": [
+        {
+          "id": "H08-007",
+          "status": "PASS",
+          "reason": "Isolated helper fixtures; not live enforcement or browser acceptance"
+        },
+        {
+          "id": "H08-004",
+          "status": "PASS",
+          "reason": "Isolated helper fixtures; not live enforcement or browser acceptance"
+        }
+      ],
+      "expectedExternalBlockers": [
+        {
+          "id": "H04-019",
+          "reason": "Read-only prerequisite; hosted mutation acceptance remains separate."
+        },
+        {
+          "id": "H05-001",
+          "reason": "Backend artifact validation unavailable; no content inconsistency inferred"
+        },
+        {
+          "id": "H05-002",
+          "reason": "Backend artifact validation unavailable; no content inconsistency inferred"
+        },
+        {
+          "id": "H05-003",
+          "reason": "Backend artifact validation unavailable; no content inconsistency inferred"
+        },
+        {
+          "id": "H05-004",
+          "reason": "Backend artifact validation unavailable; no content inconsistency inferred"
+        },
+        {
+          "id": "H05-005",
+          "reason": "Backend artifact validation unavailable; no content inconsistency inferred"
+        },
+        {
+          "id": "H05-006",
+          "reason": "Backend artifact validation unavailable; no content inconsistency inferred"
+        },
+        {
+          "id": "H05-007",
+          "reason": "Backend artifact validation unavailable; no content inconsistency inferred"
+        },
+        {
+          "id": "H05-008",
+          "reason": "Backend artifact validation unavailable; no content inconsistency inferred"
+        },
+        {
+          "id": "H05-009",
+          "reason": "LIVE_CONTENT_COUNT_UNAVAILABLE"
+        },
+        {
+          "id": "H08-005",
+          "reason": "Read-only prerequisite; hosted mutation acceptance remains separate."
+        },
+        {
+          "id": "H09-004",
+          "reason": "Read-only prerequisites; missing coverage remains BLOCKED, malformed/conflicting evidence FAIL. H09-901 still requires hosted mutations."
+        },
+        {
+          "id": "H12-031",
+          "reason": "Read-only prerequisite; hosted mutation acceptance remains separate."
+        }
+      ],
+      "failures": [],
+      "pageErrors": []
+    },
+    "webkit": {
+      "log": "health-webkit-serial",
+      "passed": false,
+      "status": "RUN_FAILED",
+      "detail": "Read raw retained local log; not a passed Health result"
+    },
+    "webkitCalendarGate": {
+      "id": "H08-007",
+      "status": "PASS",
+      "durationMs": 18780,
+      "originalDeadlineUnchanged": true,
+      "scope": "ISOLATED_ORIGINAL_CASE_NOT_HEALTH_REPORT_FLOW"
+    }
+  },
+  "performance": {
+    "passed": true,
+    "initialJS": {
+      "raw": 450247,
+      "gzip": 151670
+    },
+    "css": {
+      "raw": 61405,
+      "gzip": 13204
+    },
+    "routes": 9,
+    "samples": 27,
+    "cycles": [],
+    "lazyRetry": {
+      "passed": true,
+      "scope": "Synthetic network asset failure and full-reload retry, real App route"
+    },
+    "budget": {
+      "initialRaw": 500000,
+      "initialGzip": 165000,
+      "cssRaw": 90000,
+      "cssGzip": 16000
+    }
+  },
+  "quality": {
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "build": "PASS",
+    "repoHealth": "PASS",
+    "dependencyTree": "PASS",
+    "securityAudit": "PASS_0_VULNERABILITIES"
+  },
+  "fullWebKitPipeline": "NOT_RUN_FOR_103_HISTORICAL_102_FAILURE_REMAINS_OPEN",
+  "hostedAcceptance": "NOT_RUN",
+  "physicalDevice": "NOT_RUN",
+  "base44Published": false,
+  "liveDataOperations": 0,
+  "protectedSources": {
+    "base": "eb0f6f6",
+    "rows": [
+      {
+        "file": "src/features/mobile/RefreshControl.jsx",
+        "unchanged": true,
+        "sha256": "156f2c3ab0b0485e3b9ae9272937bb2be81d95cf84569f2331bd48548b161f32"
+      },
+      {
+        "file": "src/features/calendar/CalendarMonth.jsx",
+        "unchanged": true,
+        "sha256": "6201604733815144364191845197d494c19bc4dc5e5279c82e2dfd99231a92d5"
+      },
+      {
+        "file": "src/services/calendarService.js",
+        "unchanged": true,
+        "sha256": "d9c0fb5a219bc3545aeff4754cf18380cd212cec6676da26c7597457b5859f6b"
+      },
+      {
+        "file": "src/components/shinka/ProductNavigation.jsx",
+        "unchanged": true,
+        "sha256": "c2dde68b15c4e7a925cf84d39c71473a4a0ed93a7b95f7a28f5757794208259c"
+      },
+      {
+        "file": "src/components/profile/ProfileLogoSlot.jsx",
+        "unchanged": true,
+        "sha256": "199cd1d9e630caff399aab1c67980a99f8ffe93fd4f296ce1fa9bec4a2b4133a"
+      },
+      {
+        "file": "src/pages/Home.jsx",
+        "unchanged": true,
+        "sha256": "95956f4365a4401f80d2a884ddb4f89d72219217030ce00011edb1a17f00a60b"
+      },
+      {
+        "file": "src/pages/Pattern.jsx",
+        "unchanged": true,
+        "sha256": "635ee77093ebd97088a5085e084f4c5fa3e8844f6ec976f0e6c191f6c6ef3bc8"
+      },
+      {
+        "file": "src/styles/mobile.css",
+        "unchanged": true,
+        "sha256": "ddcb858af06628080af14818f805027398200a5c9cd1c798f9ab61340627a118"
+      },
+      {
+        "file": "src/styles/sectionBackground.css",
+        "unchanged": true,
+        "sha256": "4ee75c99d5970153a8d4d9cc2c07d5f1edb4baafe4babd7d05bf53e247f2c431"
+      },
+      {
+        "file": "base44/shared/calendarOperation.js",
+        "unchanged": true,
+        "sha256": "8e2e68032903532c3197db3cf42522ec52bdf5082fcd73811d5665f67578c56c"
+      },
+      {
+        "file": "base44/shared/nativeCalendarRecovery.js",
+        "unchanged": true,
+        "sha256": "3d8e4460d8a5272cba91efaba4ebf0bd94388678a11b2cd28b12528e660321ee"
+      },
+      {
+        "file": "base44/shared/nativeCalendarGrant.js",
+        "unchanged": true,
+        "sha256": "8b2a030a5411808a3f522672b8fadc2b61a0d32d00c4f23dba8d525e76a8a22d"
+      },
+      {
+        "file": "src/assets/shinka-background.png",
+        "unchanged": true,
+        "sha256": "b9a3ac496e0b4fff814b10d19273cb3b7027f23577b3fe76d387975709cb2440"
+      },
+      {
+        "file": "src/foundation/tests/onboardingUiTests.js",
+        "unchanged": true,
+        "sha256": "4cb232cc9abb6798b61eeeb5973eb3334bac61b287bfa28e5f5f088ac6925711"
+      },
+      {
+        "file": "src/services/onboardingService.js",
+        "unchanged": true,
+        "sha256": "09a8917fffb19a5a4984c6fbbd9c8e1ed0d200bc1b8673caae8f3f9dd1afee0c"
+      },
+      {
+        "file": "src/features/onboarding/OnboardingScreen.jsx",
+        "unchanged": true,
+        "sha256": "423a323316779d5f94a13b7b36531edc69be338dd6a17f5aa6a1bc5a72becee7"
+      },
+      {
+        "file": "src/pages/Onboarding.jsx",
+        "unchanged": true,
+        "sha256": "8fffa8ae76a5b13574ee994f102ba36fd97f5367119b1e9bb033f658e2d4fc65"
+      },
+      {
+        "file": "src/foundation/tests/adminTestToolsUiTests.js",
+        "unchanged": true,
+        "sha256": "ef347e42165839cb820f694c79e016297a77e9ed6579f299bdf0268a194c22ab"
+      }
+    ]
+  },
+  "initialAttempts": {
+    "chromiumCanonical": [
+      {
+        "id": "CU08",
+        "detail": "CU08:START:contract failed"
+      }
+    ],
+    "appFeedbackFixture": {
+      "status": "FAIL",
+      "reason": "Selected existing 1 October start, not eligible empty day; corrected fixture to 19 October, with exact retained-row counts"
+    },
+    "webkitHealthReport": {
+      "status": "FAIL",
+      "reason": "Two runs: report-save UNKNOWN selector timed out at unchanged 30000ms"
+    },
+    "isolatedHealthRunnerSetup": {
+      "status": "FAIL_BEFORE_EXECUTION",
+      "reason": "CommonJS Playwright named import; corrected only the external runner import"
+    }
+  },
+  "calendarCanonical": {
+    "chromium": {
+      "total": 94,
+      "passed": 94
+    },
+    "webkit": {
+      "total": 94,
+      "passed": 94
+    }
+  },
+  "followup": [
+    "OPEN103-WK-SUITE: serial canonical U06 failure; isolated U06 passed; broad run remains FAIL",
+    "OPEN103-WK-HEALTH-SAVE: unchanged 30s report-save state timeout",
+    "OPEN102-WK-KEYBOARD: unchanged full gate on macOS/Linux",
+    "Hosted and physical acceptance NOT_RUN"
+  ]
+}

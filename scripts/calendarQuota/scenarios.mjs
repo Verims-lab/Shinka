@@ -10,16 +10,18 @@ const locked = (clock) => {
     clear(id) { scheduled.delete(id); },
     runDue() { for (const [id, t] of scheduled) if (t.at <= clock.now()) { scheduled.delete(id); t.fn(); } } };
 };
-function countedSdk(raw, stage, calls, sibling = false) {
+function countedSdk(raw, stage, calls, sibling = false, beforeCall = () => {}, grantStep = () => null) {
   function track(name, method, fn) {
     return (...args) => {
-      const frames = new Error().stack.split('\n').filter(line => line.includes('/base44/shared/'));
+      const frames = new Error().stack.replaceAll('\\','/').split('\n').filter(line => line.includes('/base44/shared/'));
       const sites = frames.map(line => line.match(/\/base44\/shared\/([^/:]+)\.[jt]s:/)?.[1]).filter(Boolean);
       const site = sites.find(s => !['calendarReadContext','nativeClient','calendarClient'].includes(s)) || 'requestEntry';
       const fence = sites.find(s => ['nativeWriteChecks','nativeCalendarClient'].includes(s));
       const caller = !fence || fence === site ? site : fence + '>' + site;
       const call = { stage:stage(), caller:sibling ? 'siblingScreen' : caller, entity:name, method };
+      call.grantStep = grantStep();
       calls.push(call);
+      beforeCall(call);
       const reply = fn(...args);
       // A sibling read can still be in flight after a parallel read rejects.
       // Keep only a settlement signal, never the fixture response.
@@ -36,8 +38,8 @@ function countedSdk(raw, stage, calls, sibling = false) {
   } });
   return { auth:{ me:track('AUTH','me',raw.auth.me.bind(raw.auth)) }, asServiceRole:{ entities }, getConfig:raw.getConfig };
 }
-export async function setup(runtime, sdk, responseMs = 0) {
-  const f = runtime.nativeFixture();
+export async function setup(runtime, sdk, responseMs = 0, { granted = true } = {}) {
+  const f = runtime.nativeFixture({ granted });
   f.tables.UserTermsAcceptance.push({ id:'terms', user_id:'ownerA', terms_version:'fixture', status:'ACCEPTED', document_url:runtime.TERMS_URL,
     intent_id:crypto.randomUUID(), accepted_at:f.now().toISOString() });
   let elapsed = 0, observer;
@@ -48,8 +50,10 @@ export async function setup(runtime, sdk, responseMs = 0) {
   const changeOwner = owner => { data.auth.me = f.raw(owner).auth.me; };
   const provider = await quotaProvider(data, clock.now, arrival => advanceTo(arrival + responseMs));
   const calls = [];
+  let onCall = () => {};
+  const grantStep = () => !f.tables.UserCalendarAction.length ? "INTENT" : !f.tables.UserHealthConsent.length ? "CONSENT" : !f.tables.UserHealthConsentEvent.length ? "EVENT" : !f.tables.UserPeriodRecord.length ? "PERIOD" : f.tables.UserCalendarAction.some(row => row.status === "PENDING") ? "RECEIPT" : "COMPLETE";
   const raw = () => sdk({ appId:'synthetic', serverUrl:provider.origin, serviceToken:'fixture', token:'fixture', analytics:{ enabled:false } });
-  const rawForRequest = stage => countedSdk(raw(), stage, calls);
+  const rawForRequest = stage => countedSdk(raw(), stage, calls, false, call => onCall(call), grantStep);
   const endpoint = runtime.calendarEndpoint(f, clock, rawForRequest, timer);
   const grouped = (start, arrived) => {
     const list = calls.slice(start);
@@ -64,7 +68,8 @@ export async function setup(runtime, sdk, responseMs = 0) {
     const sibling = list.filter(c => c.caller === 'siblingScreen').length;
     return { auth:list.filter(c=>c.method === 'me').length, entityReads:list.filter(c=>c.method === 'filter').length - sibling,
       writes:list.filter(c=>!read(c)).length, siblingReads:sibling, maxConcurrentOnWire: Math.max(0,...wire.map(c=>c.concurrent)),
-      byStageCallerEntityMethod:Object.fromEntries([...matrix.entries()].sort()) };
+      byStageCallerEntityMethod:Object.fromEntries([...matrix.entries()].sort()),
+      byGrantStep:Object.fromEntries([...new Set(list.map(call => call.grantStep))].filter(Boolean).map(step => { const group = list.filter(call => call.grantStep === step); return [step, { auth:group.filter(call => call.method === "me").length, entityReads:group.filter(call => call.method === "filter").length, writes:group.filter(call => !read(call)).length }]; })) };
   };
   const measure = async fn => {
     const start = calls.length, arrived = provider.arrivals.length;
@@ -77,7 +82,7 @@ export async function setup(runtime, sdk, responseMs = 0) {
     // One independently issued service-role stream competes at the same loopback provider.
     for (let i=0; i < count; i++) await client.asServiceRole.entities.UserPreferences.filter({ user_id:'ownerB' }, 'id', 1);
   };
-  return { f, clock, timer, provider, measure, sibling, changeOwner,
+  return { f, clock, timer, provider, measure, sibling, changeOwner, beforeSdkCall: fn => { onCall = fn; },
     appReads:() => runtime.appReads(clock,rawForRequest), ...endpoint };
 }
 const MONTH = '2026-10', before = '2026-10-01', after = '2026-10-02';

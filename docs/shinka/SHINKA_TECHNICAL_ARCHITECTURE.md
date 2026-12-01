@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-102
-**Last Updated:** 2026-11-30
+**Current BuildMarker:** Buildmarker-103
+**Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
 **Scope:** Client, backend, data, integrations, internal tooling, Health framework.
@@ -13,9 +13,13 @@
 
 
 
-## 102 — Korunan yönetici hesabı
+## 103 — Calendar confirmation and refresh feedback
 
-applicationSession her iki silme kanalında ürün erişimini kısıtlayabilir. accountPrivacy, mevcut kişisel talep ve native yönetici rolü birlikte doğrulanırsa inceleme sonucu döndürür. [İnceleme ve kurtarma](reports/SHINKA_PROTECTED_ACCOUNT_RECOVERY_102.md)
+Calendar controller adds account-scoped in-memory viewStale independently of outcome/pendingOperation. Cross-month APPLIED responses retain the inspected month and read it separately. Failed reads preserve the verified mutation outcome but mark the grid stale and clear the transient announcement. Successful reads replace the projection and clear refresh feedback without reannouncing old success. UI and controller both block new stale-view writes. Existing service admission, immutable intent, receipt verification, cooldowns and backend/model remain unchanged. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
+
+## 102 — First health grant and Calendar recovery
+
+Calendar's specialized writer retains fresh pre/post owner/current Terms/lifecycle/privacy admission. Its invocation-local domain callback verifies profile, deletion jobs and the immutable receipt before each consent/event/period mutation. An immediate post-write domain read reuses only that just-completed admission, never a cached security result. Independent final health/result snapshots stay intact. Same-receipt missing grant-event recovery retains grant_at and checks for existing results before create. Raw GET-only retries and server cooldowns remain shared and bounded; no uncertain write retry or transaction is claimed. Allowlisted grant consent/event/period substages identify physical IO without health payloads. [102 proof and counts](reports/SHINKA_CALENDAR_FIRST_GRANT_102.md).
 
 ## 101 — Startup admission and read failures
 

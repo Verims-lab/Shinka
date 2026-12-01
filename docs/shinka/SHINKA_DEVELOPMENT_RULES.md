@@ -2,13 +2,23 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-102
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-103
+**Last Updated:** 2026-12-01
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 103 — Calendar confirmation and refresh feedback
+
+Clean AydanTest fast-forwarded from 484cdac to origin/main eb0f6f6 before editing. Work is limited to Calendar client presentation/state, tests and package records; Calendar backend and data schemas stay unchanged. Record 103 / HC-102.0 and retain 099–103. Require RC34–RC36/CU16, both-engine Calendar feedback/recovery matrices and applicable quality/repo/performance gates. Preserve every failed attempt and the historical 102 Windows WebKit limitations; do not label targeted runs as full WebKit acceptance. Deliver only AydanTest, without publication or live data actions. [103 investigation, execution and acceptance](reports/SHINKA_CALENDAR_FEEDBACK_103.md).
+
+## 102 — First health grant and Calendar recovery
+
+**Delivery exception, 1 December:** the owner authorized AydanTest-only delivery with the Windows WebKit Terms-link keyboard failure explicitly retained. Full WebKit is FAIL, not PASS; canonical858/858 and dedicated Calendar results are separate. WebKit Health confirms98 other cases but H08-004/RC26 still times out at5s, also reproduced on101; OPEN102-WK-RC26 retains that existing limit without relaxation. OPEN 102-WK-KEYBOARD requires unchanged full keyboard/onboarding verification on macOS or Linux. No assertion, application behavior or general release gate is relaxed.
+
+Clean AydanTest fast-forwarded from 40d15c6 to main b1f29ee (21 commits, zero unique commits) before editing. Work and delivery remain Test-only; no main write, PR, force push, Base44 publication or live recovery. Record 102 / HC-101.0 and retain 098–102. Require both-engine complete Foundation/Health, the actual-SDK CG06 first-grant comparison on 0.8.54 and 0.8.64, existing RC29/RC33, typecheck/lint/build, dependency/repo/history and unchanged performance gates. Preserve failures and external NOT_RUN. The repo's seven-day npm release-age rule cannot be silently disabled to close a new advisory; report a blocked security gate or obtain an explicit scoped exception. [102 execution and release](reports/SHINKA_CALENDAR_FIRST_GRANT_102.md).
 
 ## 094 — Integration delivery
 
