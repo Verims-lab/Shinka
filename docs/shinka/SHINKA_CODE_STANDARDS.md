@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_CODE_STANDARDS.md
 **Status:** ACTIVE — enforceable
-**Current BuildMarker:** Buildmarker-103
+**Current BuildMarker:** Buildmarker-104
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-04 §14, SRC-05 §2
 **Purpose:** Engineering rules every package must satisfy.
@@ -37,6 +37,10 @@
 - **X. Repository data health:** run `npm run health:repo` along with existing required checks. Preserve exactly 20 product entities, one logical/physical mapping, only explicitly allowlisted guarded content-import writers and no duplicate timestamp fields. Synthetic fixtures must remain isolated and must not write live product rows.
 
 
+
+## 104 — Calendar first-grant read budget
+
+Reuse admitted Calendar observations only to select the planned consent/event/period path. The request-local writer must still re-admit before and after each physical write and verify owner, privacy and domain/receipt predicates at dispatch. A missing or invalid event cannot authorize consent creation. Recheck its absence with the current grant before appending. The no-consent shortcut applies only with an explicit timezone and a fresh response or receipt domain confirmation. Both post-period observations and final readback remain independent. [104 implementation and execution](reports/SHINKA_CALENDAR_FIRST_READS_104.md).
 
 ## 103 — Calendar confirmation and refresh feedback
 

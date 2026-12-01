@@ -92,21 +92,33 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
     return state;
   };
   const observeTwice = async () => reader.repeatObservation(await reader.observe());
-  const recoverGrant = async () => {
+  const recoverGrant = async (observation = null) => {
     if ((await receiptAndHistory()).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');
     stage('CALENDAR_GRANT');
-    await completeCalendarGrant(client, owner, receipt, assertDate, async () => {
+    await completeCalendarGrant(client, owner, receipt, observation, assertDate, async () => {
       if ((await receiptAndHistory()).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');
     }, stage);
+    // The period writer has re-admitted the actor after the physical write.
+    // The first readback now also verifies the grant and current access.
     stage('CALENDAR_READBACK');
-    return finish(await observeTwice());
+    const first = await reader.observe(receipt.grant_at);
+    const readbackDay = serverLocalDate(now(), resolveTimezone(body.timezone, first.preferences?.timezone));
+    validatePeriodDate(body.action, body.date, readbackDay);
+    return finish(await reader.repeatObservation(first));
   };
   stage('CALENDAR_SNAPSHOT');
   let state;
-  // Observe twice before issuing a receipt. For a persisted receipt the first
-  // observation selects its recovery path; each path independently reads the
-  // data again before accepting the result or writing.
-  try { state = existingReceipt ? await reader.observe() : await observeTwice(); }
+  // For a persisted receipt, the first observation selects recovery. Its
+  // selected path independently verifies the result or rechecks the write.
+  try {
+    const first = await reader.observe();
+    // An absent grant with an explicit timezone has no period, settings or
+    // preference data to reread. The receipt writer independently confirms
+    // the same profile, consent and deletion state after fresh admission.
+    const confirmEmptyAtReceipt = client.shinkaCalendarWrite && body.action === 'add' &&
+      body.health_consent === true && first.consent === null && validTimezone(body.timezone);
+    state = existingReceipt || confirmEmptyAtReceipt ? first : await reader.repeatObservation(first);
+  }
   catch (error) {
     if (error.code !== 'CONSENT_EVENT_UNCONFIRMED' || receipt?.status !== 'PENDING' || !receipt.initial_grant || body.health_consent !== true) throw error;
     return recoverGrant();
@@ -123,8 +135,7 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
   // A verified same-receipt partial grant may have advanced the revision before
   // the period write. All incomplete grant safeguards stay inside its helper.
   if (receipt?.initial_grant && body.health_consent === true && state.consent?.consent_status === 'GRANTED' && state.consent.granted_at === receipt.grant_at) {
-    await reader.confirmObservation(state);
-    return recoverGrant();
+    return recoverGrant(await reader.confirmObservation(state));
   }
   if (revision !== (receipt?.base_revision || body.revision)) fail('CALENDAR_STATE_CHANGED');
   const today = serverLocalDate(now(), resolveTimezone(body.timezone, state.preferences?.timezone));
@@ -143,8 +154,8 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
     if (!receipt || receipt.fingerprint !== storedFingerprint || receipt.base_revision !== revision) fail('CALENDAR_ACTION_CONFLICT');
   }
   if (!consent) {
-    if (existingReceipt) await reader.confirmObservation(state);
-    return recoverGrant();
+    if (existingReceipt) state = await reader.confirmObservation(state);
+    return recoverGrant(state);
   }
   stage('CALENDAR_PREFLIGHT');
   state = await reader.repeatObservation(state);

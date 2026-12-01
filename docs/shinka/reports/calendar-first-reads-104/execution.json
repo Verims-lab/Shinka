@@ -1,0 +1,1189 @@
+{
+  "build": "Buildmarker-104",
+  "catalog": "HC-103.0",
+  "sourceBaseline": "aa7c32c56df9f715d5853f7fb55802590123326a",
+  "scope": "LOCAL_SYNTHETIC_ACTUAL_SDK_LOOPBACK",
+  "sdkVersions": [
+    "0.8.54",
+    "0.8.64"
+  ],
+  "physicalSdkMeasurements": {
+    "103": {
+      "normal": {
+        "phases": {
+          "open": {
+            "reads": 22,
+            "auth": 2,
+            "writes": 0
+          },
+          "save": {
+            "reads": 145,
+            "auth": 13,
+            "writes": 5
+          },
+          "appliedCheck": {
+            "reads": 30,
+            "auth": 2,
+            "writes": 0
+          }
+        },
+        "result": {
+          "status": "APPLIED",
+          "events": 1,
+          "periods": 1
+        },
+        "sameOriginalAction": true,
+        "sameGrantInstant": true,
+        "failures": []
+      },
+      "partial": {
+        "phases": {
+          "open": {
+            "reads": 22,
+            "auth": 2,
+            "writes": 0
+          },
+          "save": {
+            "reads": 59,
+            "auth": 6,
+            "writes": 2
+          },
+          "blockedCheck": {
+            "reads": 5,
+            "auth": 1,
+            "writes": 0
+          },
+          "check": {
+            "reads": 21,
+            "auth": 2,
+            "writes": 0
+          },
+          "blockedContinue": {
+            "reads": 37,
+            "auth": 4,
+            "writes": 0
+          },
+          "continue": {
+            "reads": 123,
+            "auth": 11,
+            "writes": 3
+          },
+          "appliedCheck": {
+            "reads": 30,
+            "auth": 2,
+            "writes": 0
+          }
+        },
+        "result": {
+          "status": "APPLIED",
+          "events": 1,
+          "periods": 1
+        },
+        "sameOriginalAction": true,
+        "sameGrantInstant": true,
+        "failures": [
+          {
+            "status": 429,
+            "code": "TERMS_RATE_LIMITED",
+            "stage": "TERMS_READ",
+            "retryAfterMs": 60000,
+            "retryAfterHeader": "60"
+          },
+          {
+            "status": 429,
+            "code": "TERMS_RATE_LIMITED",
+            "stage": "TERMS_READ",
+            "retryAfterMs": 60000,
+            "retryAfterHeader": "60"
+          },
+          {
+            "status": 429,
+            "code": "TEST_LIFECYCLE_UNAVAILABLE",
+            "stage": "LIFECYCLE_OPERATION_READ",
+            "retryAfterMs": 60000,
+            "retryAfterHeader": "60"
+          }
+        ]
+      },
+      "short-read-retry": {
+        "phases": {
+          "open": {
+            "reads": 22,
+            "auth": 2,
+            "writes": 0
+          },
+          "save": {
+            "reads": 146,
+            "auth": 13,
+            "writes": 5
+          },
+          "appliedCheck": {
+            "reads": 30,
+            "auth": 2,
+            "writes": 0
+          }
+        },
+        "result": {
+          "status": "APPLIED",
+          "events": 1,
+          "periods": 1
+        },
+        "sameOriginalAction": true,
+        "sameGrantInstant": true,
+        "failures": []
+      },
+      "event-reply-lost": {
+        "phases": {
+          "open": {
+            "reads": 22,
+            "auth": 2,
+            "writes": 0
+          },
+          "save": {
+            "reads": 75,
+            "auth": 7,
+            "writes": 3
+          },
+          "check": {
+            "reads": 23,
+            "auth": 2,
+            "writes": 0
+          },
+          "continue": {
+            "reads": 101,
+            "auth": 7,
+            "writes": 2
+          },
+          "appliedCheck": {
+            "reads": 30,
+            "auth": 2,
+            "writes": 0
+          }
+        },
+        "result": {
+          "status": "APPLIED",
+          "events": 1,
+          "periods": 1
+        },
+        "sameOriginalAction": true,
+        "sameGrantInstant": true,
+        "failures": [
+          {
+            "status": 500,
+            "code": "CALENDAR_OPERATION_FAILED",
+            "stage": "CALENDAR_GRANT_EVENT",
+            "retryAfterHeader": null
+          }
+        ]
+      },
+      "period-reply-lost": {
+        "phases": {
+          "open": {
+            "reads": 22,
+            "auth": 2,
+            "writes": 0
+          },
+          "save": {
+            "reads": 94,
+            "auth": 9,
+            "writes": 4
+          },
+          "check": {
+            "reads": 23,
+            "auth": 2,
+            "writes": 0
+          },
+          "continue": {
+            "reads": 48,
+            "auth": 4,
+            "writes": 1
+          },
+          "appliedCheck": {
+            "reads": 30,
+            "auth": 2,
+            "writes": 0
+          }
+        },
+        "result": {
+          "status": "APPLIED",
+          "events": 1,
+          "periods": 1
+        },
+        "sameOriginalAction": true,
+        "sameGrantInstant": true,
+        "failures": [
+          {
+            "status": 500,
+            "code": "CALENDAR_OPERATION_FAILED",
+            "stage": "CALENDAR_GRANT_PERIOD",
+            "retryAfterHeader": null
+          }
+        ]
+      }
+    },
+    "current": {
+      "normal": {
+        "phases": {
+          "open": {
+            "reads": 18,
+            "auth": 2,
+            "writes": 0
+          },
+          "save": {
+            "reads": 129,
+            "auth": 12,
+            "writes": 5
+          },
+          "appliedCheck": {
+            "reads": 30,
+            "auth": 2,
+            "writes": 0
+          }
+        },
+        "result": {
+          "status": "APPLIED",
+          "events": 1,
+          "periods": 1
+        },
+        "sameOriginalAction": true,
+        "sameGrantInstant": true,
+        "failures": []
+      },
+      "partial": {
+        "phases": {
+          "open": {
+            "reads": 18,
+            "auth": 2,
+            "writes": 0
+          },
+          "save": {
+            "reads": 47,
+            "auth": 5,
+            "writes": 2
+          },
+          "blockedCheck": {
+            "reads": 5,
+            "auth": 1,
+            "writes": 0
+          },
+          "check": {
+            "reads": 21,
+            "auth": 2,
+            "writes": 0
+          },
+          "blockedContinue": {
+            "reads": 37,
+            "auth": 4,
+            "writes": 0
+          },
+          "continue": {
+            "reads": 110,
+            "auth": 10,
+            "writes": 3
+          },
+          "appliedCheck": {
+            "reads": 30,
+            "auth": 2,
+            "writes": 0
+          }
+        },
+        "result": {
+          "status": "APPLIED",
+          "events": 1,
+          "periods": 1
+        },
+        "sameOriginalAction": true,
+        "sameGrantInstant": true,
+        "failures": [
+          {
+            "status": 429,
+            "code": "TERMS_RATE_LIMITED",
+            "stage": "TERMS_READ",
+            "retryAfterMs": 60000,
+            "retryAfterHeader": "60"
+          },
+          {
+            "status": 429,
+            "code": "TERMS_RATE_LIMITED",
+            "stage": "TERMS_READ",
+            "retryAfterMs": 60000,
+            "retryAfterHeader": "60"
+          },
+          {
+            "status": 429,
+            "code": "TEST_LIFECYCLE_UNAVAILABLE",
+            "stage": "LIFECYCLE_OPERATION_READ",
+            "retryAfterMs": 60000,
+            "retryAfterHeader": "60"
+          }
+        ]
+      },
+      "short-read-retry": {
+        "phases": {
+          "open": {
+            "reads": 18,
+            "auth": 2,
+            "writes": 0
+          },
+          "save": {
+            "reads": 130,
+            "auth": 12,
+            "writes": 5
+          },
+          "appliedCheck": {
+            "reads": 30,
+            "auth": 2,
+            "writes": 0
+          }
+        },
+        "result": {
+          "status": "APPLIED",
+          "events": 1,
+          "periods": 1
+        },
+        "sameOriginalAction": true,
+        "sameGrantInstant": true,
+        "failures": []
+      },
+      "event-reply-lost": {
+        "phases": {
+          "open": {
+            "reads": 18,
+            "auth": 2,
+            "writes": 0
+          },
+          "save": {
+            "reads": 63,
+            "auth": 6,
+            "writes": 3
+          },
+          "check": {
+            "reads": 23,
+            "auth": 2,
+            "writes": 0
+          },
+          "continue": {
+            "reads": 86,
+            "auth": 6,
+            "writes": 2
+          },
+          "appliedCheck": {
+            "reads": 30,
+            "auth": 2,
+            "writes": 0
+          }
+        },
+        "result": {
+          "status": "APPLIED",
+          "events": 1,
+          "periods": 1
+        },
+        "sameOriginalAction": true,
+        "sameGrantInstant": true,
+        "failures": [
+          {
+            "status": 500,
+            "code": "CALENDAR_OPERATION_FAILED",
+            "stage": "CALENDAR_GRANT_EVENT",
+            "retryAfterHeader": null
+          }
+        ]
+      },
+      "period-reply-lost": {
+        "phases": {
+          "open": {
+            "reads": 18,
+            "auth": 2,
+            "writes": 0
+          },
+          "save": {
+            "reads": 82,
+            "auth": 8,
+            "writes": 4
+          },
+          "check": {
+            "reads": 23,
+            "auth": 2,
+            "writes": 0
+          },
+          "continue": {
+            "reads": 48,
+            "auth": 4,
+            "writes": 1
+          },
+          "appliedCheck": {
+            "reads": 30,
+            "auth": 2,
+            "writes": 0
+          }
+        },
+        "result": {
+          "status": "APPLIED",
+          "events": 1,
+          "periods": 1
+        },
+        "sameOriginalAction": true,
+        "sameGrantInstant": true,
+        "failures": [
+          {
+            "status": 500,
+            "code": "CALENDAR_OPERATION_FAILED",
+            "stage": "CALENDAR_GRANT_PERIOD",
+            "retryAfterHeader": null
+          }
+        ]
+      }
+    }
+  },
+  "physicalReadsByStage": {
+    "103": {
+      "firstOpen": {
+        "CALENDAR_ADMISSION": 5,
+        "CALENDAR_RESPONSE_VERIFY": 9,
+        "CALENDAR_SNAPSHOT": 8
+      },
+      "firstSave": {
+        "CALENDAR_ADMISSION": 5,
+        "CALENDAR_GRANT": 8,
+        "CALENDAR_GRANT_CONSENT": 24,
+        "CALENDAR_GRANT_EVENT": 18,
+        "CALENDAR_GRANT_PERIOD": 22,
+        "CALENDAR_READBACK": 15,
+        "CALENDAR_RECEIPT_CREATE": 16,
+        "CALENDAR_RECEIPT_FINISH": 15,
+        "CALENDAR_RECEIPT_READ": 2,
+        "CALENDAR_RECEIPT_VERIFY": 1,
+        "CALENDAR_RESPONSE_VERIFY": 10,
+        "CALENDAR_RESULT_VERIFY": 1,
+        "CALENDAR_SNAPSHOT": 8
+      },
+      "partialContinue": {
+        "CALENDAR_ADMISSION": 10,
+        "CALENDAR_GRANT": 8,
+        "CALENDAR_GRANT_EVENT": 18,
+        "CALENDAR_GRANT_PERIOD": 22,
+        "CALENDAR_READBACK": 15,
+        "CALENDAR_RECEIPT_FINISH": 15,
+        "CALENDAR_RECEIPT_READ": 1,
+        "CALENDAR_RECEIPT_VERIFY": 1,
+        "CALENDAR_RESPONSE_VERIFY": 10,
+        "CALENDAR_RESULT_VERIFY": 1,
+        "CALENDAR_SNAPSHOT": 22
+      }
+    },
+    "current": {
+      "firstOpen": {
+        "CALENDAR_ADMISSION": 5,
+        "CALENDAR_RESPONSE_VERIFY": 9,
+        "CALENDAR_SNAPSHOT": 4
+      },
+      "firstSave": {
+        "CALENDAR_ADMISSION": 5,
+        "CALENDAR_GRANT_CONSENT": 24,
+        "CALENDAR_GRANT_EVENT": 18,
+        "CALENDAR_GRANT_PERIOD": 18,
+        "CALENDAR_READBACK": 15,
+        "CALENDAR_RECEIPT_CREATE": 16,
+        "CALENDAR_RECEIPT_FINISH": 15,
+        "CALENDAR_RECEIPT_READ": 2,
+        "CALENDAR_RECEIPT_VERIFY": 1,
+        "CALENDAR_RESPONSE_VERIFY": 10,
+        "CALENDAR_RESULT_VERIFY": 1,
+        "CALENDAR_SNAPSHOT": 4
+      },
+      "partialContinue": {
+        "CALENDAR_ADMISSION": 10,
+        "CALENDAR_GRANT_EVENT": 17,
+        "CALENDAR_GRANT_PERIOD": 18,
+        "CALENDAR_READBACK": 15,
+        "CALENDAR_RECEIPT_FINISH": 15,
+        "CALENDAR_RECEIPT_READ": 1,
+        "CALENDAR_RECEIPT_VERIFY": 1,
+        "CALENDAR_RESPONSE_VERIFY": 10,
+        "CALENDAR_RESULT_VERIFY": 1,
+        "CALENDAR_SNAPSHOT": 22
+      }
+    }
+  },
+  "quality": {
+    "build": "PASS",
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "repoHealth": "PASS",
+    "buildHistory": "PASS",
+    "dependencyTree": "PASS",
+    "npmAuditVulnerabilities": 0,
+    "performance": {
+      "initialJS": {
+        "raw": 450902,
+        "gzip": 151808
+      },
+      "css": {
+        "raw": 61405,
+        "gzip": 13204
+      },
+      "routes": 9,
+      "samples": 27,
+      "cycles": [],
+      "lazyRetry": true
+    }
+  },
+  "foundation": {
+    "preSyncChromiumPipeline": {
+      "canonicalPass": 864,
+      "canonicalFail": [],
+      "fullResultPresent": false,
+      "health": null,
+      "blockers": [],
+      "status": "SUPERSEDED_AND_STOPPED_AFTER_MAIN_FAST_FORWARD"
+    },
+    "preSyncWebKitPipeline": {
+      "canonicalPass": 0,
+      "canonicalFail": [],
+      "fullResultPresent": false,
+      "health": null,
+      "blockers": [],
+      "status": "SUPERSEDED_AND_STOPPED_AFTER_MAIN_FAST_FORWARD"
+    },
+    "finalChromiumCanonical": {
+      "total": 866,
+      "failed": []
+    },
+    "finalChromiumHealth": {
+      "scope": "LOCAL_REAL_UI_SYNTHETIC_TRANSPORT",
+      "passed": true,
+      "total": 162,
+      "counts": {
+        "PASS": 149,
+        "BLOCKED": 13
+      },
+      "calendar": [
+        {
+          "id": "H08-007",
+          "status": "PASS",
+          "reason": "Isolated helper fixtures; not live enforcement or browser acceptance"
+        },
+        {
+          "id": "H08-004",
+          "status": "PASS",
+          "reason": "Isolated helper fixtures; not live enforcement or browser acceptance"
+        },
+        {
+          "id": "H12-027",
+          "status": "PASS",
+          "reason": "Isolated helper fixtures; not live enforcement or browser acceptance"
+        }
+      ],
+      "failed": []
+    },
+    "preSyncChromiumFocus": {
+      "total": 36,
+      "passed": 36,
+      "failures": [],
+      "pageErrors": []
+    },
+    "preSyncWebKitFocus": {
+      "total": 36,
+      "passed": 36,
+      "failures": [],
+      "pageErrors": []
+    },
+    "webKitCalendarHealth": {
+      "scope": "LOCAL_ORIGINAL_HEALTH_CASES_NOT_REPORT_SAVE",
+      "healthCases": [
+        {
+          "id": "H08-004",
+          "status": "BLOCKED",
+          "durationMs": 20017,
+          "evidence": {
+            "classification": "SYNTHETIC_RUNTIME",
+            "source": "H08-004",
+            "actual": {
+              "code": "TEST_TIMEOUT",
+              "helpers": {
+                "completed": [
+                  {
+                    "id": "NA08",
+                    "stage": "COMPLETE",
+                    "durationMs": 1033
+                  },
+                  {
+                    "id": "NA09",
+                    "stage": "COMPLETE",
+                    "durationMs": 422
+                  },
+                  {
+                    "id": "NA10",
+                    "stage": "COMPLETE",
+                    "durationMs": 329
+                  },
+                  {
+                    "id": "NA11",
+                    "stage": "COMPLETE",
+                    "durationMs": 1034
+                  },
+                  {
+                    "id": "NA12",
+                    "stage": "COMPLETE",
+                    "durationMs": 242
+                  },
+                  {
+                    "id": "NA13",
+                    "stage": "COMPLETE",
+                    "durationMs": 313
+                  },
+                  {
+                    "id": "CG01",
+                    "stage": "COMPLETE",
+                    "durationMs": 250
+                  },
+                  {
+                    "id": "CG03",
+                    "stage": "COMPLETE",
+                    "durationMs": 2130
+                  },
+                  {
+                    "id": "CW01",
+                    "stage": "COMPLETE",
+                    "durationMs": 256
+                  },
+                  {
+                    "id": "RC17",
+                    "stage": "COMPLETE",
+                    "durationMs": 1660
+                  },
+                  {
+                    "id": "RC18",
+                    "stage": "COMPLETE",
+                    "durationMs": 1685
+                  },
+                  {
+                    "id": "RC19",
+                    "stage": "COMPLETE",
+                    "durationMs": 614
+                  },
+                  {
+                    "id": "RC20",
+                    "stage": "COMPLETE",
+                    "durationMs": 682
+                  },
+                  {
+                    "id": "RC21",
+                    "stage": "COMPLETE",
+                    "durationMs": 943
+                  },
+                  {
+                    "id": "RC22",
+                    "stage": "COMPLETE",
+                    "durationMs": 596
+                  },
+                  {
+                    "id": "RC23",
+                    "stage": "COMPLETE",
+                    "durationMs": 2
+                  },
+                  {
+                    "id": "RC24",
+                    "stage": "COMPLETE",
+                    "durationMs": 1045
+                  },
+                  {
+                    "id": "RC25",
+                    "stage": "COMPLETE",
+                    "durationMs": 2560
+                  }
+                ],
+                "active": {
+                  "id": "RC26",
+                  "stage": "START",
+                  "durationMs": 4199
+                }
+              }
+            },
+            "expected": "runner completes within bound",
+            "reason": "TEST_TIMEOUT within 20000ms case budget",
+            "timestamp": "2026-12-01T19:20:08.818Z"
+          },
+          "lastStages": [
+            {
+              "id": "RC25",
+              "stage": "START",
+              "durationMs": 0
+            },
+            {
+              "id": "RC25",
+              "stage": "COMPLETE",
+              "durationMs": 2560
+            },
+            {
+              "id": "RC26",
+              "stage": "START",
+              "durationMs": 0
+            },
+            {
+              "id": "RC26",
+              "stage": "START",
+              "durationMs": 0
+            }
+          ]
+        },
+        {
+          "id": "H08-007",
+          "status": "PASS",
+          "durationMs": 19388,
+          "evidence": {
+            "classification": "SYNTHETIC_RUNTIME",
+            "source": "canonical domain/security helpers",
+            "actual": {
+              "executed": [
+                "CP03",
+                "CP04",
+                "CP05",
+                "CP06",
+                "MI01",
+                "MI02",
+                "MI03",
+                "RC34",
+                "RC35",
+                "RC36",
+                "RC25",
+                "RC30",
+                "RC32",
+                "RC16",
+                "RC14",
+                "RC15",
+                "RC13",
+                "RC12",
+                "RC11",
+                "RC07",
+                "RC08",
+                "RC09",
+                "RC27",
+                "RC03",
+                "RC04"
+              ],
+              "failed": [],
+              "diagnostics": [],
+              "reused": [],
+              "helpers": {
+                "completed": [
+                  {
+                    "id": "CP03",
+                    "stage": "COMPLETE",
+                    "durationMs": 160
+                  },
+                  {
+                    "id": "CP04",
+                    "stage": "COMPLETE",
+                    "durationMs": 1
+                  },
+                  {
+                    "id": "CP05",
+                    "stage": "COMPLETE",
+                    "durationMs": 31
+                  },
+                  {
+                    "id": "CP06",
+                    "stage": "COMPLETE",
+                    "durationMs": 372
+                  },
+                  {
+                    "id": "MI01",
+                    "stage": "COMPLETE",
+                    "durationMs": 1
+                  },
+                  {
+                    "id": "MI02",
+                    "stage": "COMPLETE",
+                    "durationMs": 30
+                  },
+                  {
+                    "id": "MI03",
+                    "stage": "COMPLETE",
+                    "durationMs": 1
+                  },
+                  {
+                    "id": "RC34",
+                    "stage": "COMPLETE",
+                    "durationMs": 562
+                  },
+                  {
+                    "id": "RC35",
+                    "stage": "COMPLETE",
+                    "durationMs": 1014
+                  },
+                  {
+                    "id": "RC36",
+                    "stage": "COMPLETE",
+                    "durationMs": 505
+                  },
+                  {
+                    "id": "RC25",
+                    "stage": "COMPLETE",
+                    "durationMs": 2356
+                  },
+                  {
+                    "id": "RC30",
+                    "stage": "COMPLETE",
+                    "durationMs": 199
+                  },
+                  {
+                    "id": "RC32",
+                    "stage": "COMPLETE",
+                    "durationMs": 1148
+                  },
+                  {
+                    "id": "RC16",
+                    "stage": "COMPLETE",
+                    "durationMs": 524
+                  },
+                  {
+                    "id": "RC14",
+                    "stage": "COMPLETE",
+                    "durationMs": 795
+                  },
+                  {
+                    "id": "RC15",
+                    "stage": "COMPLETE",
+                    "durationMs": 2159
+                  },
+                  {
+                    "id": "RC13",
+                    "stage": "COMPLETE",
+                    "durationMs": 648
+                  },
+                  {
+                    "id": "RC12",
+                    "stage": "COMPLETE",
+                    "durationMs": 573
+                  },
+                  {
+                    "id": "RC11",
+                    "stage": "COMPLETE",
+                    "durationMs": 386
+                  },
+                  {
+                    "id": "RC07",
+                    "stage": "COMPLETE",
+                    "durationMs": 1116
+                  },
+                  {
+                    "id": "RC08",
+                    "stage": "COMPLETE",
+                    "durationMs": 811
+                  },
+                  {
+                    "id": "RC09",
+                    "stage": "COMPLETE",
+                    "durationMs": 1635
+                  },
+                  {
+                    "id": "RC27",
+                    "stage": "COMPLETE",
+                    "durationMs": 3920
+                  },
+                  {
+                    "id": "RC03",
+                    "stage": "COMPLETE",
+                    "durationMs": 296
+                  },
+                  {
+                    "id": "RC04",
+                    "stage": "COMPLETE",
+                    "durationMs": 140
+                  }
+                ],
+                "active": null
+              }
+            },
+            "expected": {
+              "failed": []
+            },
+            "reason": "Isolated helper fixtures; not live enforcement or browser acceptance",
+            "timestamp": "2026-12-01T19:20:28.211Z"
+          },
+          "lastStages": [
+            {
+              "id": "RC03",
+              "stage": "COMPLETE",
+              "durationMs": 296
+            },
+            {
+              "id": "RC04",
+              "stage": "START",
+              "durationMs": 0
+            },
+            {
+              "id": "RC04",
+              "stage": "START",
+              "durationMs": 0
+            },
+            {
+              "id": "RC04",
+              "stage": "COMPLETE",
+              "durationMs": 140
+            }
+          ]
+        },
+        {
+          "id": "H12-027",
+          "status": "PASS",
+          "durationMs": 14258,
+          "evidence": {
+            "classification": "SYNTHETIC_RUNTIME",
+            "source": "canonical domain/security helpers",
+            "actual": {
+              "executed": [
+                "CG02",
+                "CG04",
+                "CG05",
+                "CG07",
+                "CG08",
+                "CW02",
+                "CW03",
+                "RC18",
+                "RC21",
+                "RC22",
+                "RC14",
+                "RC15",
+                "RC13",
+                "RC08",
+                "RC05",
+                "CF05",
+                "CA24",
+                "CA09",
+                "CA10",
+                "CA11",
+                "CA13",
+                "CA16",
+                "CA17",
+                "CA19",
+                "CA20",
+                "CA21"
+              ],
+              "failed": [],
+              "diagnostics": [],
+              "reused": [],
+              "helpers": {
+                "completed": [
+                  {
+                    "id": "CG02",
+                    "stage": "COMPLETE",
+                    "durationMs": 564
+                  },
+                  {
+                    "id": "CG04",
+                    "stage": "COMPLETE",
+                    "durationMs": 469
+                  },
+                  {
+                    "id": "CG05",
+                    "stage": "COMPLETE",
+                    "durationMs": 151
+                  },
+                  {
+                    "id": "CG07",
+                    "stage": "COMPLETE",
+                    "durationMs": 365
+                  },
+                  {
+                    "id": "CG08",
+                    "stage": "COMPLETE",
+                    "durationMs": 324
+                  },
+                  {
+                    "id": "CW02",
+                    "stage": "COMPLETE",
+                    "durationMs": 537
+                  },
+                  {
+                    "id": "CW03",
+                    "stage": "COMPLETE",
+                    "durationMs": 2220
+                  },
+                  {
+                    "id": "RC18",
+                    "stage": "COMPLETE",
+                    "durationMs": 1366
+                  },
+                  {
+                    "id": "RC21",
+                    "stage": "COMPLETE",
+                    "durationMs": 874
+                  },
+                  {
+                    "id": "RC22",
+                    "stage": "COMPLETE",
+                    "durationMs": 512
+                  },
+                  {
+                    "id": "RC14",
+                    "stage": "COMPLETE",
+                    "durationMs": 797
+                  },
+                  {
+                    "id": "RC15",
+                    "stage": "COMPLETE",
+                    "durationMs": 2167
+                  },
+                  {
+                    "id": "RC13",
+                    "stage": "COMPLETE",
+                    "durationMs": 639
+                  },
+                  {
+                    "id": "RC08",
+                    "stage": "COMPLETE",
+                    "durationMs": 811
+                  },
+                  {
+                    "id": "RC05",
+                    "stage": "COMPLETE",
+                    "durationMs": 241
+                  },
+                  {
+                    "id": "CF05",
+                    "stage": "COMPLETE",
+                    "durationMs": 306
+                  },
+                  {
+                    "id": "CA24",
+                    "stage": "COMPLETE",
+                    "durationMs": 2
+                  },
+                  {
+                    "id": "CA09",
+                    "stage": "COMPLETE",
+                    "durationMs": 76
+                  },
+                  {
+                    "id": "CA10",
+                    "stage": "COMPLETE",
+                    "durationMs": 145
+                  },
+                  {
+                    "id": "CA11",
+                    "stage": "COMPLETE",
+                    "durationMs": 136
+                  },
+                  {
+                    "id": "CA13",
+                    "stage": "COMPLETE",
+                    "durationMs": 158
+                  },
+                  {
+                    "id": "CA16",
+                    "stage": "COMPLETE",
+                    "durationMs": 229
+                  },
+                  {
+                    "id": "CA17",
+                    "stage": "COMPLETE",
+                    "durationMs": 346
+                  },
+                  {
+                    "id": "CA19",
+                    "stage": "COMPLETE",
+                    "durationMs": 219
+                  },
+                  {
+                    "id": "CA20",
+                    "stage": "COMPLETE",
+                    "durationMs": 184
+                  },
+                  {
+                    "id": "CA21",
+                    "stage": "COMPLETE",
+                    "durationMs": 420
+                  }
+                ],
+                "active": null
+              }
+            },
+            "expected": {
+              "failed": []
+            },
+            "reason": "Isolated helper fixtures; not live enforcement or browser acceptance",
+            "timestamp": "2026-12-01T19:20:42.470Z"
+          },
+          "lastStages": [
+            {
+              "id": "CA20",
+              "stage": "COMPLETE",
+              "durationMs": 184
+            },
+            {
+              "id": "CA21",
+              "stage": "START",
+              "durationMs": 0
+            },
+            {
+              "id": "CA21",
+              "stage": "START",
+              "durationMs": 0
+            },
+            {
+              "id": "CA21",
+              "stage": "COMPLETE",
+              "durationMs": 420
+            }
+          ]
+        }
+      ],
+      "pageErrors": []
+    },
+    "finalWebKitHealth": {
+      "canonicalPass": 0,
+      "canonicalFail": [],
+      "fullResultPresent": false,
+      "health": null,
+      "blockers": [
+        "locator.waitFor: Timeout 30000ms exceeded."
+      ]
+    },
+    "finalWebKitCanonical": {
+      "total": 866,
+      "passed": 866,
+      "failures": [],
+      "pageErrors": []
+    },
+    "integratedPrivacy": {
+      "scope": "LOCAL_REAL_UI_SYNTHETIC_TRANSPORT",
+      "total": 38,
+      "passed": 38,
+      "pageErrors": []
+    }
+  },
+  "integratedPrivacy": {
+    "canonicalPass": 0,
+    "canonicalFail": [],
+    "fullResultPresent": false,
+    "health": null,
+    "blockers": []
+  },
+  "unchangedPaths": [
+    "base44/shared/nativeCalendarClient.js",
+    "base44/shared/termsAcceptance.js",
+    "base44/shared/userLifecycle.js",
+    "base44/shared/privacyPolicy.js",
+    "base44/shared/nativeCalendarRecovery.js",
+    "base44/shared/calendarReceiptHistory.js",
+    "base44/shared/calendarActionStatus.js",
+    "base44/shared/privacyOperation.js",
+    "base44/shared/healthExecutionScope.js",
+    "src/pages/AccountPrivacy.jsx",
+    "src/pages/Calendar.jsx",
+    "src/features/calendar/calendarController.js",
+    "src/services/calendarService.js",
+    "package-lock.json",
+    "base44/entities/"
+  ],
+  "hostedAcceptance": "NOT_RUN",
+  "physicalDeviceAcceptance": "NOT_RUN",
+  "followup": [
+    "OPEN103-WK-HEALTH-SAVE: local in-app report-save wait exceeded 30000ms in final Windows WebKit",
+    "OPEN102-WK-RC26: H08-004 BLOCKED at RC26 under the original Health time budget",
+    "OPEN102-WK-KEYBOARD: unchanged keyboard/Terms acceptance on macOS/Linux remains open",
+    "Hosted acceptance and live tenant quota: NOT_RUN"
+  ]
+}

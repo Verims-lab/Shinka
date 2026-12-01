@@ -86,8 +86,13 @@ export function calendarReader(client, principal, requestTimezone = null) {
   };
   // A single admitted observation. Callers using it directly must confirm
   // access again before any mutation or disclosure.
-  const observe = async () => {
-    const data = await readData(await access());
+  const observe = async (expectedGrantAt = null) => {
+    const admitted = await access();
+    if (expectedGrantAt !== null &&
+        (admitted.consent?.consent_status !== 'GRANTED' || admitted.consent.granted_at !== expectedGrantAt)) {
+      fail('CONSENT_STATE_CHANGED');
+    }
+    const data = await readData(admitted);
     validateCalendarHealth(data, owner);
     return data;
   };

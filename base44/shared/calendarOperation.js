@@ -4,7 +4,7 @@ import { readUserLifecycle } from './userLifecycle.js';
 import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
 import { readBoundedJson } from './boundedJson.js';
 import { resolveAuthenticatedOwner } from './domainSecurity.js';
-import { resolveTimezone, serverLocalDate, isCalendarDate } from './onboardingValidation.js';
+import { resolveTimezone, serverLocalDate, isCalendarDate, validTimezone } from './onboardingValidation.js';
 import { calculateCalendar, calendarMonthView, validatePeriodDate } from './calendarCalculation.js';
 import { validateCalendarAccess, validateCalendarHealth, calendarRevision, planCalendarChange, verifyCalendarCommit } from './calendarState.js';
 import { calendarReader } from './base44CalendarReader.js';
@@ -41,7 +41,12 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
     if (native && body.action !== 'read') state = await nativeCalendarChange(client, principal, body, now, stage);
     else if (native) {
       const first = await reader.observe();
-      state = statusOnly ? first : await reader.repeatObservation(first);
+      // With no consent and an explicit timezone there are no health rows or
+      // preferences to compare. The final ownerAccess after journal inspection
+      // provides the independent, freshly admitted confirmation of this state.
+      const confirmEmptyAtResponse = client.shinkaAssertCalendarOwner && !body.action_id &&
+        first.consent === null && validTimezone(body.timezone);
+      state = statusOnly || confirmEmptyAtResponse ? first : await reader.repeatObservation(first);
     } else state = await reader.confirmedSnapshot();
   }
   catch (error) {
