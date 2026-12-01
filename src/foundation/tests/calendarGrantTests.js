@@ -2,6 +2,7 @@ import { calendarOperation } from '../../../base44/shared/calendarOperation.js';
 import { createCalendarClient } from '../../../base44/shared/nativeCalendarClient.js';
 import { createCalendarReadContext } from '../../../base44/shared/calendarReadContext.js';
 import { TERMS_URL } from '../../../base44/shared/termsAcceptance.js';
+import { HEALTH_CONSENT_VERSION } from '../../../base44/shared/onboardingDependencies.js';
 import { nativeFixture } from './nativeFixture';
 import { check, rejects } from './dataModelTests';
 
@@ -12,10 +13,10 @@ function fixture() {
   let auth=0;
   const raw=f.raw(), me=raw.auth.me;
   raw.auth.me=()=>{auth++;return me();};
-  const run=async body=>{
+  const run=async (body, onStage = (_name) => {})=>{
     const reads=createCalendarReadContext({emit:()=>{}});
     try{return await calendarOperation(createCalendarClient(raw,reads,()=> 'fixture'),
-      {timezone:'Europe/Istanbul',...body},{native:true,now:f.now,stage:reads.stage});}
+      {timezone:'Europe/Istanbul',...body},{native:true,now:f.now,stage:name=>{reads.stage(name);onStage(name);}});}
     finally{reads.close();}
   };
   const counts=()=>({auth,reads:f.state.calls.filter(c=>c.method==='filter').length,writes:f.state.calls.filter(c=>c.method!=='filter').length});
@@ -35,7 +36,8 @@ export const CALENDAR_GRANT_TESTS = [
  ['CG01','Initial Calendar grant keeps fresh admission and independent readback within the physical read ceiling',async()=>{
    const b=fixture(),intent=await b.start(),before=b.counts();
    const result=await b.run({action:'add',date:'2026-10-01',health_consent:true,...intent}),after=b.counts();
-   check(after.auth-before.auth+after.reads-before.reads<=145,'first grant physical read ceiling');
+   check(after.auth-before.auth+after.reads-before.reads<=129,'first grant physical read ceiling');
+   check(after.auth-before.auth===12,'entry, final response and both sides of five writes need fresh auth');
    check(after.writes-before.writes===5&&result.mutationConfirmed&&b.f.tables.UserCalendarAction[0].status==='APPLIED');
    check(b.f.tables.UserHealthConsentEvent.length===1&&b.f.tables.UserPeriodRecord.length===1);
  }],
@@ -115,5 +117,78 @@ export const CALENDAR_GRANT_TESTS = [
    await rejects(()=>client.shinkaCalendarWrite('UserPeriodRecord','create',[{user_id:'ownerA',period_start_date:'2026-10-01'}]),'WRITE_TARGET_UNCONFIRMED');
    await rejects(()=>client.shinkaCalendarWrite('UserCalendarAction','create',[{user_id:'ownerA'}]),'WRITE_TARGET_UNCONFIRMED');
    check(b.counts().writes===0,'required proof weakened');
+ }],
+
+ ['CG07','An empty Calendar read and first receipt independently recheck access after the initial observation',async()=>{
+   for (const action of ['read', 'add']) {
+     for (const reason of ['privacy', 'profile', 'consent', 'job']) {
+       const b = fixture(), intent = await b.start();
+       const { tables } = b.f;
+       const at = action === 'read' ? 'CALENDAR_RESPONSE_VERIFY' : 'CALENDAR_RECEIPT_CREATE';
+       const entity = action === 'read' ? 'UserCalendarAction' : 'UserTermsAcceptance';
+       let stage, changed = false;
+       b.f.state.after = call => {
+         if (changed || stage !== at || call.name !== entity || call.method !== 'filter') return;
+         changed = true;
+         if (reason === 'privacy') tables.UserPrivacyRequest.push({
+           id: 'deletion', user_id: 'ownerA', kind: 'DELETE_ACCOUNT',
+           request_key: 'fixture', status: 'IN_PROGRESS', requested_at: b.f.now().toISOString(),
+         });
+         if (reason === 'profile') tables.UserProfile[0].account_status = 'INACTIVE';
+         if (reason === 'job') tables.HealthDataDeletionJob.push({ id: 'job', user_id: 'ownerA', job_status: 'PROCESSING' });
+         if (reason === 'consent') {
+           const grantedAt = b.f.now().toISOString();
+           tables.UserHealthConsent.push({
+             id: 'grant', user_id: 'ownerA', consent_status: 'GRANTED',
+             consent_version: HEALTH_CONSENT_VERSION, granted_at: grantedAt, withdrawn_at: null,
+           });
+           tables.UserHealthConsentEvent.push({
+             id: 'event', user_id: 'ownerA', event_type: 'GRANTED',
+             consent_version: HEALTH_CONSENT_VERSION, occurred_at: grantedAt,
+           });
+         }
+       };
+       const body = action === 'read' ? { action } : { action, date: '2026-10-01', health_consent: true, ...intent };
+       const code = { privacy: 'ACCOUNT_DELETION_IN_PROGRESS', profile: 'ACTIVE_ACCOUNT_REQUIRED', consent: 'CONSENT_STATE_CHANGED', job: 'HEALTH_DELETION_PENDING' }[reason];
+       await rejects(() => b.run(body, value => { stage = value; }), code);
+       check(changed && b.counts().writes === 0 && tables.UserCalendarAction.length === 0, action + '/' + reason);
+     }
+   }
+ }],
+ ['CG08','The first period readback independently rejects changed grant and access before reading health rows or finishing the receipt',async()=>{
+   for (const reason of ['grant', 'withdrawn', 'event', 'profile', 'job', 'privacy']) {
+     const b = fixture(), intent = await b.start();
+     const { tables, state } = b.f;
+     let stage, changed = false, laterProtectedRead = false;
+     state.after = call => {
+       if (changed && ['UserPeriodRecord', 'UserPreferences'].includes(call.name) && call.method === 'filter') laterProtectedRead = true;
+       // After the period is durable, during the writer's post-write Terms read.
+       if (changed || stage !== 'CALENDAR_GRANT_PERIOD' || call.name !== 'UserTermsAcceptance' ||
+           call.method !== 'filter' || tables.UserPeriodRecord.length !== 1) return;
+       changed = true;
+       const consent = tables.UserHealthConsent[0], event = tables.UserHealthConsentEvent[0];
+       if (reason === 'grant') {
+         const next = new Date(Date.parse(consent.granted_at) + 1000).toISOString();
+         consent.granted_at = next;
+         event.occurred_at = next;
+       }
+       if (reason === 'withdrawn') Object.assign(consent, { consent_status: 'WITHDRAWN', withdrawn_at: b.f.now().toISOString() });
+       if (reason === 'event') tables.UserHealthConsentEvent.push({ ...event, id: 'duplicate' });
+       if (reason === 'profile') tables.UserProfile[0].account_status = 'INACTIVE';
+       if (reason === 'job') tables.HealthDataDeletionJob.push({ id: 'job', user_id: 'ownerA', job_status: 'PROCESSING' });
+       if (reason === 'privacy') tables.UserPrivacyRequest.push({
+         id: 'withdrawal', user_id: 'ownerA', kind: 'WITHDRAW_HEALTH',
+         request_key: 'fixture', status: 'IN_PROGRESS', requested_at: b.f.now().toISOString(),
+       });
+     };
+     const code = { grant: 'CONSENT_STATE_CHANGED', withdrawn: 'CONSENT_STATE_CHANGED', event: 'CONSENT_EVENT_UNCONFIRMED',
+       profile: 'ACTIVE_ACCOUNT_REQUIRED', job: 'HEALTH_DELETION_PENDING', privacy: 'HEALTH_DELETION_PENDING' }[reason];
+     // Exercise the timezone fallback under a withdrawal that begins during Terms.
+     const timezone = reason === 'privacy' ? null : 'Europe/Istanbul';
+     await rejects(() => b.run({ action: 'add', date: '2026-10-01', timezone, health_consent: true, ...intent },
+       value => { stage = value; }), code);
+     check(changed && !laterProtectedRead && b.counts().writes === 4, reason);
+     check(tables.UserCalendarAction[0].status === 'PENDING' && tables.UserPeriodRecord.length === 1, reason);
+   }
  }],
 ];

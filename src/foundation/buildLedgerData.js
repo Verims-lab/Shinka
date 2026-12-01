@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-099",
-    "package_name": "Calendar receipt checks and native query budget",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-11-30T10:00:27.833Z",
-    "health_catalog_version": "HC-098.0",
-    "short_summary": "Use fresh owner admission at Calendar write boundaries, verify an explicit pending check without building a month view, and measure calls below the SDK wrappers under contention.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Last verified published version is 097. Keep the original pending move for same-ID UI acceptance after release. See reports/SHINKA_CALENDAR_RECOVERY_099.md. Active packages 095–099."
-  },
-  {
     "build_marker": "Buildmarker-100",
     "package_name": "Calendar consecutive recovery and published acceptance",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Separate verified Calendar writes from later month refresh failures. Expire saved feedback and show one honest retained-view notice, preserving recovery and stale-view write locks.",
     "full_health_status": "NOT_RUN",
     "notes": "Local Calendar 94/94, feedback20/20, recovery20/20 and corrections40/40 pass in each engine; H08-007 passes. Full selected Windows WebKit remains FAIL (serial U06; isolated PASS), as does its report-save flow. Full published Health/device acceptance NOT_RUN. See reports/SHINKA_CALENDAR_FEEDBACK_103.md. Active packages 099–103. No backend/model change, publication or live data action."
+  },
+  {
+    "build_marker": "Buildmarker-104",
+    "package_name": "Calendar first-grant physical read reduction",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-01T18:59:01.441Z",
+    "health_catalog_version": "HC-103.0",
+    "short_summary": "Reduce first Calendar read, first grant and partial recovery SDK calls using the existing admitted observations and write/readback checks.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Matched loopback SDK 0.8.54 and 0.8.64: open 22→18, save 145→129, partial continuation 123→110. See reports/SHINKA_CALENDAR_FIRST_READS_104.md. Active packages 100–104. Hosted acceptance NOT_RUN."
   }
 ];

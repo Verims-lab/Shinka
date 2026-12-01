@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-103
+**Current BuildMarker:** Buildmarker-104
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-101.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-103.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 104 — Calendar first-grant read budget
+
+HC-103.0 retains 188 case IDs. H08-004 uses CG01 and mandatory CG06 for the measured SDK budgets. In the one-page fixture with explicit timezone, first open 22→18, first save 145→129 and partial continuation 123→110 reads, with 0/5/3 writes. H08-007 retains full Retry-After and explicit Check/Continue coverage under the new budgets. H12-027 adds CG07 for fresh access confirmation at empty read/receipt issue, and CG08 for grant/privacy changes during post-write Terms before the first health readback. Keep existing readback, competing receipts, lost responses and withdrawal protections. Hosted acceptance remains separate. [104 implementation and execution](reports/SHINKA_CALENDAR_FIRST_READS_104.md).
 
 ## 103 — Calendar confirmation and refresh feedback
 

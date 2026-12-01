@@ -17,7 +17,8 @@ try{await symlink(path.join(root,'node_modules'),path.join(directory,'node_modul
 const sdkRoot=process.env.CALENDAR_SDK_ROOT||path.join(root,'node_modules/@base44/sdk');
 const require=createRequire(import.meta.url),{createClient}=await import(pathToFileURL(require.resolve(sdkRoot)).href);
 const sdkVersion=JSON.parse(await readFile(path.join(sdkRoot,'package.json'),'utf8')).version;
-const baseline='b1f29ee809c358904d9aff3a89fe92e1801d41c7';
+const baseline='aa7c32c56df9f715d5853f7fb55802590123326a';
+const baseVersion='103';
 process.setSourceMapsEnabled(true);Error.stackTraceLimit=30;
 const counts=m=>({reads:m.auth+m.entityReads,auth:m.auth,entityReads:m.entityReads,writes:m.writes,byGrantStep:m.byGrantStep,byStageCallerEntityMethod:m.byStageCallerEntityMethod});
 const month='2026-11',date='2026-11-16';
@@ -76,9 +77,9 @@ async function exercise(runtime){
 }
 const report={scope:'LOCAL_SYNTHETIC_ACTUAL_SDK_LOOPBACK',baselineCommit:baseline,sdkVersion,unit:'Every physical SDK HTTP attempt; auth GETs separate from entity reads. No live app/user/credential.'};
 try {
-for(const version of process.argv.includes('--baseline-only')?['101']:['101','current']){
+for(const version of process.argv.includes('--baseline-only')?[baseVersion]:[baseVersion,'current']){
  let source=root;
- if(version==='101'){
+ if(version===baseVersion){
   source=path.join(directory,'baseline-source');await mkdir(source,{recursive:true});const archive=path.join(directory,'baseline.tar');
   execFileSync('git',['archive','--format=tar','--output',archive,baseline,'base44','src'],{cwd:root});execFileSync('tar',['-xf',archive,'-C',source]);
   try{await symlink(path.join(root,'node_modules'),path.join(source,'node_modules'),'junction');}catch(error){if(error.code!=='EEXIST')throw error;}
@@ -86,7 +87,13 @@ for(const version of process.argv.includes('--baseline-only')?['101']:['101','cu
  const runtime=await bundle(root,source,path.join(directory,'build-'+version));report[version]=await exercise(runtime);
  console.log(version,Object.fromEntries(Object.entries(report[version]).map(([mode,r])=>[mode,Object.fromEntries(Object.entries(r.phases).map(([name,p])=>[name,[p.reads,p.writes]]))])));
  if(output)await writeFile(output,JSON.stringify(report,null,2)+'\n');
- if(version==='current'){assert.ok(report.current.normal.phases.save.reads<=145);assert.ok(report.current.partial.phases.continue.reads<=123);}
+ const expected = version === baseVersion ? [22, 145, 123] : [18, 129, 110];
+ const measured = [report[version].normal.phases.open, report[version].normal.phases.save, report[version].partial.phases.continue];
+ for (const [i, phase] of measured.entries()) {
+  assert.equal(phase.writes, [0, 5, 3][i], 'unexpected physical writes');
+  if (version === baseVersion) assert.equal(phase.reads, expected[i], 'baseline fixture no longer matches');
+  else assert.ok(phase.reads <= expected[i], 'physical SDK read budget exceeded');
+ }
 }
 
 } finally {

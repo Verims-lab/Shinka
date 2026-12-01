@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-103
+**Current BuildMarker:** Buildmarker-104
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 104 — Calendar first-grant read budget
+
+Buildmarker-103 was verified on origin/main ca3e6be before a clean AydanTest fast-forward. A second fast-forward to aa7c32c during verification preserved the new main privacy safeguards and all P1 work. Record 104 / HC-103.0 with active packages 100–104. The unchanged loopback scenario compares 103 and 104 using actual SDK HTTP attempts. Require CG06 and new CG07/CG08, both-engine Calendar, local Foundation/Health, build, lint, typecheck and Repo Health. Report actual Windows WebKit results and preserve existing failures/deadlines. Delivery is to AydanTest. [104 implementation and execution](reports/SHINKA_CALENDAR_FIRST_READS_104.md).
 
 ## 103 — Calendar confirmation and refresh feedback
 

@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-103
+**Current BuildMarker:** Buildmarker-104
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 104 — Calendar first-grant read budget
+
+First Calendar entry and first-grant recovery use fewer SDK reads through the same fresh admission and result checks. A prior observation selects the next planned action. The physical write guard still verifies the current actor, Terms, privacy, active profile, deletion state, grant and receipt evidence. The original grant instant and receipt remain authoritative. [104 implementation and execution](reports/SHINKA_CALENDAR_FIRST_READS_104.md).
 
 ## 103 — Calendar confirmation and refresh feedback
 

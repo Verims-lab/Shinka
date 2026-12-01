@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-103
+**Current BuildMarker:** Buildmarker-104
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 104 — Calendar first-grant read budget
+
+An ordinary native Calendar read with absent consent and an explicit timezone has no authorized period/settings projection to compare. Its final ownerAccess is the separate confirmation of profile, consent, jobs and events. For a first add with explicit consent, the guarded receipt create performs that confirmation at the physical boundary instead. The grant helper plans from the admitted observation and rechecks each write with fresh admission and receipt/domain evidence. Missing-event recovery can plan only the append for the original grant. The first of the existing two period readback observations now also verifies the exact grant after post-write admission. [104 implementation and execution](reports/SHINKA_CALENDAR_FIRST_READS_104.md).
 
 ## 103 — Calendar confirmation and refresh feedback
 
