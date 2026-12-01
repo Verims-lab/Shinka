@@ -3,14 +3,21 @@ const calendarPersistence = '/base44/shared/nativeCalendarPersistence.js';
 const calendarGrant = '/base44/shared/nativeCalendarGrant.js';
 const seedMethods = ['create','bulkCreate','upsert','importEntities'];
 // Calendar's guarded dispatcher receives SDK method names as arguments.
-// Count concrete call sites, once each. The two forwarding calls contain
-// no new operation; accept them only in the owning persistence module.
+// Count concrete call sites, once each. Forwarding calls contain
+// no new operation; accept them only in their owning module.
 function calendarWriter(file, node, name) {
   const args = node.arguments;
   if (name === 'shinkaCalendarWrite') {
     if (file === calendarPersistence && args[0]?.name === 'entity' && args[1]?.name === 'method') return null;
-    if (file === calendarGrant && args[0]?.value === 'UserPeriodRecord' && args[1]?.value === 'create') return 'guarded:UserPeriodRecord.create';
+    if (file === calendarGrant && args[0]?.name === 'name' && args[1]?.name === 'method') return null;
     return 'UNREVIEWED_CALENDAR_WRITE';
+  }
+  if (name === 'writeCalendarGrant') {
+    if (file !== calendarGrant) return 'UNREVIEWED_CALENDAR_WRITE';
+    const entity = args[0]?.value, method = args[1]?.value;
+    if (entity === 'UserHealthConsent' && method === 'updateMany') return null;
+    return ['UserHealthConsent','UserHealthConsentEvent','UserPeriodRecord'].includes(entity) && method === 'create'
+      ? 'guarded:' + entity + '.create' : 'UNREVIEWED_CALENDAR_WRITE';
   }
   if (name !== 'writeCalendarEntity' && name !== 'writeCalendarPeriod') return null;
   if (file !== calendarPersistence) return 'UNREVIEWED_CALENDAR_WRITE';
@@ -24,9 +31,9 @@ function calendarWriter(file, node, name) {
 // Repository import/seed tripwire. Fixtures are isolated in the canonical test tree;
 // ordinary application/backend/scripts stay in scope. This is not a live row count.
 export function inspectProductWriteSurface(sources) {
-  const allowed={'/base44/shared/termsAcceptance.js':1,'/base44/shared/notificationDelivery.js':1,'/base44/shared/notificationScheduler.js':1,'/base44/shared/privacyOperation.js':1,'/base44/shared/privacyRepository.js':1,'/base44/shared/privacyWithdrawal.js':1,'/base44/shared/nativeDailyPersistence.js':1,[calendarPersistence]:2,[calendarGrant]:4,'/base44/shared/nativeTestJournal.js':2,'/base44/shared/nativeResetStep.js':1,'/base44/shared/domainAudit.js':2,'/base44/shared/healthPersistence.js':1,'/base44/shared/base44OnboardingAdapter.js':2,'/base44/shared/base44ContentLibrary.js':1,'/base44/shared/moonImport.js':1};
+  const allowed={'/base44/shared/termsAcceptance.js':1,'/base44/shared/notificationDelivery.js':1,'/base44/shared/notificationScheduler.js':1,'/base44/shared/privacyOperation.js':1,'/base44/shared/privacyRepository.js':1,'/base44/shared/privacyWithdrawal.js':1,'/base44/shared/nativeDailyPersistence.js':1,[calendarPersistence]:2,[calendarGrant]:3,'/base44/shared/nativeTestJournal.js':2,'/base44/shared/nativeResetStep.js':1,'/base44/shared/domainAudit.js':2,'/base44/shared/healthPersistence.js':1,'/base44/shared/base44OnboardingAdapter.js':2,'/base44/shared/base44ContentLibrary.js':1,'/base44/shared/moonImport.js':1};
   const methods={'/base44/shared/base44OnboardingAdapter.js':['upsert','create'],'/base44/shared/base44ContentLibrary.js':['upsert'],'/base44/shared/moonImport.js':['upsert'],
-    [calendarPersistence]:['guarded:UserCalendarAction.create','guarded:UserPeriodRecord.create'],[calendarGrant]:['create','guarded:UserPeriodRecord.create']};
+    [calendarPersistence]:['guarded:UserCalendarAction.create','guarded:UserPeriodRecord.create'],[calendarGrant]:['guarded:UserHealthConsent.create','guarded:UserHealthConsentEvent.create','guarded:UserPeriodRecord.create']};
   const writes=[];
   for(const [file,code] of Object.entries(sources)) {
     if(file.startsWith('/src/foundation/tests/')) continue;

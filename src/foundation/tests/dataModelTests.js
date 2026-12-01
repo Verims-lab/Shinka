@@ -66,6 +66,11 @@ export const DATA_MODEL_TESTS = [
    const guarded=inspectProductWriteSurface({'/src/injected.js':"client.shinkaCalendarWrite('MessagePair','create',[row],verify);",
      '/base44/shared/nativeCalendarPersistence.js':"writeCalendarEntity(state,'UserProfile','create',[row]);"});
    check(!guarded.ok && guarded.unexpected.length===2);
+   for(const [file,code] of [
+     ['/src/injected.js',"writeCalendarGrant('UserHealthConsent','create',[row],proof);"],
+     ['/base44/shared/nativeCalendarGrant.js',"writeCalendarGrant('UserProfile','create',[row],proof);"],
+     ['/base44/shared/nativeCalendarGrant.js',"client.shinkaCalendarWrite('UserPeriodRecord','create',[row],proof);"],
+   ])check(inspectProductWriteSurface({[file]:code}).unexpected.length===1,'grant write escaped its reviewed dispatcher');
  }],
  ['D21','Conditional NULL update verifies actual removal, not a merge-only success',async()=>{const store=atomicFixture();const {record}=await createOnce('user_cycle_settings',{user_id:'ownerA',period_duration_days:5},S.CYCLE,store);store.compareAndSet=async()=>({status:'UPDATED'});await rejects(()=>mutateConditionally('user_cycle_settings',record,{period_duration_days:null},'1',S.CYCLE,store),'ATOMIC_READBACK_CONFLICT');}],
  ['D18','Metadata timestamps remain native and data reads remove platform emails',()=>{const row=normalizeDomainRead('user_period_record',{id:'recordA',user_id:'ownerA',period_start_date:'2026-10-19',created_date:NOW,updated_date:NOW,created_by:'private@example.test',secret:'hidden'});check(row.created_at===NOW&&row.updated_at===NOW&&!Object.hasOwn(row,'created_by')&&!Object.hasOwn(row,'secret'));}],

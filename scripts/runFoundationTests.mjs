@@ -65,6 +65,7 @@ try {
   const focused = process.env.FOUNDATION_TEST_IDS || Object.keys(process.env).some(k => /^FOUNDATION_.*_ONLY$/.test(k) && process.env[k] === '1');
   if (browserName === 'chromium' && (!focused || process.env.FOUNDATION_CALENDAR_ONLY === '1')) {
     execFileSync(process.execPath, ['scripts/measureCalendarQuota.mjs'], { cwd: root, stdio: 'inherit' });
+    execFileSync(process.execPath, ['scripts/measureCalendarGrant.mjs'], { cwd: root, stdio: 'inherit' });
   }
   console.log(JSON.stringify(await verifyGeoNamesQuotaEntries(root)));
   console.log(JSON.stringify(await verifyDailyEntitySdk()));

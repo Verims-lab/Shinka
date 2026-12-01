@@ -47,25 +47,25 @@ export function appReads(clock, rawForRequest) {
   return {session,hydrate,outcomes};
 }
 export function calendarEndpoint(f, clock, rawForRequest, scheduled) {
-  const http = [], requests = [], dispatched = [];
+  const http = [], requests = [], dispatched = [], logs = [];
   let loseNext = false;
   const invoke = async (_name, body) => {
     dispatched.push({ action:body.action, at:clock.now() });
     const req = new Request('http://fixture.invalid/calendar', { method:'POST', body: JSON.stringify(body) });
     let stage = 'CALENDAR_READ';
     const reads = createCalendarReadContext({ now: clock.now, sleep: async ms => { clock.advance(ms); },
-      emit: (_event, data) => { stage = data.stage; } });
+      emit: (event, data) => { stage = data.stage; logs.push({event,...data}); } });
     bindRequest(req, rawForRequest(() => stage));
     const response = await handleCalendarRequest(req, (request, calendarReads) => createNativeClient(request, { calendarReads }),
       { native: true, now: f.now, reads });
     const data = await response.json();
     requests.push({ action:body.action, id:body.action_id, status:response.status, data });
     http.push({ action: body.action, status: response.status, ...(response.ok ? {} :
-      { code:data.error_code, stage:data.diagnostic?.stage, retryAfterMs:data.retry_after_ms }) });
+      { code:data.error_code, stage:data.diagnostic?.stage, retryAfterMs:data.retry_after_ms, retryAfterHeader:response.headers.get('Retry-After') }) });
     if (!response.ok) throw Object.assign(new Error('REQUEST_FAILED'), { response: { data, status: response.status, headers: Object.fromEntries(response.headers) } });
     if (body.action !== 'read' && loseNext) { loseNext = false; throw new TypeError('Failed to fetch'); }
     return { data };
   };
   const request = (action, payload, options) => calendarRequest(action, payload, { functions:{ invoke } }, undefined, options);
-  return { request, http, requests, dispatched, loseNextWriteReply: () => { loseNext = true; }, controller: () => createCalendarController(request, clock.now, scheduled) };
+  return { request, http, requests, dispatched, logs, loseNextWriteReply: () => { loseNext = true; }, controller: () => createCalendarController(request, clock.now, scheduled) };
 }

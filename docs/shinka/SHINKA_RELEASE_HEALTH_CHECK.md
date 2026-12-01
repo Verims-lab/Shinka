@@ -2,14 +2,20 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-101
-**Last Updated:** 2026-11-30
+**Current BuildMarker:** Buildmarker-102
+**Last Updated:** 2026-12-01
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
 **Scope:** Health catalog HC-100.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 102 — First health grant and Calendar recovery
+
+**Delivery exception, 1 December:** the owner authorized AydanTest-only delivery with the Windows WebKit Terms-link keyboard failure explicitly retained. Full WebKit is FAIL, not PASS; canonical858/858 and dedicated Calendar results are separate. WebKit Health confirms98 other cases but H08-004/RC26 still times out at5s, also reproduced on101; OPEN102-WK-RC26 retains that existing limit without relaxation. OPEN 102-WK-KEYBOARD requires unchanged full keyboard/onboarding verification on macOS or Linux. No assertion, application behavior or general release gate is relaxed.
+
+HC-101.0 retains 188 registered case IDs: 0 added / 5 updated / 0 retired (H04-007, H05-009, H08-004, H08-007, H12-027). CG01–CG05 join canonical and existing Health probes. CG06 is mandatory in the local default Chromium/Calendar runner: actual SDK 0.8.54 and installed 0.8.64, initial consent persisted then Terms429, Check429, Continue lifecycle429, full server cooldown, no expiry dispatch, original receipt/timestamp, one event/period/APPLIED and reply loss. D22 rejects grant writes outside the owning helper or to unapproved targets. Keep independent snapshots, RC17–RC33, withdrawal/reconsent/rivals and all UI/performance gates. Preserve historical published 099/097 evidence. 102 hosted/physical acceptance is NOT_RUN. [102 results and release](reports/SHINKA_CALENDAR_FIRST_GRANT_102.md).
 
 ## 101 — Reopening a completed account
 

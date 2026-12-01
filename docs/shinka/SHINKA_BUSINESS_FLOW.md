@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-101
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-102
+**Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
 **Scope:** Account, Onboarding, Home, Calendar, Pattern, You, Health Consent, Daily Content, Notifications, Data Protection.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 102 — First health grant and Calendar recovery
+
+An explicit first period save may persist consent before its event or period. PENDING is not failure evidence. Read-only Check preserves the intent; a separate explicit Continue after the server wait can complete that same receipt once, using the original grant instant. Changed owner, current Terms, withdrawal, deletion, mismatched revision/result or a competitor blocks continuation. There is no automatic live resume. [102](reports/SHINKA_CALENDAR_FIRST_GRANT_102.md).
 
 ## 097 — Rate-limited Calendar recovery
 

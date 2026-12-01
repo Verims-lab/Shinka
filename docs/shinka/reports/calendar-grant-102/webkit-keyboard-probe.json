@@ -1,0 +1,23 @@
+{
+  "platform": "win32",
+  "browser": "27.2",
+  "fixture": "plain isolated HTML; no Shinka code, SDK or network",
+  "sequences": {
+    "Tab": [
+      "age",
+      "terms",
+      "apple",
+      "google",
+      "",
+      "age"
+    ],
+    "Alt+Tab": [
+      "age",
+      "terms",
+      "apple",
+      "google",
+      "",
+      "age"
+    ]
+  }
+}

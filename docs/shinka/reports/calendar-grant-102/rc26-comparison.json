@@ -1,0 +1,32 @@
+{
+  "scope": "ISOLATED_WEBKIT_ACTUAL_RC26_SOURCE_FUNCTION",
+  "fixture": "in-memory only; no SDK/live traffic; original assertions and budgets",
+  "results": [
+    {
+      "version": "101",
+      "budgetMs": 5000,
+      "status": "FAIL",
+      "code": "TEST_TIMEOUT",
+      "elapsedMs": 5003
+    },
+    {
+      "version": "101",
+      "budgetMs": 20000,
+      "status": "PASS",
+      "elapsedMs": 6946
+    },
+    {
+      "version": "102",
+      "budgetMs": 5000,
+      "status": "FAIL",
+      "code": "TEST_TIMEOUT",
+      "elapsedMs": 5003
+    },
+    {
+      "version": "102",
+      "budgetMs": 20000,
+      "status": "PASS",
+      "elapsedMs": 6903
+    }
+  ]
+}

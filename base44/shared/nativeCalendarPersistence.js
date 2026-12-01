@@ -95,7 +95,9 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
   const recoverGrant = async () => {
     if ((await receiptAndHistory()).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');
     stage('CALENDAR_GRANT');
-    await completeCalendarGrant(client, owner, receipt, assertDate);
+    await completeCalendarGrant(client, owner, receipt, assertDate, async () => {
+      if ((await receiptAndHistory()).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');
+    }, stage);
     stage('CALENDAR_READBACK');
     return finish(await observeTwice());
   };

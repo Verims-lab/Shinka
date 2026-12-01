@@ -1,0 +1,94 @@
+{
+  "scope": "LOCAL_GIT_HEAD_COMPARISON",
+  "lineEndingsNormalized": true,
+  "checks": [
+    {
+      "file": "src/styles/mobile.css",
+      "unchanged": true,
+      "sourceSha256": "ddcb858af06628080af14818f805027398200a5c9cd1c798f9ab61340627a118",
+      "workingSha256": "ddcb858af06628080af14818f805027398200a5c9cd1c798f9ab61340627a118"
+    },
+    {
+      "file": "src/styles/sectionBackground.css",
+      "unchanged": true,
+      "sourceSha256": "4ee75c99d5970153a8d4d9cc2c07d5f1edb4baafe4babd7d05bf53e247f2c431",
+      "workingSha256": "4ee75c99d5970153a8d4d9cc2c07d5f1edb4baafe4babd7d05bf53e247f2c431"
+    },
+    {
+      "file": "src/assets/shinka-background.png",
+      "unchanged": true,
+      "sourceSha256": "b9a3ac496e0b4fff814b10d19273cb3b7027f23577b3fe76d387975709cb2440",
+      "workingSha256": "b9a3ac496e0b4fff814b10d19273cb3b7027f23577b3fe76d387975709cb2440"
+    },
+    {
+      "file": "src/components/shinka/ProductNavigation.jsx",
+      "unchanged": true,
+      "sourceSha256": "c2dde68b15c4e7a925cf84d39c71473a4a0ed93a7b95f7a28f5757794208259c",
+      "workingSha256": "c2dde68b15c4e7a925cf84d39c71473a4a0ed93a7b95f7a28f5757794208259c"
+    },
+    {
+      "file": "src/pages/Calendar.jsx",
+      "unchanged": true,
+      "sourceSha256": "80323081414b912afc3f6c017b72d6a478c03f0ed82e3454a7e727e0412e8522",
+      "workingSha256": "80323081414b912afc3f6c017b72d6a478c03f0ed82e3454a7e727e0412e8522"
+    },
+    {
+      "file": "src/features/calendar/calendarController.js",
+      "unchanged": true,
+      "sourceSha256": "6b5e4b7f9ef1a92bb4a34aa187c754a2ecec5a4eb2dd3ca2b3b7f8d534fd920c",
+      "workingSha256": "6b5e4b7f9ef1a92bb4a34aa187c754a2ecec5a4eb2dd3ca2b3b7f8d534fd920c"
+    },
+    {
+      "file": "src/pages/Home.jsx",
+      "unchanged": true,
+      "sourceSha256": "95956f4365a4401f80d2a884ddb4f89d72219217030ce00011edb1a17f00a60b",
+      "workingSha256": "95956f4365a4401f80d2a884ddb4f89d72219217030ce00011edb1a17f00a60b"
+    },
+    {
+      "file": "src/pages/Pattern.jsx",
+      "unchanged": true,
+      "sourceSha256": "635ee77093ebd97088a5085e084f4c5fa3e8844f6ec976f0e6c191f6c6ef3bc8",
+      "workingSha256": "635ee77093ebd97088a5085e084f4c5fa3e8844f6ec976f0e6c191f6c6ef3bc8"
+    },
+    {
+      "file": "src/pages/You.jsx",
+      "unchanged": true,
+      "sourceSha256": "cb76b0937e1db570ebf55c96c46ff9bc2ed6994b7c478867fbe85df5ac960a95",
+      "workingSha256": "cb76b0937e1db570ebf55c96c46ff9bc2ed6994b7c478867fbe85df5ac960a95"
+    },
+    {
+      "file": ".npmrc",
+      "unchanged": true,
+      "sourceSha256": "08478c8b81520503d3a3e34e430f88ebc0a4e4cc93078f94ae3ea96d348210cb",
+      "workingSha256": "08478c8b81520503d3a3e34e430f88ebc0a4e4cc93078f94ae3ea96d348210cb"
+    },
+    {
+      "file": "package.json",
+      "unchanged": true,
+      "sourceSha256": "3c04ae4f5324fcf4554f9dc29950629e6f9e8d02bb03ed6b1a59ff175e1ef33c",
+      "workingSha256": "3c04ae4f5324fcf4554f9dc29950629e6f9e8d02bb03ed6b1a59ff175e1ef33c"
+    }
+  ],
+  "dependencyDelta": [
+    {
+      "path": "node_modules/cross-spawn",
+      "before": "7.0.6",
+      "after": "7.1.2"
+    },
+    {
+      "path": "node_modules/react-router",
+      "before": "7.18.4",
+      "after": "7.18.6"
+    },
+    {
+      "path": "node_modules/react-router-dom",
+      "before": "7.18.4",
+      "after": "7.18.6"
+    },
+    {
+      "path": "node_modules/set-cookie-parser",
+      "before": "2.7.2",
+      "after": "2.7.3"
+    }
+  ]
+}
