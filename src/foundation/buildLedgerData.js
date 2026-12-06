@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-105",
-    "package_name": "Calendar user actions and read-only verification",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-01T20:13:01.403Z",
-    "health_catalog_version": "HC-104.0",
-    "short_summary": "Keep ordinary Calendar actions and brief verification feedback, with read-only refresh and background confirmation for uncertain changes.",
-    "full_health_status": "NOT_RUN",
-    "notes": "P3 removes user-facing receipt controls and notices. Preserve P1 guarded writes, SDK budgets, and original-intent evidence. A durable operation that needs a write remains fenced. See reports/SHINKA_CALENDAR_USER_FLOW_105.md. Active packages 101–105. Hosted acceptance NOT_RUN."
-  },
-  {
     "build_marker": "Buildmarker-106",
     "package_name": "Onboarding and First Shinka outcome verification",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Protect owner daily history from shifting pages, stop hidden Pattern polling timers, consolidate session invalidation and remove the unreachable OAuth consent shell.",
     "full_health_status": "NOT_RUN",
     "notes": "Authorized main-only exception without publication or live data changes. Local evidence, 29-entity inventory, and pending mobile and browser acceptance in reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md. Active packages 105–109."
+  },
+  {
+    "build_marker": "Buildmarker-110",
+    "package_name": "Released Health content policy and Moon tail",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-06T18:38:00.000Z",
+    "health_catalog_version": "HC-109.0",
+    "short_summary": "Register 109 and 110 for strict content verification, add a release guard, and document the separately verified five-interval Moon append.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Published 109 receipt remains historical. See reports/SHINKA_HEALTH_CONTENT_MOON_110.md for actual synthetic and live readback evidence. Publication, Full Health and Security Scan remain owner actions. Active packages 106–110."
   }
 ];

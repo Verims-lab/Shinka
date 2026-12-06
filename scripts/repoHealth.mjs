@@ -7,6 +7,7 @@ import { BUILD_MARKER } from '../src/foundation/buildMarker.js';
 import { BUILD_LEDGER } from '../src/foundation/buildLedger.js';
 import { HEALTH_CATALOG_VERSION } from '../base44/shared/healthConstants.js';
 import { validateLedger } from '../src/foundation/buildMarkerRules.js';
+import { contentStatePolicy } from '../base44/shared/contentStateContract.js';
 const e=buildStaticEvidence();
 const checks={
   dependencyBoundaries:e.dependencies.ok,
@@ -23,6 +24,7 @@ const checks={
   onboardingCopyAndProxy:e.onboarding.ok,
   onboardingGeoNamesEntry:e.geoNamesEntry,
   noProductSeedCalls:e.domain.writeSurface.ok,
+  approvedContentPolicyForCurrentBuild:contentStatePolicy(BUILD_MARKER)==='VERIFIED_CONTENT_IMPORT_STAGES',
   canonicalMarker:e.marker.ok&&validateLedger(BUILD_LEDGER,BUILD_MARKER).ok&&BUILD_LEDGER.at(-1).health_catalog_version===HEALTH_CATALOG_VERSION,
   docsAligned:e.docs.present===REQUIRED_DOCS.length&&e.docs.headerGaps.length===0&&e.docs.misaligned.length===0&&e.docs.missingDomainEntities.length===0&&e.docs.buildHistoryMismatches.length===0,
   noLegacyImport:e.legacy.length===0,noCredentialFindings:e.secretFiles.length===0,noPersonalEmails:e.emailFiles.length===0,

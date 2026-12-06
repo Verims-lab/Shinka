@@ -2,14 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-109
+**Current BuildMarker:** Buildmarker-110
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-108.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-109.0. Repository, synthetic and external evidence have separate results.
 
+## 110 — Published content policy and Moon maintenance
 
+H05-009 retains independent counts and full exact-content verification for approved builds 109 and 110; the Repo Health gate checks explicit registration of the current marker. H05-010/DM23 covers the registered current marker, the unapproved next marker, the original/effective source receipts, and missing native crosswalk evidence. H16-007 retains HD19/HD11/HD13/HD10 unchanged. H10-002/DM29 covers two UTC month changes and exact, repeatable Moon extension; H09-004 still requires its own native and exact content checks plus independently complete Moon coverage. No case IDs, applicability or verdict rules changed. The supplied published 109 report is historical; 110 Full Health is not run. [Targeted evidence and readback](reports/SHINKA_HEALTH_CONTENT_MOON_110.md).
 
 ## 109 — Pagination, retention and native acceptance
 

@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_CONTENT_MODEL.md
 **Status:** ACTIVE — approved references imported; native daily snapshot observed; hosted acceptance remains partial
-**Current BuildMarker:** Buildmarker-109
-**Last Updated:** 2026-11-30
+**Current BuildMarker:** Buildmarker-110
+**Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-08 (copy), SRC-09 + SRC-10 (mapping), SRC-01 §6
 **Purpose:** Pair/category/mapping contract for the deterministic daily content engine.
 **Scope:** Source preparation, controlled import, daily selection and Home; shared app/prod explicitly authorized for synthetic acceptance.
@@ -11,6 +11,10 @@
 **Not Implemented:** Distributed physical uniqueness guarantee; scheduled lookup renewal. Remaining hosted/device evidence is tracked separately.
 **Open Decisions:** OD-005. OD-002 and OD-008 are RESOLVED_BY_PRODUCT_DECISION.
 
+
+## 110 — December Moon coverage and current package registration
+
+The strict existing content policy explicitly admits 109 and 110; it does not approve an unregistered future build. The original and OD-008 effective source hashes and all 6/240/260 approved matches are unchanged. December maintenance appended five Moon intervals with the existing reviewed-digest importer. Independent verification found 112 stored intervals, zero gaps/overlaps, 104 current-horizon matches, and coverage through 2029-01-07T13:26:54.727Z. The previous 107 IDs and interval values were preserved. Nothing schedules future maintenance automatically. [Separate code and data evidence](reports/SHINKA_HEALTH_CONTENT_MOON_110.md).
 
 ## 095–096 — Reference conflicts and approved source edition
 

@@ -1,5 +1,6 @@
 import { check } from './dataModelTests';
 import { BUILD_MARKER } from '../buildMarker';
+import { nextMarker } from '../buildMarkerRules';
 import { contentFixture, dailyFixture, DAILY_NOW } from './dailyFixture';
 import { sdkOnboardingFixture } from './base44OnboardingFixture';
 import { contentBlueprint, planContentImport } from '../../../base44/shared/contentImportPlan.js';
@@ -230,12 +231,15 @@ export const DAILY_TESTS = [
   const receipts = {sourceHash: CONTENT_SOURCE_SHA256, effectiveSourceHash: EFFECTIVE_CONTENT_SHA256};
   const summary = { ...nativeSummary, ...receipts };
   const counts = { source: 'LIVE_BASE44_COUNT', measuredAt: DAILY_NOW, results: CONTENT_ENTITY_NAMES.map((entity, i) => ({ entity, state: 'MEASURED', count: [6, 240, 260][i] })) };
-  // FIXTURE role: explicit package transition, not marker authority.
   const evaluate = (data, verification) => evaluateContentState(BUILD_MARKER, data, false, verification);
+  const unapproved = evaluateContentState(nextMarker(BUILD_MARKER), counts, false, summary);
+  check(unapproved.status === 'BLOCKED' && unapproved.code === 'APPROVED_CONTENT_VALIDATION_REQUIRED', 'unregistered next package accepted');
   check(evaluate(counts, nativeSummary).code === 'CONTENT_SOURCE_MISMATCH');
   check(evaluate(counts, summary).status === 'PASS');
   check(evaluate(counts, { ...summary, sourceHash: 'wrong' }).status === 'FAIL');
   check(evaluate(counts, { ...summary, effectiveSourceHash: CONTENT_SOURCE_SHA256 }).status === 'FAIL');
+  check(evaluate(counts, { ...summary, effectiveSourceHash: undefined }).code === 'EFFECTIVE_CONTENT_SOURCE_MISMATCH');
+  check(evaluate(counts, { ...summary, pairIds: summary.pairIds.slice(1) }).status === 'FAIL', 'partial native crosswalk accepted');
   check(evaluate(counts, { ...summary, phase: 'PARTIAL_IMPORT', ready: false }).status === 'FAIL');
   const empty = { ...counts, results: counts.results.map(row => ({ ...row, count: 0 })) };
   const preImport = { phase: 'PRE_IMPORT', ready: false, ...receipts };
@@ -278,6 +282,19 @@ export const DAILY_TESTS = [
     check(plan.summary.ready && await applyMoonBatch(f.client, plan, plan.summary.digest) === 0);
   }
   check(f.calls.filter(c => c.method === 'upsert').length === writes + 1 && new Set(f.rows.moon_phase_lookup.map(r => r.start_at_utc)).size === 107);
+  const december = new Date('2026-12-01T00:00:00Z');
+  const novemberDigest = plan.summary.digest, novemberRows = structuredClone(f.rows.moon_phase_lookup);
+  plan = await inspectMoonImport(f.client, astronomy, december);
+  check(!plan.summary.ready && plan.summary.create === 5 && plan.summary.same === 99 && !plan.summary.conflicts.length);
+  check(plan.summary.horizon === '2027-01-01T00:00:00.000Z' && plan.summary.requiredCoverageEnd === '2029-01-01T00:00:00.000Z');
+  check(plan.summary.currentCovered && plan.summary.nextFullMoonAt === '2026-12-24T01:28:45.040Z');
+  await rejects(() => applyMoonBatch(f.client, plan, novemberDigest), 'CONTENT_REVIEW_EXPIRED');
+  check(await applyMoonBatch(f.client, plan, plan.summary.digest) === 5);
+  plan = await inspectMoonImport(f.client, astronomy, december);
+  check(plan.summary.ready && plan.summary.create === 0 && plan.summary.same === 104 && plan.summary.actualCount === 112);
+  check(plan.summary.actualCoverageEnd === '2029-01-07T13:26:54.727Z' && !plan.summary.conflicts.length);
+  check(novemberRows.every(row => JSON.stringify(f.rows.moon_phase_lookup.find(other => other.id === row.id)) === JSON.stringify(row)), 'previous Moon intervals changed');
+  check(await applyMoonBatch(f.client, plan, plan.summary.digest) === 0 && f.calls.filter(c => c.method === 'upsert').length === writes + 2);
  }],
  ['DM25', 'Malformed durable assignment cannot mark onboarding complete', async () => {
   const f = dailyFixture(); f.rows.user_daily_message.push({ id: 'incomplete', user_id: 'ownerA' });
