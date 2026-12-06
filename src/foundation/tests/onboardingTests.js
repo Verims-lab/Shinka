@@ -1,6 +1,6 @@
 import { seedLegacyReset } from './historicalResetFixture';
 import { nativeFixture } from './nativeFixture';
-import { assertOnboardingSnapshot } from '@/services/onboardingService';
+import { assertOnboardingSnapshot, onboardingRequest } from '@/services/onboardingService';
 import { birthDateFeedback } from '@/features/onboarding/birthDateFeedback';
 import { ONBOARDING_CLOSURE_TESTS } from './onboardingClosureTests';
 import { ONBOARDING_AUDIT_TESTS } from './onboardingAuditTests';
@@ -42,6 +42,27 @@ export const AUTH_TESTS=[
 ];
 /** @type {import('./testTypes').FoundationTest[]} */
 export const ONBOARDING_TESTS=[
+ ['O36','Cycle client preserves SDK 429/503 evidence and never repeats an invocation after the 15-second deadline',async()=>{
+  for(const status of [429,503]){
+   let requests=0;
+   const client={functions:{invoke:async()=>{
+    requests++;
+    throw {status,data:{error_code:'ONBOARDING_OPERATION_FAILED',retry_after_ms:250,diagnostic:{code:status===429?'RATE_LIMITED':'SERVICE_UNAVAILABLE',httpStatus:status,stage:'ONBOARDING_CYCLE_READBACK'}},
+      originalError:{response:{status,headers:{'Retry-After':'2'}}}};
+   }}};
+   let failure;try{await onboardingRequest('saveCycle',cycleBody,client);}catch(error){failure=error;}
+   check(requests===1&&failure?.code===(status===429?'RATE_LIMITED':'SERVICE_UNAVAILABLE')&&failure.retryAfterMs===2000&&failure.diagnostic.stage==='ONBOARDING_CYCLE_READBACK','normalized SDK error or retry wait lost');
+  }
+  let expire=()=>{},release=(_v)=>{},calls=0,deadline;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const client={functions:{invoke:async()=>{calls++;return gate;}}};
+  const timers={set:(fn,ms)=>{expire=fn;deadline=ms;return 1;},clear:()=>{}};
+  const outcome=onboardingRequest('saveCycle',cycleBody,client,{timers}).catch(error=>error);
+  await Promise.resolve();expire();const failure=await outcome;
+  check(deadline===15000&&failure.code==='TIMEOUT'&&failure.settlement&&calls===1,'client deadline collapsed into a write failure');
+  release({data:{state:'FIRST_SHINKA_DEPENDENCY',persisted:true}});await failure.settlement;
+  check(calls===1,'timeout or SDK settlement replayed a write');
+ }],
  ['O35','Hydrate preserves transient subread evidence, retries read-only and stops on a fresh deletion',async()=>{
   const f=onboardingFixture({complete:true});
   f.data.user_daily_message.push(dailyRecordFixture('dailyFixture'));

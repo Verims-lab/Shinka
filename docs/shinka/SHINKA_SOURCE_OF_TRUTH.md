@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-105
-**Last Updated:** 2026-12-01
+**Current BuildMarker:** Buildmarker-106
+**Last Updated:** 2026-12-06
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
 **Scope:** Whole Shinka project (greenfield). Does not replace the uploaded source files.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 106 — Onboarding and First Shinka recovery
+
+When a cycle save is uncertain, verify the authenticated owner's period, current grant, matching grant event and requested optional settings by read. Keep an unresolved draft in its current session and preserve stored values. Advance to preparation or Home only with verified progress. Ambiguous session responses require fresh admission while product data is sealed. First Shinka can independently be unavailable. [106 evidence and verification](reports/SHINKA_ONBOARDING_LIVE_RECOVERY_106.md).
 
 ## 105 — Calendar actions and feedback
 

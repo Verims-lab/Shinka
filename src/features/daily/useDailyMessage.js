@@ -6,18 +6,19 @@ const localContext = () => {
   let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* Backend resolves persisted fallback. */ }
   return `${new Date().toDateString()}/${zone}`;
 };
-export function useDailyMessage(request = dailyMessageInvoke, initial = null, readContext = localContext, active = true, now = Date.now) {
+export function useDailyMessage(request = dailyMessageInvoke, initial = null, readContext = localContext, active = true, now = Date.now, passive = true) {
   const [value, setValue] = useState(initial), [error, setError] = useState(null), [loading, setLoading] = useState(!initial);
   const [diagnostic, setDiagnostic] = useState(null);
   const retryAt=useRef(-Infinity), passiveAt=useRef(-Infinity), offline=useRef(false);
   const generation = useRef(0), pending = useRef(null), context = useRef(readContext());
-  const ended = useRef(false), failed = useRef(false);
+  const ended = useRef(false), failed = useRef(false), attempted = useRef(false);
   failed.current = !!error;
   const reload = useCallback(async ({ background = false } = {}) => {
     if (ended.current || offline.current || now() < retryAt.current) return;
     if (pending.current && now()-pending.current.started < PRODUCT_READ_MS) return;
-    if (background && now()-passiveAt.current < 1000) return;
+    if (background && ((!passive && attempted.current) || now()-passiveAt.current < 1000)) return;
     if (background) passiveAt.current=now();
+    attempted.current=true;
     pending.current?.abort.abort();
     const task={abort:new AbortController(),started:now()};pending.current=task;
     const ticket = ++generation.current;
@@ -30,7 +31,10 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
         const result = await request({signal:task.abort.signal,timeoutMs:Math.max(1,PRODUCT_READ_MS-(now()-task.started))});
         if (ticket !== generation.current) return;
         if(now()-task.started>=PRODUCT_READ_MS)throw Object.assign(new Error(),{code:'TIMEOUT'});
-        if (requestedContext !== readContext()) continue;
+        if (requestedContext !== readContext()) {
+          if (!passive) break;
+          continue;
+        }
         if (!result?.persisted || !result?.daily?.id || result.state !== 'ACTIVE_EXISTING_USER') throw Object.assign(new Error(), { code: 'DAILY_READBACK_CONFLICT' });
         context.current = requestedContext; setValue(result); return;
       }
@@ -41,15 +45,15 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
       setError(e.code || 'DAILY_OPERATION_FAILED');
     } }
     finally { if (ticket === generation.current) { pending.current = null; setLoading(false); } }
-  }, [request, readContext, now]);
+  }, [request, readContext, now, passive]);
   const { visible } = useTabVisibility(active, () => { if (!ended.current) void reload({background:true}); });
   useEffect(() => {
     ended.current = false;
     if (!initial && visible()) reload();
-    const checkDay = () => { if (visible() && (failed.current || context.current !== readContext() || (pending.current && now()-pending.current.started>=PRODUCT_READ_MS))) reload({background:true}); };
+    const checkDay = () => { if (visible() && ((!initial && !attempted.current) || failed.current || context.current !== readContext() || (pending.current && now()-pending.current.started>=PRODUCT_READ_MS))) reload({background:true}); };
     const invalidate = () => { generation.current++; pending.current?.abort.abort(); pending.current = null; retryAt.current=passiveAt.current=-Infinity;setValue(null); setError(null); setDiagnostic(null);setLoading(false); };
     const endSession = () => { ended.current = true; invalidate(); setError('AUTH_REQUIRED'); };
-    const privacy = () => { invalidate(); if (visible()) void reload(); };
+    const privacy = () => { invalidate(); if (passive && visible()) void reload(); };
     const online = () => {offline.current=false;checkDay();};
     const lost = () => {offline.current=true;};
     const timer = setInterval(checkDay, 30000);
@@ -57,6 +61,6 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     window.addEventListener('focus', checkDay); document.addEventListener('visibilitychange', checkDay);
     window.addEventListener('shinka-health-access-changed', privacy); window.addEventListener('shinka-session-ended', endSession);
     return () => { generation.current++; pending.current?.abort.abort(); pending.current = null; window.removeEventListener('online',online);window.removeEventListener('offline',lost); ended.current = true; clearInterval(timer); window.removeEventListener('focus', checkDay); document.removeEventListener('visibilitychange', checkDay); window.removeEventListener('shinka-health-access-changed', privacy); window.removeEventListener('shinka-session-ended', endSession); };
-  }, [reload, initial, readContext, visible, now]);
-  return { value, error, loading, reload, diagnostic };
+  }, [reload, initial, readContext, visible, now, passive]);
+  return { value, error, loading, reload, diagnostic, retryAt:retryAt.current };
 }

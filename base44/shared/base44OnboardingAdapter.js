@@ -8,6 +8,8 @@ import { HEALTH_CONSENT_VERSION } from './onboardingDependencies.js';
 import { createOnboardingCyclePersistence } from './onboardingCyclePersistence.js';
 import { onboardingCycleGate } from './onboardingCycleGate.js';
 import { validatedOnboardingGrant, onboardingGrantEvent } from './onboardingConsent.js';
+import { healthReadDiagnostic } from './healthReadDiagnostics.js';
+import { responseRetryDelay } from './healthReadRetry.js';
 
 export const PRODUCTION_ONBOARDING_ADAPTER = Object.freeze({
   status:'IMPLEMENTED', strategy:'BASE44_KEYED_UPSERT_VERIFIED_READBACK',
@@ -18,7 +20,7 @@ const FIELDS=Object.fromEntries(Object.entries(DOMAIN_SCHEMAS).map(([entity,spec
 const identical=(entity,row,expected)=>FIELDS[entity].every(k=>(row[k]??null)===(expected[k]??null));
 // A real, request-scoped service-role adapter. It deliberately does NOT implement
 // domainAtomic.commitOwnerAction: Base44 upsert is not a multi-entity transaction.
-export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date(),consentVersion=HEALTH_CONSENT_VERSION,cycleGate=onboardingCycleGate,allowReadyProfile=false}={}) {
+export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date(),consentVersion=HEALTH_CONSENT_VERSION,cycleGate=onboardingCycleGate,allowReadyProfile=false,trace=(_phase)=>{}}={}) {
   assertAuthenticatedPrincipal(principal);
   const owner=principal.id,store=client.asServiceRole.entities;
   const read=async(entity,query={})=>{
@@ -50,11 +52,20 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     if(!saved?.id||!identical(entity,saved,expected))fail('ONBOARDING_READBACK_CONFLICT');
     return saved;
   };
+  let cyclePhase = 'ONBOARDING_CYCLE_PRECHECK';
+  const unconfirmed = error => {
+    if (error instanceof InternalError) throw error;
+    const diagnostic = healthReadDiagnostic(error, { stage: cyclePhase });
+    const failure = new InternalError('ONBOARDING_WRITE_UNCONFIRMED', diagnostic.httpStatus === 429 ? 429 : 503);
+    failure.diagnostic = diagnostic;
+    failure.retryAfterMs = responseRetryDelay(error);
+    throw failure;
+  };
   const upsert=async(entity,expected,key,authority,{omitStatus=false}={})=>{
     assertProtectedRecordMutationAllowed(entity,'create',authority);
     const data={...expected};if(omitStatus)delete data.account_status;
     try {await store[physicalName(entity)].upsert([data],{key});}
-    catch {fail('ONBOARDING_WRITE_UNCONFIRMED',503);} // Unknown outcome: retry reads durable state, never assume rollback.
+    catch (error) { unconfirmed(error); } // A lost acknowledgement does not prove rollback.
   };
   const savePreferences=async input=>{
     await active(true);
@@ -107,28 +118,40 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
   const insert=async(entity,expected,authority)=>{
     assertProtectedRecordMutationAllowed(entity,'create',authority);
     try {await store[physicalName(entity)].create(expected);}
-    catch {fail('ONBOARDING_WRITE_UNCONFIRMED',503);}
+    catch (error) { unconfirmed(error); }
   };
   const saveCycle=createOnboardingCyclePersistence({
     owner,now,consentVersion,gate:cycleGate,read,record,verify,insert,upsert,
-    identical,fields:FIELDS,healthAllowed,
+    identical,fields:FIELDS,healthAllowed,trace:phase=>{cyclePhase=phase;trace(phase);},
   });
-  const hasVerifiedCycle=async()=>{
+  const inspectCycle=async(expected=null)=>{
     const consent=await read('user_health_consent');
-    if(!consent||consent.consent_status==='WITHDRAWN')return false;
+    if(expected && consent?.consent_status==='WITHDRAWN')fail('CONSENT_REGRANT_WORKFLOW_REQUIRED');
+    if(!consent||consent.consent_status==='WITHDRAWN')return {complete:false,verification:'MISSING'};
     const grant=validatedOnboardingGrant(consent,consentVersion);
     await healthAllowed();
     const period=await read('user_period_record');
-    if(!period)return false;
+    if(!expected&&!period)return {complete:false,verification:'PARTIAL'};
     const event=await read('user_health_consent_event');
-    if(!event)return false; // Partial legacy state must return to ON-05.
-    await verify('user_health_consent_event',onboardingGrantEvent(grant));
-    record('user_period_record',{period_start_date:period.period_start_date});
+    if(!expected&&!event)return {complete:false,verification:'PARTIAL'};
+    if(event)await verify('user_health_consent_event',onboardingGrantEvent(grant));
+    if(period)record('user_period_record',{period_start_date:period.period_start_date});
     const settings=await read('user_cycle_settings');
     if(settings)record('user_cycle_settings',{period_duration_days:settings.period_duration_days,initial_cycle_length_days:settings.initial_cycle_length_days});
     await healthAllowed();
     await verify('user_health_consent',grant);
-    return true;
+    const complete=!!period&&!!event;
+    if (!expected) return {complete,verification:complete?'VERIFIED':'PARTIAL'};
+    const expectsSettings=expected.period_duration_days!=null || expected.initial_cycle_length_days!=null;
+    if ((period && period.period_start_date!==expected.period_start_date) || (settings &&
+      ((settings.period_duration_days??null)!==expected.period_duration_days || (settings.initial_cycle_length_days??null)!==expected.initial_cycle_length_days))) {
+      return {complete,verification:'CONFLICT'};
+    }
+    // A missing row is not proof that a physical write failed. Return only
+    // the parts of this intent that can be used to skip an acknowledged row.
+    const confirmedParts=['grant',...(event?['event']:[]),...(settings?['settings']:[]),...(period?['period']:[])];
+    return {complete,verification:complete&&(!expectsSettings||settings)?'VERIFIED':'PARTIAL',confirmedParts};
   };
-  return {kind:PRODUCTION_ONBOARDING_ADAPTER.strategy,read,saveProfile,savePreferences,saveCycle,hasVerifiedCycle};
+  const hasVerifiedCycle=async()=> (await inspectCycle()).complete;
+  return {kind:PRODUCTION_ONBOARDING_ADAPTER.strategy,read,saveProfile,savePreferences,saveCycle,hasVerifiedCycle,inspectCycle};
 }

@@ -74,7 +74,7 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
   if(!isAuthenticated)return <RouteBoundary><OnboardingScreen state={entry} initialLanguage={language} onState={setEntry}/></RouteBoundary>;
   if(!snapshot||snapshot.ownerSession!==user?.id)return <PageContainer><main className="mx-auto max-w-md space-y-5 py-10" aria-busy={!error}>
     {error?<><p role="alert" data-error-code={failure?.code} data-error-stage={failure?.stage} data-upstream-status={failure?.httpStatus}
-      data-http-status={failure?.responseStatus} data-request-id={failure?.requestId} data-error-duration={failure?.durationMs}>{onboardingCopy(waiting?'retryWait':'systemError',language)}</p><p className="break-words text-shinka-small">{error}</p><ShinkaButton disabled={waiting} onClick={load}>{onboardingCopy('retry',language)}</ShinkaButton></>:<p role="status" aria-label="Shinka">…</p>}
+      data-http-status={failure?.responseStatus} data-request-id={failure?.requestId} data-error-duration={failure?.durationMs} data-onboarding-error={error}>{onboardingCopy(waiting?'retryWait':'systemError',language)}</p><ShinkaButton disabled={waiting} onClick={load}>{onboardingCopy('retry',language)}</ShinkaButton></>:<p role="status" aria-label="Shinka">…</p>}
   </main></PageContainer>;
   if(snapshot.state==='ACTIVE_EXISTING_USER') {
     const displayLanguage = snapshot.uiLanguage||snapshot.preferences?.language_code||language;

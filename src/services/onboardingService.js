@@ -5,6 +5,7 @@ import { base44 } from '@/api/base44Client';
 import { ONBOARDING_ERROR_KEYS } from '@/foundation/i18n/onboardingCopy';
 import { ONBOARDING_DEPENDENCIES } from '../../base44/shared/onboardingDependencies.js';
 import { isCalendarDate, OnboardingError, validTimezone } from '../../base44/shared/onboardingValidation.js';
+import { PRODUCT_TIMERS } from './productReadTransport';
 // UI advancement requires the operation's explicit readback envelope. A fulfilled
 // invocation or arbitrary state string is not a successful save.
 export function assertOnboardingProgress(action, payload, result) {
@@ -33,12 +34,16 @@ export function assertOnboardingSnapshot(value) {
 }
 export const isOnboardingPrivacyRestriction = code => ['ACCOUNT_DELETION_IN_PROGRESS','HEALTH_DELETION_PENDING','CONSENT_REGRANT_WORKFLOW_REQUIRED'].includes(code);
 const SAFE_CODES=new Set(['MAINTENANCE_WRITE_PAUSED',...ONBOARDING_ERROR_KEYS,...Object.values(ONBOARDING_DEPENDENCIES),'TIMEZONE_INITIALIZATION_REQUIRED','PREFERENCES_INITIALIZATION_REQUIRED','AUTH_REQUIRED','ACCOUNT_DELETION_IN_PROGRESS','HEALTH_DELETION_PENDING','CONSENT_REGRANT_WORKFLOW_REQUIRED','DUPLICATE_OWNER_STATE','ACTION_CONFLICT','ONBOARDING_ALREADY_SAVED','ONBOARDING_WRITE_UNCONFIRMED','ONBOARDING_READBACK_CONFLICT','SUN_SIGN_RULE_REQUIRED','HEALTH_CONSENT_SOURCE_REQUIRED','CONSENT_TIMESTAMP_INVALID','CONSENT_VERSION_CONFLICT','IMMUTABLE_RECORD','ONBOARDING_BUSY']);
-/** @param {{functions:{invoke:(name:string,payload:object)=>Promise<{data:any}>}}} client */
-export async function onboardingRequest(action,payload={},client=base44) {
+/** @param {{functions:{invoke:(name:string,payload:object)=>Promise<{data:any}>}}} client
+ * @param {{timers?:{set:Function,clear:Function},timeoutMs?:number}} options */
+export async function onboardingRequest(action,payload={},client=base44,options={}) {
+  const {timers=PRODUCT_TIMERS,timeoutMs=15000}=options;
   const started = performance.now();
-  let timer;
+  let timer, settled=false;
+  const invocation=Promise.resolve().then(()=>client.functions.invoke('onboarding',{...payload,action}));
+  const settlement=invocation.then(()=>{settled=true;},()=>{settled=true;});
   try {
-    const response=await Promise.race([client.functions.invoke('onboarding',{...payload,action}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error('TIMEOUT'),{code:'TIMEOUT'})),15000);})]);
+    const response=await Promise.race([invocation,new Promise((_,reject)=>{timer=timers.set(()=>reject(Object.assign(new Error('TIMEOUT'),{code:'TIMEOUT'})),timeoutMs);})]);
     if(response.data?.error_code)throw {response};
     return response.data;
   }catch(error){
@@ -48,15 +53,17 @@ export async function onboardingRequest(action,payload={},client=base44) {
     const responseStatus=Number.isInteger(outer) && outer>=100 && outer<=599 ? outer : null;
     const durationMs=Math.round(performance.now()-started);
     const diagnostic=action==='hydrate' ? healthReadDiagnostic(error,{stage:'ONBOARDING_HYDRATE',durationMs})
-      : sanitizeGeoNamesDiagnostic(data?.diagnostic) || healthReadDiagnostic(error,{durationMs});
-    const code=SAFE_CODES.has(data?.error_code)?data.error_code:'ONBOARDING_OPERATION_FAILED';
+      : (action==='searchPlaces' && sanitizeGeoNamesDiagnostic(data?.diagnostic)) || healthReadDiagnostic(error,{durationMs});
+    const transport=action==='saveCycle' && ['RATE_LIMITED','SERVICE_UNAVAILABLE','TIMEOUT','NETWORK_UNAVAILABLE'].includes(diagnostic.code);
+    const code=SAFE_CODES.has(data?.error_code)?data.error_code:transport?diagnostic.code:'ONBOARDING_OPERATION_FAILED';
     const field=['display_name','birth_date','birth_time','birthplace','period_start_date','period_duration_days','initial_cycle_length_days','health_consent'].includes(data?.field)?data.field:null;
     const retry = data?.retry_after_seconds;
     const retryAfterSeconds = Number.isInteger(retry) && retry > 0 && retry <= 172800 ? retry : null;
     const transportWait = responseRetryDelay(error);
-    const retryableRead = action === 'hydrate' && 'httpStatus' in diagnostic && [429,503].includes(diagnostic.httpStatus) &&
+    const throttled = ['hydrate','saveCycle'].includes(action) && 'httpStatus' in diagnostic && [429,503].includes(diagnostic.httpStatus) &&
       !(responseStatus >= 400 && responseStatus < 500 && responseStatus !== 429);
-    const wait = retryableRead && Number.isSafeInteger(transportWait) && transportWait >= 0 ? transportWait : null;
-    throw Object.assign(new Error(code),{code,field,retryAfterSeconds,diagnostic,responseStatus,retryAfterMs:wait});
-  }finally{clearTimeout(timer);}
+    const wait = throttled && Number.isSafeInteger(transportWait) && transportWait >= 0 ? transportWait : null;
+    throw Object.assign(new Error(code),{code,field,retryAfterSeconds,diagnostic,responseStatus,retryAfterMs:wait,
+      ...(action==='saveCycle'&&!settled?{settlement}:{})});
+  }finally{timers.clear(timer);}
 }

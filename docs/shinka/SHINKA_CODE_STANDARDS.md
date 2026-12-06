@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_CODE_STANDARDS.md
 **Status:** ACTIVE — enforceable
-**Current BuildMarker:** Buildmarker-105
-**Last Updated:** 2026-12-01
+**Current BuildMarker:** Buildmarker-106
+**Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-04 §14, SRC-05 §2
 **Purpose:** Engineering rules every package must satisfy.
 **Scope:** All source (client, backend, internal tooling).
@@ -37,6 +37,10 @@
 - **X. Repository data health:** run `npm run health:repo` along with existing required checks. Preserve exactly 20 product entities, one logical/physical mapping, only explicitly allowlisted guarded content-import writers and no duplicate timestamp fields. Synthetic fixtures must remain isolated and must not write live product rows.
 
 
+
+## 106 — Onboarding and First Shinka recovery
+
+Keep the saved cycle payload and action identity until authoritative verification or a session boundary. Never infer persistence from HTTP success, a timeout, or unrelated profile data. Preserve guarded consent/event/period writes and the first grant timestamp. Log safe stages, status and request IDs only. Use the existing native history and owner boundaries for preparation and session retry. [106 evidence and verification](reports/SHINKA_ONBOARDING_LIVE_RECOVERY_106.md).
 
 ## 105 — Calendar action boundaries
 

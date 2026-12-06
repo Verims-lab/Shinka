@@ -14,8 +14,9 @@ import { BUILD_MARKER } from "@/foundation/buildMarker";
 import {
   optionalName,
 } from "../../../base44/shared/onboardingValidation.js";
-import { onboardingRequest, assertOnboardingProgress, isOnboardingPrivacyRestriction } from "@/services/onboardingService";
+import { onboardingRequest, assertOnboardingProgress, assertOnboardingSnapshot, isOnboardingPrivacyRestriction } from "@/services/onboardingService";
 import FirstShinka from '@/features/daily/FirstShinka';
+import { useReadCooldown } from '@/hooks/useReadCooldown';
 // Single screen metadata map (SRC-03 presentation + 2026-11-09 auth-first user decision). Five numbered main steps;
 // Preparation/inactive are unnumbered. Back stays within the current session mode.
 // ON-05 → ON-04 preserves form values for an explicit profile correction.
@@ -37,8 +38,15 @@ const INTRO_LAYOUT = {
   minHeight: "min-content",
 };
 const CENTERED_CONTENT = "mx-auto max-w-md";
+const CYCLE_WRITE_PART = {
+  ONBOARDING_CYCLE_GRANT:'grant', ONBOARDING_CYCLE_EVENT:'event', ONBOARDING_CYCLE_SETTINGS:'settings', ONBOARDING_CYCLE_PERIOD:'period',
+};
+const CYCLE_UNCERTAIN = new Set([
+  'ONBOARDING_OPERATION_FAILED','ONBOARDING_WRITE_UNCONFIRMED','ONBOARDING_READBACK_CONFLICT','ONBOARDING_ALREADY_SAVED',
+  'ONBOARDING_BUSY','TIMEOUT','NETWORK','NETWORK_UNAVAILABLE','RATE_LIMITED','SERVICE_UNAVAILABLE','SESSION_UNAVAILABLE',
+]);
 
-/** @param {{state:string,initialLanguage?:string,today?:string,profile?:any,request?:Function,dailyRequest?:Function,onState?:Function,authenticated?:boolean,onRestricted?:Function,onSignOut?:Function|null,authenticate?:typeof beginProviderAuth,legalPolicy?:()=>Promise<any>,dependencies?:string[],backTarget?:string|null,onAuthenticated?:Function,legalLinks?:{terms:string,privacy:string}}} props */
+/** @param {{state:string,initialLanguage?:string,today?:string,profile?:any,request?:Function,dailyRequest?:(options?:any)=>Promise<any>,onState?:Function,authenticated?:boolean,onRestricted?:Function,onSignOut?:Function|null,authenticate?:typeof beginProviderAuth,legalPolicy?:()=>Promise<any>,dependencies?:string[],backTarget?:string|null,onAuthenticated?:Function,legalLinks?:{terms:string,privacy:string}}} props */
 export default function OnboardingScreen({
   state,
   initialLanguage = undefined,
@@ -77,7 +85,9 @@ export default function OnboardingScreen({
     incomplete: false,
   });
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState(null);
+    [error, setError] = useState(null),
+    [cyclePending, setCyclePending] = useState(false), [cycleReadEpoch,setCycleReadEpoch]=useState(0);
+  const { hold, blocked, clear, waiting } = useReadCooldown(profile?.id || 'onboarding');
   const title = useRef(null),
     lock = useRef(false),
     action = useRef(null),
@@ -86,10 +96,13 @@ export default function OnboardingScreen({
   const t = (key) => onboardingCopy(key, language);
   useEffect(() => {
     mounted.current = true;
-    const invalidate = () => { generation.current++; };
+    const invalidate = () => {
+      generation.current++; action.current=null; lock.current=false;
+      clear(); setBusy(false); setError(null); setCyclePending(false);
+    };
     window.addEventListener('shinka-session-ended', invalidate);
-    return () => { mounted.current = false; invalidate(); window.removeEventListener('shinka-session-ended', invalidate); };
-  }, []);
+    return () => { mounted.current = false; generation.current++; window.removeEventListener('shinka-session-ended', invalidate); };
+  }, [clear]);
   useEffect(() => {
     setError(null);
     const heading = title.current;
@@ -108,13 +121,15 @@ export default function OnboardingScreen({
   }, [error, busy]);
   const showError = (e) => {
     if (isOnboardingPrivacyRestriction(e.code)) { onRestricted(e.code); return; }
+    if (action.current?.unconfirmed) hold(e.retryAfterMs);
     setError({
-      code: e.code || "ONBOARDING_OPERATION_FAILED",
+      code: action.current?.unconfirmed ? 'cycleUnconfirmed' : e.code || "ONBOARDING_OPERATION_FAILED",
       field: e.field || null,
+      diagnostic:e.diagnostic,
     });
   };
   const run = async (fn) => {
-    if (lock.current) return;
+    if (lock.current || blocked()) return;
     const ticket = generation.current;
     lock.current = true;
     setBusy(true);
@@ -127,24 +142,75 @@ export default function OnboardingScreen({
       if (mounted.current && ticket === generation.current) { lock.current = false; setBusy(false); }
     }
   };
-  const submit = async (actionName, payload) => {
-    const ticket = generation.current;
-    const key = JSON.stringify([actionName, payload]);
-    if (action.current?.key !== key)
-      action.current = { key, id: crypto.randomUUID() };
-    const result = await request(actionName, {
-      ...payload,
-      ...(actionName === 'skipCycle' ? {} : { action_id: action.current.id }),
-    });
-    if (!mounted.current || ticket !== generation.current) return;
-    assertOnboardingProgress(actionName, payload, result);
+  const advance = result => {
     if (result.profile) {
       setCanReturnToName(false);
       setName(result.profile.display_name || "");
       setForm(value => ({ ...value, birth_date: result.profile.birth_date || "", birth_time: result.profile.birth_time || "" }));
     }
+    action.current=null; clear(); setCyclePending(false);
     onState(result.state, result);
   };
+  const verifyCycle = async intent => {
+    const ticket=generation.current;
+    const result=assertOnboardingSnapshot(await request('hydrate', {cycle_intent:intent.payload}));
+    if (!mounted.current || ticket!==generation.current || action.current!==intent) return;
+    if (['ACTIVE_EXISTING_USER','INACTIVE_ACCOUNT'].includes(result.state) ||
+        (result.state==='FIRST_SHINKA_DEPENDENCY' && result.cycleVerification==='VERIFIED')) {
+      advance(result);
+      return;
+    }
+    setError({code:result.cycleVerification==='CONFLICT'?'cycleConflict':'cycleUnconfirmed'});
+    return result;
+  };
+  const submit = async (actionName, payload) => {
+    const ticket = generation.current;
+    const key = JSON.stringify([actionName, payload]);
+    let intent=action.current;
+    if(intent?.unconfirmed) {
+      if(actionName!=='saveCycle' || intent.key!==key) return;
+      const verification=await verifyCycle(intent);
+      // Only an explicit Finish can submit again, with the frozen original ID
+      // and a fresh admitted projection. A browser deadline alone proves nothing.
+      if(!['MISSING','PARTIAL'].includes(verification?.cycleVerification) || !intent.serverResponded || intent.inFlight ||
+          (intent.writePart && !verification.cycleConfirmedParts?.includes(intent.writePart))) return;
+      setError(null);
+    } else if(intent?.key!==key) {
+      intent={key,id:crypto.randomUUID(),payload:Object.freeze({...payload})};
+      action.current=intent;
+    }
+    try {
+      const result=await request(actionName, {
+        ...intent.payload,
+        ...(actionName==='skipCycle'?{}:{action_id:intent.id}),
+      });
+      if (!mounted.current || ticket!==generation.current) return;
+      assertOnboardingProgress(actionName,intent.payload,result);
+      advance(result);
+    } catch(e) {
+      if (!mounted.current || ticket!==generation.current) return;
+      if (actionName==='saveCycle' && intent.payload.period_start_date && (!e.code || CYCLE_UNCERTAIN.has(e.code))) {
+        intent.unconfirmed=true;intent.automaticRead=false;
+        intent.serverResponded=!!(e.responseStatus && e.diagnostic?.requestId);
+        intent.writePart=['ONBOARDING_WRITE_UNCONFIRMED','ONBOARDING_READBACK_CONFLICT'].includes(e.code)
+          ? CYCLE_WRITE_PART[e.diagnostic?.stage] || 'unknown' : null;
+        intent.inFlight=!!e.settlement;
+        e.settlement?.then(()=>{
+          if (!mounted.current || generation.current!==ticket || action.current!==intent) return;
+          intent.inFlight=false;intent.automaticRead=false;
+          setCycleReadEpoch(value=>value+1);
+        });
+        setCyclePending(true);
+      }
+      throw e;
+    }
+  };
+  useEffect(()=>{
+    const intent=action.current;
+    if(state!=='AUTHENTICATED_CYCLE_STEP'||!cyclePending||busy||waiting||!intent?.unconfirmed||intent.automaticRead)return;
+    intent.automaticRead=true;
+    void run(()=>verifyCycle(intent));
+  },[state,cyclePending,busy,waiting,cycleReadEpoch]);
   const update = (key, value) => {
     setForm((v) => ({ ...v, [key]: value }));
     setError(null);
@@ -239,18 +305,20 @@ export default function OnboardingScreen({
       return (
         <CycleForm
           {...formProps}
+          frozen={cyclePending}
+          waiting={waiting}
           onSkip={() => submit("skipCycle", {})}
         />
       );
     if (state === "FIRST_SHINKA_DEPENDENCY")
       return (
-        <FirstShinka language={language} request={dailyRequest} onReady={result => onState(result.state, { ...result, uiLanguage: language })}/>
+        <FirstShinka language={language} request={dailyRequest} verify={dailyRequest ? undefined : request} onReady={result => onState(result.state, { ...result, uiLanguage: language })}/>
       );
     return null;
   };
   const message = error
     ? t(error.code) === "COPY_KEY_MISSING"
-      ? t("saveError")
+      ? t(['AUTH_REQUIRED','ACCESS_DENIED','ACTIVE_ACCOUNT_REQUIRED','TERMS_REQUIRED','TERMS_CONFIGURATION_REQUIRED','TEST_TARGET_BUSY'].includes(error.code) || [401,403].includes(error.diagnostic?.httpStatus) ? 'systemError' : 'saveError')
       : t(error.code)
     : null;
   return (
@@ -258,7 +326,7 @@ export default function OnboardingScreen({
       {numbered && (
         <header className="shinka-progress-slot" lang={language}>
           <div className="flex items-center gap-1" data-onboarding-progress>
-            <ShinkaButton variant="ghost" aria-label={t("back")} data-onboarding-back className="shrink-0" style={{ paddingInline: 0 }} disabled={!back || busy} onClick={back ? () => onState(back) : undefined}>
+            <ShinkaButton variant="ghost" aria-label={t("back")} data-onboarding-back className="shrink-0" style={{ paddingInline: 0 }} disabled={!back || busy || cyclePending} onClick={back ? () => onState(back) : undefined}>
               <ChevronLeft aria-hidden="true" className="h-5 w-5" />
             </ShinkaButton>
             <p className="min-w-0 break-words text-shinka-small leading-tight text-shinka-taupe" data-onboarding-step={step}>
@@ -278,7 +346,7 @@ export default function OnboardingScreen({
         <>
           {dependencies.length > 0 && (
             <div role="status" className="break-words text-shinka-small">
-              {dependencies.join(" · ")}
+              {t('systemError')}
             </div>
           )}
           {intro && (
@@ -301,15 +369,8 @@ export default function OnboardingScreen({
             <div className="space-y-5" aria-busy={busy}>
               {body()}
               {error && !error.field && (
-                <div role="alert">
-                  <p>{message}</p>
-                  <p
-                    className="mt-2 break-words text-shinka-small"
-                    data-onboarding-error={error.code}
-                  >
-                    {error.code}
-                  </p>
-                </div>
+                <p role="alert" data-onboarding-error={error.code} data-error-stage={error.diagnostic?.stage}
+                  data-http-status={error.diagnostic?.httpStatus} data-request-id={error.diagnostic?.requestId}>{waiting ? t('retryWait') : message}</p>
               )}
               {authenticated && onSignOut && state !== "INACTIVE_ACCOUNT" && (
                 <ShinkaButton variant="secondary" className="w-full" disabled={busy} onClick={() => onSignOut()}>{t("signOut")}</ShinkaButton>

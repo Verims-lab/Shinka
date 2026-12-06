@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-105
-**Last Updated:** 2026-12-01
+**Current BuildMarker:** Buildmarker-106
+**Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
 **Scope:** Tokens, primitives, navigation, screens, states, accessibility, localization.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 106 — Onboarding and First Shinka recovery
+
+Keep Onboarding 5/5 and preparation in the existing shell. Show plain localized verification or availability feedback, with the existing Finish and Retry actions. While verifying an ambiguous cycle choice, keep it in place and disable editing, Back and Skip. Continue from verified server progress. Session verification uses the existing retry surface. [106 evidence and verification](reports/SHINKA_ONBOARDING_LIVE_RECOVERY_106.md).
 
 ## 105 — Calendar user feedback
 

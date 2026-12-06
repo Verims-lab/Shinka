@@ -161,7 +161,7 @@ export const ONBOARDING_UI_TESTS=[
   const requestOverride=(action,payload={})=>onboardingOperation(f.client,{...payload,action},{now:()=>new Date(NOW)});
   await probe('AUTHENTICATED_PROFILE_REQUIRED',360,async doc=>{
     input(doc,'birth_date','1990-01-01');await pause();button(doc,'Continue').click();await pause();
-    check(doc.querySelector('[data-onboarding-state]').getAttribute('data-onboarding-state')==='AUTHENTICATED_PROFILE_REQUIRED');check(doc.querySelector('[data-onboarding-error]').textContent==='ONBOARDING_WRITE_UNCONFIRMED'&&doc.querySelector('#birth_date').value==='1990-01-01');
+    check(doc.querySelector('[data-onboarding-state]').getAttribute('data-onboarding-state')==='AUTHENTICATED_PROFILE_REQUIRED');check(doc.querySelector('[data-onboarding-error]').getAttribute('data-onboarding-error')==='ONBOARDING_WRITE_UNCONFIRMED'&&!doc.body.textContent.includes('ONBOARDING_WRITE_UNCONFIRMED')&&doc.querySelector('#birth_date').value==='1990-01-01');
     f.fail(null);button(doc,'Continue').click();await pause();check(doc.querySelector('[data-onboarding-state]').getAttribute('data-onboarding-state')==='AUTHENTICATED_CYCLE_STEP');check(f.rows.user_profile[0].display_name==='Ada'&&f.rows.user_profile.length===1&&!doc.body.textContent.includes('SUN_SIGN_RULE_REQUIRED'));
   },{requestOverride,profileOverride});
  }],

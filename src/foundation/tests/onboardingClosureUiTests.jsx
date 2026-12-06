@@ -1,6 +1,7 @@
 import { createElement as h } from 'react';
 import { createRoot } from 'react-dom/client';
 import FirstShinka from '@/features/daily/FirstShinka';
+import { onboardingRequest } from '@/services/onboardingService';
 import { auditProfile } from './onboardingAuditTests';
 import { check } from './dataModelTests';
 import { auditScreen } from './onboardingAuditUiTests';
@@ -14,6 +15,120 @@ const button=(host,text)=>[...host.querySelectorAll('button')].find(b=>b.textCon
 const state=host=>host.querySelector('[data-onboarding-state]')?.getAttribute('data-onboarding-state');
 /** @type {import('./testTypes').FoundationTest[]} */
 export const ONBOARDING_CLOSURE_UI_TESTS=[
+ ['OV07','Real cycle UI confirms a saved response loss in TR/EN without sending a second write',async(context={})=>{
+  for(const language of ['tr','en']){
+   const backend=await closureFixture();await backend.request('saveProfile',auditProfile);
+   const invoke=backend.client.functions.invoke;
+   backend.client.functions.invoke=async (name,body)=>{
+    const result=await invoke(name,body);
+    if(body.action==='saveCycle')throw Object.assign(new Error('PRIVATE_RESPONSE_LOSS'),{code:'ERR_NETWORK'});
+    return result;
+   };
+   await auditScreen('AUTHENTICATED_CYCLE_STEP',async(f,host,wait,turn)=>{
+    f.locale(language);await wait(()=>host.querySelector('main[lang='+language+']'));
+    input(host,'period_start_date','2026-10-01');host.querySelector('#health_consent').click();await turn();
+    button(host,language==='tr'?'Bitir':'Finish').click();
+    await wait(()=>f.transitions.some(row=>row.next==='ACTIVE_EXISTING_USER'));
+    check(f.calls.filter(row=>row.action==='saveCycle').length===1&&f.calls.some(row=>row.action==='hydrate'&&row.payload.cycle_intent.period_start_date==='2026-10-01'),'missing read-only confirmation or duplicate submit');
+    check(backend.rows.user_period_record.length===1&&backend.rows.user_health_consent_event.length===1&&backend.rows.user_health_consent.length===1&&backend.rows.user_daily_message.length===1);
+    check(!host.textContent.includes('PRIVATE_RESPONSE_LOSS')&&!host.textContent.includes('ONBOARDING_OPERATION_FAILED')&&!host.querySelector('[data-provider]'));
+   },context,{request:backend.request,props:{dailyRequest:backend.daily}});
+  }
+ }],
+ ['OV08','Partial cycle waits through Retry-After, then the existing Finish retries the same ID once',async(context={})=>{
+  const backend=await closureFixture();await backend.request('saveProfile',auditProfile);
+  let interrupted=false;
+  // The server definitively returns a read throttle after granting consent,
+  // before the event writer is dispatched.
+  const entities=backend.backendClient.asServiceRole.entities;
+  const read=entities.UserHealthConsent.filter;
+  entities.UserHealthConsent.filter=(...args)=>{
+   if(!interrupted&&backend.rows.user_health_consent.length){
+    interrupted=true;throw {status:429,data:{retry_after_ms:1000}};
+   }
+   return read(...args);
+  };
+  await auditScreen('AUTHENTICATED_CYCLE_STEP',async(f,host,wait,turn)=>{
+   input(host,'period_start_date','2026-10-01');host.querySelector('#health_consent').click();await turn();button(host,'Finish').click();
+   await wait(()=>host.querySelector('[data-onboarding-error=cycleUnconfirmed]'));
+   check(button(host,'Finish').disabled&&host.querySelector('#period_start_date').disabled&&button(host,'Skip for now').disabled,'uncertain form or cooldown became writable');
+   check(!f.calls.some(row=>row.action==='hydrate'),'recovery read ignored Retry-After');
+   await wait(()=>f.calls.some(row=>row.action==='hydrate')&&!button(host,'Finish')?.disabled);
+   check(f.calls.filter(row=>row.action==='saveCycle').length===1&&backend.rows.user_health_consent.length===1&&!backend.rows.user_period_record.length,'passive verification wrote');
+   const stamp=backend.rows.user_health_consent[0].granted_at;
+   button(host,'Finish').click();
+   await wait(()=>f.transitions.some(row=>row.next==='ACTIVE_EXISTING_USER'));
+   const ids=f.calls.filter(row=>row.action==='saveCycle').map(row=>row.payload.action_id);
+   check(ids.length===2&&ids[0]===ids[1]&&backend.rows.user_period_record.length===1&&backend.rows.user_health_consent_event.length===1&&backend.rows.user_health_consent_event[0].occurred_at===stamp,'explicit recovery lost original identity or duplicated storage');
+  },context,{request:backend.request,props:{dailyRequest:backend.daily}});
+ }],
+ ['OV11','An unacknowledged physical grant is not repeated while the admitted read still cannot see it',async(context={})=>{
+  const backend=await closureFixture();await backend.request('saveProfile',auditProfile);
+  backend.failWrite('user_health_consent',false);
+  let cleared=false, finishedReads=0;
+  const request=async(action,payload)=>{
+   try {
+    const value=await backend.request(action,payload);
+    if(action==='hydrate')finishedReads++;
+    return value;
+   }catch(error){
+    if(action==='saveCycle'&&!cleared){cleared=true;backend.failWrite(null);}
+    throw error;
+   }
+  };
+  await auditScreen('AUTHENTICATED_CYCLE_STEP',async(f,host,wait,turn)=>{
+   input(host,'period_start_date','2026-10-01');host.querySelector('#health_consent').click();await turn();button(host,'Finish').click();
+   await wait(()=>finishedReads===1&&host.querySelector('[data-onboarding-error=cycleUnconfirmed]')&&!button(host,'Finish').disabled);
+   button(host,'Finish').click();await wait(()=>finishedReads===2&&!button(host,'Finish').disabled);
+   check(f.calls.filter(row=>row.action==='saveCycle').length===1&&!backend.rows.user_health_consent.length&&!backend.rows.user_period_record.length&&!f.transitions.length,'missing readback resent an unconfirmed grant or advanced');
+  },context,{request,props:{dailyRequest:backend.daily}});
+ }],
+ ['OV10','Late save after the real browser deadline gets a second read without a repeated write',async(context={})=>{
+  const backend=await closureFixture();await backend.request('saveProfile',auditProfile);
+  const invoke=backend.client.functions.invoke;
+  let expire=()=>{}, release=(_value=undefined)=>{}, beforeDispatch=false, readReturned=false;
+  const gate=new Promise(resolve=>{release=()=>resolve(undefined);});
+  backend.client.functions.invoke=async(name,body)=>{
+   if(body.action==='saveCycle'){beforeDispatch=true;await gate;}
+   const result=await invoke(name,body);
+   if(body.action==='hydrate'&&result.data.cycleVerification==='MISSING')readReturned=true;
+   return result;
+  };
+  const timers={set:fn=>{expire=fn;return 1;},clear:()=>{}};
+  const request=(action,payload)=>action==='saveCycle'?onboardingRequest(action,payload,backend.client,{timers}):backend.request(action,payload);
+  try {
+   await auditScreen('AUTHENTICATED_CYCLE_STEP',async(f,host,wait,turn)=>{
+    input(host,'period_start_date','2026-10-01');host.querySelector('#health_consent').click();await turn();
+    button(host,'Finish').click();await wait(()=>beforeDispatch);expire();
+    await wait(()=>readReturned&&host.querySelector('[data-onboarding-error=cycleUnconfirmed]')&&!button(host,'Finish').disabled);
+    check(f.calls.filter(row=>row.action==='saveCycle').length===1&&!backend.rows.user_period_record.length,'initial read completed or repeated a held request');
+    button(host,'Finish').click();
+    await wait(()=>f.calls.filter(row=>row.action==='hydrate').length===2&&!button(host,'Finish').disabled);
+    check(f.calls.filter(row=>row.action==='saveCycle').length===1,'retry started a second write while original invocation remained pending');
+    release();await wait(()=>f.transitions.some(row=>row.next==='ACTIVE_EXISTING_USER'));
+    check(f.calls.filter(row=>row.action==='saveCycle').length===1&&f.calls.filter(row=>row.action==='hydrate').length>=3&&backend.rows.user_period_record.length===1&&backend.rows.user_health_consent_event.length===1,'late commit was not verified exactly once');
+   },context,{request,props:{dailyRequest:backend.daily}});
+  }finally{release();}
+ }],
+ ['OV09','First Shinka verifies a lost daily reply by hydrate and handles an independent unavailable library',async(context={})=>{
+  for(const mode of ['lost','content']){
+   const backend=await closureFixture();await backend.request('saveProfile',auditProfile);
+   const host=document.createElement('div');document.body.append(host);const root=createRoot(host),seen=[];
+   backend.state.mode=mode;
+   try{
+    root.render(h(FirstShinka,{language:'tr',request:backend.daily,verify:backend.request,onReady:value=>seen.push(value.state)}));
+    if(mode==='content'){
+     await waitForFixture(()=>host.querySelector('[data-error-code=CONTENT_NOT_READY]'),host,context);
+     check(!seen.length&&backend.state.dailyCalls===1&&!backend.rows.user_daily_message.length);
+     check(host.querySelector('[data-error-stage=DAILY_SELECTION]')&&!host.textContent.includes('CONTENT_NOT_READY'));
+     backend.state.mode='normal';button(host,'Tekrar dene').click();
+    }
+    await waitForFixture(()=>seen.length,host,context);
+    check(seen.join()==='ACTIVE_EXISTING_USER'&&backend.rows.user_daily_message.length===1&&backend.state.dailyCalls===(mode==='lost'?1:2),'first insight repeated automatically or advanced without verified data');
+    if(mode==='lost')check(backend.state.calls.some(row=>row.body.action==='hydrate'),'daily loss skipped read-only verification');
+   }finally{root.unmount();host.remove();}
+  }
+ }],
  ['OV01','Onboarding has no language toggle; actual locale preference input rerenders without losing typed values',async(context={})=>{
   await auditScreen('AUTHENTICATED_PROFILE_REQUIRED',async(f,host,wait,turn)=>{
    check(!button(host,'TR')&&!button(host,'EN'),'manual language control');input(host,'birth_date','1980-02-01');input(host,'birth_time','07:30');await turn();

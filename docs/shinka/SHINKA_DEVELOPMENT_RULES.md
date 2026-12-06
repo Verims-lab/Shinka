@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-105
-**Last Updated:** 2026-12-01
+**Current BuildMarker:** Buildmarker-106
+**Last Updated:** 2026-12-06
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 106 — Onboarding and First Shinka recovery
+
+Exercise initial consent and period save, partial and completed response loss, SDK 429/503/timeout, changed authority, reload and independent preparation failure. Keep the same write identity while reconciling and verify zero write calls during passive recovery. Preserve Calendar 104/105 and run the existing Foundation, Health, lint, typecheck, build and Repo Health gates. [106 evidence and verification](reports/SHINKA_ONBOARDING_LIVE_RECOVERY_106.md).
 
 ## 105 — Calendar user-flow release checks
 
