@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import Calendar from '@/pages/Calendar';
 import { calendarFixture } from './calendarFixture';
 import { check } from './dataModelTests';
+import { calendarCopy } from '@/foundation/i18n/calendarCopy';
 const pause = () => new Promise(resolve => setTimeout(resolve, 30));
 async function until(predicate, stage = '') { for(let i=0;i<80;i++){if(predicate())return;await pause();}throw new Error('CALENDAR_UI_TIMEOUT'+(stage?' '+stage:'')); }
 async function probe(run) {
@@ -236,11 +237,21 @@ export const CALENDAR_UI_TESTS = [
      check(writes===1&&host.textContent.includes(language==='tr'?'Regl başlangıcı silindi':'Period start deleted')&&!host.querySelector('[data-calendar-error]'));ordinary(host);
    }
  })],
- ['CU09','Empty read failure has no refresh button; reconnect restores the actual grid in TR/EN',async()=>probe(async(root,host)=>{
+ ['CU09','Initial Calendar 429 settles from loading to a neutral empty view, then reconnect restores the grid in TR/EN',async()=>probe(async(root,host)=>{
    for(const language of ['tr','en']){
-     let fail=true,calls=0;const f=nativeFixture();const request=async(action,body)=>{calls++;check(action==='read');if(fail)throw {code:'SERVICE_UNAVAILABLE'};return f.cal({action,...body});};
-     root.render(createElement(Calendar,{key:language,language,request}));await until(()=>host.querySelector('[data-calendar-error]'));check(!host.querySelector('[role=grid]')&&host.querySelectorAll('main button').length===0&&!/last view|son görünüm/i.test(host.textContent));ordinary(host);
-     fail=false;window.dispatchEvent(new Event('offline'));window.dispatchEvent(new Event('online'));await until(()=>host.querySelector('[role=grid]'));check(calls===2&&!host.querySelector('[data-calendar-error]'));
+     let calls=0,release=()=>{};const f=nativeFixture();
+     const request=async(action,body)=>{calls++;check(action==='read');if(calls===1){
+       await new Promise(resolve=>{release=()=>resolve(undefined);});
+       throw {code:'RATE_LIMITED',diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'CALENDAR_SNAPSHOT'}};
+     }return f.cal({action,...body});};
+     root.render(createElement(Calendar,{key:language,language,request}));
+     await until(()=>calls===1&&host.querySelector('[data-calendar-view=loading]'));
+     release();await until(()=>host.querySelector('[data-calendar-view=empty]'));
+     check(host.querySelector('[data-calendar-view=empty]').textContent===calendarCopy('emptyView',language));
+     check(host.querySelector('[data-calendar-root]').dataset.httpStatus==='429'&&!host.querySelector('[role=grid],[role=alert],main button')&&!loading(host));ordinary(host);
+     window.dispatchEvent(new Event('offline'));await pause();check(calls===1&&host.querySelector('[data-calendar-view=empty]')&&!host.querySelector('[role=alert]'));
+     window.dispatchEvent(new Event('online'));await until(()=>host.querySelector('[role=grid]'));
+     check(calls===2&&!host.querySelector('[data-calendar-view],[data-calendar-error]'));
    }
  })],
  ['CU08','Selection, pending, uncertain and confirmed starts are distinct; matched receipt clears all recovery UI without a rewrite',async()=>probe(async(root,host)=>{

@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-107",
-    "package_name": "Existing-account Profile and Calendar reads",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-06T15:28:07.113Z",
-    "health_catalog_version": "HC-106.0",
-    "short_summary": "Keep the owner-admitted Profile read bounded, share an in-flight read across rapid reopen, honor server backoff, and use the approved public legal links. Skip redundant Tab-return Calendar reads during a short same-month freshness window.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local measured SDK and browser runs in reports/SHINKA_EXISTING_ACCOUNT_READS_107.md. Preserve 104/105/106; hosted/device acceptance remains external. Active packages 103–107."
-  },
-  {
     "build_marker": "Buildmarker-108",
     "package_name": "Release candidate end-to-end verification",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Require both declarations before Apple or Google sign-in; retain verified Home and Calendar views silently and recover through bounded reads without replaying a write.",
     "full_health_status": "NOT_RUN",
     "notes": "Published request correlation and validation limits are recorded in SHINKA_DEVELOPMENT_NOTES.md. Protect 109/110 and register 111 under the existing exact content policy. No publication, live Full Health, Security Scan or maintenance write. Active packages 107–111."
+  },
+  {
+    "build_marker": "Buildmarker-112",
+    "package_name": "Quiet Calendar opening and bounded Home assignment recovery",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-06T19:16:00.000Z",
+    "health_catalog_version": "HC-111.0",
+    "short_summary": "Keep ordinary Calendar read failures quiet from first load. Recover Home after a server-proven pre-persistence 429 without replaying an ambiguous daily write.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See SHINKA_DEVELOPMENT_NOTES.md for scoped execution. Preserve 110 exact content/Moon validation and 111 sign-in gating. No publication, live Full Health, Security Scan or data maintenance. Active packages 108–112."
   }
 ];

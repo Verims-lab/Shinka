@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { dailyMessageInvoke, isDailyPrivacyError } from '@/services/dailyMessageService';
 import { productFailureEvidence, PRODUCT_READ_MS } from '@/services/productReadTransport';
 import { useTabVisibility } from '@/hooks/useTabVisibility';
+import { createDailyAssignmentRecovery } from './dailyAssignmentRecovery';
+const MIN_ASSIGNMENT_BACKOFF_MS = 2000;
 const localContext = () => {
   let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* Backend resolves persisted fallback. */ }
   return `${new Date().toDateString()}/${zone}`;
@@ -13,7 +15,8 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
   const profileReadStartedAt=useRef(-Infinity);
   const renderContext = readContext();
   const generation = useRef(0), pending = useRef(null), context = useRef(renderContext);
-  const initializedDay = useRef(initial ? context.current : null);
+  const [assignment] = useState(() => createDailyAssignmentRecovery(initial ? renderContext : null));
+  const [recovery, setRecovery] = useState(null);
   const ended = useRef(false), needsRead = useRef(false), attempted = useRef(false);
   needsRead.current = !value || !!error;
   const reload = useCallback(async ({ background = false } = {}) => {
@@ -28,13 +31,15 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     const task={abort:new AbortController(),started:now()};pending.current=task;
     const ticket = ++generation.current;
     setLoading(true); setError(null); setDiagnostic(null); setSettlement(null);
+    if (passive) setRecovery(null);
+    let attempt = null, requestedContext;
     try {
       // The browser context only invalidates a response; the backend still owns the day key.
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const requestedContext = readContext();
+      for (let pass = 0; pass < 2; pass++) {
+        requestedContext = readContext();
         const requestedAt = performance.now();
-        const readExisting = passive && initializedDay.current === requestedContext;
-        if (passive) initializedDay.current = requestedContext;
+        attempt = passive ? assignment.begin(requestedContext) : null;
+        const readExisting = attempt?.readExisting === true;
         const result = await request({readExisting,signal:task.abort.signal,timeoutMs:Math.max(1,PRODUCT_READ_MS-(now()-task.started))});
         if (ticket !== generation.current) return;
         if(now()-task.started>=PRODUCT_READ_MS)throw Object.assign(new Error(),{code:'TIMEOUT'});
@@ -51,13 +56,26 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
       throw Object.assign(new Error(), { code: 'DAILY_CONTEXT_CHANGED' });
     } catch (e) { if (ticket === generation.current) {
       if (isDailyPrivacyError(e.code)) setValue(null);
-      retryAt.current=now()+(e.retryAfterMs||0);setDiagnostic(productFailureEvidence(e));
+      const provenNoAssignment = passive && attempt && !attempt.readExisting && e.assignmentNotAttempted === true;
+      retryAt.current = now() + Math.max(e.retryAfterMs ?? 0, provenNoAssignment ? MIN_ASSIGNMENT_BACKOFF_MS : 0);
+      if (provenNoAssignment && assignment.release(attempt, e)) setRecovery({ context: requestedContext, at: retryAt.current });
+      setDiagnostic(productFailureEvidence(e));
       if (!passive && e.settlement) setSettlement(e.settlement);
       setError(e.code || 'DAILY_OPERATION_FAILED');
     } }
     finally { if (ticket === generation.current) { pending.current = null; if (passive) passiveAt.current=now(); setLoading(false); } }
-  }, [request, readContext, now, passive]);
+  }, [request, readContext, now, passive, assignment]);
   const { visible } = useTabVisibility(active, () => { if (!ended.current) void reload({background:true}); });
+  useEffect(() => {
+    if (!active || !recovery) return;
+    const delay = recovery.at - now();
+    // Long server hints remain enforced by reload on the next visible event.
+    if (delay > 2147483647) return;
+    const timer = setTimeout(() => {
+      if (visible() && recovery.context === readContext()) void reload({background:true});
+    }, Math.max(0, delay));
+    return () => clearTimeout(timer);
+  }, [active, recovery, now, readContext, reload, visible]);
   useEffect(() => {
     ended.current = false;
     offline.current = navigator.onLine === false;
@@ -67,9 +85,9 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     const checkDay = () => { if (visible() && (dayChanged() || expired() || (!initial && !attempted.current) || needsRead.current)) void reload({background:true}); };
     // Keep the existing day-boundary observation, not an error retry loop.
     const observeDay = () => {
-      if (visible() && ((dayChanged() && initializedDay.current !== readContext()) || expired())) void reload({background:true});
+      if (visible() && ((dayChanged() && !assignment.hasSeen(readContext())) || expired())) void reload({background:true});
     };
-    const invalidate = () => { generation.current++; pending.current?.abort.abort(); pending.current = null; retryAt.current=passiveAt.current=-Infinity;setValue(null); setError(null); setDiagnostic(null);setSettlement(null);setLoading(false); };
+    const invalidate = () => { generation.current++; pending.current?.abort.abort(); pending.current = null; passiveAt.current=-Infinity;setRecovery(null);setValue(null); setError(null); setDiagnostic(null);setSettlement(null);setLoading(false); };
     const endSession = () => { ended.current = true; invalidate(); setError('AUTH_REQUIRED'); };
     const privacy = () => { invalidate(); if (passive && visible()) void reload(); };
     const online = () => {offline.current=false;checkDay();};
@@ -79,6 +97,6 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     window.addEventListener('focus', checkDay); document.addEventListener('visibilitychange', checkDay);
     window.addEventListener('shinka-health-access-changed', privacy); window.addEventListener('shinka-session-ended', endSession);
     return () => { generation.current++; pending.current?.abort.abort(); pending.current = null; window.removeEventListener('online',online);window.removeEventListener('offline',lost); ended.current = true; clearInterval(timer); window.removeEventListener('focus', checkDay); document.removeEventListener('visibilitychange', checkDay); window.removeEventListener('shinka-health-access-changed', privacy); window.removeEventListener('shinka-session-ended', endSession); };
-  }, [reload, initial, readContext, visible, now, passive]);
+  }, [reload, initial, readContext, visible, now, passive, assignment]);
   return { value: context.current === renderContext ? value : null, error, loading, reload, diagnostic, settlement, profileReadStartedAt:profileReadStartedAt.current, retryAt:retryAt.current };
 }

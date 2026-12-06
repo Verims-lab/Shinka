@@ -13,7 +13,7 @@ const receiptMayExist = new Set(['CALENDAR_RECEIPT_CREATE', 'CALENDAR_RECEIPT_HI
 // Inspection and the immutable original write intent have independent lifetimes.
 // Both are account-scoped React memory only; no dates/receipts in browser storage.
 export function createCalendarController(request, now = () => Date.now(), timers = PRODUCT_TIMERS) {
-  let state = { value: null, viewStale: false, month: null, selected: '', editing: null, moving: false, pendingOperation: null, serverPending: false, canContinue: false, confirmDelete: false, consent: false, loading: false, busy: false, checking: false, waitingToCheck: false, error: null, action: 'read', success: null, refreshError: null, readDiagnostic: null, outcome: null };
+  let state = { value: null, viewStale: false, month: null, selected: '', editing: null, moving: false, pendingOperation: null, serverPending: false, canContinue: false, confirmDelete: false, consent: false, loading: true, busy: false, checking: false, waitingToCheck: false, error: null, action: 'read', success: null, refreshError: null, readDiagnostic: null, outcome: null };
   let generation = 0, readGeneration = 0, inspection = 0, disposed = false, mutationPending = null, retry = null, readPending = null;
   let explicitCheck = null;
   let ended = false, offline = false, startedAt = -Infinity, verifiedAt = -Infinity, retryAt = -Infinity, retryTimer, successTimer, successSequence = 0;
@@ -161,9 +161,9 @@ export function createCalendarController(request, now = () => Date.now(), timers
         waitBeforeRetry(e.retryAfterMs);
         set({ readDiagnostic: productFailureEvidence(e) });
         if (isCalendarPrivacyError(e.code)) set({ ...hide(), error: e.code });
-        else set({ viewStale: !!state.value, success: null, refreshError: state.value ? e.code || 'CALENDAR_READ_FAILED' : null,
-          ...(wasUncertain ? { canContinue: false } : {}),
-          ...(!state.value && !wasUncertain ? { error: e.code || 'CALENDAR_READ_FAILED', action: 'read' } : {}) });
+        // Ordinary failures are read diagnostics, never a domain/mutation notice.
+        else set({ viewStale: !!state.value, success: null, refreshError: e.code || 'CALENDAR_READ_FAILED',
+          ...(wasUncertain ? { canContinue: false } : {}) });
       } finally {
         if (ticket === readGeneration) {
           // A focus event immediately after a slow request would otherwise
@@ -293,7 +293,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
     getSnapshot: () => state, subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     load, submit, select, chooseDay: select,
     refresh: (options = {}) => load(state.month, options),
-    connectionLost() { offline = true; verifiedAt = -Infinity; readGeneration++; readPending?.abort.abort(); readPending = null; set({ loading: false, viewStale: !!state.value, success: null, readDiagnostic: null, ...(state.value ? { refreshError: 'NETWORK' } : { error: 'NETWORK', refreshError: null }) }); },
+    connectionLost() { offline = true; verifiedAt = -Infinity; readGeneration++; readPending?.abort.abort(); readPending = null; set({ loading: false, viewStale: !!state.value, success: null, readDiagnostic: null, refreshError: 'NETWORK' }); },
     connectionRestored() { if (offline) { offline = false; startedAt = -Infinity; } },
     endSession() { ended = true; this.invalidate(); },
     beginMove() {

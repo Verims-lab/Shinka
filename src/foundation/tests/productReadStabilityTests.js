@@ -128,16 +128,19 @@ export const PRODUCT_READ_STABILITY_TESTS = [
    const timeout=await clock.run(()=>capture(patternRequest('themes',client(()=>new Promise(()=>{})),20000,clock.timers,{now:clock.now})));
    check(timeout.code==='TIMEOUT'&&timeout.attempts===1&&clock.pending()===0);
  })],
- ['CP04','Calendar empty/retained read errors recover with month and draft; transient lifecycle is not consent refusal',async()=>{
-   let mode='fail',calls=0;
-   const c=createCalendarController(async()=>{calls++;if(mode==='fail')throw {code:'SERVICE_UNAVAILABLE'};if(mode==='lifecycle')throw {code:'TEST_LIFECYCLE_UNAVAILABLE',diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'LIFECYCLE_READ',durationMs:1,requestId},attempts:2};if(mode==='deny')throw {code:'ACCESS_DENIED'};return view();});
+ ['CP04','Calendar first-read and retained failures stay separate from mutation/access notices',async()=>{
+    let mode='fail',calls=0;
+    const c=createCalendarController(async(action)=>{check(action==='read');calls++;if(mode==='fail')throw {code:'RATE_LIMITED',diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'CALENDAR_SNAPSHOT',requestId}};if(mode==='lifecycle')throw {code:'TEST_LIFECYCLE_UNAVAILABLE',diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'LIFECYCLE_READ',durationMs:1,requestId},attempts:2};if(mode==='deny')throw {code:'ACCESS_DENIED'};return view();});
    try {
-     await c.load();check(!c.getSnapshot().value&&!c.getSnapshot().refreshError&&c.getSnapshot().error==='SERVICE_UNAVAILABLE');
+     const first=c.load();check(c.getSnapshot().loading);
+     await first;check(!c.getSnapshot().value&&!c.getSnapshot().loading&&!c.getSnapshot().error&&c.getSnapshot().refreshError==='RATE_LIMITED'&&c.getSnapshot().readDiagnostic.httpStatus===429);
+     c.connectionLost();check(!c.getSnapshot().error&&c.getSnapshot().refreshError==='NETWORK');c.connectionRestored();
      mode='ok';await Promise.all([c.retry(),c.retry()]);check(calls===2&&!c.getSnapshot().error&&c.getSnapshot().value);
      c.select('2026-10-05');mode='lifecycle';await c.refresh();check(c.getSnapshot().value&&c.getSnapshot().selected==='2026-10-05'&&c.getSnapshot().refreshError==='TEST_LIFECYCLE_UNAVAILABLE');
      check(c.getSnapshot().readDiagnostic.httpStatus===429);c.connectionLost();check(!c.getSnapshot().readDiagnostic&&c.getSnapshot().value,'old diagnostic attached to offline event');c.connectionRestored();
      mode='ok';await c.refresh();check(!c.getSnapshot().refreshError&&c.getSnapshot().selected==='2026-10-05');
-     mode='deny';await c.refresh();check(!c.getSnapshot().value&&!c.getSnapshot().selected);
+     mode='deny';await c.refresh();check(!c.getSnapshot().value&&!c.getSnapshot().selected&&c.getSnapshot().error==='ACCESS_DENIED');
+     c.connectionLost();check(c.getSnapshot().error==='ACCESS_DENIED','offline event replaced a proven access decision');
    } finally {c.dispose();}
  }],
  ['CP05','Expired pending slots release on return; obsolete responses and ended sessions cannot revive either screen',async()=>{

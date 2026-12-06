@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-111
+**Current BuildMarker:** Buildmarker-112
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -13,9 +13,13 @@
 
 
 
+## 112 · Daily write certainty and Calendar read presentation
+
+Keep Calendar transport failures in the read channel, including first load and offline. A verified view can stay visible and stale, without mutation authority. Owner/privacy/consent denial and actual mutation outcomes remain separate. Home reserves `today` before dispatch. A settled backend 429 that explicitly proves it has not entered daily persistence allows one visible, paced automatic `today` attempt under the server wait. An unmarked or ambiguous failure, transport timeout and `NO_CURRENT_DAILY` alone cannot reopen the same-context write fence. `existing` does not create or sync preferences. First Shinka keeps its separate existing readback rules.
+
 ## 111 · Welcome and quiet refresh
 
-Both age and Terms declarations with a usable current policy are required before issuing a single Apple or Google intent. They do not certify Terms acceptance; the server still checks current version, verified identity and its recorded acceptance. An already admitted account resumes normally. The ordinary initial/new-day Home assignment is distinct from same-day recovery: background/foreground, tab and pull recover by existing-day read, not mutation replay or timezone write. Failed or uncertain first dispatch can be verified later without creating another assignment in the same mounted day context. Calendar shares fresh and in-flight projections, honors cooldown and recovers via existing pull/foreground/reconnect/tab reads. Neither read path advances a pending Calendar operation; success needs matched durable proof. Session/owner/Terms/health loss clears protected data, and unverified Calendar projections never authorize a write.
+Both age and Terms declarations with a usable current policy are required before issuing a single Apple or Google intent. They do not certify Terms acceptance; the server still checks current version, verified identity and its recorded acceptance. An already admitted account resumes normally. The ordinary initial/new-day Home assignment is distinct from same-day recovery. Background/foreground, tab and pull normally use existing-day reads without a timezone write or mutation replay. The 112 exception allows a paced new attempt only after the server conclusively rejected the previous call before any write; an uncertain first dispatch is verified only by reading. Calendar shares fresh and in-flight projections, honors cooldown and recovers via existing pull/foreground/reconnect/tab reads. Neither read path advances a pending Calendar operation; success needs matched durable proof. Session/owner/Terms/health loss clears protected data, and unverified Calendar projections never authorize a write.
 
 ## 108 — Late daily assignment and verified greeting
 

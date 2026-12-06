@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-111
+**Current BuildMarker:** Buildmarker-112
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 112 · Home admission proof and quiet Calendar reads
+
+A daily failure can carry the server-only `assignment_not_attempted` flag, set only when the settled rate-limited `today` request has crossed neither the timezone update nor daily persistence boundary. Transport status, diagnostic stage or a missing row alone is not proof. The Home controller reserves the write before dispatch, honors Retry-After and schedules at most one visible recovery per context on proof. After an ambiguous failure, later `existing` calls can show a confirmed assignment but cannot reopen the write path. This does not add distributed uniqueness, persistence across browser sessions, or a change to First Shinka. Calendar transports keep diagnostic failures outside the domain/write error channel; stale Calendar is read-only. [Execution](SHINKA_DEVELOPMENT_NOTES.md#112--calendar-opening-and-home-429-recovery).
 
 ## 109 — Bounded reads and retained-screen lifecycle
 

@@ -31,7 +31,7 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
     <main aria-describedby={notice === 'limited' ? 'calendar-view-notice' : undefined} className="flex-1 w-full max-w-xl mx-auto px-5 py-8 space-y-6">
       <h1 className="font-heading text-shinka-h1">{copy('title')}</h1>
       <RefreshControl language={language} refresh={controller.refresh} loading={state.loading} disabled={!active || state.busy || state.waitingToCheck || !!deleteDate}/>
-      {active && !value && (!state.error || state.loading) && <p role="status">{copy('loading')}</p>}
+      {active && !value && !notice && <p role="status" data-calendar-view={state.loading ? 'loading' : 'empty'}>{copy(state.loading ? 'loading' : 'emptyView')}</p>}
       {value && <>
         <CalendarMonth value={value} selected={state.selected} editing={state.moving && !restricted ? state.editing : null} disabled={false} monthDisabled={state.loading || state.waitingToCheck} language={language} onSelect={controller.chooseDay} onMonth={controller.load}/>
         <CalendarDayDetails state={state} language={language}/>

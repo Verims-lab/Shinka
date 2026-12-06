@@ -2,13 +2,23 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-111
+**Current BuildMarker:** Buildmarker-112
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 112 · Calendar opening and Home 429 recovery
+
+**Scope:** Buildmarker-112 / HC-111.0. Calendar no longer routes first-load, refresh or offline transport faults through user-facing mutation/access copy. It keeps a confirmed grid and its stale-write lock, or settles to a neutral empty view. The Daily `today` response can certify that a 429 happened before any write. Home waits at least the server hint and schedules one visible recovery; a transport timeout, post-write 429 or `NO_CURRENT_DAILY` alone stays read-only. No checkbox, First Shinka, schema, content/Moon or live data change; 112 uses the existing strict content policy.
+
+**Executed (local synthetic runtime):** the new CP04 and DM31 assertions reject the 111 baseline. On 112, 40/40 selected cases passed: DM13/17–19/21–23/29–31, CP01–10, RC07/13–16/25/30/32/34–36, TA01–04 and HD10/11/13/18/19. DM31 observed one actual fixture entity create after the pre-write rate limit; uncommitted and committed ambiguous responses used only `existing` on follow-up, and an ambiguous timezone update did not authorize a retry. The Node TA01 run used an in-memory browser location/storage shim and mocked provider. Its first invocation without those globals failed at the valid Apple declaration; the unchanged test passed with the required fixture environment. No OAuth callback was tested.
+
+**Other evidence:** static React fixture renders in both languages confirmed Calendar loading, neutral empty without error/action, explicit write rejection, and health-denial copy, and both initially unchecked/disabled provider controls. Catalog integrity reconciled all 188 cases; Repo Health, active five-package history, typecheck and diff whitespace checks passed. Editor Daily rejected the invalid action with 400. This is not live product acceptance.
+
+**NOT_RUN:** the focused Chromium and WebKit Foundation commands built the isolated fixture and stopped at launch because Chromium headless shell 1248 and WebKit 2370 are unavailable. Actual checkbox touch/keyboard and Home/Calendar browser transitions (including CU09 and DU11) remain unverified in a real browser. Separate `npm run lint` and `npm run build` were not run in the shell; the fixture build is not the standalone production build. No publish, live Full Health, Security Scan, data maintenance, Git push or branch switch was performed.
 
 ## 111 · Welcome and quiet refresh
 

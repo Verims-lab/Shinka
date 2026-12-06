@@ -13,6 +13,7 @@ export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIME
   let timezone = null;
   /** @type {Promise<number|null>|null} */
   let settlement = null;
+  let assignmentNotAttempted = false;
   try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* Backend uses last valid stored zone. */ }
   try {
     // today can create an immutable assignment: it must never inherit the
@@ -36,6 +37,8 @@ export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIME
         const data = error?.data ?? error?.response?.data ?? error?.originalError?.response?.data;
         const raw = data?.error_code ?? error?.code;
         const diagnostic = healthReadDiagnostic(error,{stage:'DAILY_REQUEST'});
+        const status = error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
+        assignmentNotAttempted = !readExisting && data?.assignment_not_attempted === true && [429,503].includes(status) && diagnostic.httpStatus === 429;
         const transport = ['TIMEOUT','RATE_LIMITED','SERVICE_UNAVAILABLE','ACCESS_DENIED'].includes(diagnostic.code);
         const code = raw==='DAILY_OPERATION_FAILED'&&transport ? diagnostic.code
           : SAFE_CODES.has(raw) || isDailyPrivacyError(raw) ? raw : transport ? diagnostic.code
@@ -52,6 +55,7 @@ export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIME
     const raw = error?.response?.data?.error_code ?? error?.code;
     const code = safeDailyErrorCode(raw);
     throw Object.assign(new Error(code), { code, diagnostic: healthReadDiagnostic(error,{stage:'DAILY_REQUEST'}), retryAfterMs:error?.retryAfterMs ?? null,
+      ...(code!=='TIMEOUT'&&assignmentNotAttempted?{assignmentNotAttempted:true}:{}),
       ...(code==='TIMEOUT'&&settlement?{settlement}:{}) });
   }
 }

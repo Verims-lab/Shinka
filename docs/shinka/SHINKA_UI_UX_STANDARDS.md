@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-111
+**Current BuildMarker:** Buildmarker-112
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 112 · Quiet Calendar opening and Home recovery
+
+An ordinary first Calendar read stops showing the loading status when it settles and, if no verified view exists, shows neutral `Gösterilecek takvim görünümü yok` / `No calendar view to show`. This is not evidence of an empty cycle history. Retained results stay browseable and cannot be edited while stale. Access and consent restrictions and real user-initiated write results still use their ordinary feedback. Home adds no notification, Retry or visible recovery control: a server-proven pre-persistence 429 can lead to one paced automatic attempt, while an uncertain write stays read-only. The 111 sign-in controls, copy and layout are unchanged.
 
 ## 111 · Welcome and quiet retained views
 
@@ -484,10 +488,10 @@ Introduction → Welcome / Sign In → Optional name → Personal Details → Yo
 - ON-06: "A little moment, just for you" / "We’re preparing your first Shinka insight"; first pair prepared once, then Home.
 
 ## Home UX
-Greeting is followed directly by the cards; the technical `DAILY_DUPLICATE_RECONCILED` notice is not rendered (no hidden/empty placeholder). Greeting is a fixed **Hello** / **Merhaba** at every hour in the saved Profile language (+ optional name as “Hello, Name”; no comma without a name); only **Your Shinka** and **Today’s Suggestion** cards from the day's immutable snapshot; no new pair on reload; IANA timezone auto-detected (fallback last saved); Loading / offline / load failure / not-ready / Retry states.
+Greeting is followed directly by the cards; the technical `DAILY_DUPLICATE_RECONCILED` notice is not rendered (no hidden/empty placeholder). Greeting is a fixed **Hello** / **Merhaba** at every hour in the saved Profile language (+ optional name as “Hello, Name”; no comma without a name); only **Your Shinka** and **Today’s Suggestion** cards from the day's immutable snapshot; no new pair on reload; IANA timezone auto-detected (fallback last saved); finite loading and neutral empty states when there is no verified card, and quiet retention of a verified same-day card. No read failure copy or Retry on Home.
 
 ## Calendar UX
-Monthly view; actual period pastel pink, predicted light lavender, selected day ring; legend Period / Predicted / Selected; phases not color-split. Mark period start (select date → validate → save). Correction: select existing start → new date → same action updates. Delete period start only on actual starts, with confirmation (date + prediction update explained; Cancel changes nothing); busy state blocks re-taps; success only after actual-date readback and recalculation; the 105 notice keeps the last verified view and offers ordinary Calendar refresh; last start deleted → empty state, mark action available. Health display hidden without consent.
+Monthly view; actual period pastel pink, predicted light lavender, selected day ring; legend Period / Predicted / Selected; phases not color-split. Mark period start (select date → validate → save). Correction: select existing start → new date → same action updates. Delete period start only on actual starts, with confirmation (date + prediction update explained; Cancel changes nothing); busy state blocks re-taps; success only after actual-date readback and recalculation; ordinary read failure keeps the last verified grid browsable but read-only, or shows a neutral empty view without a verified grid; no refresh notice or button. After verified deletion of the last start, the verified empty grid still allows marking a date. Health display hidden without consent.
 
 ## Pattern UX
 Read-only: **Your Recurring Themes** (one dominant assigned category; approved copy/art only) and **Lunar Timeline / Ay Zaman Çizelgesi** (proportional five transitions and Today, with accessible ordered local date/time labels). See 063 above for presentation and preserved incomplete-source behavior.

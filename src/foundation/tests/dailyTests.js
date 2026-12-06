@@ -18,6 +18,8 @@ import { inspectMoonImport, applyMoonBatch } from '../../../base44/shared/moonIm
 import { HEALTH_CONSENT_VERSION } from '../../../base44/shared/onboardingDependencies.js';
 import { CONTENT_CATEGORY_DECISION } from '../../../base44/shared/contentCategoryDecision.js';
 import { OPEN_DECISIONS } from '../openDecisions';
+import { createDailyAssignmentRecovery } from '@/features/daily/dailyAssignmentRecovery';
+import { dailyMessageRequest } from '@/services/dailyMessageService';
 const rejects = async (fn, code) => { try { await fn(); } catch (e) { check(!code || e.code === code, `expected ${code}, received ${e.code}`); return; } throw new Error(`expected rejection ${code}`); };
 const request = { action: 'today', timezone: 'Europe/Istanbul' };
 const call = f => dailyMessageOperation(f.client, request, f.dependencies);
@@ -311,6 +313,45 @@ export const DAILY_TESTS = [
   f.rows.user_profile[0].account_status = 'INACTIVE';
   await rejects(() => dailyMessageOperation(f.client, read, options), 'ACTIVE_ACCOUNT_REQUIRED');
   check(f.calls.every(c=>c.method!=='updateMany') && f.rows.user_daily_message.length===1);
+ }],
+ ['DM31', 'Daily 429 proves a pre-write failure only at the server boundary; ambiguous writes stay read-only', async () => {
+  for (const mode of ['pre-write','before-commit','after-commit']) {
+    const f=dailyFixture(), store=f.client.asServiceRole.entities.UserDailyMessage, calls=[];
+    const originalFilter=store.filter, originalCreate=store.create;
+    let limited=true, creates=0;
+    const throttled=()=>Object.assign(new Error('private backend payload'), {response:{status:429,headers:{'retry-after':'3'}}});
+    store.filter=async(...args)=>{if(mode==='pre-write'&&limited){limited=false;throw throttled();}return originalFilter(...args);};
+    store.create=async row=>{creates++;if(mode==='before-commit')throw throttled();const saved=await originalCreate(row);if(mode==='after-commit')throw throttled();return saved;};
+    const deps={...f.dependencies,native:true};
+    const sdk={functions:{invoke:async(_name,payload)=>{
+      calls.push(payload.action);
+      const request=new Request('https://fixture.invalid/dailyMessage',{method:'POST',body:JSON.stringify({...payload,timezone:'Europe/Istanbul'})});
+      const reply=await handleDailyMessageRequest(request,()=>f.client,deps);
+      const response={status:reply.status,headers:reply.headers,data:await reply.json()};
+      if(!reply.ok)throw {response};
+      return response;
+    }}};
+    const fence=createDailyAssignmentRecovery(), attempt=fence.begin('same-day');
+    const error=await dailyMessageRequest(sdk,undefined,attempt).then(()=>{throw new Error('EXPECTED_429');},e=>e);
+    check(error.code==='RATE_LIMITED'&&error.retryAfterMs===3000&&!JSON.stringify(error).includes('private backend payload'));
+    check((error.assignmentNotAttempted===true)===(mode==='pre-write')&&fence.release(attempt,error)===(mode==='pre-write'));
+    check(creates===(mode==='pre-write'?0:1));
+    const next=fence.begin('same-day'), result=await dailyMessageRequest(sdk,undefined,next);
+    const verified=await dailyMessageRequest(sdk,undefined,fence.begin('same-day'));
+    check(calls.join()=== (mode==='pre-write'?'today,today,existing':'today,existing,existing')&&creates===1,'missing result or duplicate assignment attempt');
+    if(mode==='before-commit')check(result.state==='NO_CURRENT_DAILY'&&verified.state==='NO_CURRENT_DAILY'&&!f.rows.user_daily_message.length);
+    else check(result.persisted&&verified.daily.id===result.daily.id&&f.rows.user_daily_message.length===1);
+  }
+  const f=dailyFixture(), preferences=f.client.asServiceRole.entities.UserPreferences, update=preferences.updateMany;
+  preferences.updateMany=async(...args)=>{await update(...args);throw {status:429};};
+  const response=await handleDailyMessageRequest(new Request('https://fixture.invalid/dailyMessage',{method:'POST',body:JSON.stringify({action:'today',timezone:'UTC'})}),()=>f.client,{...f.dependencies,native:true});
+  const body=await response.json();
+  check(response.status===429&&body.diagnostic.stage==='DAILY_TIMEZONE_WRITE'&&!('assignment_not_attempted' in body)&&!f.rows.user_daily_message.length&&f.rows.user_preferences[0].timezone==='UTC','ambiguous timezone write must not authorize replay');
+  const fence=createDailyAssignmentRecovery(), first=fence.begin('today');
+  const notAttempted={assignmentNotAttempted:true};
+  check(fence.release(first,notAttempted));
+  const automatic=fence.begin('today');check(!automatic.readExisting&&!fence.release(automatic,notAttempted),'unbounded timer retries');
+  const next=fence.begin('tomorrow');check(!next.readExisting&&!fence.release(next,{code:'TIMEOUT'})&&fence.begin('tomorrow').readExisting);
  }],
  ['DM25', 'Malformed durable assignment cannot mark onboarding complete', async () => {
   const f = dailyFixture(); f.rows.user_daily_message.push({ id: 'incomplete', user_id: 'ownerA' });

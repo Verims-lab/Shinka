@@ -35,6 +35,33 @@ export const REOPEN_DAILY_TESTS=[
     check(calls===2,'daily operation auto-retried or duplicate recovery');
   });
  }],
+ ['DU11','Home automatically recovers a proven pre-write 429 once; an ambiguous empty read never repeats today',async context=>{
+   for(const proven of [true,false])await fixture(context,async(root,host,wait)=>{
+     const actions=[];let settled=false;
+     const request=async({readExisting})=>{
+       actions.push(readExisting?'existing':'today');
+       if(actions.length===1)throw {code:'RATE_LIMITED',retryAfterMs:1000,assignmentNotAttempted:proven};
+       if(!proven&&!settled)return {state:'NO_CURRENT_DAILY',persisted:false};
+       return daily;
+     };
+     root.render(h(Home,{language:'en',request}));
+     await wait(()=>host.querySelector('[data-daily-state=empty]'));
+     check(!host.querySelector('[role=alert],main button'),'retry UI surfaced');
+     window.dispatchEvent(new Event('focus'));
+     check(actions.join()==='today','Retry-After was ignored');
+     if(proven){
+       await wait(()=>host.querySelector('[data-daily-id]'));
+       check(actions.join()==='today,today','proven pre-write failure did not recover from a single timer');
+     }else{
+       await testDelay(2100,context.signal);
+       check(actions.join()==='today','ambiguous response scheduled a retry');
+       window.dispatchEvent(new Event('focus'));await wait(()=>actions.length===2&&host.querySelector('[data-daily-state=empty]'));
+       settled=true;await testDelay(1050,context.signal);
+       window.dispatchEvent(new Event('focus'));await wait(()=>host.querySelector('[data-daily-id]'));
+       check(actions.join()==='today,existing,existing','ambiguous absence reopened the write path');
+     }
+   });
+ }],
  ['DU08','Expired daily pending slot is retired on foreground; Retry-After, hidden tabs and burst events bound requests',async context=>fixture(context,async(root,host,wait)=>{
    /** @type {ReturnType<typeof useDailyMessage>} */ let current;
    let now=0,calls=0,oldSignal=new AbortController().signal;

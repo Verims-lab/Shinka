@@ -67,6 +67,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
   const timezone = resolveTimezone(body.timezone, preferences?.timezone);
   if (!readExisting && syncTimezone && preferences && preferences.timezone !== timezone) {
     await admit();
+    trace('DAILY_TIMEZONE_WRITE');
     await store.UserPreferences.updateMany({ id:preferences.id,user_id:owner,timezone:preferences.timezone }, { $set:{ timezone } });
     preferences = await singleton('user_preferences');
     if (preferences?.timezone !== timezone) fail('DAILY_TIMEZONE_UNCONFIRMED');
@@ -158,11 +159,15 @@ export async function dailyMessageOperation(client, body, dependencies = {}) {
 }
 export async function handleDailyMessageRequest(req, createClient, dependencies = {}) {
   const requestId = crypto.randomUUID(), started = Date.now();
-  let stage = 'SESSION_AUTH_LIFECYCLE';
-  const trace = value => { stage = value; };
+  let stage = 'SESSION_AUTH_LIFECYCLE', action, writeMayHaveStarted = false;
+  const trace = value => {
+    stage = value;
+    if (value === 'DAILY_PERSISTENCE' || value === 'DAILY_TIMEZONE_WRITE') writeMayHaveStarted = true;
+  };
   try {
     if (req.method !== 'POST') fail('METHOD_NOT_ALLOWED', 405);
     const body = await readBoundedJson(req, 2000, fail);
+    action = body.action;
     const result = await dailyMessageOperation(createClient(req), body, { ...dependencies, trace });
     return Response.json({ ...result, diagnostic: { requestId, stage: 'DAILY_READBACK', durationMs: Date.now() - started } });
   } catch (error) {
@@ -173,7 +178,10 @@ export async function handleDailyMessageRequest(req, createClient, dependencies 
     const hinted=Number.isSafeInteger(delay)&&delay>=0;
     const errorCode=error instanceof InternalError?error.code:'DAILY_OPERATION_FAILED';
     console.error('SHINKA_DAILY_FAILURE',JSON.stringify({phase:stage,httpStatus,errorCode,diagnostic}));
-    return Response.json({error_code:errorCode,diagnostic,...(hinted?{retry_after_ms:delay}:{})},
+    // This is a server-authored fact about this request, not an inference from a
+    // rate limit or an empty read. Past any write boundary, fail closed.
+    const notAttempted = action === 'today' && !writeMayHaveStarted && diagnostic.httpStatus === 429 && [429,503].includes(httpStatus);
+    return Response.json({error_code:errorCode,diagnostic,...(hinted?{retry_after_ms:delay}:{}),...(notAttempted?{assignment_not_attempted:true}:{})},
       {status:httpStatus,headers:{'X-Shinka-Request-Id':requestId,...(hinted?{'Retry-After':String(Math.ceil(delay/1000))}:{})}});
   }
 }

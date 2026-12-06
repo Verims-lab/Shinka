@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-111
+**Current BuildMarker:** Buildmarker-112
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-110.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-111.0. Repository, synthetic and external evidence have separate results.
+
+## 112 · Calendar opening and Home recovery
+
+H08-007/CP04 checks that an initial 429 stops loading without populating the domain error channel, a retained result stays read-only after a failure, and access denial still clears the grid. H13-015/CU09 asserts the localized loading/neutral/verified transitions and no alert or Retry. H12-026/DM31 runs the native daily handler and client against a pre-persistence 429, an unknown outcome that has not committed, and an unknown outcome after commit. H07-013/DU11 covers the actual Home timer/read transitions. H13-021 and the 110 content/Moon policies are unchanged; 112 is explicitly registered and unreviewed future packages remain blocked. See [actual execution](SHINKA_DEVELOPMENT_NOTES.md#112--calendar-opening-and-home-429-recovery) separately from test definitions.
 
 ## 111 · Welcome and passive refresh
 
