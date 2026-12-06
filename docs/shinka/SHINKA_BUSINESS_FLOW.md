@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-105
-**Last Updated:** 2026-12-01
+**Current BuildMarker:** Buildmarker-106
+**Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
 **Scope:** Account, Onboarding, Home, Calendar, Pattern, You, Health Consent, Daily Content, Notifications, Data Protection.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 106 — Onboarding and First Shinka recovery
+
+A failed acknowledgement is distinct from a failed write. ON-05 uses an admitted comparison of the requested date and settings against the owner's saved consent, event and period. A partial match preserves the original grant time and data. Only an explicit Finish may retry a safely returned, checked request with the same input and ID. Optional Skip remains session-only until a daily record establishes completion. [106 evidence and verification](reports/SHINKA_ONBOARDING_LIVE_RECOVERY_106.md).
 
 ## 105 — Period changes in Calendar
 

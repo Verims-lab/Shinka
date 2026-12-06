@@ -171,14 +171,14 @@ export const ONBOARDING_AUDIT_UI_TESTS=[
    check(!host.querySelector('#display_name,[data-provider]'));
    mode='error';gate.resolve({});await wait(()=>host.querySelector('[role=alert]'));check(!host.querySelector('#display_name'));
    const retry=button(host,'Retry');retry.click();retry.click();
-   await wait(()=>host.textContent.includes('ONBOARDING_OPERATION_FAILED'));check(!host.querySelector('#display_name'));
+   await wait(()=>host.querySelector('[data-onboarding-error=ONBOARDING_OPERATION_FAILED]'));check(!host.querySelector('#display_name'));
    const failure=host.querySelector('[data-error-stage="LIFECYCLE_PRIVACY_READ"]');
    check(reads===2 && failure instanceof HTMLElement && failure.dataset.errorCode==='RATE_LIMITED' && failure.dataset.httpStatus==='500' &&
      failure.dataset.upstreamStatus==='429' && failure.dataset.requestId===requestId && failure.dataset.errorDuration==='43');
-   check(!host.innerHTML.includes('PRIVATE_FIXTURE') && button(host,'Retry').disabled,'private diagnostic or missing retry hold');
+   check(!host.innerHTML.includes('PRIVATE_FIXTURE') && !host.textContent.includes('ONBOARDING_OPERATION_FAILED') && button(host,'Retry').disabled,'private diagnostic or missing retry hold');
    await clock.advance(1999);button(host,'Retry').click();await turn();check(reads===2 && button(host,'Retry').disabled);
    await clock.advance(1);await wait(()=>!button(host,'Retry').disabled);check(reads===2,'expiry issued automatic hydrate');
-   mode='malformed';button(host,'Retry').click();await wait(()=>host.textContent.includes('ONBOARDING_READBACK_CONFLICT'));
+   mode='malformed';button(host,'Retry').click();await wait(()=>host.querySelector('[data-onboarding-error=ONBOARDING_READBACK_CONFLICT]'));
    mode='ok';button(host,'Retry').click();await wait(()=>host.querySelector('#display_name'));check((/** @type {HTMLInputElement} */ (host.querySelector('#display_name'))).value==='','provider name leaked');
    type(host,'display_name','Old draft');await turn();owner='ownerB';await auth.checkAppState();await wait(()=>stateOf(host)==='AUTHENTICATED_CYCLE_STEP');
    check(!host.querySelector('#display_name')&&b.rows.user_profile[0].display_name===null);

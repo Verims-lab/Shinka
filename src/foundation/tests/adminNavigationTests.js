@@ -19,7 +19,12 @@ const admin = { id: 'isolated-admin', role: 'admin' };
 const user = { id: 'isolated-user', role: 'user' };
 async function fixture(identity, path, run, language = 'en', context = {}) {
   const f = { identity, me: () => Promise.resolve(f.identity), auth: null, logout: () => Promise.resolve() };
-  const client = { app: { getPublicSettings: async () => ({}) }, auth: { me: async () => admin, logout: () => f.logout() }, functions: { invoke: async name => { assert(name === 'applicationSession', 'native session endpoint'); return { data: { ...await f.me(), authority: 'BASE44_NATIVE_V1' } }; } } };
+  const client = { app: { getPublicSettings: async () => ({}) }, auth: { me: async () => admin, logout: () => f.logout() }, functions: { invoke: async name => {
+    assert(name === 'applicationSession', 'native session endpoint');
+    const identity=await f.me();
+    if(identity===null)throw {status:401,data:{error_code:'AUTH_REQUIRED'}};
+    return {data:{...identity,authority:'BASE44_NATIVE_V1'}};
+  } } };
   const host = document.createElement('div');
   Object.assign(host.style, { position: 'fixed', left: '-10000px', width: '360px' });
   context.stage?.('DOM_MOUNT');

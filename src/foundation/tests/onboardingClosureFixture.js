@@ -20,13 +20,13 @@ export async function closureFixture(owner = 'ownerA') {
     const req = new Request('https://example.invalid', {method:'POST',body:JSON.stringify(body)});
     const response = name === 'onboarding'
       ? await handleOnboardingRequest(req, () => f.client, dependencies)
-      : await handleDailyMessageRequest(req, () => f.client, {...f.dependencies, atomic:null, native:true});
+      : await handleDailyMessageRequest(req, () => f.client, {...f.dependencies, atomic:null, native:true, ...(state.mode==='content'?{library:async()=>({plan:{ready:false}})}:{})});
     const data = await response.json();
-    if (!response.ok) throw {response:{data}};
+    if (!response.ok) throw {status:response.status,data,originalError:{response:{status:response.status,data,headers:response.headers}}};
     if (name === 'dailyMessage' && state.mode === 'lost') throw new Error('SYNTHETIC_LOST_RESPONSE');
     return {data};
   } } };
   const request = (action, payload = {}) => onboardingRequest(action, payload, client);
   await request('initialize', {language_code:'en',timezone:'Europe/Istanbul'});
-  return {...f, state, client, request, daily:()=>dailyMessageRequest(client), providerConstructions:()=>providerConstructions, backend:(body)=>onboardingOperation(f.client,body,dependencies)};
+  return {...f, state, client, backendClient:f.client, request, daily:()=>dailyMessageRequest(client), providerConstructions:()=>providerConstructions, backend:(body)=>onboardingOperation(f.client,body,dependencies)};
 }

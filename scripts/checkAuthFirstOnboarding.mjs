@@ -160,13 +160,15 @@ export async function checkAuthFirstOnboarding(browser, origin) {
       profile:null,preferences:{timezone:'UTC',language_code:'en'},today:'2026-10-20'});
      window.__authFixture.releaseHydration();
     });
-    await page.getByText('ONBOARDING_READBACK_CONFLICT',{exact:true}).waitFor();
+    await page.locator('[data-onboarding-error=ONBOARDING_READBACK_CONFLICT]').waitFor();
+    assert.equal(await page.getByText('ONBOARDING_READBACK_CONFLICT',{exact:true}).count(),0);
     assert.deepEqual(await observed(),[]);
     assert.equal(await page.locator('[data-home-root]').count(),0);
     const retry=page.getByRole('button',{name:/Retry|Tekrar dene/i});
     await page.evaluate(()=>window.__authFixture.failOperation('onboarding.hydrate'));
     await retry.click();
-    await page.getByText('ONBOARDING_OPERATION_FAILED',{exact:true}).waitFor();
+    await page.locator('[data-onboarding-error=ONBOARDING_OPERATION_FAILED]').waitFor();
+    assert.equal(await page.getByText('ONBOARDING_OPERATION_FAILED',{exact:true}).count(),0);
     assert.deepEqual(await observed(),[]);
     assert.equal(await page.locator('[data-home-root]').count(),0);
     await retry.click();

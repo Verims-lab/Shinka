@@ -40,6 +40,7 @@ export const AuthProvider = ({ children, client = base44, sessionTiming = SESSIO
     retryController.current?.abort();
     const controller = new AbortController(); retryController.current = controller;
     setIsRefreshingAuth(true);
+    let malformedSession = false;
     try {
       // Transient (503/429/network) failures get two quiet retries before the retry screen.
       const response = await boundedSessionRead(async () => {
@@ -56,9 +57,14 @@ export const AuthProvider = ({ children, client = base44, sessionTiming = SESSIO
       }, controller.signal, sessionTimers);
       if(sessionTiming.now()-started>=SESSION_READ_BUDGET_MS)throw Object.assign(new Error(),{code:'TIMEOUT'});
       const currentUser = response?.data;
-      if (currentUser?.authority !== 'BASE44_NATIVE_V1' || !['admin','user'].includes(currentUser?.role)) throw new Error('APPLICATION_SESSION_UNVERIFIED');
       if (ticket !== generation.current) return false;
-      if (!currentUser?.id) throw new Error("AUTH_SESSION_REQUIRED");
+      if (currentUser?.authority !== 'BASE44_NATIVE_V1' || !['admin','user'].includes(currentUser?.role) ||
+          typeof currentUser?.id !== 'string' || !currentUser.id.trim()) {
+        // A bad envelope grants no access and seals the old scope. Only a
+        // definitive server auth refusal should send the user to sign-in.
+        malformedSession = true;
+        throw new Error('APPLICATION_SESSION_UNVERIFIED');
+      }
       const terms = currentUser.terms;
       // Request IDs and timings describe a read, not a change of admission.
       const legalScope = JSON.stringify([currentUser.id,terms?.state,terms?.version,terms?.acceptance]);
@@ -79,7 +85,7 @@ export const AuthProvider = ({ children, client = base44, sessionTiming = SESSIO
         events.dispatchEvent(new Event('shinka-session-ended'));
         setUser(null); setIsAuthenticated(false);
         const code = error?.response?.data?.error_code ?? error?.data?.error_code;
-        setAuthError({ type: code === "ACCOUNT_DELETION_IN_PROGRESS" ? "lifecycle_restricted" : "auth_required", code: safeAuthError(error, "session"), diagnostic:healthReadDiagnostic(error,{stage:"SESSION_AUTH_LIFECYCLE",durationMs:sessionTiming.now()-started}) });
+        setAuthError({ type: malformedSession ? "session_unverified" : code === "ACCOUNT_DELETION_IN_PROGRESS" ? "lifecycle_restricted" : "auth_required", code: safeAuthError(error, "session"), diagnostic:healthReadDiagnostic(error,{stage:"SESSION_AUTH_LIFECYCLE",durationMs:sessionTiming.now()-started}) });
       } else {
         retryNotBefore.current = sessionTiming.now() + retryHint(error, sessionTiming.now());
         // Transient: no logout or login redirect. authError blocks isAdmin, so a

@@ -17,6 +17,59 @@ const writes=f=>f.calls.filter(c=>['create','upsert','updateMany'].includes(c.me
 /** @type {import('./testTypes').FoundationTest[]} */
 export const PRODUCTION_ONBOARDING_TESTS=[
  ...CONSENT_PERSISTENCE_TESTS,
+ ['P33','Cycle admission, partial storage and post-write 429 are distinct and confirmed by an admitted read',async()=>{
+  const input={...cycle,period_duration_days:4,initial_cycle_length_days:29}, {action,action_id,...cycle_intent}=input;
+  for(const scenario of ['before','partial','readback']){
+   const f=await profiled(), store=f.client.asServiceRole.entities;
+   const options={now:()=>new Date(NOW),cycleGate:f.cycleGate};
+   const limited={status:429,data:{error_code:'SECRET_SAMPLE'},headers:{'Retry-After':'2'},message:'PRIVATE_SAMPLE'};
+   let failed=false;
+   if(scenario==='before'){
+    const prior=store.UserProfile.filter;
+    store.UserProfile.filter=(...args)=>{if(!failed){failed=true;throw limited;}return prior(...args);};
+   }else if(scenario==='partial'){
+    const prior=store.UserHealthConsentEvent.upsert;
+    store.UserHealthConsentEvent.upsert=(...args)=>{if(!failed){failed=true;throw {...limited,status:503};}return prior(...args);};
+   }else{
+    const prior=store.UserPeriodRecord.filter;
+    store.UserPeriodRecord.filter=(...args)=>{if(!failed&&f.rows.user_period_record.length){failed=true;throw limited;}return prior(...args);};
+   }
+   const response=await handleOnboardingRequest(new Request('https://fixture.invalid',{method:'POST',body:JSON.stringify(input)}),()=>f.client,options);
+   const result=await response.json(), counts=writes(f).length;
+   check(failed&&response.status===(scenario==='partial'?503:429)&&result.retry_after_ms===2000&&response.headers.get('Retry-After')==='2','HTTP or cooldown lost');
+   check(result.diagnostic.stage===({before:'ONBOARDING_PROFILE_READ',partial:'ONBOARDING_CYCLE_EVENT',readback:'ONBOARDING_CYCLE_READBACK'})[scenario],'wrong server phase');
+   check(result.diagnostic.requestId&&!JSON.stringify(result).includes('PRIVATE_SAMPLE')&&!JSON.stringify(result).includes('SECRET_SAMPLE'),'unsafe diagnostic');
+   const verified=await operation(f,{action:'hydrate',cycle_intent});
+   check(verified.cycleVerification===({before:'MISSING',partial:'PARTIAL',readback:'VERIFIED'})[scenario]&&writes(f).length===counts,'read confused the three outcomes or wrote');
+   if(scenario==='readback'){
+    check(verified.state==='FIRST_SHINKA_DEPENDENCY');
+    for(const change of [{period_start_date:'2026-10-02'},{period_duration_days:5},{initial_cycle_length_days:30}]){
+     const conflict=await operation(f,{action:'hydrate',cycle_intent:{...cycle_intent,...change}});
+     check(conflict.cycleVerification==='CONFLICT'&&writes(f).length===counts,'different intent was confirmed or written');
+    }
+   }else{
+    const grant=f.rows.user_health_consent[0]?.granted_at;
+    await operation(f,input);
+    if(grant)check(f.rows.user_health_consent[0].granted_at===grant&&f.rows.user_health_consent_event[0].occurred_at===grant,'partial grant changed');
+   }
+   for(const name of ['user_health_consent','user_health_consent_event','user_cycle_settings','user_period_record'])check(f.rows[name].length===1,name);
+  }
+ }],
+ ['P34','Cycle proof requires unchanged admitted owner and lifecycle and never accepts a competing consent',async()=>{
+  for(const restriction of ['owner','deletion','withdrawal']){
+   const f=await profiled(),{action,action_id,...cycle_intent}=cycle;
+   await operation(f,cycle);
+   const initial=writes(f).length, target=f.client.asServiceRole.entities.UserHealthConsent, read=target.filter;
+   let observed=false;
+   target.filter=(...args)=>{observed=true;return read(...args);};
+   if(restriction==='owner')f.client.auth.me=async()=>({id:observed?'ownerB':'ownerA',role:'user'});
+   if(restriction==='deletion')f.client.shinkaLifecycle=async()=> observed?{operation:'DELETE_USER'}:null;
+   if(restriction==='withdrawal')f.rows.user_health_consent[0].consent_status='WITHDRAWN';
+   await rejects(()=>operation(f,{action:'hydrate',cycle_intent}),({owner:'AUTH_REQUIRED',deletion:'ACCOUNT_DELETION_IN_PROGRESS',withdrawal:'CONSENT_REGRANT_WORKFLOW_REQUIRED'})[restriction]);
+   check(writes(f).length===initial,'verification wrote while authority changed');
+  }
+ }],
+
  ['P01','Production path uses real SDK keyed upsert and server owner',async()=>{const f=await initialized();await operation(f,profile);check(PRODUCTION_ONBOARDING_ADAPTER.status==='IMPLEMENTED'&&!PRODUCTION_ONBOARDING_ADAPTER.nativeTransaction&&!PRODUCTION_ONBOARDING_ADAPTER.rollback);check(writes(f).every(c=>c.records?.[0]?.user_id==='ownerA'));check(f.rows.user_profile[0].display_name==='Ada');}],
  ['P02','Forged owner/admin fields rejected before production mutations',async()=>{for(const extra of [{user_id:'ownerB'},{admin:true},{role:'admin'}]){const f=sdkOnboardingFixture();await rejects(()=>operation(f,{...settings,...extra}),extra.user_id?'FORGED_OWNER':'CLIENT_AUTHORITY_REJECTED');check(!writes(f).length);}await rejects(()=>operation(sdkOnboardingFixture({owner:null}),settings),'AUTH_REQUIRED');}],
  ['P03','Preferences retry/reload/concurrent requests create one singleton',async()=>{const f=sdkOnboardingFixture();await Promise.all(Array.from({length:12},()=>operation(f,settings)));await operation(f,{...settings,action_id:'another-browser-request'});check(f.rows.user_preferences.length===1);const row=f.rows.user_preferences[0];check(row.notifications_enabled===false&&row.notification_time==='06:00'&&row.timezone==='Europe/Istanbul');row.notifications_enabled=true;await operation(f,{...settings,action_id:'existing-preference'});check(f.rows.user_preferences[0].notifications_enabled===true&&f.rows.user_preferences.length===1);}],

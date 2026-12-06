@@ -1,4 +1,4 @@
-import { retryAfterMs } from './healthReadRetry.js';
+import { responseRetryDelay, retryAfterMs } from './healthReadRetry.js';
 import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 import { readUserLifecycle, resetRoute, resetOnboardingStep } from './userLifecycle.js';
 import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
@@ -16,7 +16,7 @@ import { prepareProfileInput } from './profileInput.js';
 import { verifiedDailyRecord } from './dailyRecord.js';
 import { assertPrivacyAccess } from './privacyPolicy.js';
 const fail=(code,status=400)=>{throw new OnboardingError(code,null,status);};
-const allowed={hydrate:[],initialize:['language_code','timezone','action_id'],saveProfile:['display_name','birth_date','birth_time','birthplace_geonames_id','action_id'],saveCycle:['period_start_date','period_duration_days','initial_cycle_length_days','health_consent','action_id'],skipCycle:[],searchPlaces:['query','language_code','page']};
+const allowed={hydrate:['cycle_intent'],initialize:['language_code','timezone','action_id'],saveProfile:['display_name','birth_date','birth_time','birthplace_geonames_id','action_id'],saveCycle:['period_start_date','period_duration_days','initial_cycle_length_days','health_consent','action_id'],skipCycle:[],searchPlaces:['query','language_code','page']};
 // Every stage is selected by server code. Provider messages and payloads never enter the response or logs.
 async function onboardingRead(action, stage, run) {
   if (action !== 'hydrate') return run();
@@ -41,9 +41,10 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
   const owner=resolveAuthenticatedOwner(principal,body);
   // GeoNames quota/cache is bound to the authenticated owner; no secret is read here.
   const geoNames=dependencies.geoNamesFor?dependencies.geoNamesFor(owner):(dependencies.geoNames??null);
-  const read = (stage, run) => onboardingRead(body.action, stage, run);
+  const read = (stage, run) => { dependencies.trace?.(stage); return onboardingRead(body.action, stage, run); };
   if (client.shinkaNative) await read('LIFECYCLE_PRIVACY_READ', () => assertPrivacyAccess(client, owner, { health:true }));
-  const persistence=dependencies.persistence??(atomic?null:createBase44OnboardingAdapter(client,principal,{now,consentVersion,cycleGate:dependencies.cycleGate}));
+  const adapter=()=>createBase44OnboardingAdapter(client,principal,{now,consentVersion,cycleGate:dependencies.cycleGate,trace:dependencies.trace});
+  const persistence=dependencies.persistence??(atomic?null:adapter());
   const fields=allowed[body.action];
   if(!fields||Object.keys(body).some(k=>!['action','user_id',...fields].includes(k)))fail('INVALID_REQUEST');
   const store=client.asServiceRole.entities;
@@ -70,13 +71,17 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
   const [preferences, hydratedDaily] = body.action === 'hydrate'
     ? await Promise.all([loadPreferences(), loadPreviousDaily()]) : [await loadPreferences(), null];
   const today=preferences&&validTimezone(preferences.timezone)?serverLocalDate(now(),preferences.timezone):null;
-  const state=async(cycleStepConfirmed=false)=>{
+  const state=async(cycleStepConfirmed=false, expectedCycle=null)=>{
+    let cycleVerification, cycleConfirmedParts;
     // A previous daily record is durable completion, independent of today's
     // generation/health dependencies. Avoid fetching health data for Home routing.
     const daily=hydratedDaily ?? await loadPreviousDaily();
     let hasHealthData=false;
     if(profile&&!dependencies.resetFlow&&!cycleStepConfirmed&&!daily.length){
-      if(persistence)hasHealthData=await read('ONBOARDING_CYCLE_READ', () => persistence.hasVerifiedCycle());
+      if(expectedCycle){
+        const proof=await read('ONBOARDING_CYCLE_READ', () => (persistence || adapter()).inspectCycle(expectedCycle));
+        hasHealthData=proof.complete;cycleVerification=proof.verification;cycleConfirmedParts=proof.confirmedParts;
+      }else if(persistence)hasHealthData=await read('ONBOARDING_CYCLE_READ', () => persistence.hasVerifiedCycle());
       else {
         hasHealthData=await read('ONBOARDING_CYCLE_READ', async () => {
           const consent=await singleton('user_health_consent');
@@ -86,9 +91,25 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
     }
     const missingDependencies=profile&&!SUN_SIGN_CODES.includes(profile.sun_sign_code)?['SUN_SIGN_RULE_REQUIRED']:[];
     const route=resolveOnboardingState({authenticated:true,profile,preferences,today,hasHealthData,hasDailyMessage:daily.length>0,cycleStepConfirmed});
-    return {dependencies:missingDependencies,completionReady:route==='ACTIVE_EXISTING_USER',state:route,profile,preferences,today};
+    if (expectedCycle) {
+      const current=await read('SESSION_AUTH',()=>requireAuthenticatedUser(client));
+      if (current.id!==owner) fail('AUTH_REQUIRED',401);
+      const lifecycle=await read('LIFECYCLE_OPERATION_READ',()=>readUserLifecycle(client,owner));
+      if(lifecycle?.operation==='DELETE_USER')fail('ACCOUNT_DELETION_IN_PROGRESS',403);
+      if(lifecycle&&!dependencies.resetFlow)fail('TEST_TARGET_BUSY',409);
+      if (client.shinkaNative) await read('LIFECYCLE_PRIVACY_READ',()=>assertPrivacyAccess(client,owner,{health:true}));
+    }
+    return {dependencies:missingDependencies,completionReady:route==='ACTIVE_EXISTING_USER',state:route,profile,preferences,today,
+      ...(cycleVerification ? {cycleVerification,cycleConfirmedParts} : {})};
   };
-  if(body.action==='hydrate')return state();
+  if(body.action==='hydrate'){
+    if(body.cycle_intent===undefined)return state();
+    const cycle=body.cycle_intent;
+    if(!cycle||typeof cycle!=='object'||Array.isArray(cycle)||Object.keys(cycle).some(key=>!allowed.saveCycle.includes(key)||key==='action_id'))fail('INVALID_REQUEST');
+    const expected=validateCycleInput(cycle,today);
+    if(!expected.hasHealthData)fail('INVALID_REQUEST');
+    return state(false,expected);
+  }
   const commit=async(writes)=>{
     // Stable canonical request excludes timestamps (retry timestamps must not fork actions).
     const canonical=JSON.stringify(Object.fromEntries(Object.keys(body).filter(k=>k!=='action_id'&&k!=='user_id').sort().map(k=>[k,body[k]])));
@@ -125,7 +146,10 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
   const cycle=validateCycleInput(body,today);
   if(!cycle.hasHealthData)return {...await state(true),persisted:false};
   if(!consentVersion)fail('HEALTH_CONSENT_SOURCE_REQUIRED',503);
-  if(persistence){await persistence.saveCycle({...cycle,health_consent:body.health_consent});return {...await state(true),persisted:true};}
+  if(persistence){
+    await persistence.saveCycle({...cycle,health_consent:body.health_consent});
+    return {...await state(true),persisted:true};
+  }
   const jobs=await rows('health_data_deletion_job',1,{job_status:{$ne:'COMPLETED'}});
   if(jobs.length)fail('HEALTH_DELETION_PENDING',409);
   const consent=await singleton('user_health_consent');
@@ -144,7 +168,9 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
   return {...await state(true),persisted:true};
 }
 export async function onboardingOperation(client, body, dependencies = {}) {
+  dependencies.trace?.('SESSION_AUTH');
   const principal = await onboardingRead(body.action, 'SESSION_AUTH', () => requireAuthenticatedUser(client));
+  dependencies.trace?.('LIFECYCLE_OPERATION_READ');
   const reset = await onboardingRead(body.action, 'LIFECYCLE_OPERATION_READ', async () => {
     const current = await readUserLifecycle(client, principal.id);
     if (current?.operation === 'DELETE_USER') fail('ACCOUNT_DELETION_IN_PROGRESS', 403);
@@ -167,13 +193,25 @@ export async function onboardingOperation(client, body, dependencies = {}) {
 }
 export async function handleOnboardingRequest(req,createClient,dependencies={}) {
   const requestId=crypto.randomUUID(),started=Date.now();
-  let hydrate=false, search=false;
+  let hydrate=false, search=false, saveCycle=false, phase='ONBOARDING_CYCLE_PRECHECK';
   try {
     if(req.method!=='POST')fail('METHOD_NOT_ALLOWED',405);
     const body=await readBoundedJson(req,8000,fail);
-    hydrate=body.action==='hydrate'; search=body.action==='searchPlaces';
-    return Response.json(await onboardingOperation(createClient(req),body,dependencies));
+    hydrate=body.action==='hydrate'; search=body.action==='searchPlaces';saveCycle=body.action==='saveCycle';
+    return Response.json(await onboardingOperation(createClient(req),body,{...dependencies,trace:name=>{phase=name;}}));
   }catch(error){
+    if (saveCycle) {
+      const durationMs=Date.now()-started;
+      const diagnostic={...healthReadDiagnostic(error,{stage:phase,durationMs}),requestId};
+      const rawStatus=error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
+      const httpStatus=error instanceof InternalError ? error.status : rawStatus===429 ? 429 : rawStatus===503 ? 503 : 500;
+      const delay=[429,503].includes(diagnostic.httpStatus) ? error?.retryAfterMs ?? responseRetryDelay(error) : null;
+      const hinted=Number.isSafeInteger(delay) && delay>=0;
+      const errorCode=error instanceof InternalError?error.code:'ONBOARDING_OPERATION_FAILED';
+      console.error('SHINKA_ONBOARDING_SAVE_FAILURE',JSON.stringify({phase,httpStatus,errorCode,diagnostic}));
+      return Response.json({error_code:errorCode,field:error instanceof OnboardingError?error.field:null,diagnostic,...(hinted?{retry_after_ms:delay}:{})},
+        {status:httpStatus,headers:{'X-Shinka-Request-Id':requestId,...(hinted?{'Retry-After':String(Math.ceil(delay/1000))}:{})}});
+    }
     if (hydrate) {
       const durationMs=Date.now()-started;
       const diagnostic={...healthReadDiagnostic(error,{stage:'ONBOARDING_HYDRATE',durationMs}),requestId};

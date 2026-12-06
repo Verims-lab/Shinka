@@ -108,6 +108,8 @@ export function CycleForm({
   run,
   submit,
   onSkip,
+  frozen = false,
+  waiting = false,
 }) {
   const save = async () => {
     validateCycleInput(form, today);
@@ -118,7 +120,7 @@ export function CycleForm({
       health_consent: form.health_consent,
     });
   };
-  const fields = { form, update, error, busy, t };
+  const fields = { form, update, error, busy:busy||frozen, t };
   return (
     <form
       className="space-y-5"
@@ -161,7 +163,7 @@ export function CycleForm({
           type="checkbox"
           checked={form.health_consent}
           onChange={(e) => update("health_consent", e.target.checked)}
-          disabled={busy}
+          disabled={busy || frozen}
           className="h-6 w-6 shrink-0 accent-shinka-plum"
           aria-describedby={
             error?.field === "health_consent"
@@ -172,13 +174,13 @@ export function CycleForm({
         {t("health_consent")}
       </label>
       <FieldError name="health_consent" error={error} t={t} />
-      <ShinkaButton type="submit" className="w-full" disabled={busy}>
+      <ShinkaButton type="submit" className="w-full" disabled={busy || waiting}>
         {t("finish")}
       </ShinkaButton>
       <ShinkaButton
         variant="ghost"
         className="w-full"
-        disabled={busy}
+        disabled={busy || frozen || waiting}
         onClick={() => run(onSkip)}
       >
         {t("skip")}

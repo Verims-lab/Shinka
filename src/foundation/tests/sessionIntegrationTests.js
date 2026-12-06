@@ -22,7 +22,10 @@ async function fixture(path, run, context = {}, initial = identity(), settings =
   const timing = { now: () => f.now, every: fn => { f.timer = fn; return 1; }, cancel: () => { f.timer = null; } };
   const sessionWait=(ms,signal)=>{f.waits.push(ms);return retryWait ? retryWait(ms,signal) : Promise.resolve(!signal.aborted);};
   const client = { app: { getPublicSettings: () => f.settings() }, auth: { logout: async () => { f.logouts++; } }, functions: { invoke: async name => {
-    check(name === 'applicationSession', 'unexpected platform call'); f.calls++; return {data: await f.me()};
+    check(name === 'applicationSession', 'unexpected platform call'); f.calls++;
+    const data=await f.me();
+    if(data===null)throw {status:401,data:{error_code:'AUTH_REQUIRED'}};
+    return {data};
   } } };
   const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-10000px;width:360px'; document.body.appendChild(host);
   const root = createRoot(host); let disposed = false;
@@ -41,6 +44,23 @@ async function fixture(path, run, context = {}, initial = identity(), settings =
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const SESSION_INTEGRATION_TESTS = [
+  ['SS16','Untrusted session envelopes seal access and show Retry. Only a verified 401 opens provider sign-in',async(context={})=>{
+    await fixture('/login',async(f,q,wait,host)=>{
+      await wait(()=>q('[data-callback-accepted]'));
+      for(const malformed of [{error_code:'SESSION_UNAVAILABLE'},{...identity(),authority:'UNKNOWN'},{...identity(),id:null}]){
+        f.me=async()=>malformed;
+        await f.auth.checkUserAuth();
+        await wait(()=>f.auth.authError?.type==='session_unverified'&&!q('[data-callback-accepted]')&&q('button'));
+        check(!f.auth.user&&!f.auth.isAdmin&&!f.auth.isAuthenticated&&!q('[data-auth-shell]')&&!q('[data-provider]'),'malformed envelope exposed access or forced OAuth');
+        f.me=async()=>identity();
+        host.querySelector('button').click();
+        await wait(()=>q('[data-callback-accepted]')&&f.auth.user?.id==='synthetic-A');
+      }
+      f.me=async()=>{throw {status:401};};await f.auth.checkUserAuth();
+      await wait(()=>q('[data-auth-shell]'));
+      check(!f.auth.user&&!f.auth.isAuthenticated&&f.logouts===0&&!f.logins.length,'actual auth refusal did not close access');
+    },context);
+  }],
   ['SS14','Session Retry-After stays within the shared budget; 403 refuses without retry and safe stages survive',async context=>{
     await fixture('/private',async(f,q,wait)=>{
       await wait(()=>q('[data-private]'));

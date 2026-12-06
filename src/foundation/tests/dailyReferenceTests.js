@@ -76,12 +76,22 @@ export const DAILY_REFERENCE_TESTS=[
   const f=nativeFixture();await f.today();const before=JSON.stringify(f.tables.UserDailyMessage);
   const call=()=>handleDailyMessageRequest(new Request('https://fixture.invalid',{method:'POST',body:JSON.stringify({action:'today',timezone:'Europe/Istanbul'})}),()=>f.client(),{native:true,now:f.now,library:f.library});
   for(const status of [429,503]){
-    f.state.before=c=>{if(c.name==='MessagePair')throw {status,message:'PRIVATE_RAW_ERROR',response:{status,data:{private:'PRIVATE_RESPONSE'}}};};
+    f.state.before=c=>{if(c.name==='MessagePair')throw {status,message:'PRIVATE_RAW_ERROR',response:{status,data:{private:'PRIVATE_RESPONSE'},headers:{'Retry-After':'2'}}};};
     const response=await call(),body=await response.json();
-    check(response.status===500&&body.diagnostic.stage==='DAILY_CONTENT_REFERENCE'&&body.diagnostic.code===(status===429?'RATE_LIMITED':'SERVICE_UNAVAILABLE'));
+    const code=status===429?'RATE_LIMITED':'SERVICE_UNAVAILABLE';
+    check(response.status===status&&body.diagnostic.stage==='DAILY_CONTENT_REFERENCE'&&body.diagnostic.code===code);
+    check(response.headers.get('Retry-After')==='2'&&body.retry_after_ms===2000);
     check(!JSON.stringify(body).includes('PRIVATE')&&/^[a-f0-9-]{36}$/.test(body.diagnostic.requestId));
-    let observed=null;try{await dailyMessageRequest({functions:{invoke:async()=>({data:body})}});}catch(e){observed=e;}
-    check(observed?.diagnostic?.stage==='DAILY_CONTENT_REFERENCE'&&observed.code==='DAILY_OPERATION_FAILED');
+    for(const shape of ['sdk','fulfilled']){
+      let observed=null,calls=0;
+      try{await dailyMessageRequest({functions:{invoke:async()=>{
+        calls++;
+        if(shape==='sdk')throw {status,data:body,originalError:{response:{status,headers:{'Retry-After':'3'}}}};
+        return {data:body};
+      }}});}catch(e){observed=e;}
+      check(calls===1&&observed?.diagnostic?.stage==='DAILY_CONTENT_REFERENCE'&&observed.code===code&&
+        observed.retryAfterMs===(shape==='sdk'?3000:2000),'daily transport lost status, pacing or repeated a write');
+    }
     f.state.before=null;const result=await (await call()).json();
     check(!result.created&&result.daily.id===f.tables.UserDailyMessage[0].id&&JSON.stringify(f.tables.UserDailyMessage)===before);
   }

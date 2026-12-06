@@ -1,4 +1,5 @@
 import { healthReadDiagnostic } from './healthReadDiagnostics.js';
+import { responseRetryDelay } from './healthReadRetry.js';
 import { readUserLifecycle, resetOnboardingStep } from './userLifecycle.js';
 import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
 import { readBoundedJson } from './boundedJson.js';
@@ -158,7 +159,14 @@ export async function handleDailyMessageRequest(req, createClient, dependencies 
     const result = await dailyMessageOperation(createClient(req), body, { ...dependencies, trace });
     return Response.json({ ...result, diagnostic: { requestId, stage: 'DAILY_READBACK', durationMs: Date.now() - started } });
   } catch (error) {
-    return Response.json({ error_code: error instanceof InternalError ? error.code : 'DAILY_OPERATION_FAILED', diagnostic: { ...healthReadDiagnostic(error, { stage, durationMs: Date.now() - started }), requestId },
-      ...(Number.isFinite(error?.retryAfterMs) && error.retryAfterMs >= 0 ? { retry_after_ms: error.retryAfterMs } : {}) }, { status: error instanceof InternalError ? error.status : 500 });
+    const diagnostic={...healthReadDiagnostic(error,{stage,durationMs:Date.now()-started}),requestId};
+    const rawStatus=error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
+    const httpStatus=error instanceof InternalError ? error.status : rawStatus===429 ? 429 : rawStatus===503 ? 503 : 500;
+    const delay=[429,503].includes(diagnostic.httpStatus)?error?.retryAfterMs ?? responseRetryDelay(error):null;
+    const hinted=Number.isSafeInteger(delay)&&delay>=0;
+    const errorCode=error instanceof InternalError?error.code:'DAILY_OPERATION_FAILED';
+    console.error('SHINKA_DAILY_FAILURE',JSON.stringify({phase:stage,httpStatus,errorCode,diagnostic}));
+    return Response.json({error_code:errorCode,diagnostic,...(hinted?{retry_after_ms:delay}:{})},
+      {status:httpStatus,headers:{'X-Shinka-Request-Id':requestId,...(hinted?{'Retry-After':String(Math.ceil(delay/1000))}:{})}});
   }
 }
