@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-103",
-    "package_name": "Calendar confirmed-write and refresh feedback",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-01T18:03:04.536Z",
-    "health_catalog_version": "HC-102.0",
-    "short_summary": "Separate verified Calendar writes from later month refresh failures. Expire saved feedback and show one honest retained-view notice, preserving recovery and stale-view write locks.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local Calendar 94/94, feedback20/20, recovery20/20 and corrections40/40 pass in each engine; H08-007 passes. Full selected Windows WebKit remains FAIL (serial U06; isolated PASS), as does its report-save flow. Full published Health/device acceptance NOT_RUN. See reports/SHINKA_CALENDAR_FEEDBACK_103.md. Active packages 099–103. No backend/model change, publication or live data action."
-  },
-  {
     "build_marker": "Buildmarker-104",
     "package_name": "Calendar first-grant physical read reduction",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Keep the owner-admitted Profile read bounded, share an in-flight read across rapid reopen, honor server backoff, and use the approved public legal links. Skip redundant Tab-return Calendar reads during a short same-month freshness window.",
     "full_health_status": "NOT_RUN",
     "notes": "Local measured SDK and browser runs in reports/SHINKA_EXISTING_ACCOUNT_READS_107.md. Preserve 104/105/106; hosted/device acceptance remains external. Active packages 103–107."
+  },
+  {
+    "build_marker": "Buildmarker-108",
+    "package_name": "Release candidate end-to-end verification",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-06T16:30:55.000Z",
+    "health_catalog_version": "HC-107.0",
+    "short_summary": "Recover late First Shinka assignments with an admitted read and no replay. Reject incomplete Health acknowledgements, preserve report-bound retry, and verify mobile controls in both engines.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Test-only delivery from d343a9f. Evidence and external acceptance in reports/SHINKA_RELEASE_READINESS_108.md. No schema, published version or live product-data change. Active packages 104–108."
   }
 ];

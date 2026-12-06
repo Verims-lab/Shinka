@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-107
+**Current BuildMarker:** Buildmarker-108
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 108 — Test release candidate
+
+This task explicitly selects Test. Keep 102–107 decisions, the original readiness budgets and the Calendar user flow without technical controls. Run both complete Foundation gates. Keep separate evidence for the published frontend, Builder source, protected test fixtures and physical devices. OV12–OV13 and the real-App Health report regression are mandatory. Do not publish or change product records on the protected account. [Single delivery and owner acceptance](reports/SHINKA_RELEASE_READINESS_108.md).
 
 ## 107 — Existing-account checks
 

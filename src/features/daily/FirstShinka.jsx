@@ -8,17 +8,17 @@ import { assertOnboardingSnapshot } from '@/services/onboardingService';
 const VERIFY_PREPARATION = new Set(['DAILY_OPERATION_FAILED','DAILY_READBACK_CONFLICT','TIMEOUT','NETWORK',
   'RATE_LIMITED','SERVICE_UNAVAILABLE','DAILY_READ_FAILED','TEST_LIFECYCLE_UNAVAILABLE','CONSENT_EVENT_UNCONFIRMED']);
 
-/** @param {{language:string,onReady:Function,request?:(options?:any)=>Promise<any>,verify?:Function}} props */
-export default function FirstShinka({ language, onReady, request = undefined, verify = undefined }) {
+/** @param {{language:string,onReady:Function,request?:(options?:any)=>Promise<any>,verify?:Function,clock?:{now:()=>number,set:(fn:()=>void,ms:number)=>any,clear:(id:any)=>void}}} props */
+export default function FirstShinka({ language, onReady, request = undefined, verify = undefined, clock = undefined }) {
   // Today may create an assignment. First Shinka makes an initial attempt and
   // explicit retries only. Passive recovery observes admitted onboarding state.
   const daily = useDailyMessage(request, null, undefined, true, Date.now, false);
-  const delivered = useRef(null), checked = useRef(null), activeCheck = useRef(null), generation = useRef(0);
+  const delivered = useRef(false), checked = useRef(null), activeCheck = useRef(null), generation = useRef(0);
   const ready = useRef(onReady);ready.current=onReady;
-  const [checking,setChecking]=useState(false);
-  const {hold,clear,blocked,waiting}=useReadCooldown('first-shinka');
+  const [checking,setChecking]=useState(false), [observedSettlement,setObservedSettlement]=useState(null);
+  const {hold,clear,blocked,waiting}=useReadCooldown('first-shinka',clock);
   useEffect(()=>{
-    const invalidate=()=>{generation.current++;activeCheck.current=null;checked.current=null;clear();setChecking(false);};
+    const invalidate=()=>{generation.current++;activeCheck.current=null;checked.current=null;delivered.current=false;clear();setChecking(false);};
     window.addEventListener('shinka-session-ended',invalidate);
     window.addEventListener('shinka-health-access-changed',invalidate);
     return ()=>{
@@ -28,20 +28,31 @@ export default function FirstShinka({ language, onReady, request = undefined, ve
     };
   },[clear]);
   useEffect(() => {
-    if (daily.value && delivered.current !== daily.value.daily.id) {
-      delivered.current = daily.value.daily.id;
-      onReady(daily.value);
+    if (daily.value && !delivered.current) {
+      delivered.current = true;
+      ready.current(daily.value);
     }
-  }, [daily.value, onReady]);
+  }, [daily.value]);
+  useEffect(()=>{
+    const settlement=daily.settlement;
+    if(!settlement)return;
+    let current=true;const ticket=generation.current;
+    void settlement.then(delay=>{
+      if(!current||ticket!==generation.current)return;
+      hold(delay);setObservedSettlement(settlement);
+    });
+    return()=>{current=false;};
+  },[daily.settlement,hold]);
   useEffect(()=>{hold(daily.retryAt-Date.now());},[daily.retryAt,hold]);
   const inspect = useCallback(async () => {
-    if (!verify || blocked() || activeCheck.current) return null;
+    if (!verify || blocked() || activeCheck.current || delivered.current) return null;
     const ticket=generation.current, task={};activeCheck.current=task;setChecking(true);
     try {
       const value=assertOnboardingSnapshot(await verify('hydrate'));
       if (ticket!==generation.current) return null;
       if (['ACTIVE_EXISTING_USER','INACTIVE_ACCOUNT'].includes(value.state) ||
           (daily.error==='CONSENT_EVENT_UNCONFIRMED' && value.state==='AUTHENTICATED_CYCLE_STEP')) {
+        delivered.current=true;
         ready.current(value);
         return true;
       }
@@ -55,15 +66,18 @@ export default function FirstShinka({ language, onReady, request = undefined, ve
   },[verify,blocked,daily.error,hold]);
   const needsRead = !!verify && VERIFY_PREPARATION.has(daily.error);
   const failure = daily.diagnostic || daily.error;
+  const afterSettlement=daily.settlement===observedSettlement?daily.settlement:null;
+  const settlementPending=!!daily.settlement&&!afterSettlement;
   useEffect(()=>{
     if (!daily.error) {checked.current=null;return;}
-    if (!needsRead || waiting || Date.now()<daily.retryAt || checked.current===failure) return;
-    checked.current=failure;
+    if (!needsRead || waiting || Date.now()<daily.retryAt || checking || activeCheck.current || delivered.current ||
+        (checked.current?.failure===failure && checked.current?.afterSettlement===afterSettlement)) return;
+    checked.current={failure,afterSettlement};
     void inspect();
-  },[daily.error,daily.retryAt,needsRead,waiting,failure,inspect]);
+  },[daily.error,daily.retryAt,needsRead,waiting,failure,afterSettlement,checking,inspect]);
   const retry = async () => {
     if (blocked() || checking) return;
-    if (!needsRead || await inspect()===false) await daily.reload();
+    if ((!needsRead || await inspect()===false) && !settlementPending) await daily.reload();
   };
   return <div className="space-y-5" data-dependency={daily.error === 'DAILY_ATOMIC_CAPABILITY_REQUIRED' ? 'FIRST_SHINKA_ENGINE_REQUIRED' : undefined}>
     <p>{onboardingCopy('preparing', language)}</p>

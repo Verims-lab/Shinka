@@ -10,13 +10,24 @@ export const safeDailyErrorCode = code => SAFE_CODES.has(code) || isDailyPrivacy
  * @param {{set: Function, clear: Function}} timers */
 export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIMERS, options = {}) {
   let timezone = null;
+  /** @type {Promise<number|null>|null} */
+  let settlement = null;
   try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* Backend uses last valid stored zone. */ }
   try {
     // today can create an immutable assignment: it must never inherit the
     // read-only auto-retry policy. Share only its deadline/cancellation boundary.
     const response = await productTransport(async () => {
       try {
-        const response=await client.functions.invoke('dailyMessage', { action: 'today', timezone });
+        const invocation=client.functions.invoke('dailyMessage', { action: 'today', timezone });
+        // A browser deadline releases only our wait, not the remote write. A
+        // payload-free notification lets preparation check the durable result.
+        const done=error=>{
+          settlement=null;
+          const status=healthReadDiagnostic(error).httpStatus;
+          return [429,503].includes(status)?responseRetryDelay(error):null;
+        };
+        settlement=invocation.then(reply=>done(reply?.data?.error_code?{response:reply}:null),done);
+        const response=await invocation;
         if(response?.data?.error_code)throw {response};
         return response;
       }
@@ -30,7 +41,7 @@ export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIME
           : diagnostic.httpStatus == null ? 'NETWORK' : 'DAILY_OPERATION_FAILED';
         throw Object.assign(new Error(code), { code, diagnostic, retryAfterMs: responseRetryDelay(error) });
       }
-    }, { readOnly:false, accepts:code=>SAFE_CODES.has(code)||isDailyPrivacyError(code)||['TIMEOUT','NETWORK','RATE_LIMITED','SERVICE_UNAVAILABLE'].includes(code), fallback:'DAILY_OPERATION_FAILED', stage:'DAILY_REQUEST', timers, ...options });
+    }, { accepts:code=>SAFE_CODES.has(code)||isDailyPrivacyError(code)||['TIMEOUT','NETWORK','RATE_LIMITED','SERVICE_UNAVAILABLE'].includes(code), fallback:'DAILY_OPERATION_FAILED', stage:'DAILY_REQUEST', timers, ...options, readOnly:false });
     const result = response.data, row = result?.daily;
     if (!result?.persisted || result.state !== 'ACTIVE_EXISTING_USER' || !row?.id || !row.shinka_date || ['message_tr_snapshot', 'suggestion_tr_snapshot', 'message_en_snapshot', 'suggestion_en_snapshot'].some(key => typeof row[key] !== 'string' || !row[key].trim())) throw Object.assign(new Error(), { code: 'DAILY_READBACK_CONFLICT' });
     return result;
@@ -38,7 +49,8 @@ export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIME
     if(error?.code==='READ_CANCELLED')throw error;
     const raw = error?.response?.data?.error_code ?? error?.code;
     const code = safeDailyErrorCode(raw);
-    throw Object.assign(new Error(code), { code, diagnostic: healthReadDiagnostic(error,{stage:'DAILY_REQUEST'}), retryAfterMs:error?.retryAfterMs ?? null });
+    throw Object.assign(new Error(code), { code, diagnostic: healthReadDiagnostic(error,{stage:'DAILY_REQUEST'}), retryAfterMs:error?.retryAfterMs ?? null,
+      ...(code==='TIMEOUT'&&settlement?{settlement}:{}) });
   }
 }
 export const dailyMessageInvoke = options => dailyMessageRequest(base44, undefined, options);

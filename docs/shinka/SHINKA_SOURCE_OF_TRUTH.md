@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-107
+**Current BuildMarker:** Buildmarker-108
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 108 — Late preparation and Health evidence
+
+An unreturned First Shinka assignment does not authorize a second write. The admitted preparation screen verifies by read while the invocation is pending, and can verify once more when it settles. A Health report acknowledgement must identify the exact submitted run. History after reopening observes stored evidence independently and does not complete a write. No new product, legal, account or data-model decision. [Evidence and release boundaries](reports/SHINKA_RELEASE_READINESS_108.md).
 
 ## 107 — Existing-account reads and legal links
 

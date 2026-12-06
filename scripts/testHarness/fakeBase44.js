@@ -42,6 +42,7 @@ const loadYouLab = (actor = session) => {
   const key = params.has('themeFixture') ? actor : 'default';
   if (!themeLabs.has(key)) themeLabs.set(key, import('@/foundation/tests/youFixture').then(({youFixture})=>{
     const f=youFixture();f.tables.UserPreferences[0].language_code=params.get('language')==='tr'?'tr':'en';
+    if(params.has('homePresentation')&&globalThis.__dailyFixture?.profile)f.tables.UserProfile[0].display_name=globalThis.__dailyFixture.profile.display_name;
     f.tables.UserPreferences[0].theme_code=params.has('themeFixture') && actor==='admin' && params.get('theme')==='dark'?'dark':'light';
     return f;
   }));
@@ -156,6 +157,12 @@ export const base44 = {
     if(operationGate)await operationGate.promise;
     const failureKey=operationFailures.has(name+'.'+body.action)?name+'.'+body.action:name;
     if(operationFailures.has(failureKey)){const error=operationFailures.get(failureKey);operationFailures.delete(failureKey);throw error;}
+    if (name==='internalHealth' && params.has('healthReportRecovery') && ['save','saveStatus','list','report'].includes(body.action)) {
+      const response=await fetch('/__shinka_health_report_fixture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const data=await response.json();
+      if(!response.ok)throw {status:response.status,data};
+      return {data};
+    }
     if (name === 'applicationSession') {
       if (sessionUnavailable) throw new Error('SYNTHETIC_SESSION_UNAVAILABLE');
       const i=authFixture.startupStarted.session++;

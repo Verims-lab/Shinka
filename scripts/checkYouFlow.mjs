@@ -39,9 +39,19 @@ export async function checkYouFlow(page, origin, directory) {
       if(scale===2)await page.evaluate(()=>{const sizes=[...document.querySelectorAll('[data-you-root] h1,[data-you-root] h2,[data-you-root] p,[data-you-root] dt,[data-you-root] dd,[data-you-root] button,[data-you-root] a,[data-you-root] span,[data-you-root] label,[data-you-root] input,[data-you-root] select,[data-you-root] legend')].map(el=>({el,size:parseFloat(getComputedStyle(el).fontSize)}));for(const {el,size} of sizes)el.style.fontSize=`${size*2}px`;});
       const geometry=await page.evaluate(()=>({tightNotificationText:[...document.querySelectorAll('[data-notification-status] p')].filter(el=>parseFloat(getComputedStyle(el).lineHeight)<parseFloat(getComputedStyle(el).fontSize)).length,width:innerWidth,scroll:document.documentElement.scrollWidth,controls:[...document.querySelectorAll('[data-you-root] button,[data-you-root] a,[data-you-root] select,[data-you-root] input:not([type="checkbox"])')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};})}));
       assert(geometry.tightNotificationText===0&&geometry.scroll<=width+1&&geometry.controls.every(r=>r.width>=44&&r.height>=44));
-      await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+      // Text resize changes the fixed dock before ResizeObserver updates its
+      // document reservation. Scroll to the actual bottom only after both agree.
+      await page.waitForFunction(()=>{
+        const space=document.querySelector('[data-you-root] .shinka-nav-safe-area');
+        const dock=space?.querySelector('.shinka-nav-dock')?.getBoundingClientRect();
+        if(!dock)return false;
+        const needed=dock.height+Math.max(0,document.documentElement.clientHeight-dock.bottom);
+        return Math.abs(space.getBoundingClientRect().height-needed)<=1;
+      });
+      await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+      await page.waitForFunction(()=>Math.abs(scrollY-(document.documentElement.scrollHeight-document.documentElement.clientHeight))<=1);
       const bounds=await page.evaluate(()=>({content:document.querySelector('[data-you-root] main').getBoundingClientRect().bottom,bar:document.querySelector('[data-you-root] .shinka-product-nav').getBoundingClientRect().top}));
-      assert(bounds.content<=bounds.bar+1,'final You controls overlap the fixed navigation');
+      assert(bounds.content<=bounds.bar+1,`final You controls overlap the fixed navigation (${width}px ${language} ${scale}x): ${JSON.stringify(bounds)}`);
       if(directory)await page.screenshot({path:path.join(directory,`you-${width}-${language}-${scale}x.png`),fullPage:true});
       results.push({scenario:`you-${width}-${language}-${scale}x`,passed:true,geometry,controlTab,scope:'LOCAL_BROWSER_SYNTHETIC'});
     }
@@ -78,8 +88,20 @@ export async function checkYouFlow(page, origin, directory) {
   await pickPreference(page,'you-language','tr');
   await page.locator('[data-you-preferences-form] button[type="submit"]').click();
   await page.getByText('Tercihlerin güncellendi',{exact:true}).waitFor();
-  await page.locator('nav a:visible').nth(0).click();await page.waitForSelector('[data-daily-id]');
-  assert((await page.locator('h1:visible').innerText()).includes('Synthetic updated name'));
+  const dailyCalls=()=>page.evaluate(()=>window.__sdkLabCalls.filter(call=>call.name==='dailyMessage'&&call.action==='today').length);
+  const beforeHome=await dailyCalls();
+  // This scenario specifically holds a fresh tab-return request, not a return
+  // inside the normal one-second passive-read deduplication window.
+  await page.clock.setSystemTime(await page.evaluate(()=>Date.now()+2000));
+  await page.evaluate(()=>window.__authFixture.holdOperation('dailyMessage'));
+  const greeting=page.locator('[data-home-root] h1');
+  try {
+    await page.locator('nav a:visible').nth(0).click();await page.waitForSelector('[data-home-root] [data-daily-id]');
+    await page.waitForFunction(count=>window.__sdkLabCalls.filter(call=>call.name==='dailyMessage'&&call.action==='today').length===count+1,beforeHome);
+    assert.equal(await greeting.innerText(),'Merhaba, Synthetic updated name','a retained daily response must not show the previous name while refresh is pending');
+  } finally {await page.evaluate(()=>window.__authFixture.releaseOperation('dailyMessage'));}
+  await page.locator('[data-home-root] [data-refresh-control][aria-busy=false]').waitFor({state:'attached'});
+  assert.equal(await greeting.innerText(),'Merhaba, Synthetic updated name');
   assert.equal(await page.locator('[data-home-root]').getAttribute('lang'),'tr');
   assert.equal(await page.evaluate(()=>JSON.stringify(window.__youLab.tables.UserDailyMessage)),dailyBefore);
   await page.locator('nav a:visible').nth(1).click();await page.waitForSelector('[data-calendar-root]');

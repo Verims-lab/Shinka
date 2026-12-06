@@ -1,5 +1,7 @@
 # Base44 Project
 
+Buildmarker-108 / HC-107.0 verifies late First Shinka assignments through owner-scoped reads, checks Health report acknowledgements and tests the full macOS Chromium/WebKit release candidate. [Test delivery and remaining hosted acceptance](docs/shinka/reports/SHINKA_RELEASE_READINESS_108.md).
+
 Buildmarker-107 / HC-106.0 reduces duplicate existing-account reads and opens the approved legal documents from Profile. [Measured reads and execution evidence](docs/shinka/reports/SHINKA_EXISTING_ACCOUNT_READS_107.md).
 
 Buildmarker-106 / HC-105.0 verifies uncertain onboarding and First Shinka results by read and preserves saved progress. [Source findings and test evidence](docs/shinka/reports/SHINKA_ONBOARDING_LIVE_RECOVERY_106.md).

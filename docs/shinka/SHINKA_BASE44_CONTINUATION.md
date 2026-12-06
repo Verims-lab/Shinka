@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_BASE44_CONTINUATION.md
 **Status:** ACTIVE — 051 cleanup accepted; final daily schema observed; scoped 058 acceptance ledger
-**Current BuildMarker:** Buildmarker-107
+**Current BuildMarker:** Buildmarker-108
 **Last Updated:** 2026-11-29
 **Authoritative Source References:** User's Base44 architecture replacement instruction and explicit “Hayır, hiçbir SQL kurulumu veya veri aktarımı yapılmadı” reply; canonical product sources and OD-012; official Base44 references below.
 **Purpose:** Current implementation, accepted failure behavior, evidence and deployment handoff.
 **Scope:** Test delivery; 051 authorizes targeted hosted observation and reviewed historical maintenance on the named existing app. No agent main merge/publish, new external service or paid resource.
 
 
+
+## 108 — Owner publication and acceptance
+
+No schema delta, content import, recovery-receipt cleanup or account operation. After reviewing the Test delivery, the owner merges into main, verifies the complete schema inventory, syncs the paired native/shared graph (including the HC-107.0 and content-policy metadata) and publishes the matching frontend. Retain the 076/075 legal contract and check the active public Terms policy version before test-account acceptance. Verify published build/readback, then run owner Full Health and Security Scan, followed by physical iOS/Android checks. [Ordered acceptance steps and blockers](reports/SHINKA_RELEASE_READINESS_108.md).
 
 ## 094 — Operator sequence
 
