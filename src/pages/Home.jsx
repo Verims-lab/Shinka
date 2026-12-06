@@ -8,11 +8,14 @@ import { resolveLanguage } from '@/foundation/i18n/strings';
 import { dailyCopy } from '@/foundation/i18n/dailyCopy';
 import { useDailyMessage } from '@/features/daily/useDailyMessage';
 import DailyStatus from '@/features/daily/DailyStatus';
-export default function Home({ profileAccess = undefined, renderProfileAccess = undefined, language: initialLanguage = undefined, initialDaily = null, profile = null, request = undefined, active = true }) {
+export default function Home({ profileAccess = undefined, renderProfileAccess = undefined, language: initialLanguage = undefined, initialDaily = null, profile = null, profileVerifiedAt = null, request = undefined, active = true }) {
   const [language, setLanguage] = useState(initialLanguage || resolveLanguage());
   useEffect(() => { if(initialLanguage) setLanguage(initialLanguage); }, [initialLanguage]);
   const daily = useDailyMessage(request, initialDaily, undefined, active);
-  const name = daily.value ? daily.value.profile ? daily.value.profile.display_name : profile?.display_name : null;
+  // A verified Profile result outranks a daily read that started before it.
+  // A newer daily read can still confirm a change (including a cleared name).
+  const verifiedAfterDaily = Number.isFinite(profileVerifiedAt) && profileVerifiedAt >= daily.profileReadStartedAt;
+  const name = daily.value ? (verifiedAfterDaily ? profile : daily.value.profile ?? profile)?.display_name : null;
   const row = daily.value?.daily;
   const copy = key => dailyCopy(key, language);
   return <div className="relative shinka-viewport shinka-safe-shell text-shinka-ink font-body flex flex-col" lang={language} data-home-root>

@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-107
+**Current BuildMarker:** Buildmarker-108
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
 **Purpose:** Separate PRODUCT REQUIREMENT from BASE44 VERIFIED CAPABILITY.
 **Scope:** Auth, ownership, admin, health data, logs, secrets, restore.
 **External Verification Required:** All rows marked UNVERIFIED.
+
+## 108 — Late outcomes and the dependency gate
+
+First Shinka observes a late write only through the admitted owner's read. A timeout never proves the remote write did not happen. Health treats unmatched acknowledgements as unknown and keeps the existing report-bound signed receipt in memory for an explicit retry. The Base44 SDK remains unchanged. The lock resolves the patched 8.x `ws` in its `engine.io-client` dependency chain without weakening the existing package release-age constraint. Remove the scoped override once the upstream chain requires a patched release. [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) · [Execution and scope](reports/SHINKA_RELEASE_READINESS_108.md).
 
 ## 104 — Calendar first-grant read budget
 

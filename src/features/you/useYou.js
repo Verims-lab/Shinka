@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { youRequest } from '@/services/youService';
 import { createYouController } from './youController';
-export function useYou(request = youRequest, onSaved = (_value) => {}, onLoaded = (_value) => {}) {
+export function useYou(request = youRequest, onSaved = (_value, _section = undefined) => {}, onLoaded = (_value) => {}) {
   const callback = useRef(onSaved); callback.current = onSaved;
   const loaded = useRef(onLoaded); loaded.current = onLoaded;
-  const controller = useMemo(() => createYouController(request, value => callback.current(value), value => loaded.current(value)), [request]);
+  const controller = useMemo(() => createYouController(request, (value, section) => callback.current(value, section), value => loaded.current(value)), [request]);
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   useEffect(() => {
     void controller.load();

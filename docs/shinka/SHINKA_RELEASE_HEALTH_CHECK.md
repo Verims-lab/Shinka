@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-107
+**Current BuildMarker:** Buildmarker-108
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-106.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-107.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 108 — Late results and whole-suite qualification
+
+HC-107.0 keeps the same 188 Health IDs. H03-007 exercises the shipped Health save/status flow with missing or mismatched run IDs, private upload reuse and read-only reopened history. H07-013 requires OV12–OV13, including one assignment, overlapping stale hydrate, one verified advance and the full Retry-After if the late reply is a 429/503. DU10 verifies the saved or cleared profile name takes effect without a replacement daily assignment. H13-015 tests full-label touch and focused Space at 320px without premature consent writes. H13-018 measures Profile clearance only after its nav reservation has settled at normal and doubled text and verifies the saved name while the reopened Home daily call is held. Current content authority and the existing in-app versus local versus live partitions are unchanged. [Actual results and open acceptance](reports/SHINKA_RELEASE_READINESS_108.md).
 
 ## 107 — Existing-account read and legal-link checks
 

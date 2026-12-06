@@ -27,6 +27,7 @@ import { checkAppBackdrop } from './checkAppBackdrop.mjs';
 import { checkYouFlow } from './checkYouFlow.mjs';
 import { checkPatternFlow } from './checkPatternFlow.mjs';
 import { checkInAppHealth } from './verifyHealthFlow.mjs';
+import { checkHealthReportRecovery } from './checkHealthReportRecovery.mjs';
 import { writeHealthAudit } from './auditHealthCatalog.mjs';
 import { collectBrowserMeasurements } from './browserMeasurements.mjs';
 import { verifyNativeEntries } from './verifyNativeEntries.mjs';
@@ -174,16 +175,20 @@ try {
       }catch(error){console.error(JSON.stringify({evidenceGroup:group,error:error.message}));process.exitCode=1;}
     }
     if(pageErrors.length)process.exitCode=1;
+  } else if (process.env.FOUNDATION_HEALTH_RECOVERY_ONLY === '1') {
+    console.log(JSON.stringify({healthReportRecovery:await checkHealthReportRecovery(browser,origin),pageErrors},null,2));
+    if(pageErrors.length)process.exitCode=1;
   } else if (process.env.FOUNDATION_HEALTH_ONLY === '1') {
     const directory=process.env.FOUNDATION_AUDIT_DIR;
     const tests=directory ? await page.evaluate(()=>window.__runFoundationTests()) : [];
     const inAppHealth=await checkInAppHealth(page,origin);
+    const healthReportRecovery=await checkHealthReportRecovery(browser,origin);
     if(directory) {
       const {registry,report}=await page.evaluate(()=>({registry:window.__healthAuditRegistry,report:window.__savedHealthReport}));
       await writeHealthAudit(root,directory,registry,report,tests);
     }
     const failedTests=tests.filter(test=>!test.passed).map(test=>test.id);
-    console.log(JSON.stringify({diagnosticOnly:true,inAppHealth,pageErrors,canonicalTests:tests.length,failedTests},null,2));
+    console.log(JSON.stringify({diagnosticOnly:true,inAppHealth,healthReportRecovery,pageErrors,canonicalTests:tests.length,failedTests},null,2));
     if(pageErrors.length || failedTests.length || (directory && !tests.length))process.exitCode=1;
   } else if (process.env.FOUNDATION_STARTUP_ONLY === '1') {
     console.log(JSON.stringify({diagnosticOnly:true,startupRoutes:await checkStartupRoutes(page,origin),pageErrors},null,2));
@@ -274,6 +279,7 @@ try {
   console.log(JSON.stringify({calendarRecovery:await checkCalendarRecovery(browser,origin,process.env.FOUNDATION_CALENDAR_RECOVERY_DIR)}));
   const adminTestFlow = await checkAdminTestTools(page, origin, process.env.FOUNDATION_TEST_TOOLS_DIR);
   const inAppHealth=await checkInAppHealth(page,origin);
+  console.log(JSON.stringify({healthReportRecovery:await checkHealthReportRecovery(browser,origin)}));
   const healthTiming=await checkHealthTiming(browser,origin);
   const audit=await page.evaluate(()=>({registry:window.__healthAuditRegistry,report:window.__savedHealthReport}));
   await writeHealthAudit(root,process.env.FOUNDATION_AUDIT_DIR,audit.registry,audit.report,results);

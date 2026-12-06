@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-107
+**Current BuildMarker:** Buildmarker-108
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 108 — Late daily assignment and verified greeting
+
+While the first assignment invocation is unresolved, preparation can inspect admitted progress but cannot submit another assignment. A late settlement can trigger a second read after the server wait. On an admitted Home, the greeting uses a newly verified Profile name or clear while an older daily result is retained. A later verified daily read can update the name again. The greeting never changes the daily pair or exposes a name after access loss. [108 evidence and acceptance](reports/SHINKA_RELEASE_READINESS_108.md).
 
 ## 106 — Onboarding and First Shinka recovery
 

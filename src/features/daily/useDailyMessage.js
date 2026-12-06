@@ -8,8 +8,9 @@ const localContext = () => {
 };
 export function useDailyMessage(request = dailyMessageInvoke, initial = null, readContext = localContext, active = true, now = Date.now, passive = true) {
   const [value, setValue] = useState(initial), [error, setError] = useState(null), [loading, setLoading] = useState(!initial);
-  const [diagnostic, setDiagnostic] = useState(null);
+  const [diagnostic, setDiagnostic] = useState(null), [settlement, setSettlement] = useState(null);
   const retryAt=useRef(-Infinity), passiveAt=useRef(-Infinity), offline=useRef(false);
+  const profileReadStartedAt=useRef(-Infinity);
   const generation = useRef(0), pending = useRef(null), context = useRef(readContext());
   const ended = useRef(false), failed = useRef(false), attempted = useRef(false);
   failed.current = !!error;
@@ -22,12 +23,13 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     pending.current?.abort.abort();
     const task={abort:new AbortController(),started:now()};pending.current=task;
     const ticket = ++generation.current;
-    setLoading(true); setError(null); setDiagnostic(null);
+    setLoading(true); setError(null); setDiagnostic(null); setSettlement(null);
     if (context.current !== readContext()) setValue(null);
     try {
       // The browser context only invalidates a response; the backend still owns the day key.
       for (let attempt = 0; attempt < 2; attempt++) {
         const requestedContext = readContext();
+        const requestedAt = performance.now();
         const result = await request({signal:task.abort.signal,timeoutMs:Math.max(1,PRODUCT_READ_MS-(now()-task.started))});
         if (ticket !== generation.current) return;
         if(now()-task.started>=PRODUCT_READ_MS)throw Object.assign(new Error(),{code:'TIMEOUT'});
@@ -36,12 +38,13 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
           continue;
         }
         if (!result?.persisted || !result?.daily?.id || result.state !== 'ACTIVE_EXISTING_USER') throw Object.assign(new Error(), { code: 'DAILY_READBACK_CONFLICT' });
-        context.current = requestedContext; setValue(result); return;
+        context.current = requestedContext; profileReadStartedAt.current=requestedAt; setValue(result); return;
       }
       throw Object.assign(new Error(), { code: 'DAILY_CONTEXT_CHANGED' });
     } catch (e) { if (ticket === generation.current) {
       if (isDailyPrivacyError(e.code)) setValue(null);
       retryAt.current=now()+(e.retryAfterMs||0);setDiagnostic(productFailureEvidence(e));
+      if (!passive && e.settlement) setSettlement(e.settlement);
       setError(e.code || 'DAILY_OPERATION_FAILED');
     } }
     finally { if (ticket === generation.current) { pending.current = null; setLoading(false); } }
@@ -51,7 +54,7 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     ended.current = false;
     if (!initial && visible()) reload();
     const checkDay = () => { if (visible() && ((!initial && !attempted.current) || failed.current || context.current !== readContext() || (pending.current && now()-pending.current.started>=PRODUCT_READ_MS))) reload({background:true}); };
-    const invalidate = () => { generation.current++; pending.current?.abort.abort(); pending.current = null; retryAt.current=passiveAt.current=-Infinity;setValue(null); setError(null); setDiagnostic(null);setLoading(false); };
+    const invalidate = () => { generation.current++; pending.current?.abort.abort(); pending.current = null; retryAt.current=passiveAt.current=-Infinity;setValue(null); setError(null); setDiagnostic(null);setSettlement(null);setLoading(false); };
     const endSession = () => { ended.current = true; invalidate(); setError('AUTH_REQUIRED'); };
     const privacy = () => { invalidate(); if (passive && visible()) void reload(); };
     const online = () => {offline.current=false;checkDay();};
@@ -62,5 +65,5 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     window.addEventListener('shinka-health-access-changed', privacy); window.addEventListener('shinka-session-ended', endSession);
     return () => { generation.current++; pending.current?.abort.abort(); pending.current = null; window.removeEventListener('online',online);window.removeEventListener('offline',lost); ended.current = true; clearInterval(timer); window.removeEventListener('focus', checkDay); document.removeEventListener('visibilitychange', checkDay); window.removeEventListener('shinka-health-access-changed', privacy); window.removeEventListener('shinka-session-ended', endSession); };
   }, [reload, initial, readContext, visible, now, passive]);
-  return { value, error, loading, reload, diagnostic, retryAt:retryAt.current };
+  return { value, error, loading, reload, diagnostic, settlement, profileReadStartedAt:profileReadStartedAt.current, retryAt:retryAt.current };
 }

@@ -16,6 +16,20 @@ async function renderProbe(run) {
 /** @type {import('./testTypes').FoundationTest[]} */
 export const DAILY_UI_TESTS = [
  ...REOPEN_DAILY_TESTS,
+ ['DU10','A confirmed or explicitly cleared profile name wins over the retained daily response without changing the assignment',async()=>renderProbe(async(root,host)=>{
+  const initialDaily={persisted:true,state:'ACTIVE_EXISTING_USER',profile:{display_name:'Previous name'},daily:{id:'same-assignment',message_en_snapshot:'Original content'}};
+  let calls=0;const request=async()=>{calls++;return initialDaily;};
+  const render=(name,language)=>root.render(createElement(Home,{language,initialDaily,profile:{display_name:name},profileVerifiedAt:performance.now(),request}));
+  render('Verified name','en');await eventually(()=>host.querySelector('[data-daily-id]'));
+  check(host.querySelector('h1').textContent==='Hello, Verified name','retained assignment supplied a superseded profile name');
+  render(null,'tr');await eventually(()=>host.querySelector('[data-home-root][lang=tr]'));
+  check(host.querySelector('h1').textContent==='Merhaba','an explicitly cleared name fell back to the old daily projection');
+  check(host.querySelector('[data-daily-id]').getAttribute('data-daily-id')==='same-assignment'&&calls===0,'profile change requested or replaced the existing assignment');
+  const laterRead=async()=>{calls++;return {...initialDaily,profile:{display_name:null}};};
+  root.render(createElement(Home,{key:'fresh-read',language:'en',profile:{display_name:'Verified earlier'},profileVerifiedAt:performance.now()-1,request:laterRead}));
+  await eventually(()=>host.querySelector('[data-home-root][lang=en] [data-daily-id]'));
+  check(host.querySelector('h1').textContent==='Hello'&&calls===1,'a profile observation overrode a later verified clear');
+ })],
  ['DU06','Same-day foreground return retries failed Home without a stale loading lock or duplicate request',async()=>renderProbe(async(root,host)=>{
   let calls=0;const f=dailyFixture();
   const request=async()=>{calls++;if(calls===1)throw Object.assign(new Error(),{code:'NETWORK'});return dailyMessageOperation(f.client,{action:'today',timezone:'Europe/Istanbul'},f.dependencies);};

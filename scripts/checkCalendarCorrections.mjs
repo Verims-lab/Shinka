@@ -76,6 +76,13 @@ export async function checkCalendarCorrections(browser, origin, directory) {
         await page.locator('[data-calendar-empty-intro]').waitFor();await loadAppBackdrop(page);const consent=()=>page.locator('[data-calendar-root] input[type=checkbox]');
         assert.equal(await consent().count(),1);assert.equal(await consent().isChecked(),false);assert.equal(await page.locator('[data-calendar-add]').count(),0);
         assert.equal(await page.locator('[data-calendar-empty-intro]').textContent(),language==='tr'?'Döngüne dair daha kişisel yorumlar için son regl başlangıç tarihini ekleyebilirsin.':'For more personalized insights into your cycle, you can add the start date of your last period.');
+        if(width===320){
+          const label=page.locator('[data-calendar-empty] label:has(input[type=checkbox])');
+          await label.locator(':scope > span:last-child').tap();assert(await consent().isChecked(),'the full consent label is a touch target');
+          await consent().focus();await page.keyboard.press('Space');
+          assert.equal(await consent().isChecked(),false,'keyboard Space toggles consent');
+          assert(await consent().evaluate(el=>el===document.activeElement),'keyboard focus stays on consent');
+        }
         await consent().check();assert.deepEqual(await page.evaluate(()=>[window.__nativeCalendarLab.tables.UserHealthConsent.length,window.__nativeCalendarLab.tables.UserHealthConsentEvent.length,window.__nativeCalendarLab.tables.UserPeriodRecord.length]),[0,0,0]);
         const emptyGeometry=await inspectMobileSurface(page,true);assert.deepEqual(emptyGeometry.textOverflow,[]);assert.deepEqual(emptyGeometry.small,[]);assert.deepEqual(emptyGeometry.contrastFailures,[]);await capture('empty-consent');
         await page.getByRole('button',{name:language==='tr'?'Önceki ay':'Previous month',exact:true}).click();await day('2026-09-19').waitFor();await page.locator('[data-calendar-empty-intro]').waitFor();assert(await consent().isChecked());

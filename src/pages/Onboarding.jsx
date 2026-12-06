@@ -92,11 +92,18 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
   </main></PageContainer>;
   if(snapshot.state==='ACTIVE_EXISTING_USER') {
     const displayLanguage = snapshot.uiLanguage||snapshot.preferences?.language_code||language;
-    const youPage=destination==='you'&&<RouteBoundary><You key={user.id} request={youReads?.request} language={displayLanguage} isAdmin={isAdmin} onLogout={logout} onLoaded={value=>setSnapshot(s=>({...s,profile:value.profile,preferences:value.preferences,uiLanguage:value.preferences.language_code}))} onSaved={value=>setSnapshot(s=>({...s,profile:value.profile,preferences:value.preferences,uiLanguage:value.preferences.language_code}))} renderProfileAccess={lang=><ProfileAccess language={lang} productReady/>}/></RouteBoundary>;
+    const acceptYou = (value, section = undefined) => {
+      const verifiedAt = performance.now();
+      setSnapshot(s=>s?.ownerSession===user.id?{...s,
+        ...(section==='preferences'?{}:{profile:value.profile,profileVerifiedAt:verifiedAt}),
+        ...(section==='profile'?{}:{preferences:value.preferences,uiLanguage:value.preferences.language_code}),
+      }:s);
+    };
+    const youPage=destination==='you'&&<RouteBoundary><You key={user.id} request={youReads?.request} language={displayLanguage} isAdmin={isAdmin} onLogout={logout} onLoaded={acceptYou} onSaved={acceptYou} renderProfileAccess={lang=><ProfileAccess language={lang} productReady/>}/></RouteBoundary>;
     const access=lang=><ProfileAccess language={lang} productReady/>;
     const tabs=<ProductTabs key={user.id} destination={destination} render={(tab,active)=>tab==='pattern'?<RouteBoundary><Pattern language={displayLanguage} active={active} renderProfileAccess={access}/></RouteBoundary>
       :tab==='calendar'?<RouteBoundary><Calendar language={displayLanguage} active={active} renderProfileAccess={access}/></RouteBoundary>
-      :<Home language={displayLanguage} active={active} initialDaily={snapshot.daily?snapshot:null} profile={snapshot.profile} renderProfileAccess={access}/>}/>;
+      :<Home language={displayLanguage} active={active} initialDaily={snapshot.daily?snapshot:null} profile={snapshot.profile} profileVerifiedAt={snapshot.profileVerifiedAt} renderProfileAccess={access}/>}/>;
     if(destination==='you')return <>{youPage}{tabs}</>;
     return tabs;
   }

@@ -2,13 +2,14 @@ import { createElement as h } from 'react';
 import { createRoot } from 'react-dom/client';
 import FirstShinka from '@/features/daily/FirstShinka';
 import { onboardingRequest } from '@/services/onboardingService';
+import { dailyMessageRequest } from '@/services/dailyMessageService';
 import { auditProfile } from './onboardingAuditTests';
 import { check } from './dataModelTests';
 import { auditScreen } from './onboardingAuditUiTests';
 import { closureFixture } from './onboardingClosureFixture';
 import { onboardingProbe } from './onboardingUiTests';
 import { waitForFixture } from './domWait';
-import { testEventTurn } from './testClock';
+import { testEventTurn, withTestClock } from './testClock';
 import { BIRTHPLACE_FIELDS } from '../../../base44/shared/onboardingValidation.js';
 const input=(host,id,value)=>{const el=host.querySelector(`#${id}`),win=el.ownerDocument.defaultView;Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype,'value').set.call(el,value);el.dispatchEvent(new win.Event('input',{bubbles:true}));};
 const button=(host,text)=>[...host.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
@@ -129,6 +130,56 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
    }finally{root.unmount();host.remove();}
   }
  }],
+ ['OV12','First Shinka reads again after a timed-out assignment settles and does not replay while it is still pending',async(context={})=>{
+  const backend=await closureFixture();await backend.request('saveProfile',auditProfile);await backend.request('skipCycle');
+  const host=document.createElement('div');document.body.append(host);const root=createRoot(host),seen=[];
+  let release=()=>{},expire=()=>{},dispatched=()=>{},assigned=()=>{},settleRead=()=>{},reading=()=>{},assignments=0,reads=0;
+  const pending=new Promise(resolve=>{release=()=>resolve(undefined);});
+  const started=new Promise(resolve=>{dispatched=()=>resolve(undefined);});
+  const persisted=new Promise(resolve=>{assigned=()=>resolve(undefined);});
+  const earlyRead=new Promise(resolve=>{reading=()=>resolve(undefined);});
+  const readGate=new Promise(resolve=>{settleRead=()=>resolve(undefined);});
+  const client={functions:{invoke:async(name,body)=>{assignments++;dispatched();await pending;const result=await backend.client.functions.invoke(name,body);assigned();return result;}}};
+  const timers={set:fn=>{expire=fn;return 1;},clear:()=>{}};
+  const assign=options=>dailyMessageRequest(client,timers,options);
+  const verify=async action=>{const result=await backend.request(action);if(++reads===2){reading();await readGate;}return result;};
+  let disposed=false;const dispose=()=>{if(!disposed){disposed=true;release();settleRead();root.unmount();host.remove();}};
+  context.cleanup?.(dispose);
+  try {
+   root.render(h(FirstShinka,{language:'en',request:assign,verify,onReady:value=>{seen.push(value.state);host.dataset.verified=String(seen.length);}}));
+   await started;expire();
+   await waitForFixture(()=>reads===1&&host.querySelector('[data-error-code=TIMEOUT]')&&button(host,'Retry'),host,context);
+   check(seen.length===0&&backend.rows.user_daily_message.length===0,'the first read claimed a not-yet-stored assignment');
+   button(host,'Retry').click();await earlyRead;
+   check(assignments===1,'Retry while the original request is pending must only read');
+   release();await persisted;await testEventTurn(context.signal);settleRead();
+   await waitForFixture(()=>host.dataset.verified==='1',host,context).catch(()=>{throw new Error('LATE_DAILY_ASSIGNMENT_NOT_CONFIRMED');});
+   check(seen.join()==='ACTIVE_EXISTING_USER'&&reads===3&&assignments===1&&backend.rows.user_daily_message.length===1,'late result must be independently hydrated once, not replayed');
+  } finally {dispose();}
+ }],
+ ['OV13','A late assignment throttle holds the post-settlement read through the full Retry-After',withTestClock(async(clock,context)=>{
+  for(const status of [429,503]){
+   let start=()=>{},expire=()=>{},respond=()=>{},writes=0,reads=0;
+   const started=new Promise(resolve=>{start=()=>resolve(undefined);});
+   const reply=new Promise((_,reject)=>{respond=()=>reject({status,data:{retry_after_ms:250},headers:{'retry-after':'1'}});});
+   const client={functions:{invoke:()=>{writes++;start();return reply;}}};
+   const request=options=>dailyMessageRequest(client,{set:fn=>{expire=fn;return 1;},clear:()=>{}},options);
+   const verify=async()=>{reads++;return {state:'FIRST_SHINKA_DEPENDENCY',completionReady:false,profile:{id:'synthetic-profile'},preferences:null};};
+   const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+   const retry=()=>button(host,'Retry');
+   const setup={now:clock.now,set:clock.timers.set,clear:clock.timers.clear};
+   let disposed=false;const dispose=()=>{if(!disposed){disposed=true;if(writes)respond();root.unmount();host.remove();}};
+   context.cleanup?.(dispose);
+   try {
+    root.render(h(FirstShinka,{language:'en',request,verify,clock:setup,onReady:()=>{throw new Error('UNVERIFIED_PREPARATION');}}));
+    await started;expire();await waitForFixture(()=>reads===1&&retry(),host,context);
+    respond();await waitForFixture(()=>retry()?.disabled,host,context);
+    await clock.advance(999);check(reads===1&&retry().disabled&&writes===1,'late Retry-After was shortened');
+    await clock.advance(1);await waitForFixture(()=>reads===2&&retry()&&!retry().disabled,host,context);
+    check(writes===1,'late throttle replayed an assignment');
+   } finally {dispose();}
+  }
+ })],
  ['OV01','Onboarding has no language toggle; actual locale preference input rerenders without losing typed values',async(context={})=>{
   await auditScreen('AUTHENTICATED_PROFILE_REQUIRED',async(f,host,wait,turn)=>{
    check(!button(host,'TR')&&!button(host,'EN'),'manual language control');input(host,'birth_date','1980-02-01');input(host,'birth_time','07:30');await turn();
