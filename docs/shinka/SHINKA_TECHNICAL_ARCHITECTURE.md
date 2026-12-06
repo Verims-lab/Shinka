@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-108
+**Current BuildMarker:** Buildmarker-109
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 109 — Bounded reads and retained-screen lifecycle
+
+The Daily persistence boundary traverses owner/date projections by ascending native ID with a one-row overflow probe, using the positional SDK without offset shifts. It does not promise a read snapshot or distributed serialization. Pattern keeps its controller and cards when hidden; the effective visibility event stops/restarts only its poll timer and uses the established coalesced read. The session boundary compares owner/Terms/privacy once and emits one invalidation for each verified scope transition. [Architecture review and measurements](reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md).
 
 ## 107 — Existing-account read boundaries
 

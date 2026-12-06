@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-108
-**Last Updated:** 2026-12-01
+**Current BuildMarker:** Buildmarker-109
+**Last Updated:** 2026-12-06
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 109 — Mobile release audit
+
+Matched SDK loopback demonstrated an unread-row skip under offset traversal. Retained Pattern kept re-arming a timer when hidden even though it correctly sent no reads. The verified owner/Terms transition also had overlapping invalidation paths. The audit corrects those boundaries and removes the reintroduced unreachable OAuth consent shell; seeded auth, historical recovery and disabled notifications stay intact. [Single delivery report](reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md).
 
 ## 103 — Calendar feedback after a confirmed save
 

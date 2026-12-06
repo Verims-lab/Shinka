@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-108
+**Current BuildMarker:** Buildmarker-109
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 109 — Mobile audit boundaries
+
+No new product or schema decision. Native assignment reconciliation keeps the same IDs, date window and guard rules, using a bounded ID keyset. Pattern stops polling timers while hidden or sealed; account/Terms changes outrank simultaneous health invalidation. The package-specific main exception does not change the standing branch rules or owner release gates. [Audit evidence and retained decisions](reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md).
 
 ## 108 — Late preparation and Health evidence
 

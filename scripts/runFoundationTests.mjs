@@ -12,6 +12,7 @@ import { checkOnboardingCorrections } from './checkOnboardingCorrections.mjs';
 import { verifyGeoNamesQuotaEntries } from './verifyGeoNamesQuotaEntries.mjs';
 import { checkPreferenceSheets } from './checkPreferenceSheets.mjs';
 import { verifyDailyEntitySdk } from './verifyDailyEntitySdk.mjs';
+import { verifyDailyHistoryReadSdk } from './verifyDailyHistoryReadSdk.mjs';
 import { verifyApprovedContentSource } from './verifyApprovedContentSource.mjs';
 import { verifyTestDeletionEntry } from './verifyTestDeletionEntry.mjs';
 import { checkOnboardingClosure } from './checkOnboardingClosure.mjs';
@@ -71,6 +72,7 @@ try {
   }
   console.log(JSON.stringify(await verifyGeoNamesQuotaEntries(root)));
   console.log(JSON.stringify(await verifyDailyEntitySdk()));
+  console.log(JSON.stringify(await verifyDailyHistoryReadSdk()));
   console.log(JSON.stringify(await verifyApprovedContentSource()));
   console.log(JSON.stringify(await verifyCalendarEntitySdk()));
   console.log(JSON.stringify(await verifyEntityReadSdk()));

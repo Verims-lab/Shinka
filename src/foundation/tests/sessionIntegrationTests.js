@@ -44,6 +44,22 @@ async function fixture(path, run, context = {}, initial = identity(), settings =
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const SESSION_INTEGRATION_TESTS = [
+  ['SS18','A passive owner change emits one full invalidation and a same-owner privacy change emits only the health invalidation',async context=>{
+    await fixture('/private',async(f,_q,wait)=>{
+      const signals = [];
+      const observe = event => signals.push(event.type);
+      const ended='shinka-session-ended', health='shinka-health-access-changed';
+      window.addEventListener(ended,observe);window.addEventListener(health,observe);
+      try {
+        f.me=async()=>({...identity('synthetic-B','user'),privacyRevision:'revision-b'});
+        await f.auth.checkUserAuth();await wait(()=>f.auth.user?.id==='synthetic-B');
+        check(!f.auth.isAdmin&&signals.join(',')===ended,'account switch emitted duplicate invalidation or retained the admin role');
+        f.me=async()=>({...identity('synthetic-B','user'),privacyRevision:'revision-c'});
+        await f.auth.checkUserAuth();
+        check(signals.join(',')===`${ended},${health}`,'same-owner privacy change invalidated the wrong scope');
+      } finally {window.removeEventListener(ended,observe);window.removeEventListener(health,observe);}
+    },context);
+  }],
   ['SS16','Untrusted session envelopes seal access and show Retry. Only a verified 401 opens provider sign-in',async(context={})=>{
     await fixture('/login',async(f,q,wait,host)=>{
       await wait(()=>q('[data-callback-accepted]'));

@@ -31,6 +31,17 @@ export function createSessionCoalescer(run, { minPassiveGapMs = 15000, now = () 
   const reset = () => { generation++; inFlight = null; lastSuccess = -Infinity; };
   return { check, passive, reset };
 }
+// Keep only the scope identity, not the auth response or diagnostics. A single
+// session boundary supersedes the weaker health event when both changed.
+export function sessionAdmissionScope(user) {
+  const terms = user.terms;
+  return { owner: user.id, legal: JSON.stringify([terms?.state, terms?.version, terms?.acceptance]), privacy: user.privacyRevision || '' };
+}
+export function sessionScopeInvalidation(previous, next) {
+  if (!previous) return null;
+  if (previous.owner !== next.owner || previous.legal !== next.legal) return 'shinka-session-ended';
+  return previous.privacy !== next.privacy ? 'shinka-health-access-changed' : null;
+}
 export const SESSION_READ_BUDGET_MS = 15000;
 export const SESSION_READ_TIMERS = { set: (fn, ms) => setTimeout(fn, ms), clear: id => clearTimeout(id) };
 // Bound the whole session read (including its existing retry waits), not each

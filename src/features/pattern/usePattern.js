@@ -6,7 +6,7 @@ import { useTabVisibility } from '@/hooks/useTabVisibility';
 export function usePattern(request = patternRead, runtime = PATTERN_RUNTIME, active = true) {
   const controller = useMemo(() => createPatternController(request, runtime.now), [request, runtime]);
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
-  const { doc } = useTabVisibility(active, () => { void controller.refresh({ background: true }); });
+  const { doc } = useTabVisibility(active);
   useEffect(() => bindPatternLifecycle(controller, runtime, window, doc), [controller, runtime, doc]);
   return { ...state, controller };
 }

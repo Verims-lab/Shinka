@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_DATA_MODEL.md
 **Status:** ACTIVE — 20 domain schemas, eight private schemas and native User. Deployed coverage is partial.
-**Current BuildMarker:** Buildmarker-108
-**Last Updated:** 2026-11-29
+**Current BuildMarker:** Buildmarker-109
+**Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-05 DB v1.2, SRC-07 Entity_Iliskiler v1.2 (SRC-06 v1.1 superseded)
 **Purpose:** Authoritative 20-entity product contract and its Base44 dependencies.
 **Scope:** Product domain entities + separately listed internal tooling storage.
@@ -14,6 +14,10 @@
 Common: every user entity owns `user_id` → Base44 User.id (owner from auth context). Date = local YYYY-MM-DD; instant = UTC; time = local HH:mm; timezone = IANA. Optional user inputs stay NULL. 5/28 are cycle calculation defaults; the approved Sun rule uses only birth_date and has no time fallback.
 
 
+
+## 109 — Entity inventory and SDK decisions
+
+The [29-entity ownership, relationships, growth and query inventory](reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md#veri-envanteri) distinguishes the 20 product entities, eight private operational schemas and native User. Daily history now rejects malformed, foreign and non-advancing pages and detects overflow above 4,000 with one sentinel row. No schema, data cleanup, index, transaction, snapshot duplications or external data platform was added. The uniqueness and index labels from the logical source below describe intent, not deployed Base44 constraints.
 
 ## 102 — Korunan yönetici hesabı
 

@@ -1,6 +1,6 @@
 import { verifiedLibrary, verifiedMoon } from './healthReadFixture';
 import { classifySessionFailure } from "@/foundation/authErrors";
-import { createSessionCoalescer } from "@/lib/sessionCheck";
+import { createSessionCoalescer, sessionAdmissionScope, sessionScopeInvalidation } from "@/lib/sessionCheck";
 import { nativePrerequisite } from "@/foundation/health/nativeReadinessContract";
 import { createHealthContext } from '@/foundation/health/context';
 const check = (ok, msg = "assertion failed") => { if (!ok) throw new Error(msg); };
@@ -12,6 +12,16 @@ const unreadable = (name, code, httpStatus) => ({ name, readable: false, diagnos
 const ctx = value => ({ nativeReadiness: async () => value });
 /** @type {import('./testTypes').FoundationTest[]} */
 export const SESSION_STABILITY_TESTS = [
+  ['SS17','One admission invalidation per change: owner/legal wins over privacy; diagnostic-only change is inert',()=>{
+    const current={id:'synthetic-A',terms:{state:'CURRENT',version:'terms-a',acceptance:{id:'acceptance-a'}},privacyRevision:'revision-a'};
+    const scope=sessionAdmissionScope(current);
+    const event=patch=>sessionScopeInvalidation(scope,sessionAdmissionScope({...current,...patch}));
+    check(sessionScopeInvalidation(null,scope)===null);
+    check(event({terms:{...current.terms,diagnostic:{durationMs:31}}})===null);
+    check(event({privacyRevision:'revision-b'})==='shinka-health-access-changed');
+    check(event({terms:{...current.terms,version:'terms-b'},privacyRevision:'revision-b'})==='shinka-session-ended');
+    check(event({id:'synthetic-B',privacyRevision:'revision-b'})==='shinka-session-ended');
+  }],
   ["SS01", "Session refresh: 429/503/timeout/network stay UNVERIFIED; 401/deleted/invalid payload are INVALID", async () => {
     for (const e of [http(429), http(503), http(500), { code: "ECONNABORTED" }, { code: "ERR_NETWORK" }, new Error("TIMEOUT"), { response: { status: 503, data: { error_code: "SESSION_UNAVAILABLE" } } }]) check(classifySessionFailure(e) === "UNVERIFIED", JSON.stringify(e));
     for (const e of [http(401), { response: { status: 403, data: { error_code: "ACCOUNT_DELETION_IN_PROGRESS" } } }, new Error("APPLICATION_SESSION_UNVERIFIED"), { response: { status: 401, data: { error_code: "AUTH_REQUIRED" } } }]) check(classifySessionFailure(e) === "INVALID", JSON.stringify(e));

@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-104",
-    "package_name": "Calendar first-grant physical read reduction",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-01T18:59:01.441Z",
-    "health_catalog_version": "HC-103.0",
-    "short_summary": "Reduce first Calendar read, first grant and partial recovery SDK calls using the existing admitted observations and write/readback checks.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Matched loopback SDK 0.8.54 and 0.8.64: open 22→18, save 145→129, partial continuation 123→110. See reports/SHINKA_CALENDAR_FIRST_READS_104.md. Active packages 100–104. Hosted acceptance NOT_RUN."
-  },
-  {
     "build_marker": "Buildmarker-105",
     "package_name": "Calendar user actions and read-only verification",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Recover late First Shinka assignments with an admitted read and no replay. Reject incomplete Health acknowledgements, preserve report-bound retry, and verify mobile controls in both engines.",
     "full_health_status": "NOT_RUN",
     "notes": "Test-only delivery from d343a9f. Evidence and external acceptance in reports/SHINKA_RELEASE_READINESS_108.md. No schema, published version or live product-data change. Active packages 104–108."
+  },
+  {
+    "build_marker": "Buildmarker-109",
+    "package_name": "Mobile release audit and bounded recovery",
+    "package_type": "AUDIT_FIX",
+    "created_at": "2026-12-06T18:16:21.000Z",
+    "health_catalog_version": "HC-108.0",
+    "short_summary": "Protect owner daily history from shifting pages, stop hidden Pattern polling timers, consolidate session invalidation and remove the unreachable OAuth consent shell.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Authorized main-only exception without publication or live data changes. Local evidence, 29-entity inventory, and pending mobile and browser acceptance in reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md. Active packages 105–109."
   }
 ];

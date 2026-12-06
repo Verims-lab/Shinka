@@ -5,6 +5,26 @@ import { bindPatternLifecycle } from '@/features/pattern/patternLifecycle';
 import { patternFixture, patternRow } from './patternFixture';
 /** @type {import('./testTypes').FoundationTest[]} */
 export const PATTERN_REFRESH_TESTS = [
+ ['PF04','Hidden Pattern stops its timer; return revalidates once and sealed sessions never rearm',withTestClock(async clock=>{
+   const target=new EventTarget(),doc=Object.assign(new EventTarget(),{visibilityState:'visible'});
+   let reads=0;const c=createPatternController(async section=>{reads++;return {section};},clock.now);
+   const stop=bindPatternLifecycle(c,{...clock.timers,now:clock.now},target,doc);
+   const visibility = state => { doc.visibilityState=state; doc.dispatchEvent(new Event('visibilitychange')); };
+   try {
+     await testEventTurn();check(reads===2&&clock.pending()===1);
+     const previous=c.getSnapshot().themes.value;
+     visibility('hidden');check(clock.pending()===0,'hidden poll timer retained');
+     for(let i=0;i<3;i++) {
+       target.dispatchEvent(new Event('focus'));target.dispatchEvent(new Event('online'));await clock.advance(300000);
+       check(reads===2&&clock.pending()===0&&c.getSnapshot().themes.value===previous,'hidden refresh or lost verified view');
+     }
+     visibility('visible');target.dispatchEvent(new Event('focus'));target.dispatchEvent(new Event('online'));
+     await testEventTurn();check(reads===4&&clock.pending()===1,'return did not coalesce');
+     target.dispatchEvent(new Event('shinka-session-ended'));check(clock.pending()===0&&!c.getSnapshot().themes.value);
+     visibility('hidden');visibility('visible');await clock.advance(300000);
+     check(reads===4&&clock.pending()===0,'sealed session rearmed');
+   } finally {stop();}
+ })],
  ['PF03','100 repeated fault/recovery cycles release listeners and timers and keep request counts bounded',withTestClock(async clock=>{
    class TrackedTarget extends EventTarget {
      listeners=new Map();

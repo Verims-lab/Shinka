@@ -6,21 +6,29 @@ export const PATTERN_RUNTIME = Object.freeze({
 });
 /** @param {any} controller @param {typeof PATTERN_RUNTIME} runtime @param {EventTarget} target @param {EventTarget & {visibilityState:string}} doc */
 export function bindPatternLifecycle(controller, runtime = PATTERN_RUNTIME, target = window, doc = document) {
-  let stopped = false, sessionEnded = false, timer;
-  const refresh = () => { if (!sessionEnded && doc.visibilityState === 'visible') return controller.refresh({ background: true }); };
-  const tick = () => { if (stopped) return; void refresh(); timer = runtime.set(tick, PATTERN_REFRESH_MS); };
+  let sessionEnded = false, timer = null;
+  const visible = () => !sessionEnded && doc.visibilityState === 'visible';
+  const refresh = () => { if (visible()) return controller.refresh({ background: true }); };
+  const stopTimer = () => { if (timer !== null) runtime.clear(timer); timer = null; };
+  const schedule = () => { if (timer === null && visible()) timer = runtime.set(tick, PATTERN_REFRESH_MS); };
+  const tick = () => { timer = null; void refresh(); schedule(); };
+  const visibility = () => {
+    if (!visible()) { stopTimer(); return; }
+    schedule(); void refresh();
+  };
   const privacy = () => { controller.invalidate(); void refresh(); };
-  const ended = () => { sessionEnded = true; controller.endSession(); };
+  const ended = () => { sessionEnded = true; stopTimer(); controller.endSession(); };
   const online = () => { controller.connectionRestored(); return refresh(); };
   const offline = () => controller.connectionLost();
-  void controller.refresh(); timer = runtime.set(tick, PATTERN_REFRESH_MS);
+  if (visible()) void controller.refresh();
+  schedule();
   target.addEventListener('focus', refresh); target.addEventListener('online', online); target.addEventListener('offline', offline);
   target.addEventListener('shinka-health-access-changed', privacy); target.addEventListener('shinka-session-ended', ended);
-  doc.addEventListener('visibilitychange', refresh);
+  doc.addEventListener('visibilitychange', visibility);
   return () => {
-    stopped = true; runtime.clear(timer); controller.dispose();
+    sessionEnded = true; stopTimer(); controller.dispose();
     target.removeEventListener('focus', refresh); target.removeEventListener('online', online); target.removeEventListener('offline', offline);
     target.removeEventListener('shinka-health-access-changed', privacy); target.removeEventListener('shinka-session-ended', ended);
-    doc.removeEventListener('visibilitychange', refresh);
+    doc.removeEventListener('visibilitychange', visibility);
   };
 }

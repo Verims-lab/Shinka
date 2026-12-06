@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-108
+**Current BuildMarker:** Buildmarker-109
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 109 — Package-specific owner exception
+
+The owner explicitly approved the current editor session on main for 109 only. Keep the linked repository and branch configuration, production data, and notification scheduler unchanged. Publication, live Full Health and Security Scan remain owner actions. Future packages follow the standing branch rules unless explicitly authorized. [Current audit and acceptance limits](reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md).
 
 ## 108 — Test release candidate
 

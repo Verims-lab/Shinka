@@ -19,6 +19,18 @@ const legacy = async f=>{await f.today();const row=f.tables.UserDailyMessage[0];
 const admin = f=>{f.tables.UserProfile.push({...f.tables.UserProfile[0],id:'admin-profile',user_id:'adminA'});return f.raw('adminA');};
 /** @type {import('./testTypes').FoundationTest[]} */
 export const DAILY_REFERENCE_TESTS=[
+ ['ID15','Owner daily history walks ID boundaries without skipping a later candidate after an earlier deletion',async()=>{
+   const f=nativeFixture(),day='2026-10-20';
+   const template=await legacy(f);
+   f.tables.UserDailyMessage=Array.from({length:205},(_,i)=>({...template,id:`daily-${String(i+1).padStart(3,'0')}`}));
+   f.tables.UserDailyMessage.push({...template,id:'daily-100a',user_id:'ownerB'});
+   f.state.calls.length=0;
+   f.state.after=()=>{f.tables.UserDailyMessage.shift();f.state.after=null;};
+   const result=await nativeDailyPersistence(f.raw(),'ownerA').history('2026-09-11',day);
+   check(result.length===205&&result[100].id==='daily-101'&&result.every(row=>row.user_id==='ownerA'),'daily page boundary skipped or foreign row returned');
+   const reads=f.state.calls;
+   check(reads.length===3&&reads.every(c=>c.method==='filter'&&c.args[3]===0&&c.args[0].user_id==='ownerA')&&reads[1].args[0].id.$gt==='daily-100');
+ }],
  ['ID14','Daily entry preserves the failing lifecycle substage, Retry-After and request ID without product writes',async()=>{
    for(const [table,stage] of [['User','LIFECYCLE_USER_READ'],['UserPrivacyRequest','LIFECYCLE_PRIVACY_READ'],['AdminTestOperation','LIFECYCLE_OPERATION_READ']]){
      const f=nativeFixture();f.state.before=c=>{if(c.name===table)throw {status:429,response:{status:429,headers:{'retry-after':'2'}},message:'PRIVATE_RAW'};};

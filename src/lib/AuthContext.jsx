@@ -1,7 +1,7 @@
 import { createContext, useState, useContext, useEffect, useCallback, useRef, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { safeAuthError, classifySessionFailure, AUTH_ERROR_CODES } from "@/foundation/authErrors";
-import { createSessionCoalescer, waitForSessionRetry, boundedSessionRead, SESSION_READ_TIMERS, SESSION_READ_BUDGET_MS } from "@/lib/sessionCheck";
+import { createSessionCoalescer, waitForSessionRetry, boundedSessionRead, sessionAdmissionScope, sessionScopeInvalidation, SESSION_READ_TIMERS, SESSION_READ_BUDGET_MS } from "@/lib/sessionCheck";
 import { PRIVACY_SIGNAL, privacyRecoveryStore } from '@/services/privacyService';
 import { queryClientInstance } from '@/lib/query-client';
 import { applyAppTheme } from '@/lib/appTheme';
@@ -27,7 +27,7 @@ export const AuthProvider = ({ children, client = base44, sessionTiming = SESSIO
   const [appPublicSettings, setAppPublicSettings] = useState(null);
   const [publicSettingsDiagnostic, setPublicSettingsDiagnostic] = useState(null);
   const generation = useRef(0), appGeneration = useRef(0), signedOut = useRef(false), refused = useRef(false);
-  const privacyVersion = useRef(null), legalVersion = useRef(null), retryNotBefore = useRef(0);
+  const admissionScope = useRef(null), retryNotBefore = useRef(0);
   const retryController = useRef(null), settingsController = useRef(null);
   useEffect(() => {
     if (!isAuthenticated || isLoadingAuth || isLoadingPublicSettings || authError) applyAppTheme(null, themeDocument);
@@ -65,16 +65,10 @@ export const AuthProvider = ({ children, client = base44, sessionTiming = SESSIO
         malformedSession = true;
         throw new Error('APPLICATION_SESSION_UNVERIFIED');
       }
-      const terms = currentUser.terms;
-      // Request IDs and timings describe a read, not a change of admission.
-      const legalScope = JSON.stringify([currentUser.id,terms?.state,terms?.version,terms?.acceptance]);
-      if (legalVersion.current && legalVersion.current !== legalScope) {
-        queryClientInstance.clear();
-        events.dispatchEvent(new Event('shinka-session-ended'));
-      }
-      legalVersion.current = legalScope;
-      if (privacyVersion.current && privacyVersion.current !== `${currentUser.id}:${currentUser.privacyRevision || ''}`) events.dispatchEvent(new Event(privacyVersion.current.startsWith(`${currentUser.id}:`) ? 'shinka-health-access-changed' : 'shinka-session-ended'));
-      privacyVersion.current = `${currentUser.id}:${currentUser.privacyRevision || ''}`;
+      const terms = currentUser.terms, nextScope = sessionAdmissionScope(currentUser);
+      const invalidation = sessionScopeInvalidation(admissionScope.current, nextScope);
+      admissionScope.current = nextScope;
+      if (invalidation) events.dispatchEvent(new Event(invalidation));
       const termsWait = terms?.state === 'UNAVAILABLE' && [429,503].includes(terms?.diagnostic?.httpStatus) ? terms?.retry_after_ms : 0;
       retryNotBefore.current = Number.isSafeInteger(termsWait) && termsWait > 0 ? sessionTiming.now()+termsWait : 0;
       setUser(currentUser); setIsAuthenticated(true); setAuthError(null);

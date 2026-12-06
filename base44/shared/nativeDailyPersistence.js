@@ -5,6 +5,9 @@ import { DOMAIN_SCHEMAS } from './domainSchemas.js';
 import { validateDomainRecord } from './domainValidation.js';
 
 const fail = code => { throw new InternalError(code, 409); };
+const DAILY_READ_FIELDS = ['id', ...Object.keys(DOMAIN_SCHEMAS.user_daily_message.properties)];
+const PAGE_SIZE = 100;
+const HISTORY_LIMIT = 4000;
 // generated_at is the persisted backend business instant, not native metadata.
 // A late-visible earlier candidate can change the winner; every row is retained.
 export function reconcileDailyRows(rows, owner, day) {
@@ -16,25 +19,31 @@ export function reconcileDailyRows(rows, owner, day) {
 }
 export function nativeDailyPersistence(client, owner) {
   const store = client.asServiceRole.entities.UserDailyMessage;
-  const read = async query => {
-    const rows = [], ids = new Set();
-    for (let offset = 0; offset <= 4000; offset += 100) {
-      const page = await store.filter({ user_id: owner, ...query }, 'id', 100, offset, ['id', ...Object.keys(DOMAIN_SCHEMAS.user_daily_message.properties)]);
-      if (!Array.isArray(page) || page.length > 100) fail('DAILY_READBACK_CONFLICT');
+  const read = async dateRange => {
+    const rows = [];
+    let after = null;
+    for (;;) {
+      // Native ID keyset works with the pinned positional SDK. Offsets can
+      // skip an unread row when an earlier candidate disappears. This is not
+      // snapshot isolation; changes behind the boundary are not re-read.
+      const query = { user_id: owner, shinka_date: dateRange, ...(after === null ? {} : { id: { $gt: after } }) };
+      const limit = Math.min(PAGE_SIZE, HISTORY_LIMIT + 1 - rows.length);
+      const page = await store.filter(query, 'id', limit, 0, DAILY_READ_FIELDS);
+      if (!Array.isArray(page) || page.length > limit) fail('DAILY_READBACK_CONFLICT');
       for (const row of page) {
-        if (!row.id || row.user_id !== owner || ids.has(row.id)) fail('DAILY_READBACK_CONFLICT');
-        ids.add(row.id); rows.push(row);
+        if (typeof row?.id !== 'string' || !row.id.trim() || row.user_id !== owner || (after !== null && row.id <= after)) fail('DAILY_READBACK_CONFLICT');
+        after = row.id;
+        rows.push(row);
       }
-      if (rows.length > 4000) fail('DAILY_HISTORY_LIMIT');
-      if (page.length < 100) return rows;
+      if (rows.length > HISTORY_LIMIT) fail('DAILY_HISTORY_LIMIT');
+      if (page.length < limit) return rows;
     }
-    fail('DAILY_HISTORY_LIMIT');
   };
   return {
-    async existing(day) { return reconcileDailyRows(await read({ shinka_date: day }), owner, day); },
+    async existing(day) { return reconcileDailyRows(await read(day), owner, day); },
     // All stored candidates count: a losing candidate may have been shown.
     async history(start, day) {
-      return (await read({ shinka_date: { $gte: start, $lte: day } })).map(row => {
+      return (await read({ $gte: start, $lte: day })).map(row => {
         const record = verifiedDailyRecord(row, owner);
         if (record.shinka_date < start || record.shinka_date > day) fail('DAILY_HISTORY_INVALID');
         return record;

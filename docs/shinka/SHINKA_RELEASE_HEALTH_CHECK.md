@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-108
+**Current BuildMarker:** Buildmarker-109
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-107.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-108.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 109 — Pagination, retention and native acceptance
+
+HC-108.0 keeps the case IDs. H15-005 adds ID15 and the Foundation preflight adds DH01–DH03 on real SDK loopback. H15-006 adds PF04 for stopped hidden and sealed timers, retained content and one resumed refresh. H12-025 adds SS17–SS18 for one verified session-scope invalidation. H13-013 names paired-device evidence for renderer/process loss, actual WebView data cleanup and focus; it remains DEVICE and cannot pass from browser fixtures. [Audit result and environment matrix](reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md).
 
 ## 108 — Late results and whole-suite qualification
 

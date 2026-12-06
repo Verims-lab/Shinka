@@ -1,0 +1,10 @@
+{
+  "build_marker": "Buildmarker-109",
+  "package_name": "Mobile release audit and bounded recovery",
+  "package_type": "AUDIT_FIX",
+  "created_at": "2026-12-06T18:16:21.000Z",
+  "health_catalog_version": "HC-108.0",
+  "short_summary": "Protect owner daily history from shifting pages, stop hidden Pattern polling timers, consolidate session invalidation and remove the unreachable OAuth consent shell.",
+  "full_health_status": "NOT_RUN",
+  "notes": "Authorized main-only exception without publication or live data changes. Local evidence, 29-entity inventory, and pending mobile and browser acceptance in reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md. Active packages 105–109."
+}
