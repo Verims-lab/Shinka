@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { PRIVACY_URL, TERMS_URL } from '../src/foundation/termsPolicy.js';
 import { pickPreference } from './preferencePicker.mjs';
 export async function checkYouFlow(page, origin, directory) {
   if(directory)await mkdir(directory,{recursive:true});
@@ -14,6 +15,12 @@ export async function checkYouFlow(page, origin, directory) {
     assert.equal(await page.locator('[data-you-root]').getAttribute('lang'),language);
     assert.equal(await page.locator('a[href="/internal"]').count(),0);
     assert.equal(await page.locator('nav a:visible').count(),3);
+    for(const [label,href] of [[language==='tr'?'Gizlilik Politikası':'Privacy Policy',PRIVACY_URL],[language==='tr'?'Kullanım Koşulları':'Terms of Service',TERMS_URL]]) {
+      const link=page.getByRole('link',{name:label,exact:true});
+      assert.equal(await link.getAttribute('href'),href);
+      assert.equal(await link.getAttribute('target'),'_blank');
+      assert(await link.isVisible());
+    }
     await page.getByRole('button',{name:language==='tr'?'Profili düzenle':'Edit profile',exact:true}).click();
     await page.waitForSelector('[data-you-profile-form]');
     await page.waitForFunction(()=>document.activeElement?.id==='display_name');
@@ -32,6 +39,9 @@ export async function checkYouFlow(page, origin, directory) {
       if(scale===2)await page.evaluate(()=>{const sizes=[...document.querySelectorAll('[data-you-root] h1,[data-you-root] h2,[data-you-root] p,[data-you-root] dt,[data-you-root] dd,[data-you-root] button,[data-you-root] a,[data-you-root] span,[data-you-root] label,[data-you-root] input,[data-you-root] select,[data-you-root] legend')].map(el=>({el,size:parseFloat(getComputedStyle(el).fontSize)}));for(const {el,size} of sizes)el.style.fontSize=`${size*2}px`;});
       const geometry=await page.evaluate(()=>({tightNotificationText:[...document.querySelectorAll('[data-notification-status] p')].filter(el=>parseFloat(getComputedStyle(el).lineHeight)<parseFloat(getComputedStyle(el).fontSize)).length,width:innerWidth,scroll:document.documentElement.scrollWidth,controls:[...document.querySelectorAll('[data-you-root] button,[data-you-root] a,[data-you-root] select,[data-you-root] input:not([type="checkbox"])')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};})}));
       assert(geometry.tightNotificationText===0&&geometry.scroll<=width+1&&geometry.controls.every(r=>r.width>=44&&r.height>=44));
+      await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+      const bounds=await page.evaluate(()=>({content:document.querySelector('[data-you-root] main').getBoundingClientRect().bottom,bar:document.querySelector('[data-you-root] .shinka-product-nav').getBoundingClientRect().top}));
+      assert(bounds.content<=bounds.bar+1,'final You controls overlap the fixed navigation');
       if(directory)await page.screenshot({path:path.join(directory,`you-${width}-${language}-${scale}x.png`),fullPage:true});
       results.push({scenario:`you-${width}-${language}-${scale}x`,passed:true,geometry,controlTab,scope:'LOCAL_BROWSER_SYNTHETIC'});
     }
@@ -40,6 +50,26 @@ export async function checkYouFlow(page, origin, directory) {
   }
   await page.goto(`${origin}/you?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&language=en`);
   await page.waitForSelector('[data-you-consent]');
+  await page.locator('nav a:visible').first().click();
+  await page.waitForSelector('[data-home-root]:visible');
+  const reads=()=>page.evaluate(()=>window.__sdkLabCalls.filter(call=>call.name==='you'&&call.action==='read').length);
+  const initial=await reads();
+  await page.evaluate(()=>window.__authFixture.holdOperation('you.read'));
+  try {
+    await page.locator('[data-profile-trigger]:visible').click();
+    await page.waitForFunction(before=>window.__sdkLabCalls.filter(call=>call.name==='you'&&call.action==='read').length===before+1,initial);
+    await page.getByRole('link',{name:'Back to Shinka'}).click();
+    await page.waitForSelector('[data-home-root]:visible');
+    await page.locator('[data-profile-trigger]:visible').click();
+    await page.waitForSelector('[data-you-root] [role="status"]', {state:'visible'});
+    assert.equal(await reads(),initial+1);
+    assert.equal(await page.locator('[data-you-consent]').count(),0);
+  } finally { await page.evaluate(()=>window.__authFixture.releaseOperation('you.read')); }
+  await page.waitForSelector('[data-you-consent]');
+  assert.equal(await reads(),initial+1);
+  assert.equal(await page.locator('[data-you-error]').count(),0);
+  results.push({scenario:'you-rapid-reopen-shares-only-pending-admitted-read',passed:true,scope:'LOCAL_BROWSER_SYNTHETIC'});
+
   const dailyBefore=await page.evaluate(()=>JSON.stringify(window.__youLab.tables.UserDailyMessage));
   await page.getByRole('button',{name:'Edit profile',exact:true}).click();
   await page.locator('#display_name').fill('Synthetic updated name');

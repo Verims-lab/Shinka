@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-106
+**Current BuildMarker:** Buildmarker-107
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 107 — Existing-account reads and legal links
+
+For admitted existing accounts, Profile uses a fresh read per completed visit and coalesces overlapping reopen requests for the same owner. Calendar may retain a just-verified same month for a short in-app return. Preserve P1, P3 and 106. The public Profile links use the published destinations already approved in 074/075. Separate the evidence in the video from reproduced transport and read behavior. [107 evidence and execution](reports/SHINKA_EXISTING_ACCOUNT_READS_107.md).
 
 ## 106 — Onboarding and First Shinka recovery
 

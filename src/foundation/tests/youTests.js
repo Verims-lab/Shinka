@@ -1,4 +1,6 @@
 import { seedLegacyReset } from './historicalResetFixture';
+import { createYouReadScope } from '@/features/you/youReadScope';
+import { withTestClock, testEventTurn } from './testClock';
 import { check, rejects } from './dataModelTests';
 import { youFixture, profileIntent, preferencesIntent } from './youFixture';
 import { createYouController } from '@/features/you/youController';
@@ -6,8 +8,69 @@ import { youRequest, persistProductLanguage } from '@/services/youService';
 import { BIRTHPLACE_FIELDS } from '../../../base44/shared/onboardingValidation.js';
 const writes=f=>f.state.calls.filter(c=>c.method!=='filter');
 const unchanged=f=>JSON.stringify(Object.fromEntries(Object.entries(f.tables).filter(([k])=>!['UserProfile','UserPreferences'].includes(k))));
+const failureOf = work => work.then(() => { throw new Error('EXPECTED_YOU_FAILURE'); }, error => error);
 /** @type {import('./testTypes').FoundationTest[]} */
 export const YOU_TESTS = [
+ ['YT14','The guarded profile row is read once per admission and changes during the read suppress personal data',async()=>{
+   const f=youFixture(), before=JSON.stringify(f.tables);
+   const first=await f.request('read');check(first.profile&&first.consent.status==='GRANTED');
+   check(f.state.calls.filter(call=>call.name==='UserProfile'&&call.method==='filter').length===2,
+     'profile was read again between admissions');
+   check(JSON.stringify(f.tables)===before&&writes(f).length===0);
+   f.state.after=call=>{
+     if(call.name==='UserHealthConsent' && call.method==='filter'){
+       f.tables.UserProfile[0].display_name='Concurrent profile';
+       f.state.after=null;
+     }
+   };
+   const response=await f.http({action:'read'}), value=await response.json();
+   check(response.status===409&&value.error_code==='YOU_EDIT_CONFLICT'&&!value.profile&&value.diagnostic.stage==='YOU_RESPONSE_VERIFY');
+   check((await f.request('read')).profile.display_name==='Concurrent profile');
+   check(f.tables.UserPeriodRecord.length===1&&writes(f).length===0);
+ }],
+ ['YT15','Profile read retries only transient failures and honors the longest Retry-After within one deadline',withTestClock(async clock=>{
+   const view=await youFixture().request('read');
+   const errors=[
+     {status:429,headers:{'retry-after':'1.2'},data:{error_code:'TERMS_RATE_LIMITED',retry_after_ms:500}},
+     {originalError:{response:{status:503,headers:{'retry-after':'0.8'},data:{error_code:'YOU_READ_FAILED'}}}},
+     {code:'ERR_NETWORK'},
+   ];
+   for(const [index,error] of errors.entries()){
+     const calls=[];const sdk={functions:{invoke:async(_name,body)=>{check(body.action==='read','retry dispatched a write');calls.push(clock.now());if(calls.length===1)throw error;return {data:view};}}};
+     const result=await clock.run(()=>youRequest('read',{action:'saveProfile'},sdk,20000,{now:clock.now,timers:clock.timers}));
+     check(result.profile.revision===view.profile.revision&&calls.length===2&&calls[1]-calls[0]===[1200,800,500][index], 'transient retry attempts or cooldown');
+   }
+   let calls=0;
+   const hold={functions:{invoke:async()=>{calls++;return {status:429,headers:{'retry-after':'40'},data:{error_code:'YOU_READ_FAILED',retry_after_ms:250}};}}};
+   const limited=await clock.run(()=>failureOf(youRequest('read',{},hold,20000,{timers:clock.timers,now:clock.now})));
+   check(limited.retryAfterMs===40000&&limited.diagnostic.code==='RATE_LIMITED'&&calls===1,'long cooldown did not halt retry');
+   const slow={functions:{invoke:()=>{calls++;return new Promise(()=>{});}}};
+   const timeout=await clock.run(()=>failureOf(youRequest('read',{},slow,20000,{timers:clock.timers,now:clock.now})));
+   check(timeout.code==='TIMEOUT'&&timeout.attempts===1&&calls===2&&clock.pending()===0,'deadline did not stop retry');
+   const denied={functions:{invoke:async()=>{calls++;throw {response:{status:403,data:{error_code:'TERMS_REQUIRED',diagnostic:{code:'RATE_LIMITED',httpStatus:429}}}};}}};
+   const access=await clock.run(()=>failureOf(youRequest('read',{},denied,20000,{timers:clock.timers,now:clock.now})));
+   check(access.code==='ACCESS_DENIED'&&access.diagnostic.httpStatus===403&&calls===3,'outer Terms denial did not stop retry');
+ })],
+ ['YT16','Rapid Profile reopen shares in-flight reads; completion, elapsed cooldown and identity change are distinct',async()=>{
+   const f=youFixture(),value=await f.request('read');
+   let calls=0,now=0,finish=(_value)=>{},signal=new AbortController().signal;
+   const scope=createYouReadScope((_,_payload,opts)=>{calls++;signal=opts.signal;return new Promise(resolve=>{finish=resolve;});},()=>now);
+   const old=createYouController(scope.request), current=createYouController(scope.request);
+   const first=old.load();await testEventTurn();old.dispose();
+   const reopened=current.load();await testEventTurn();
+   check(calls===1&&current.getSnapshot().loading&&!current.getSnapshot().value);
+   finish(value);await Promise.all([first,reopened]);
+   check(current.getSnapshot().value.profile.revision===value.profile.revision&&!old.getSnapshot().value);
+   const fresh=current.load();await testEventTurn();check(calls===2&&current.getSnapshot().value===null);
+   current.invalidate();scope.invalidate();check(signal.aborted);
+   finish(value);await fresh;check(!current.getSnapshot().value);
+   current.dispose();
+   const paced=createYouReadScope(async()=>{calls++;throw {code:'YOU_READ_FAILED',diagnostic:{httpStatus:503},retryAfterMs:5000};},()=>now);
+   await failureOf(paced.request('read'));now=2000;
+   check((await failureOf(paced.request('read'))).retryAfterMs===3000&&calls===3);
+   now=5000;await testEventTurn();check(calls===3,'cooldown initiated a request at expiry');
+   await failureOf(paced.request('read'));check(calls===4);paced.invalidate();
+ }],
  ['YT13','Header language confirms lost response by readonly check; failed check retains unknown without auto retry',async()=>{
    const f=youFixture(), actions=[];
    const client={functions:{invoke:async(_name,body)=>{actions.push(body.action);return {data:await(await f.http(body)).json()};}}};

@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-106
+**Current BuildMarker:** Buildmarker-107
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 107 — Existing-account checks
+
+Require YT14–YT16, YU04, CP08/CP09 and the existing Profile/Calendar App browser checks. Record physical SDK counts via matched synthetic data, timing assumptions and exact failure injection. Report hosted and local evidence separately. Retain existing Calendar P1/P3, 106, quality and release gates. [107 evidence and execution](reports/SHINKA_EXISTING_ACCOUNT_READS_107.md).
 
 ## 106 — Onboarding and First Shinka recovery
 

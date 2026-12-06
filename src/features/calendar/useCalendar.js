@@ -6,7 +6,7 @@ export function useCalendar(request = calendarInvoke, active = true) {
   const controller = useMemo(() => createCalendarController(request), [request]);
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   // Tab return shares the same bounded background read and preserves drafts.
-  const { visible } = useTabVisibility(active, () => { controller.refresh({ background: true }); });
+  const { visible } = useTabVisibility(active, () => { if (visible()) controller.refresh({ background: true, tabReturn: true }); });
   useEffect(() => {
     controller.load();
     const refresh = () => { if (visible()) controller.refresh({ background: true }); };

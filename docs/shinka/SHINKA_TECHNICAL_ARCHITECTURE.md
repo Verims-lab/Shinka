@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-106
+**Current BuildMarker:** Buildmarker-107
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 107 — Existing-account read boundaries
+
+The You read reuses the full row from the first ACTIVE guard and compares it with the independent final guard. Identity, Terms, lifecycle and privacy are rechecked on both sides. The owner-scoped reader shares in-flight work only, uses one bounded readonly retry for transient 429/503 or known connection errors, and retains the maximum applicable Retry-After. Calendar retains its native snapshots and write safeguards. A same-month return within five seconds of a fresh read avoids a duplicate; stale, explicit, reconnect and uncertain flows still use the admitted read. [107 evidence and execution](reports/SHINKA_EXISTING_ACCOUNT_READS_107.md).
 
 ## 106 — Onboarding and First Shinka recovery
 

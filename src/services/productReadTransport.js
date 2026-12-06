@@ -1,5 +1,5 @@
 import { healthReadDiagnostic, sanitizeHealthDiagnostic } from '../../base44/shared/healthReadDiagnostics.js';
-import { isDatabaseBusy, retryAfterMs } from '../../base44/shared/healthReadRetry.js';
+import { isDatabaseBusy, responseRetryDelay } from '../../base44/shared/healthReadRetry.js';
 export const productFailureEvidence = error => error?.diagnostic ? { ...sanitizeHealthDiagnostic(error.diagnostic), attempts: [1,2].includes(error.attempts) ? error.attempts : null } : null;
 export const PRODUCT_READ_MS = 20000;
 export const PRODUCT_TIMERS = { set: (fn, ms) => setTimeout(fn, ms), clear: id => clearTimeout(id) };
@@ -15,7 +15,8 @@ export function productReadError(error, accepts, fallback, stage, durationMs) {
   const raw = rawCode(error);
   const code = diagnostic.code === 'ACCESS_DENIED' && !productPrivacyError(raw) ? 'ACCESS_DENIED'
     : accepts(raw) ? raw : transportCodes.has(diagnostic.code) ? diagnostic.code : fallback;
-  const delay = error?.retryAfterMs ?? error?.data?.retry_after_ms ?? error?.response?.data?.retry_after_ms ?? error?.originalError?.response?.data?.retry_after_ms ?? retryAfterMs(error);
+  const hints = [error?.retryAfterMs, responseRetryDelay(error)].filter(ms => Number.isSafeInteger(ms) && ms >= 0);
+  const delay = hints.length ? Math.max(...hints) : null;
   return Object.assign(new Error(code), { code, diagnostic,
     retryAfterMs: Number.isFinite(delay) && delay >= 0 ? delay : null });
 }
@@ -47,7 +48,8 @@ export async function productTransport(invoke, { readOnly, accepts, fallback, st
         if (error?.code === 'READ_CANCELLED') throw error;
         const safe = productReadError(error, accepts, fallback, stage, Math.max(0, Math.round(now() - started)));
         const raw = rawCode(error);
-        const wrapper = !raw || ['ERR_BAD_RESPONSE','ERR_BAD_REQUEST','CALENDAR_OPERATION_FAILED','PATTERN_READ_FAILED','TEST_LIFECYCLE_UNAVAILABLE','SESSION_UNAVAILABLE'].includes(raw);
+        const youRead = stage === 'YOU_READ';
+        const wrapper = !raw || (youRead && ['YOU_READ_FAILED','TERMS_RATE_LIMITED','TERMS_TEMPORARILY_UNAVAILABLE'].includes(raw)) || ['ERR_BAD_RESPONSE','ERR_BAD_REQUEST','CALENDAR_OPERATION_FAILED','PATTERN_READ_FAILED','TEST_LIFECYCLE_UNAVAILABLE','SESSION_UNAVAILABLE'].includes(raw);
         const status = error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
         const transient = !(status >= 400 && status < 500 && status !== 429) && wrapper && ['RATE_LIMITED','SERVICE_UNAVAILABLE'].includes(safe.diagnostic.code) && [429,503].includes(safe.diagnostic.httpStatus);
         const calendarRead = stage === 'CALENDAR_READ';
@@ -55,7 +57,8 @@ export async function productTransport(invoke, { readOnly, accepts, fallback, st
         const delay = Math.max(500, safe.retryAfterMs ?? (busy ? 5000 : 0));
         const envelope = error?.response?.data ?? error?.data ?? error?.originalError?.response?.data;
         const backendManaged = calendarRead && envelope?.retry_scope === 'CALENDAR_BACKEND';
-        const retryable = calendarRead ? busy || (transient && safe.diagnostic.httpStatus === 429) : transient;
+        const lostConnection = youRead && raw === 'ERR_NETWORK' && safe.diagnostic.code === 'NETWORK_UNAVAILABLE' && status == null;
+        const retryable = calendarRead ? busy || (transient && safe.diagnostic.httpStatus === 429) : transient || lostConnection;
         if (!readOnly || backendManaged || !retryable || attempts >= 2 || remaining() <= delay + 250) {
           throw Object.assign(safe, { attempts });
         }
