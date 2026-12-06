@@ -28,7 +28,7 @@ export async function checkDailyFlow(page, origin, directory) {
     results.push({ scenario: `on06-retry-home-locale-${width}-${language}`, passed: true, geometry, sourcePairId: pair[0], scope: 'LOCAL_BROWSER_FIXTURE' });
   }
   await page.goto(`${origin}/?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&dailyScenario=notReady`);
-  await page.waitForSelector('[data-home-root] [data-daily-state="notReady"]');
+  await page.waitForSelector('[data-home-root][data-daily-state="empty"]');
   assert.equal(await page.locator('[data-onboarding-state]').count(), 0);
   results.push({ scenario: 'completed-user-failure-remains-home', passed: true });
   await page.setViewportSize({ width: 1280, height: 900 });

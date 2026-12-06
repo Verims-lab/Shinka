@@ -50,7 +50,10 @@ export function inspectSignInControls(sources) {
       && signIn.indexOf('validateProviderDeclarations(checked,declarations)') < signIn.indexOf('await authenticate(')
       && service.indexOf('validateProviderDeclarations(ageConfirmed, declarations)') >= 0
       && service.indexOf('validateProviderDeclarations(ageConfirmed, declarations)') < service.indexOf('await auth.loginWithProvider(')
-      && /ageConfirmed !== true/.test(termsService) && /termsConfirmed !== true/.test(termsService),
+      && /ageConfirmed !== true/.test(termsService) && /termsConfirmed !== true/.test(termsService)
+      && /validateProviderDeclarations = validateAuthDeclarations/.test(termsService)
+      && (signIn.match(/disabled=\{providerDisabled\}/g) || []).length === 2
+      && /if\(lock.current\|\|policyLock.current\|\|providerDisabled\)return/.test(signIn),
     artworkSpacerAbsent: !screen.includes('shinka-onboarding-art-space'),
   };
   return { ...controls, ok: Object.values(controls).every(Boolean) };

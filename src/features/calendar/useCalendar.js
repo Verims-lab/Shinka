@@ -8,8 +8,9 @@ export function useCalendar(request = calendarInvoke, active = true) {
   // Tab return shares the same bounded background read and preserves drafts.
   const { visible } = useTabVisibility(active, () => { if (visible()) controller.refresh({ background: true, tabReturn: true }); });
   useEffect(() => {
-    controller.load();
-    const refresh = () => { if (visible()) controller.refresh({ background: true }); };
+    if (navigator.onLine === false) controller.connectionLost();
+    if (visible()) controller.load();
+    const refresh = () => { if (visible()) controller.refresh({ background: true, reuseFresh: true }); };
     const online = () => { controller.connectionRestored(); refresh(); };
     const privacy = () => { controller.invalidate(); if (visible()) controller.load(); };
     const offline = () => { controller.connectionLost(); };
@@ -34,7 +35,7 @@ export function useCalendar(request = calendarInvoke, active = true) {
   useEffect(() => {
     if (!active || !actionId || lastChecked.current === actionId || state.waitingToCheck) return;
     // One prompt read per intent, paced after Retry-After. Subsequent reads use
-    // the ordinary tab, reconnect, polling and Refresh triggers.
+    // the ordinary tab, reconnect, focus and pull triggers.
     const timer = setTimeout(() => {
       const current = controller.getSnapshot();
       if (!visible() || current.waitingToCheck || current.outcome !== 'unknown' || current.pendingOperation?.action_id !== actionId) return;

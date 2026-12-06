@@ -2,13 +2,23 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-110
+**Current BuildMarker:** Buildmarker-111
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 111 · Welcome and quiet refresh
+
+**Scope:** targeted December 6 delivery, Buildmarker-111 / HC-110.0. One package, 188 case IDs. Keep 109/110 fixes and exact-content policy; explicitly register 111 and keep the next unapproved package blocked. No schema, data maintenance, publication, live Full Health or platform Security Scan.
+
+**Observed published traffic:** Base44 production function logs for December 6 18:46:30–18:50:30 UTC (21:46:30–21:50:30 Istanbul). Home `b52a5c75-ffbc-49f7-ac11-2fc23fb7c69b` returned 429 at 18:47:24 in `DAILY_EXISTING`. Calendar `129750f4-6bf8-4265-9b61-8f843d8ed74b` at 18:48:25 logged `UserHealthConsent.filter` 429 during snapshot, one 2000 ms read retry, then `UserTermsAcceptance.filter` 429 at response verification (`TERMS_RATE_LIMITED` / `TERMS_READ`); 27 reads, 0 writes, elapsed 3323 ms. These logs establish the two observed request failures, not a shared quota cause, and the attachment carries no request ID tying every frame to a specific request. We did not repeat the incident with the owner account or claim the candidate eliminates all live throttling.
+
+**Correction:** ON-02 requires both declarations in the native disabled buttons and provider handler/service; conclusive acceptance remains server-owned. Home no longer displays refresh/initial error or Retry; same-day retained data stays, missing data settles to an empty state. After the ordinary initial/new-day assignment attempt, same-day recovery uses the daily service’s admitted read-only existing path, with no assignment, timezone synchronization or mutation replay. Calendar removes the old refresh notice/control including in the delete confirmation; failed reads keep the confirmed grid, selection and write fence. The last verified month can absorb a short tab/focus burst, and in-flight work is shared. Existing deadlines and Retry-After are retained; no new poll or retry layer. Safe stage/status/request ID are available as diagnostics, not user-visible text. Explicit writes, durable receipt checks, and the 109/110 behavior are not relaxed.
+
+**Current execution (not earlier 108–110 results):** 44 targeted checks PASS in local Node/Vite: A01–03/A06/A08, TA01–04, DM13/17–19/21–23/29–30, CP01–10, RC07/13–16/25/30/32/34–36 and HD10/11/13/18/19. A fixture-only React render verifies initial unchecked/disabled provider markup, two legal links and Home loading markup in both languages; it is not interaction evidence. Editor backend negative invocation returned a safe 400 for a forbidden caller-supplied owner field. Repo Health 20/20, 188-case catalog integrity, active history, TypeScript, dependency audit (zero advisories) and edited test script syntax passed. Both Foundation commands reached the browser launch after SDK/source prechecks, then stopped at missing Chromium headless shell 1248 and WebKit 2370: real-browser tests, including the revised TR/EN touch/keyboard, narrow/200% text, account-switch UI and SS18, are **NOT_RUN**. No standalone local production build/lint was executed; editor gates are separate. Published code pairing, native Android/iOS, actual Apple/Google callbacks, Full Health and platform Security Scan remain **NOT_RUN**.
 
 ## 109 — Mobile release audit
 

@@ -296,6 +296,22 @@ export const DAILY_TESTS = [
   check(novemberRows.every(row => JSON.stringify(f.rows.moon_phase_lookup.find(other => other.id === row.id)) === JSON.stringify(row)), 'previous Moon intervals changed');
   check(await applyMoonBatch(f.client, plan, plan.summary.digest) === 0 && f.calls.filter(c => c.method === 'upsert').length === writes + 2);
  }],
+ ['DM30', 'Home existing-day recovery cannot create an assignment or synchronize preferences and rejects forged or ended access', async () => {
+  const f = dailyFixture(), read = { action:'existing', timezone:'UTC' };
+  const options = { ...f.dependencies, native:true, library:() => { throw new Error('READ_REACHED_CREATION'); } };
+  const before = JSON.stringify(f.rows);
+  const empty = await dailyMessageOperation(f.client, read, options);
+  check(empty.state === 'NO_CURRENT_DAILY' && empty.persisted === false && !('daily' in empty) && JSON.stringify(f.rows) === before);
+  const original = await call(f), assigned = JSON.stringify(f.rows);
+  const result = await dailyMessageOperation(f.client, read, options);
+  check(result.daily.id === original.daily.id && result.created === false && JSON.stringify(f.rows) === assigned);
+  const later = await dailyMessageOperation(f.client, read, { ...options, now:() => new Date('2026-10-21T12:00:00Z') });
+  check(later.state === 'NO_CURRENT_DAILY' && JSON.stringify(f.rows) === assigned, 'previous day came back or recovery created a row');
+  await rejects(() => dailyMessageOperation(f.client, { ...read, user_id:'another-owner' }, options), 'FORGED_OWNER');
+  f.rows.user_profile[0].account_status = 'INACTIVE';
+  await rejects(() => dailyMessageOperation(f.client, read, options), 'ACTIVE_ACCOUNT_REQUIRED');
+  check(f.calls.every(c=>c.method!=='updateMany') && f.rows.user_daily_message.length===1);
+ }],
  ['DM25', 'Malformed durable assignment cannot mark onboarding complete', async () => {
   const f = dailyFixture(); f.rows.user_daily_message.push({ id: 'incomplete', user_id: 'ownerA' });
   await rejects(() => onboardingOperation(f.client, { action: 'hydrate' }, { now: f.dependencies.now }), 'INVALID_DOMAIN_RECORD');

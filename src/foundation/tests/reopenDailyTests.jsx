@@ -6,6 +6,7 @@ import { dailyMessageRequest } from '@/services/dailyMessageService';
 import { useDailyMessage } from '@/features/daily/useDailyMessage';
 import { waitForFixture } from './domWait';
 import { testEventTurn, createTestClock } from './testClock';
+import { testDelay } from '../testExecution';
 import { check } from './dataModelTests';
 const daily={persisted:true,state:'ACTIVE_EXISTING_USER',profile:{display_name:'Synthetic'},daily:{id:'reopen-fixture',shinka_date:'2026-10-20',message_tr_snapshot:'TR',suggestion_tr_snapshot:'TR',message_en_snapshot:'EN',suggestion_en_snapshot:'EN'}};
 const diagnostic={code:'SERVICE_UNAVAILABLE',httpStatus:503,stage:'LIFECYCLE_OPERATION_READ',durationMs:23,requestId:'12345678-1234-1234-1234-123456789012'};
@@ -16,18 +17,21 @@ async function fixture(context,run){
 }
 /** @type {import('./testTypes').FoundationTest[]} */
 export const REOPEN_DAILY_TESTS=[
- ['DU07','Home transient lifecycle failures retain only confirmed data, one localized Retry and safe stage; successful retry clears it',async context=>{
+ ['DU07','Home transient lifecycle failures retain verified cards or show empty without a retry control; safe evidence and passive recovery remain',async context=>{
   for(const language of ['tr','en'])for(const retained of [false,true])await fixture(context,async(root,host,wait)=>{
     let calls=0;const request=()=>dailyMessageRequest({functions:{invoke:async()=>{calls++;if(calls===1)throw {response:{status:503,data:{error_code:'TEST_LIFECYCLE_UNAVAILABLE',diagnostic}}};return {data:daily};}}});
     root.render(h(Home,{language,initialDaily:retained?daily:null,request,active:!retained}));
     if(retained){await wait(()=>host.querySelector('[data-daily-id]'));root.render(h(Home,{language,initialDaily:daily,request,active:true}));}
-    await wait(()=>host.querySelector('[data-daily-state="failure"]'));
+    await wait(()=>host.querySelector('[data-home-root][data-error-code]'));
     check(!!host.querySelector('[data-daily-id]')===retained,'transient removed/created personal view');
     const status=host.querySelector('[data-daily-state]');
-    check(status.textContent.includes(dailyCopy(retained?'refreshFailure':'failure',language))&&!host.textContent.includes('TEST_LIFECYCLE_UNAVAILABLE'),'incorrect initial/retained/raw copy');
-    check(host.querySelectorAll('[role="alert"]').length===1&&status.querySelectorAll('button').length===1,'duplicate error/retry');
+    check(status.dataset.dailyState===(retained?'ready':'empty')&&!host.textContent.includes('TEST_LIFECYCLE_UNAVAILABLE'),'incorrect retained/empty state or raw copy');
+    check(!status.querySelector('main button,[role=alert]')&&!/Tekrar dene|Try again|Retry/i.test(status.querySelector('main').textContent),'Home recovery UI leaked');
+    if(!retained)check(status.textContent.includes(dailyCopy('empty',language)));
     check(status.dataset.errorStage==='LIFECYCLE_OPERATION_READ'&&status.dataset.httpStatus==='503'&&status.dataset.requestId===diagnostic.requestId,'safe evidence lost');
-    status.querySelector('button').click();await wait(()=>host.querySelector('[data-daily-id]')&&!host.querySelector('[role="alert"]'));
+    await testDelay(1050,context.signal);
+    window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));
+    await wait(()=>host.querySelector('[data-daily-id]')&&!host.querySelector('[data-error-code]'));
     check(calls===2,'daily operation auto-retried or duplicate recovery');
   });
  }],

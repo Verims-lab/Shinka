@@ -89,8 +89,10 @@ export async function checkOnboardingFocus(browser, origin, directory) {
           '#age-declaration', '#terms-declaration',
           'a[href="https://shinkadaily.com/terms/"]',
           'a[href="https://shinkadaily.com/privacy/"]',
-          '[data-provider=apple]', '[data-provider=google]',
         ]) controls.push(await keyboardRing(selector));
+        assert.equal(await page.locator('[data-provider]:disabled').count(), 2);
+        await page.locator('#age-declaration').check();await page.locator('#terms-declaration').check();
+        for(const selector of ['[data-provider=apple]', '[data-provider=google]']) controls.push(await keyboardRing(selector));
         assert.deepEqual((await measureTitle()).layout, welcomeHeading.layout,
           'heading geometry and typography remain stable as focus moves');
         assert.deepEqual(errors, []);

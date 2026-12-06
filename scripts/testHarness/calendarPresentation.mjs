@@ -7,7 +7,21 @@ export async function assertNormalCalendar(page) {
     legacyControls: root.querySelectorAll('[data-calendar-check],[data-calendar-continue],[data-calendar-recovery]').length,
   }));
   assert.equal(view.legacyControls, 0);
+  assert.doesNotMatch(view.text,/Takvimi yenile|Refresh calendar|Takvim (güncelleniyor|henüz yenilenemedi)|Updating the calendar|calendar couldn’t refresh/i);
   assert.doesNotMatch(view.text, /Durumu kontrol et|Aynı işleme devam et|Önceki (takvim )?işlem|Yeni kayıt işlemleri bekliyor|Check status|Continue the same change|Previous (calendar )?change|New changes are paused|Deletion status|Silme durumu/i);
+}
+
+export async function pullCalendar(page) {
+  await page.evaluate(() => {
+    window.scrollTo(0,0);
+    const target = [...document.querySelectorAll('[data-calendar-root] h1')].find(node=>!node.closest('[hidden]'));
+    if(!target)throw new Error('Calendar is not visible');
+    for(const [type,y] of [['touchstart',10],['touchmove',100],['touchend',100]]){
+      const event=new Event(type,{bubbles:true});
+      Object.defineProperty(event,'touches',{value:type==='touchend'?[]:[{clientX:20,clientY:y}]});
+      target.dispatchEvent(event);
+    }
+  });
 }
 
 // Only the separate loopback SDK fixture can complete this receipt. The

@@ -101,26 +101,25 @@ export function createCalendarController(request, now = () => Date.now(), timers
     if (state.outcome === 'unknown') set({ pendingOperation: operationView(retry, status) });
     return false;
   };
-  const load = (month = state.month, { background = false, keepFeedback = false, tabReturn = false } = {}) => {
+  const load = (month = state.month, { background = false, keepFeedback = false, tabReturn = false, reuseFresh = false } = {}) => {
     if (disposed || ended || offline || now() < retryAt) return Promise.resolve();
-    if (readPending && month === readPending.month && now() - startedAt < PRODUCT_READ_MS) return readPending.promise;
+    if (readPending && (month === readPending.month || background) && now() - startedAt < PRODUCT_READ_MS) return readPending.promise;
     // Check and writes already read the current server state. A focus/poll
     // event during either request must not start another snapshot.
     if (background && (mutationPending || (month === state.month && now() - startedAt < 1000))) return Promise.resolve();
-    // A quick in-app return can keep the just-verified month. A focus,
-    // reconnect, explicit refresh or unresolved receipt uses its existing read.
-    if (background && tabReturn && month === state.value?.month && !state.viewStale && !state.refreshError &&
+    // Tab/foreground bursts can share the recent verified month. Reconnect
+    // invalidates freshness; explicit gestures and unresolved receipts still read.
+    if (background && (tabReturn || reuseFresh) && month === state.value?.month && !state.viewStale && !state.refreshError &&
         !state.error && !unresolved() && now() - verifiedAt < CALENDAR_TAB_RETURN_MS) return Promise.resolve();
     explicitCheck = null;
     readPending?.abort.abort();
     startedAt = now();
-    const ticket = ++readGeneration, owner = generation, intent = retry, changedMonth = month && state.month && month !== state.month;
+    const ticket = ++readGeneration, owner = generation, intent = retry, changedMonth = !!state.value && !!month && month !== state.value.month;
     const task = { month, promise: null, abort: new AbortController() };
     readPending = task;
     const wasUncertain = unresolved();
     if (changedMonth) inspection++;
     set({ loading: true, ...(month ? { month } : {}), viewStale: !!state.value && (state.viewStale || !!changedMonth || (tabReturn && !wasUncertain)), readDiagnostic: null,
-      ...(changedMonth && (!state.moving || wasUncertain) ? { selected: '', editing: null, moving: false, consent: state.value?.state === 'CONSENT_REQUIRED' && !wasUncertain ? state.consent : false } : {}),
       ...(!wasUncertain && !keepFeedback ? { error: null, success: null } : {}) });
     task.promise = (async () => {
       try {
@@ -132,9 +131,10 @@ export function createCalendarController(request, now = () => Date.now(), timers
         if (denied) {
           // Retain only an explicit, unsaved checkbox intent after an unchanged,
           // admitted read. This never establishes persisted consent or write authority.
-          const consent = state.consent && state.value?.state === 'CONSENT_REQUIRED' && state.value.revision === value.revision &&
+          const sameEmpty = state.value?.state === 'CONSENT_REQUIRED' && state.value.revision === value.revision &&
             value.hasPeriods === false && value.pendingReview === false && value.writable && !wasUncertain && !unresolved();
-          set({ ...hide(), value, month: value.month, error: null, consent }); return;
+          const selected = sameEmpty && state.selected.slice(0,7) === value.month ? state.selected : '';
+          set({ ...hide(), value, month: value.month, error: null, selected, consent: sameEmpty && state.consent }); return;
         }
         if (checked(value, true)) return;
         if (retry && value.recovery && value.recovery.action_id !== retry.payload.action_id) {
@@ -150,7 +150,9 @@ export function createCalendarController(request, now = () => Date.now(), timers
           (!value.writable || !value.starts.some(start => start.id === state.editing?.id && start.date === state.editing?.date));
         set({ value, month: value.month, viewStale: false, refreshError: null, serverPending: value.pendingReview === true,
           ...(dismissDelete ? { confirmDelete: false, editing: null } : {}),
-          ...(!state.moving && state.selected && state.selected.slice(0, 7) !== value.month ? { selected: '' } : {}),
+          ...(changedMonth && (!state.moving || wasUncertain) ? { selected: '', editing: null, moving: false,
+            consent: state.value?.state === 'CONSENT_REQUIRED' && !wasUncertain ? state.consent : false } :
+            !state.moving && state.selected && state.selected.slice(0, 7) !== value.month ? { selected: '' } : {}),
           ...(!retry && !value.pendingReview && state.outcome === 'unknown' ? { outcome: null, error: null, canContinue: false } : {}),
           ...(value.pendingReview ? { outcome: 'unknown', error: 'CALENDAR_PENDING_REVIEW' } : {}),
           ...(value.recovery ? { action: retry.action, outcome: 'unknown', error: 'CALENDAR_PENDING_REVIEW', pendingOperation: operationView(retry, value.checkedAction?.status || 'PENDING') } : {}) });

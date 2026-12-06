@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-110
+**Current BuildMarker:** Buildmarker-111
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 111 · Scoped Welcome and refresh delivery
+
+Preserve the 109/110 code and evidence. The explicit dual-declaration product decision changes anonymous Welcome only, not Terms admission. Only initial/new-day Home assignment may create; recovery reads cannot repeat a write. Calendar UI must remain quiet on refresh, writable only from a verified projection, and honest for pending or rejected mutations. Validate the current content registration, owner/consent guard, healthy/failed/recovered render path and finite retry budget separately from physical/hosted acceptance. [Actual execution and observed live errors](SHINKA_DEVELOPMENT_NOTES.md#111--welcome-and-quiet-refresh).
 
 ## 109 — Package-specific owner exception
 

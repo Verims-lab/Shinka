@@ -32,17 +32,18 @@ export const DAILY_UI_TESTS = [
  })],
  ['DU06','Same-day foreground return retries failed Home without a stale loading lock or duplicate request',async()=>renderProbe(async(root,host)=>{
   let calls=0;const f=dailyFixture();
-  const request=async()=>{calls++;if(calls===1)throw Object.assign(new Error(),{code:'NETWORK'});return dailyMessageOperation(f.client,{action:'today',timezone:'Europe/Istanbul'},f.dependencies);};
-  root.render(createElement(Home,{language:'en',request}));await eventually(()=>host.querySelector('[data-daily-state="failure"]'));
+  const request=async({readExisting})=>{calls++;check(readExisting===(calls>1));const value=await dailyMessageOperation(f.client,{action:readExisting?'existing':'today',timezone:'Europe/Istanbul'},f.dependencies);if(calls===1)throw Object.assign(new Error(),{code:'NETWORK'});return value;};
+  root.render(createElement(Home,{language:'en',request}));await eventually(()=>host.querySelector('[data-daily-state="empty"]'));
+  await new Promise(resolve=>setTimeout(resolve,1050));
   window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));
   await eventually(()=>host.querySelector('[data-daily-id]'));
   check(calls===2&&f.rows.user_daily_message.length===1,'foreground retry duplicated or did not run');
  })],
  ['DU05','Reopened kept-mounted Home reads current MessagePair text and retains daily ID',async()=>renderProbe(async(root,host)=>{
-  const f=dailyFixture();const request=()=>dailyMessageOperation(f.client,{action:'today',timezone:'Europe/Istanbul'},f.dependencies);
+  const f=dailyFixture();const request=({readExisting})=>dailyMessageOperation(f.client,{action:readExisting?'existing':'today',timezone:'Europe/Istanbul'},f.dependencies);
   root.render(createElement(Home,{language:'tr',request,active:true}));await eventually(()=>host.querySelector('[data-daily-id]'));
   const id=host.querySelector('[data-daily-id]').getAttribute('data-daily-id');
-  root.render(createElement(Home,{language:'tr',request,active:false}));await pause();
+  root.render(createElement(Home,{language:'tr',request,active:false}));await new Promise(resolve=>setTimeout(resolve,1050));
   const pair=f.rows.message_pair.find(p=>p.id===f.rows.user_daily_message[0].message_pair_id);pair.message_tr='current updated TR';
   root.render(createElement(Home,{language:'tr',request,active:true}));await eventually(()=>host.querySelector('[data-daily-message]')?.textContent==='current updated TR');
   check(host.querySelector('[data-daily-id]').getAttribute('data-daily-id')===id&&f.rows.user_daily_message.length===1);
@@ -65,13 +66,13 @@ export const DAILY_UI_TESTS = [
  ['DU02', 'Completed Home error stays Home; late unmounted preparation cannot navigate', async () => renderProbe(async (root, host) => {
   const failure = async () => { throw Object.assign(new Error(), { code: 'NETWORK' }); };
   root.render(createElement(Home, { language: 'tr', request: failure }));
-  await eventually(() => host.querySelector('[data-daily-state="failure"]'));
+  await eventually(() => host.querySelector('[data-daily-state="empty"]'));
   check(host.querySelector('[data-home-root]') && !host.querySelector('[data-onboarding-state]'));
   const onlineDescriptor = Object.getOwnPropertyDescriptor(navigator, 'onLine');
   try {
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
     root.render(createElement(Home, { key: 'offline', language: 'tr', request: failure }));
-    await eventually(() => host.querySelector('[data-daily-state="offline"]'));
+    await eventually(() => host.querySelector('[data-daily-state="empty"]'));
   } finally {
     if (onlineDescriptor) Object.defineProperty(navigator, 'onLine', onlineDescriptor);
     else Reflect.deleteProperty(navigator, 'onLine');
@@ -113,7 +114,7 @@ export const DAILY_UI_TESTS = [
   check(requests === 0 && result.notice === 'DAILY_DUPLICATE_RECONCILED');
   const failure = async () => { throw Object.assign(new Error(), { code: 'NETWORK' }); };
   root.render(createElement(Home, { language: 'en', request: failure }));
-  await eventually(() => host.querySelector('[data-daily-state="failure"]'));
-  check(host.querySelector('[data-daily-state="failure"]').textContent.trim().length > 0);
+  await eventually(() => host.querySelector('[data-daily-state="empty"]'));
+  check(host.querySelector('[data-daily-state="empty"]').textContent.trim().length > 0);
  })],
 ];

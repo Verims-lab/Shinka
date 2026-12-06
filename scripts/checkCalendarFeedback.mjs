@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadAppBackdrop, readBackdrop } from './checkAppBackdrop.mjs';
-import { assertNormalCalendar, completeSyntheticReceipt } from './testHarness/calendarPresentation.mjs';
+import { assertNormalCalendar, completeSyntheticReceipt, pullCalendar } from './testHarness/calendarPresentation.mjs';
 
 // Actual App and native handler behind the CLI-only SDK fixture. All traffic
 // stays on loopback; these observations are not hosted/device acceptance.
@@ -18,7 +18,7 @@ export async function checkCalendarFeedback(browser, origin, directory) {
       try{
         const root=page.locator('[data-calendar-root]'),day=date=>page.locator('[data-calendar-date="'+date+'"]');
         await page.goto(origin+'/calendar?appFixture=1&sdkSession=admin&onboardingState=ACTIVE_EXISTING_USER&nativeCalendar=1&calendarRecovery090=1&language='+language);
-        await page.locator('[data-calendar-refresh]').waitFor();await loadAppBackdrop(page);
+        await page.locator('[role=grid]').waitFor();await loadAppBackdrop(page);
         if(safe==='ios')await page.evaluate(()=>{document.documentElement.style.setProperty('--safe-top','24px');document.documentElement.style.setProperty('--safe-bottom','34px');dispatchEvent(new Event('resize'));});
         const paint=await readBackdrop(page);
         const chrome=()=>page.evaluate(()=>{
@@ -31,9 +31,9 @@ export async function checkCalendarFeedback(browser, origin, directory) {
         await page.getByRole('button',{name:language==='tr'?'Önceki ay':'Previous month',exact:true}).click();await day('2026-10-19').waitFor();await day('2026-10-19').click();
         await assertNormalCalendar(page);
         await completeSyntheticReceipt(page);
-        await page.locator('[data-calendar-refresh]').click();
+        await pullCalendar(page);
         await root.locator('[data-calendar-feedback=success]').waitFor();
-        await page.clock.fastForward(1001);
+        await page.clock.fastForward(5001);
         const limited=width===360||width===390;
         await page.evaluate(limited=>{
           window.__authFixture.failOperation('calendar.read',{response:{status:limited?429:500,data:{
@@ -43,11 +43,10 @@ export async function checkCalendarFeedback(browser, origin, directory) {
           }}});
         },limited);
         await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
-        const notice=page.locator('[data-calendar-feedback=refresh]'),refresh=page.locator('[data-calendar-refresh]');
-        await notice.getByText(language==='tr'?/Takvim (henüz )?yenilenemedi/:/calendar couldn’t refresh/).waitFor();
-        assert.equal(await root.getAttribute('data-calendar-stale'),'true');
-        assert((await notice.textContent()).includes(language==='tr'?'Son doğrulanan görünüm':'last verified view'));
-        assert.equal(await notice.count(),1);
+        await page.locator('[data-calendar-stale]:not([data-calendar-loading])').waitFor();
+        await assertNormalCalendar(page);
+        assert.equal(await root.getAttribute('data-http-status'),limited?'429':'500');
+        assert(await day('2026-10-19').isEnabled());
         assert.equal(await root.locator('[data-calendar-feedback=success],[data-calendar-blocked],[data-calendar-error],[data-calendar-feedback=limited]').count(),0);
         assert.equal((await root.locator('[data-refresh-control]').textContent()).trim(),'');
         assert(await page.locator('[data-calendar-add]').isDisabled());
@@ -56,11 +55,11 @@ export async function checkCalendarFeedback(browser, origin, directory) {
         const calls=()=>page.evaluate(()=>window.__authFixture.calls.filter(c=>c.name==='calendar').map(c=>c.action));
         let trace=await calls();assert.equal(trace.filter(action=>action!=='read').length,0);
         if(limited){
-          assert(await refresh.isDisabled());const count=trace.length;
-          await page.clock.fastForward(10999);await refresh.evaluate(e=>e.click());assert.equal((await calls()).length,count);
-          await page.clock.fastForward(1);assert(await refresh.isEnabled());assert.equal((await calls()).length,count,'cooldown expiry dispatched IO');
+          const cooldown=page.locator('[data-calendar-cooldown]');await cooldown.waitFor();const count=trace.length;
+          await page.clock.fastForward(10999);await pullCalendar(page);assert.equal((await calls()).length,count);
+          await page.clock.fastForward(1);await cooldown.waitFor({state:'detached'});assert.equal((await calls()).length,count,'cooldown expiry dispatched IO');
         }
-        await refresh.click();await notice.waitFor({state:'detached'});await page.locator('[data-calendar-add]:enabled').waitFor();
+        await pullCalendar(page);await page.locator('[data-calendar-add]:enabled').waitFor();
         assert.equal(await root.getAttribute('data-calendar-stale'),null);
         assert.equal(await root.locator('[data-calendar-feedback=success]').count(),0,'a refreshed view reannounced an old save');
         assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-10-19');

@@ -63,10 +63,5 @@ export function validateAuthDeclarations(ageConfirmed, { termsConfirmed = false,
   return validTermsVersion(version) ? null : 'TERMS_CONFIGURATION_REQUIRED';
 }
 
-// OAuth can identify an existing owner before a fresh acceptance is needed.
-// App admission still requires current server-verified Terms for that owner.
-/** @param {boolean} ageConfirmed @param {{termsConfirmed?:boolean,version?:string}} declarations */
-export function validateProviderDeclarations(ageConfirmed, declarations = {}) {
-  if (ageConfirmed !== true) return 'AGE_DECLARATION_REQUIRED';
-  return declarations.termsConfirmed === true ? validateAuthDeclarations(ageConfirmed, declarations) : null;
-}
+// A provider intent is not acceptance; app admission verifies Terms on the server.
+export const validateProviderDeclarations = validateAuthDeclarations;

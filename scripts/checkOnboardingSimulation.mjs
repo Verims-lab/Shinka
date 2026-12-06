@@ -78,11 +78,9 @@ export async function checkOnboardingSimulation(browser, origin, directory) {
       for (const selector of ['#age-declaration', '#terms-declaration', '[data-provider="apple"]', '[data-provider="google"]']) {
         assert(await page.locator(selector).isVisible(), `${selector} must remain visible`);
       }
-      await page.locator(`[data-provider="${provider}"]`).click();
-      await page.locator('#age-error').waitFor();
+      assert(await page.locator(`[data-provider="${provider}"]`).isDisabled());
       await page.locator('#age-declaration').check();
-      await page.locator(`[data-provider="${provider}"]`).click();
-      await page.locator('#terms-error').waitFor();
+      assert(await page.locator(`[data-provider="${provider}"]`).isDisabled());
       assert.equal(await page.locator('[data-onboarding-state]').getAttribute('data-onboarding-state'), SIGN_IN);
       for (const link of ['terms', 'privacy']) {
         await page.locator(`a[href="#simulation-${link}"]`).click();

@@ -30,16 +30,16 @@ export const TERMS_TESTS=[
     check(f.tables.UserTermsAcceptance.some(row=>row.user_id==='ownerB'));
   }
  }],
- ['TA01','Unified providers require age and carry only explicit current-version Terms intent',async()=>{
+ ['TA01','Both declarations and a current policy are required before either provider',async()=>{
   const calls=[];const auth={loginWithProvider:async(provider,destination)=>{calls.push({provider,destination});}};
   for(const provider of ['apple','google'])for(const age of [false,true])for(const terms of [false,true]){
     const legal={termsConfirmed:terms,version:VERSION};
     const result=await beginProviderAuth(provider,'/login',age,auth,legal);
-    check(result.ok===age,`${provider}:${age}:${terms}`);
-    if(result.ok)check(new URL(calls.at(-1).destination,location.origin).searchParams.has('terms_intent')===terms);
+    check(result.ok===(age&&terms),`${provider}:${age}:${terms}`);
+    if(result.ok)check(new URL(calls.at(-1).destination,location.origin).searchParams.has('terms_intent'));
   }
-  check(calls.length===4);clearTermsIntent();
-  check(validateProviderDeclarations(true)===null);
+  check(calls.length===2);clearTermsIntent();
+  check(validateProviderDeclarations(true)==='TERMS_CONFIRMATION_REQUIRED');
   check(validateProviderDeclarations(false)==='AGE_DECLARATION_REQUIRED');
   check(validateProviderDeclarations(true,{termsConfirmed:true})==='TERMS_CONFIGURATION_REQUIRED');
   check(validateAuthDeclarations(true)==='TERMS_CONFIRMATION_REQUIRED');

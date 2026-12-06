@@ -43,7 +43,8 @@ async function normalDailyMessageOperation(client, body, { now = () => new Date(
 // the scheduler have separate entry authorization. Never accepts a request role.
 export async function produceDailyForOwner(client, owner, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, syncTimezone = false, trace = (_stage) => {} } = {}, admit) {
   const admitted = await admit();
-  if (body.action !== 'today' || Object.keys(body).some(key => !['action', 'timezone'].includes(key))) fail('INVALID_REQUEST', 400);
+  const readExisting = body.action === 'existing';
+  if ((!readExisting && body.action !== 'today') || Object.keys(body).some(key => !['action', 'timezone'].includes(key))) fail('INVALID_REQUEST', 400);
   const store = client.asServiceRole.entities;
   const read = async (entity, limit, filter = {}, sort = '-created_date', fields = domainFields(entity)) => {
     const rows = await store[physicalName(entity)].filter({ user_id: owner, ...filter }, sort, limit, 0, ['id', 'user_id', ...fields]);
@@ -64,7 +65,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
   assertActiveAccount(owner, profile);
   let preferences = await singleton('user_preferences', admitted?.preferences);
   const timezone = resolveTimezone(body.timezone, preferences?.timezone);
-  if (syncTimezone && preferences && preferences.timezone !== timezone) {
+  if (!readExisting && syncTimezone && preferences && preferences.timezone !== timezone) {
     await admit();
     await store.UserPreferences.updateMany({ id:preferences.id,user_id:owner,timezone:preferences.timezone }, { $set:{ timezone } });
     preferences = await singleton('user_preferences');
@@ -87,6 +88,11 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     return { state: 'ACTIVE_EXISTING_USER', persisted: true, created: false, notice: reconciled?.notice || null, daily, profile: { display_name: profile.display_name }, timezone };
   }
   if (!isOnboardingProfileReady(profile, preferences, day)) fail('PROFILE_COMPLETION_REQUIRED');
+  if (readExisting) {
+    const current = await admit();
+    assertActiveAccount(owner, await singleton('user_profile', current?.profile));
+    return { state: 'NO_CURRENT_DAILY', persisted: false };
+  }
   if (!atomic && !persistence) fail('DAILY_ATOMIC_CAPABILITY_REQUIRED', 503);
   if (typeof library !== 'function') fail('CONTENT_NOT_READY', 503);
   trace('DAILY_SELECTION');
@@ -145,6 +151,7 @@ export async function dailyMessageOperation(client, body, dependencies = {}) {
   const reset = await readUserLifecycle(client, principal.id);
   if (!reset || reset.operation !== 'RESET_ONBOARDING') return normalDailyMessageOperation(client, body, dependencies, principal);
   if (reset.status !== 'RESET_ACTIVE') fail('TEST_TARGET_BUSY', 409);
+  if (body.action === 'existing') fail('ONBOARDING_RESTART_REQUIRED', 409);
   return resetOnboardingStep({ client, reset, owner: principal.id, body, coordinator: dependencies.lifecycleCoordinator,
     perform: context => normalDailyMessageOperation(client, body, { ...dependencies, ...context, resetFlow: true }),
   });

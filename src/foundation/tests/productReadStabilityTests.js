@@ -39,6 +39,30 @@ export const PRODUCT_READ_STABILITY_TESTS = [
      c.endSession();await c.refresh({background:true,tabReturn:true});check(calls===4&&!c.getSnapshot().value);
    }finally{c.dispose();}
  }],
+ ['CP10','Calendar tab and foreground share a recent or in-flight view; cooldown and reconnect never write',withTestClock(async clock=>{
+   let calls=0, release=()=>{}, mode='ok';
+   const c=createCalendarController(async action=>{
+     check(action==='read','automatic Calendar mutation');calls++;
+     if(mode==='held')await new Promise(resolve=>{release=()=>resolve(undefined);});
+     if(mode==='rate')throw {code:'RATE_LIMITED',retryAfterMs:8000,diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'TERMS_READ',requestId}};
+     return view();
+   },clock.now,clock.timers);
+   const focus=()=>c.refresh({background:true,reuseFresh:true});
+   try{
+     await c.load();c.select('2026-10-05');await clock.advance(2000);
+     await Promise.all([focus(),c.refresh({background:true,tabReturn:true})]);check(calls===1);
+     c.connectionLost();await clock.advance(3000);await focus();check(calls===1&&c.getSnapshot().viewStale);
+     c.connectionRestored();mode='held';const work=focus();await testEventTurn();const sibling=c.refresh({background:true,tabReturn:true});
+     check(calls===2&&c.getSnapshot().loading&&c.getSnapshot().selected==='2026-10-05');
+     mode='rate';release();await Promise.all([work,sibling]);
+     check(c.getSnapshot().viewStale&&c.getSnapshot().readDiagnostic.requestId===requestId&&c.getSnapshot().waitingToCheck);
+     await c.submit('add');await clock.advance(7999);await focus();check(calls===2);
+     await clock.advance(1);check(calls===2&&!c.getSnapshot().waitingToCheck);
+     mode='ok';await focus();check(calls===3&&!c.getSnapshot().viewStale&&c.getSnapshot().selected==='2026-10-05');
+     mode='rate';await c.load('2026-09');
+     check(calls===4&&c.getSnapshot().value.month==='2026-10'&&c.getSnapshot().selected==='2026-10-05'&&c.getSnapshot().viewStale,'failed month change discarded verified view or selection');
+   }finally{release();c.dispose();}
+ })],
  ['CP09','A backend-managed Calendar throttle keeps the longer header and sends no client retry',withTestClock(async clock=>{
    let calls=0;const sdk=client(async()=>{calls++;return {status:429,headers:{'retry-after':'2'},data:{error_code:'CALENDAR_OPERATION_FAILED',retry_scope:'CALENDAR_BACKEND',retry_after_ms:1050}};});
    const error=await clock.run(()=>capture(calendarRequest('read',{},sdk,clock.timers,{now:clock.now})));

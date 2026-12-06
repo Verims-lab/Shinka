@@ -7,8 +7,9 @@ const ACCESS_CODES = new Set(['ACCESS_DENIED', 'AUTH_REQUIRED', 'ACTIVE_ACCOUNT_
 export const isDailyPrivacyError = code => code !== 'TEST_LIFECYCLE_UNAVAILABLE' && ACCESS_CODES.has(code);
 export const safeDailyErrorCode = code => SAFE_CODES.has(code) || isDailyPrivacyError(code) || ['TIMEOUT', 'NETWORK', 'RATE_LIMITED', 'SERVICE_UNAVAILABLE', 'DAILY_CONTEXT_CHANGED'].includes(code) ? code : 'DAILY_OPERATION_FAILED';
 /** @param {{functions:{invoke:(name:string,payload:object)=>Promise<{data:any}>}}} client
- * @param {{set: Function, clear: Function}} timers */
-export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIMERS, options = {}) {
+ * @param {{set: Function, clear: Function}} timers
+ * @param {{readExisting?:boolean,signal?:AbortSignal,timeoutMs?:number,now?:()=>number}} options */
+export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIMERS, { readExisting = false, ...options } = {}) {
   let timezone = null;
   /** @type {Promise<number|null>|null} */
   let settlement = null;
@@ -18,7 +19,7 @@ export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIME
     // read-only auto-retry policy. Share only its deadline/cancellation boundary.
     const response = await productTransport(async () => {
       try {
-        const invocation=client.functions.invoke('dailyMessage', { action: 'today', timezone });
+        const invocation=client.functions.invoke('dailyMessage', { action: readExisting ? 'existing' : 'today', timezone });
         // A browser deadline releases only our wait, not the remote write. A
         // payload-free notification lets preparation check the durable result.
         const done=error=>{
@@ -43,6 +44,7 @@ export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIME
       }
     }, { accepts:code=>SAFE_CODES.has(code)||isDailyPrivacyError(code)||['TIMEOUT','NETWORK','RATE_LIMITED','SERVICE_UNAVAILABLE'].includes(code), fallback:'DAILY_OPERATION_FAILED', stage:'DAILY_REQUEST', timers, ...options, readOnly:false });
     const result = response.data, row = result?.daily;
+    if (readExisting && result?.state === 'NO_CURRENT_DAILY' && result.persisted === false && !row) return result;
     if (!result?.persisted || result.state !== 'ACTIVE_EXISTING_USER' || !row?.id || !row.shinka_date || ['message_tr_snapshot', 'suggestion_tr_snapshot', 'message_en_snapshot', 'suggestion_en_snapshot'].some(key => typeof row[key] !== 'string' || !row[key].trim())) throw Object.assign(new Error(), { code: 'DAILY_READBACK_CONFLICT' });
     return result;
   } catch (error) {

@@ -28,10 +28,11 @@ export const CORE_QUALITY_UI_TESTS=[
    await waitForFixture(()=>host.querySelector('[data-daily-id]'),host,context);
    check(host.textContent.includes(payload)&&!host.querySelector('img,script'),'untrusted text interpreted as HTML');
    window.dispatchEvent(new Event('shinka-health-access-changed'));
-   await waitForFixture(()=>host.querySelector('[data-daily-state="failure"]'),host,context);
+   await waitForFixture(()=>host.querySelector('[data-home-root][data-daily-state="empty"][data-error-code]'),host,context);
    check(!host.querySelector('[data-daily-id]')&&!host.textContent.includes(payload),'hydrated name survives access denial');
    try {
-     flushSync(()=>button(host,'Retry').click());
+     await new Promise(resolve=>setTimeout(resolve,1050));
+     flushSync(()=>window.dispatchEvent(new Event('focus')));
      check(calls===3&&!host.textContent.includes(payload),'hydrated name reappears while retry is unresolved');
    } finally { releaseRetry(initial); }
    await waitForFixture(()=>host.querySelector('[data-daily-id]'),host,context);

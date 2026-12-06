@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-106",
-    "package_name": "Onboarding and First Shinka outcome verification",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-06T14:01:31.290Z",
-    "health_catalog_version": "HC-105.0",
-    "short_summary": "Verify uncertain cycle and daily outcomes by admitted reads, retain the initial save intent, distinguish transport from invalid session, and preserve localized progress.",
-    "full_health_status": "NOT_RUN",
-    "notes": "P1/P3 retained. Hosted root causes require sanitized request correlation and paired deployment. See reports/SHINKA_ONBOARDING_LIVE_RECOVERY_106.md. Active packages 102–106."
-  },
-  {
     "build_marker": "Buildmarker-107",
     "package_name": "Existing-account Profile and Calendar reads",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Register 109 and 110 for strict content verification, add a release guard, and document the separately verified five-interval Moon append.",
     "full_health_status": "NOT_RUN",
     "notes": "Published 109 receipt remains historical. See reports/SHINKA_HEALTH_CONTENT_MOON_110.md for actual synthetic and live readback evidence. Publication, Full Health and Security Scan remain owner actions. Active packages 106–110."
+  },
+  {
+    "build_marker": "Buildmarker-111",
+    "package_name": "Dual sign-in declarations and quiet retained views",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-06T19:09:00.000Z",
+    "health_catalog_version": "HC-110.0",
+    "short_summary": "Require both declarations before Apple or Google sign-in; retain verified Home and Calendar views silently and recover through bounded reads without replaying a write.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Published request correlation and validation limits are recorded in SHINKA_DEVELOPMENT_NOTES.md. Protect 109/110 and register 111 under the existing exact content policy. No publication, live Full Health, Security Scan or maintenance write. Active packages 107–111."
   }
 ];

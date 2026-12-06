@@ -10,7 +10,7 @@ export async function beginProviderAuth(provider, returnTo, ageConfirmed, auth =
   if (invalid) return { ok: false, code: invalid };
   try {
     clearTermsIntent();
-    const destination = declarations.termsConfirmed === true ? prepareTermsIntent(declarations.version, returnTo) : returnTo;
+    const destination = prepareTermsIntent(declarations.version, returnTo);
     await auth.loginWithProvider(provider, destination);
     // Redirect initiated; this does not prove successful provider authentication.
     return { ok: true, code: null };

@@ -10,7 +10,7 @@ import LegalDeclarations from './LegalDeclarations';
 export default function SignIn({language='en',authenticate=beginProviderAuth,onBusy=(_busy)=>{},loadPolicy=(signal)=>termsRequest('policy',{},undefined,15000,{signal}),onAuthenticated=undefined,legalLinks=undefined}) {
   const [checked,setChecked]=useState(false),[terms,setTerms]=useState(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[version,setVersion]=useState(null),[policyError,setPolicyError]=useState(''),[policyBusy,setPolicyBusy]=useState(false);
-  const lock=useRef(false),mounted=useRef(false),checkbox=useRef(null),policyLock=useRef(false),policyVersion=useRef(null),policyRefresh=useRef(null),policyRequest=useRef(null),t=key=>termsCopy(key,language);
+  const lock=useRef(false),mounted=useRef(false),policyLock=useRef(false),policyVersion=useRef(null),policyRefresh=useRef(null),policyRequest=useRef(null),t=key=>termsCopy(key,language);
   const refreshPolicy=async()=>{
     if(policyLock.current||lock.current)return;
     policyLock.current=true;setPolicyBusy(true);
@@ -30,12 +30,11 @@ export default function SignIn({language='en',authenticate=beginProviderAuth,onB
     window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
     return()=>{mounted.current=false;policyRequest.current?.abort();window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
   },[]);
+  const declarations={termsConfirmed:terms,version};
+  const invalid=validateProviderDeclarations(checked,declarations);
+  const providerDisabled=busy||policyBusy||!!policyError||!!invalid;
   const signIn=async provider=>{
-    if(lock.current)return;
-    const declarations={termsConfirmed:terms,version};
-    const invalid=validateProviderDeclarations(checked,declarations);
-    if(invalid==='TERMS_CONFIGURATION_REQUIRED'&&policyError){setError('');return;}
-    if(invalid){setError(invalid);(invalid==='AGE_DECLARATION_REQUIRED'?checkbox.current:checkbox.current?.ownerDocument.getElementById('terms-declaration'))?.focus();return;}
+    if(lock.current||policyLock.current||providerDisabled)return;
     lock.current=true;setBusy(true);onBusy(true);setError('');
     const destination=safeReturnTo();
     let authenticated=false;
@@ -52,11 +51,11 @@ export default function SignIn({language='en',authenticate=beginProviderAuth,onB
     if(mounted.current&&authenticated)onAuthenticated?.();
   };
   return <div className="shinka-sign-in space-y-4" data-auth-shell>
-    <LegalDeclarations ref={checkbox} language={language} age={checked} terms={terms} busy={busy} error={error}
+    <LegalDeclarations language={language} age={checked} terms={terms} busy={busy}
       links={legalLinks} onAge={value=>{setChecked(value);setError('');}} onTerms={value=>{setTerms(value);setError('');}} />
     {policyError&&<div><p role="alert" data-policy-error={policyError}>{t(policyError)}</p><ShinkaButton variant="secondary" className="w-full" data-policy-check disabled={policyBusy||busy} onClick={refreshPolicy}>{t(policyBusy?'termsChecking':'termsCheck')}</ShinkaButton></div>}
-    <ShinkaButton className="w-full" disabled={busy} onClick={()=>signIn('apple')} data-provider="apple"><Apple aria-hidden="true" className="h-5 w-5"/>{t('apple')}</ShinkaButton>
-    <ShinkaButton className="w-full" disabled={busy} onClick={()=>signIn('google')} data-provider="google"><GoogleIcon className="h-5 w-5"/>{t('google')}</ShinkaButton>
+    <ShinkaButton className="w-full" disabled={providerDisabled} onClick={()=>signIn('apple')} data-provider="apple"><Apple aria-hidden="true" className="h-5 w-5"/>{t('apple')}</ShinkaButton>
+    <ShinkaButton className="w-full" disabled={providerDisabled} onClick={()=>signIn('google')} data-provider="google"><GoogleIcon className="h-5 w-5"/>{t('google')}</ShinkaButton>
     {error&&!['AGE_DECLARATION_REQUIRED','TERMS_CONFIRMATION_REQUIRED'].includes(error)&&<p role="alert" data-error-code={error}>{t(error)==='COPY_KEY_MISSING'?t('TERMS_STATE_UNAVAILABLE'):t(error)}</p>}
   </div>;
 }

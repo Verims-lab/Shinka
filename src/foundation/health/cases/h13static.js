@@ -51,7 +51,7 @@ export const H13_STATIC_CASES = [
       probe.remove();
     }
   }, { runnerType: RUNNER.DOM, classification: CLASS.SYNTHETIC_RUNTIME }),
-  c("H13-021", "Anonymous Welcome sign-in controls contract", "076: One Apple/Google flow renders unchecked age/Terms declarations and legal links without account modes. Age gates provider IO, server acceptance gates app access. checkTermsAcceptance measures shared Privacy/checkbox typography, unchanged headings, links, accessible targets and scroll reachability.", async (ctx) => {
+  c("H13-021", "Anonymous Welcome sign-in controls contract", "111: both unchecked-by-default declarations and a current policy are required to enable either provider; native disabled state and the handler block incomplete intent. Server acceptance still gates app access. TA01/OU07 and checkTermsAcceptance cover the combination matrix, touch/keyboard, legal links, single-flight dispatch and unaltered layout.", async (ctx) => {
     const signIn = (await ctx.inspection()).onboarding.signIn;
     return verdict(signIn.ok, ev(CLASS.STATIC, "src/features/onboarding/OnboardingScreen.jsx + SignIn.jsx + src/services/authService.js", signIn, { anonymousBranch: true, ageDeclaration: true, termsDeclaration: true, appleProvider: true, googleProvider: true, unifiedProviders: true, ageGateBeforeAuth: true, artworkSpacerAbsent: true }, "The local browser matrix and /auth-shell-probe verify the committed sign-in layout."));
   }),

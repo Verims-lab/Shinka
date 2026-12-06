@@ -14,7 +14,19 @@ async function probe(run) {
 const button=(host,text)=>[...host.querySelectorAll('button')].find(row=>row.textContent===text);
 const day=(host,date)=>host.querySelector(`[data-calendar-date="${date}"]`);
 const choose=async(host,date)=>{day(host,date).click();await pause();};
+const loading = host => !!host.querySelector('[data-calendar-loading]');
+const cooling = host => !!host.querySelector('[data-calendar-cooldown]');
+const pull = host => {
+  const target = host.querySelector('main h1');
+  window.scrollTo(0, 0);
+  for (const [type,y] of [['touchstart',10],['touchmove',100],['touchend',100]]) {
+    const event = new Event(String(type),{bubbles:true});
+    Object.defineProperty(event,'touches',{value:type==='touchend'?[]:[{clientX:20,clientY:y}]});
+    target.dispatchEvent(event);
+  }
+};
 const ordinary = host => {
+  check(!host.querySelector('[data-calendar-refresh],[data-calendar-feedback=refresh]') && !/Takvimi yenile|Refresh calendar|Takvim (güncelleniyor|henüz yenilenemedi)|Updating the calendar|calendar couldn’t refresh/i.test(host.textContent),'visible refresh UI');
   const labels = [...host.querySelectorAll('[aria-label],[title]')].map(node => [node.getAttribute('aria-label'),node.getAttribute('title')].join(' '));
   const technical = /Durumu kontrol et|Aynı işleme devam et|Önceki (takvim )?işlem|Yeni kayıt işlemleri bekliyor|Check status|Continue the same change|Previous (calendar )?change|New changes are paused|Deletion status|Silme durumu/i;
   check(!technical.test([host.textContent,...labels].join(' '))&&!host.querySelector('[data-calendar-check],[data-calendar-continue],[data-calendar-recovery]'),'technical Calendar UI is exposed');
@@ -43,15 +55,14 @@ export const CALENDAR_UI_TESTS = [
      await observed('fixture ready',()=>host.querySelector('[data-calendar-root]')?.lang===language&&day(host,'2026-10-19'));
      await choose(host,'2026-10-19');await observed('initial selection',()=>host.querySelector('[data-calendar-add]')?.disabled===false);
      host.querySelector('[data-calendar-add]').click();
-     await observed('notice visible',()=>host.querySelector('[data-calendar-refresh]'));
-     const refresh=host.querySelector('[data-calendar-refresh]');
+     await observed('mutation error settled',()=>mode==='admission'?cooling(host):host.querySelector('[data-calendar-feedback=limited]'));
      check(!host.querySelector('[data-calendar-feedback=success]')&&!f.tables.UserPeriodRecord.length&&!f.tables.UserCalendarAction.length,mode+' must not be presented as saved');ordinary(host);
      if(mode==='admission'){
-       check(refresh.disabled&&host.querySelector('[data-calendar-add]')?.disabled===true,'admission 429 must disable both actions');
-       const count=calls.length;refresh.click();check(calls.length===count,'disabled refresh started a request');
-       await observed('cooldown ended',()=>!refresh.disabled);check(calls.length===count,'admission cooldown scheduled IO');
+       check(cooling(host)&&host.querySelector('[data-calendar-add]')?.disabled===true,'admission 429 must lock writes');
+       const count=calls.length;pull(host);check(calls.length===count,'cooldown allowed a new read');
+       await observed('cooldown ended',()=>!cooling(host));check(calls.length===count,'admission cooldown scheduled IO');
      }
-     refresh.click();await observed('verified read settled',()=>readsFinished>=2&&(mode==='admission'?!host.querySelector('[data-calendar-refresh]'):host.querySelector('[data-calendar-refresh]')?.disabled===false));
+     pull(host);await observed('verified read settled',()=>readsFinished>=2&&!loading(host));
      check(calls[2].action==='read'&&calls[2].action_id===calls[1].action_id&&calls[2].revision===calls[1].revision,mode+' refreshed a different intent: '+calls.map(call=>call.action+':'+!!call.action_id).join(','));
      if(mode==='admission'){
        check(host.querySelector('[data-calendar-add]')?.disabled===false&&!host.querySelector('[data-calendar-feedback=success]'),'verified admission failure did not unlock original date');
@@ -60,9 +71,9 @@ export const CALENDAR_UI_TESTS = [
      }else{
        check(host.querySelectorAll('[data-calendar-feedback=limited]').length===1&&!host.querySelector('[data-calendar-add],[data-calendar-feedback=success]')&&!f.tables.UserPeriodRecord.length,'ambiguous absence unlocked or appeared saved');
        check(calls.filter(call=>call.action!=='read').length===1,'ambiguous request was replayed');
-       accessLost=true;host.querySelector('[data-calendar-refresh]').click();
+       accessLost=true;pull(host);
        await observed('access notice',()=>host.querySelector('[data-calendar-error=ACCESS_DENIED]'));
-       check(!host.querySelector('[role=grid],[data-calendar-feedback=success]')&&host.querySelector('[data-calendar-error]').textContent.includes('Takvimin yüklenemedi.'),
+       check(!host.querySelector('[role=grid],[data-calendar-feedback=success]')&&host.querySelector('[data-calendar-error]').textContent.includes('Takvimin şu anda görüntülenemiyor'),
          'loss of access misreported the uncertain write or retained health data');
      }
      ordinary(host);
@@ -83,12 +94,12 @@ export const CALENDAR_UI_TESTS = [
      await until(()=>host.querySelector('[data-calendar-feedback=success]'));
      check(writes===1&&f.tables.UserCalendarAction[0].status==='APPLIED');
      fail=true;host.querySelector('button[aria-label="'+(language==='tr'?'Önceki ay':'Previous month')+'"]').click();
-     await until(()=>host.querySelector('[data-calendar-feedback=refresh]')?.textContent.includes(language==='tr'?'yenilenemedi':'couldn’t refresh'));
-     check(host.querySelectorAll('[data-calendar-feedback=refresh]').length===1&&!host.querySelector('[data-calendar-feedback=success],[data-calendar-blocked],[data-calendar-error]'));
+     await until(()=>host.querySelector('[data-calendar-stale]:not([data-calendar-loading])'));
+     check(!host.querySelector('[data-calendar-feedback=refresh],[data-calendar-feedback=success],[data-calendar-blocked],[data-calendar-error]'));
      check(host.querySelector('[data-refresh-control]').textContent.trim()===''&&host.querySelector('[data-calendar-root]').getAttribute('data-calendar-stale')==='true');
      await choose(host,'2026-12-01');check(host.querySelector('[data-calendar-add]')?.disabled!==false&&f.tables.UserPeriodRecord.length===1);
-     check(host.querySelector('[data-calendar-feedback=refresh]').textContent.includes(language==='tr'?'Son doğrulanan görünüm':'last verified view'));
-     ordinary(host);host.querySelector('[data-calendar-refresh]').click();
+     check(day(host,'2026-12-01').dataset.start==='true' && !day(host,'2026-12-01').disabled);
+     ordinary(host);pull(host);
      await until(()=>day(host,'2026-11-01')&&!host.querySelector('[data-calendar-feedback=refresh]'));
      check(!host.querySelector('[data-calendar-feedback=success]')&&writes===1);
      await choose(host,'2026-11-11');host.querySelector('[data-calendar-add]').click();
@@ -172,9 +183,9 @@ export const CALENDAR_UI_TESTS = [
        await until(()=>host.querySelector('[data-calendar-root]')?.getAttribute('lang')===language&&day(host,'2026-11-11'));
        check(!day(host,'2026-11-11').disabled&&host.querySelectorAll('[data-calendar-feedback=limited]').length===1&&!host.querySelector('[data-calendar-selection]'));
        await choose(host,'2026-11-11');check(day(host,'2026-11-11').dataset.start==='false'&&host.querySelector('[data-calendar-day-status]').hidden&&!host.querySelector('[data-calendar-day-status]').textContent);
-       hold=true;host.querySelector('[data-calendar-refresh]').click();await until(()=>held&&host.querySelector('[data-calendar-refresh]')?.disabled);
+       hold=true;pull(host);await until(()=>held&&loading(host));
        await choose(host,'2026-11-15');check(host.querySelector('[data-calendar-selection]').dataset.selectedDate==='2026-11-15'&&!host.querySelector('[data-calendar-add],[data-calendar-move],[data-calendar-delete]'));
-       release();await until(()=>host.querySelector('[data-calendar-refresh]')?.disabled===false);
+       release();await until(()=>!loading(host) && !cooling(host));
        check(calls.every(call=>call.action==='read')&&calls.some(call=>call.action_id===receipt.action_id&&call.revision===receipt.base_revision));
        check(!host.querySelector('[data-calendar-feedback=success]')&&receipt.status==='PENDING'&&!f.tables.UserPeriodRecord.length);
        ordinary(host);
@@ -182,7 +193,7 @@ export const CALENDAR_UI_TESTS = [
        check(host.querySelector('[data-calendar-selection]').dataset.selectedDate==='2026-11-15'&&host.querySelectorAll('[data-calendar-feedback=limited]').length===1&&calls.every(call=>call.action==='read'));
        // A separate synthetic actor completes the durable receipt. Calendar only observes.
        await f.cal({action:'resume',action_id:receipt.action_id,revision:receipt.base_revision,month:'2026-11'});
-       host.querySelector('[data-calendar-refresh]').click();
+       pull(host);
        await until(()=>host.querySelector('[data-calendar-feedback=success]'));
        check(calls.every(call=>call.action==='read')&&f.tables.UserPeriodRecord.length===1&&f.tables.UserPeriodRecord[0].period_start_date==='2026-11-11'&&host.querySelector('[data-calendar-selection]').dataset.selectedDate==='2026-11-15');
        ordinary(host);
@@ -220,16 +231,16 @@ export const CALENDAR_UI_TESTS = [
      root.render(createElement(Calendar,{key:language,language,request}));await until(()=>host.querySelector('[data-calendar-root]')?.getAttribute('lang')===language&&day(host,'2026-10-01'));await choose(host,'2026-10-01');host.querySelector('[data-calendar-delete]').click();await until(()=>host.querySelector('dialog[open]'));
      const label=language==='tr'?'Regl başlangıcını sil':'Delete period start';button(host.querySelector('dialog'),label).click();button(host.querySelector('dialog'),label)?.click();await until(()=>host.querySelector('[data-calendar-feedback=limited]'));
      check(writes===1&&!f.tables.UserPeriodRecord.length&&!host.querySelector('dialog,[data-calendar-delete],[data-calendar-feedback=success]'));
-     ordinary(host);host.querySelector('[data-calendar-refresh]').click();
+     ordinary(host);pull(host);
      await until(()=>host.querySelector('[data-calendar-feedback=success]'));
      check(writes===1&&host.textContent.includes(language==='tr'?'Regl başlangıcı silindi':'Period start deleted')&&!host.querySelector('[data-calendar-error]'));ordinary(host);
    }
  })],
- ['CU09','Empty read failure has one Refresh; a verified read restores the actual grid in TR/EN',async()=>probe(async(root,host)=>{
+ ['CU09','Empty read failure has no refresh button; reconnect restores the actual grid in TR/EN',async()=>probe(async(root,host)=>{
    for(const language of ['tr','en']){
      let fail=true,calls=0;const f=nativeFixture();const request=async(action,body)=>{calls++;check(action==='read');if(fail)throw {code:'SERVICE_UNAVAILABLE'};return f.cal({action,...body});};
-     root.render(createElement(Calendar,{key:language,language,request}));await until(()=>host.querySelector('[data-calendar-error]'));check(!host.querySelector('[role=grid],[data-refresh-control]')&&host.querySelectorAll('main button').length===1&&!/last view|son görünüm/i.test(host.textContent));
-     fail=false;host.querySelector('main button').click();await until(()=>host.querySelector('[role=grid]'));check(calls===2&&!host.querySelector('[data-calendar-error]'));
+     root.render(createElement(Calendar,{key:language,language,request}));await until(()=>host.querySelector('[data-calendar-error]'));check(!host.querySelector('[role=grid]')&&host.querySelectorAll('main button').length===0&&!/last view|son görünüm/i.test(host.textContent));ordinary(host);
+     fail=false;window.dispatchEvent(new Event('offline'));window.dispatchEvent(new Event('online'));await until(()=>host.querySelector('[role=grid]'));check(calls===2&&!host.querySelector('[data-calendar-error]'));
    }
  })],
  ['CU08','Selection, pending, uncertain and confirmed starts are distinct; matched receipt clears all recovery UI without a rewrite',async()=>probe(async(root,host)=>{
@@ -242,7 +253,7 @@ export const CALENDAR_UI_TESTS = [
        const pending=host.querySelector('[data-calendar-feedback=pending]');check(pending?.getAttribute('role')==='status'&&!pending.closest('[aria-busy=true]')&&host.querySelectorAll('[data-calendar-feedback=pending]').length===1&&!host.querySelector('[data-calendar-add],[data-calendar-move],[data-calendar-delete]'));
        await choose(host,'2026-10-05');check(host.querySelector('[data-calendar-selection]').dataset.selectedDate==='2026-10-05'&&calls[0].date==='2026-10-01','in-flight add replaced inspection or intent');
        release();await until(()=>host.querySelector('[data-calendar-feedback=limited]'));check(f.tables.UserPeriodRecord.length===1&&!day(host,'2026-10-01').disabled&&!host.querySelector('[data-calendar-add],[data-calendar-feedback=success]'));ordinary(host);
-       host.querySelector('[data-calendar-refresh]').click();await until(()=>host.textContent.includes(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved'));
+       pull(host);await until(()=>host.textContent.includes(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved'));
        check(calls.length===1&&f.tables.UserCalendarAction[0].action_id===calls[0].action_id&&day(host,'2026-10-01').dataset.start==='true'&&host.querySelector('[data-calendar-selection]').dataset.selectedDate==='2026-10-05'&&!host.querySelector('[data-calendar-error],[data-calendar-feedback=pending],[data-calendar-feedback=refresh]')&&host.querySelector('[data-calendar-feedback=success]')?.getAttribute('role')==='status');ordinary(host);
      }finally{release();}
    }
@@ -254,11 +265,11 @@ export const CALENDAR_UI_TESTS = [
    const request=(action,body)=>calendarRequest(action,body,{functions:{invoke:async(_name,payload)=>{calls.push(payload);return{data:await f.cal(payload)};}}});
    root.render(createElement(Calendar,{language:'tr',request}));await until(()=>host.querySelector('[data-calendar-feedback=limited]'));check(!host.querySelector('input[type=checkbox],[data-calendar-add]'));
    root.render(createElement(Calendar,{language:'en',request}));await until(()=>host.querySelector('[data-calendar-root]')?.lang==='en');ordinary(host);
-   const initial=JSON.stringify(f.tables);host.querySelector('[data-calendar-refresh]').click();
-   await until(()=>calls.some(call=>call.action_id===receipt.action_id)&&host.querySelector('[data-calendar-refresh]')?.disabled===false);
+   const initial=JSON.stringify(f.tables);pull(host);
+   await until(()=>calls.some(call=>call.action_id===receipt.action_id)&&!loading(host) && !cooling(host));
    check(JSON.stringify(f.tables)===initial&&calls.every(call=>call.action==='read')&&!host.querySelector('[data-calendar-feedback=success],input[type=checkbox]'));
    await f.cal({action:'resume',action_id:receipt.action_id,revision:receipt.base_revision,month:'2026-10'});
-   host.querySelector('[data-calendar-refresh]').click();await until(()=>host.querySelector('[data-calendar-feedback=success]'));
+   pull(host);await until(()=>host.querySelector('[data-calendar-feedback=success]'));
    check(calls.every(call=>call.action==='read')&&f.tables.UserPeriodRecord.length===1&&f.tables.UserHealthConsent[0].granted_at===stamp&&f.tables.UserHealthConsentEvent.length===1&&f.tables.UserCalendarAction[0].status==='APPLIED');
    ordinary(host);
  })],
@@ -272,7 +283,7 @@ export const CALENDAR_UI_TESTS = [
      check(!f.tables.UserPeriodRecord.length&&!host.querySelector('[data-calendar-feedback=success]'));ordinary(host);
    }
    await f.cal({action:'resume',action_id:receipt.action_id,revision:receipt.base_revision,month:'2026-09'});
-   host.querySelector('[data-calendar-refresh]').click();await until(()=>host.querySelector('[data-calendar-feedback=success]'));
+   pull(host);await until(()=>host.querySelector('[data-calendar-feedback=success]'));
    host.querySelector('button[aria-label="Previous month"]').click();await until(()=>day(host,'2026-09-01'));
    check(calls.every(call=>call.action==='read')&&calls.some(call=>call.action_id===receipt.action_id&&call.revision===receipt.base_revision));
    check(f.tables.UserPeriodRecord.length===1&&f.tables.UserCalendarAction.length===1&&f.tables.UserCalendarAction[0].action_id===receipt.action_id&&f.tables.UserCalendarAction[0].status==='APPLIED'&&day(host,'2026-09-01').getAttribute('aria-label').includes('Recorded period start'));

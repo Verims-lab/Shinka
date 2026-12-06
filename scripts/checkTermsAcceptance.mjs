@@ -72,15 +72,24 @@ export async function checkTermsAcceptance(browser,origin,directory){
       // All combinations for both actual SDK dispatch paths.
       await page.goto(`${origin}/login?appFixture=1&sdkSession=anonymous&language=${language}`);await page.locator('[data-auth-shell]').waitFor();
       for(const provider of ['apple','google'])for(const age of [false,true])for(const terms of [false,true]){
-        await page.locator('#age-declaration').setChecked(age);await page.locator('#terms-declaration').setChecked(terms);
+        for(const [selector,checked] of [['#age-declaration',age],['#terms-declaration',terms]]){
+          const box=page.locator(selector);
+          if(await box.isChecked()!==checked){await box.focus();await page.keyboard.press('Space');}
+          assert.equal(await box.isChecked(),checked);
+        }
         const count=await page.evaluate(()=>window.__authFixture.providerCalls.length);
-        await page.locator(`[data-provider=${provider}]`).click();
-        await page.locator(age?'[data-error-code=AUTH_PROVIDER_FAILED]':'#age-error').waitFor();
-        assert.equal(await page.evaluate(()=>window.__authFixture.providerCalls.length),count+Number(age));
+        const button=page.locator(`[data-provider=${provider}]`);
+        if(age&&terms){
+          await button.press('Enter');await page.locator('[data-error-code=AUTH_PROVIDER_FAILED]').waitFor();
+        }else{
+          assert(await button.isDisabled());await button.scrollIntoViewIfNeeded();
+          const rect=await button.boundingBox();await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+          await button.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+        }
+        assert.equal(await page.evaluate(()=>window.__authFixture.providerCalls.length),count+Number(age&&terms));
       }
-      await page.locator('#age-declaration').uncheck();await page.locator('#terms-declaration').uncheck();
-      await page.locator('[data-provider=apple]').click();await page.locator('#age-error').waitFor();await page.locator('#age-declaration').check();await page.locator('[data-provider=apple]').click();await page.locator('[data-error-code=AUTH_PROVIDER_FAILED]').waitFor();
-      assert.equal(await page.evaluate(()=>window.__authFixture.providerCalls.at(-1).returnTo),'/login');
+      await page.locator('#terms-declaration').uncheck();
+      assert.equal(await page.locator('[data-provider]:disabled').count(),2);
       // New-user declaration crosses only the matching callback; it is recorded
       // after native identity and server policy are read, before personal hydration.
       await page.goto(`${origin}/login?appFixture=1&sdkSession=anonymous&termsFixture=1&authFirst=new&language=${language}`);await page.locator('[data-auth-shell]').waitFor();

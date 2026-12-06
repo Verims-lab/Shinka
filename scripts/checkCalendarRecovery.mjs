@@ -4,13 +4,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadAppBackdrop, readBackdrop } from './checkAppBackdrop.mjs';
 import { inspectMobileSurface } from './mobileSurfaceMeasurements.mjs';
-import { assertNormalCalendar, completeSyntheticReceipt } from './testHarness/calendarPresentation.mjs';
+import { assertNormalCalendar, completeSyntheticReceipt, pullCalendar } from './testHarness/calendarPresentation.mjs';
 
-async function clickWithForegroundRefresh(page, button, action) {
+async function pullWithForegroundRefresh(page, action) {
   const count = await page.evaluate(() => window.__authFixture.calls.filter(c => c.name === 'calendar').length);
   await page.evaluate(name => window.__authFixture.holdOperation('calendar.' + name), action);
   try {
-    await button.click();
+    await pullCalendar(page);
     await page.waitForFunction(n => window.__authFixture.calls.filter(c => c.name === 'calendar').length > n, count);
     await page.clock.setFixedTime(new Date(await page.evaluate(() => Date.now()) + 1100));
     const calls = await page.evaluate(async n => {
@@ -73,9 +73,9 @@ async function checkDeleteRefresh(page, language) {
 
 async function checkRecoveryCooldown(page, url, language) {
   await page.goto(url);
-  const refresh = page.locator('[data-calendar-refresh]');
+  const cooling = page.locator('[data-calendar-cooldown]');
   const notice = page.locator('[data-calendar-feedback=limited]');
-  await refresh.waitFor();
+  await notice.waitFor();
   const start = await page.evaluate(() => Date.now());
   await page.clock.install({ time: new Date(start) });
   await page.clock.pauseAt(new Date(start + 1000));
@@ -87,23 +87,23 @@ async function checkRecoveryCooldown(page, url, language) {
     } } });
   }, action);
   async function cooldown(count, action) {
-    await page.locator('[data-calendar-refresh]:disabled').waitFor();
+    await cooling.waitFor();
     await page.clock.fastForward(10999);
-    await refresh.evaluate(button => button.click());
-    assert(await refresh.isDisabled());
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    assert.equal(await cooling.count(),1);
     assert.deepEqual((await calls()).slice(count), [action]);
     await page.clock.fastForward(1);
-    assert(await refresh.isEnabled());
+    await cooling.waitFor({state:'detached'});
     assert.deepEqual((await calls()).slice(count), [action], 'cooldown expiry dispatched an immediate request');
     await assertNormalCalendar(page);
   }
   await limit('read');
   const initial = (await calls()).length;
-  await refresh.click();
+  await pullCalendar(page);
   await cooldown(initial, 'read');
   assert.equal(await notice.count(), 1);
   await completeSyntheticReceipt(page);
-  await refresh.click();
+  await pullCalendar(page);
   await page.getByText(language === 'tr' ? 'Regl başlangıcı kaydedildi' : 'Period start saved', { exact: true }).waitFor();
   assert((await calls()).every(action => action === 'read'));
 
@@ -112,13 +112,14 @@ async function checkRecoveryCooldown(page, url, language) {
   const dialog = page.locator('dialog[open]');
   const confirm = dialog.getByRole('button',{name:language === 'tr' ? 'Regl başlangıcını sil' : 'Delete period start',exact:true});
   // A passive read can be throttled while a delete confirmation is still a draft.
-  await page.clock.fastForward(1001);
+  await page.clock.fastForward(5001);
   const beforeRefresh = (await calls()).length;
   await limit('read');
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await cooldown(beforeRefresh, 'read');
-  assert.equal(await refresh.count(), 1);
-  await refresh.click();await confirm.waitFor();assert(await confirm.isEnabled());
+  assert(await confirm.isDisabled(),'stale dialog can write');
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await dialog.getByRole('button',{name:language==='tr'?'Regl başlangıcını sil':'Delete period start',exact:true}).locator('xpath=self::button[not(@disabled)]').waitFor();
 
   const beforeDelete = (await calls()).length;
   await limit('delete');
@@ -128,7 +129,7 @@ async function checkRecoveryCooldown(page, url, language) {
   // does not clear it, because a reply may be lost while a request is in flight.
   await page.clock.fastForward(2000);
   await page.waitForFunction(n => window.__authFixture.calls.filter(call => call.name === 'calendar').length === n + 2, beforeDelete);
-  await page.locator('[data-calendar-refresh]:enabled').waitFor();
+  await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
   assert.deepEqual((await calls()).slice(beforeDelete), ['delete','read']);
   assert.equal(await notice.count(), 1);assert.equal(await page.locator('[data-calendar-delete],[data-calendar-feedback=success]').count(), 0);
   await page.clock.fastForward(5000);
@@ -172,13 +173,13 @@ export async function checkCalendarRecovery(browser, origin, directory) {
         assert.equal(await page.locator('[data-calendar-day-status]').isVisible(),false);assert.equal(await page.locator('[data-calendar-day-status]').textContent(),'');
         assert.equal(await page.locator('[data-calendar-add],[data-calendar-move],[data-calendar-delete]').count(),0);
         const receipt=await page.evaluate(()=>structuredClone(window.__nativeCalendarLab.tables.UserCalendarAction.find(r=>r.status==='PENDING')));
-        const refresh=page.locator('[data-calendar-refresh]'), notice=page.locator('[data-calendar-feedback=limited]');
+        const notice=page.locator('[data-calendar-feedback=limited]');
         await assertNormalCalendar(page);
-        await refresh.click();await page.locator('[data-calendar-refresh]:enabled').waitFor();
-        await refresh.click();await page.locator('[data-calendar-refresh]:enabled').waitFor();
+        await pullCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
+        await pullCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
         assert.equal(await writes(),0);assert.equal(await notice.count(),1);
         await page.getByRole('button',{name:language==='tr'?'Sonraki ay':'Next month',exact:true}).click();await day('2026-12-01').waitFor();await day('2026-12-01').click();
-        await refresh.click();await page.locator('[data-calendar-refresh]:enabled').waitFor();assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-12-01');
+        await pullCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-12-01');
         await page.locator('nav a:visible').first().click();await page.locator('[data-home-root]').waitFor();await page.locator('nav a:visible').nth(1).click();await day('2026-12-01').waitFor();assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-12-01');
         // Restore the CLI-only bootstrap URL to exercise an actual reload.
         await page.evaluate(url=>history.replaceState(history.state,'',url),fixtureUrl);
@@ -186,12 +187,12 @@ export async function checkCalendarRecovery(browser, origin, directory) {
         assert.deepEqual(await page.evaluate(()=>window.__nativeCalendarLab.tables.UserCalendarAction.find(r=>r.status==='PENDING')),receipt);
         await assertNormalCalendar(page);
         if(width===360&&safe==='android'){
-          await clickWithForegroundRefresh(page,refresh,'read');
-          await page.locator('[data-calendar-refresh]:enabled').waitFor();
+          await pullWithForegroundRefresh(page,'read');
+          await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
         }
         const callsBeforeRefresh=await page.evaluate(()=>window.__authFixture.calls.filter(c=>c.name==='calendar').length);
         await completeSyntheticReceipt(page);
-        await refresh.click();
+        await pullCalendar(page);
         await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).waitFor();
         assert.deepEqual(await page.evaluate(n=>window.__authFixture.calls.filter(c=>c.name==='calendar').slice(n).map(c=>c.action),callsBeforeRefresh),['read']);
         assert.equal(await writes(),0);assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-11-15');assert.equal(await day('2026-11-11').getAttribute('data-start'),'true');

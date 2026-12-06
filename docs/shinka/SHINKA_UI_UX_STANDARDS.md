@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-110
+**Current BuildMarker:** Buildmarker-111
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 111 · Welcome and quiet retained views
+
+This decision supersedes the age-only provider start and the Home/Calendar refresh UI in earlier notes. Welcome 2/5 starts with both boxes unchecked. Apple and Google remain natively disabled until both declarations and the current policy are available; deselecting either disables both. Links, artwork, copy and the server Terms gate are unchanged. Verified returning sessions never see a new Welcome step. Home keeps verified same-day cards without a refresh error or Retry. Without data it shows the ordinary loading text, then a neutral empty state. Calendar keeps the last verified grid and date details without refresh text or a refresh button in either language, including in the delete dialog. A stale grid stays browsable but cannot write; the ordinary selection, mutation rejection/unknown and confirmed feedback still apply. No substitute banner/toast or technical buttons. First Shinka preparation keeps its separate recovery. [Evidence](SHINKA_DEVELOPMENT_NOTES.md#111--welcome-and-quiet-refresh).
 
 ## 107 — Profile and Calendar read feedback
 

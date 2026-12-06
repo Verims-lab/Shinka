@@ -1,4 +1,4 @@
-import { assertNormalCalendar } from './testHarness/calendarPresentation.mjs';
+import { assertNormalCalendar, pullCalendar } from './testHarness/calendarPresentation.mjs';
 import assert from 'node:assert/strict';
 import { FIRST_CONTENT_SOURCE } from '../base44/shared/firstContentSource.js';
 import { mkdir } from 'node:fs/promises';
@@ -112,7 +112,7 @@ export async function checkCalendarContinuity(page, origin) {
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);
     assert.equal(await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).count(),0);
     await page.evaluate(()=>window.__calendarLab.fault(null));
-    await page.locator('[data-calendar-refresh]').click();
+    await pullCalendar(page);
     await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).waitFor();
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);assert.equal(await writes(),1);
     await page.locator('[data-calendar-delete]').click();await page.locator('dialog[open]').waitFor();

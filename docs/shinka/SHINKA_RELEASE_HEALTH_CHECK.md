@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-110
+**Current BuildMarker:** Buildmarker-111
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-109.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-110.0. Repository, synthetic and external evidence have separate results.
+
+## 111 · Welcome and passive refresh
+
+H13-021 and TA01/OU07 require both initially unchecked declarations and a verified policy before either provider opens; browser coverage includes TR/EN, touch, keyboard, links and single flight. H07-013 covers a quiet Home with confirmed cards or a finite loading/empty state; H12-026 adds DM30 for read-only existing-day lookup, absent rows, owner denial and no timezone write. H08-007 adds CP10 for coalesced foreground/tab/reconnect and an enforced cooldown without an automatic write; CU09/CU16/CU17 and the browser Calendar checks use gestures and lifecycle reads, not removed buttons. Mutation proofs, policy provenance, Health access boundaries and all 188 case IDs remain. See the 111 entry in [Development Notes](SHINKA_DEVELOPMENT_NOTES.md) for actual execution and limits.
 
 ## 110 — Published content policy and Moon maintenance
 

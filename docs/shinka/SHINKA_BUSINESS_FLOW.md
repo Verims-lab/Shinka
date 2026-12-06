@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-110
+**Current BuildMarker:** Buildmarker-111
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 111 · Welcome and quiet refresh
+
+Both age and Terms declarations with a usable current policy are required before issuing a single Apple or Google intent. They do not certify Terms acceptance; the server still checks current version, verified identity and its recorded acceptance. An already admitted account resumes normally. The ordinary initial/new-day Home assignment is distinct from same-day recovery: background/foreground, tab and pull recover by existing-day read, not mutation replay or timezone write. Failed or uncertain first dispatch can be verified later without creating another assignment in the same mounted day context. Calendar shares fresh and in-flight projections, honors cooldown and recovers via existing pull/foreground/reconnect/tab reads. Neither read path advances a pending Calendar operation; success needs matched durable proof. Session/owner/Terms/health loss clears protected data, and unverified Calendar projections never authorize a write.
 
 ## 108 — Late daily assignment and verified greeting
 
