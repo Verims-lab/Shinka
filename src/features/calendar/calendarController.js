@@ -1,6 +1,7 @@
 import { PRODUCT_READ_MS, PRODUCT_TIMERS, productFailureEvidence } from '@/services/productReadTransport';
 import { isCalendarDate } from '../../../base44/shared/onboardingValidation.js';
 import { isCalendarPrivacyError, assertCalendarMutation } from '@/services/calendarService';
+const CALENDAR_TAB_RETURN_MS = 5000;
 const isRejection = code => /^(PERIOD_|CALENDAR_(STATE_CHANGED|ACTION_CONFLICT|ACTION_INVALID|DATA_CONFLICT|ATOMIC_CAPABILITY_REQUIRED)|CYCLE_RANGE_DECISION_REQUIRED|INVALID_REQUEST|WRITE_CONFLICT|ACTION_CONFLICT|MAINTENANCE_)/.test(code || '');
 // A business conflict in one of these server stages can leave a durable
 // receipt (and possibly the period write). Keep the original intent for verification.
@@ -15,7 +16,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
   let state = { value: null, viewStale: false, month: null, selected: '', editing: null, moving: false, pendingOperation: null, serverPending: false, canContinue: false, confirmDelete: false, consent: false, loading: false, busy: false, checking: false, waitingToCheck: false, error: null, action: 'read', success: null, refreshError: null, readDiagnostic: null, outcome: null };
   let generation = 0, readGeneration = 0, inspection = 0, disposed = false, mutationPending = null, retry = null, readPending = null;
   let explicitCheck = null;
-  let ended = false, offline = false, startedAt = -Infinity, retryAt = -Infinity, retryTimer, successTimer, successSequence = 0;
+  let ended = false, offline = false, startedAt = -Infinity, verifiedAt = -Infinity, retryAt = -Infinity, retryTimer, successTimer, successSequence = 0;
   const listeners = new Set();
   // Feedback expires independently of the verified receipt and view freshness.
   // Timers only clear presentation; they never retry a read or a write.
@@ -100,12 +101,16 @@ export function createCalendarController(request, now = () => Date.now(), timers
     if (state.outcome === 'unknown') set({ pendingOperation: operationView(retry, status) });
     return false;
   };
-  const load = (month = state.month, { background = false, keepFeedback = false } = {}) => {
+  const load = (month = state.month, { background = false, keepFeedback = false, tabReturn = false } = {}) => {
     if (disposed || ended || offline || now() < retryAt) return Promise.resolve();
     if (readPending && month === readPending.month && now() - startedAt < PRODUCT_READ_MS) return readPending.promise;
     // Check and writes already read the current server state. A focus/poll
     // event during either request must not start another snapshot.
     if (background && (mutationPending || (month === state.month && now() - startedAt < 1000))) return Promise.resolve();
+    // A quick in-app return can keep the just-verified month. A focus,
+    // reconnect, explicit refresh or unresolved receipt uses its existing read.
+    if (background && tabReturn && month === state.value?.month && !state.viewStale && !state.refreshError &&
+        !state.error && !unresolved() && now() - verifiedAt < CALENDAR_TAB_RETURN_MS) return Promise.resolve();
     explicitCheck = null;
     readPending?.abort.abort();
     startedAt = now();
@@ -114,7 +119,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
     readPending = task;
     const wasUncertain = unresolved();
     if (changedMonth) inspection++;
-    set({ loading: true, ...(month ? { month } : {}), viewStale: !!state.value && (state.viewStale || !!changedMonth), readDiagnostic: null,
+    set({ loading: true, ...(month ? { month } : {}), viewStale: !!state.value && (state.viewStale || !!changedMonth || (tabReturn && !wasUncertain)), readDiagnostic: null,
       ...(changedMonth && (!state.moving || wasUncertain) ? { selected: '', editing: null, moving: false, consent: state.value?.state === 'CONSENT_REQUIRED' && !wasUncertain ? state.consent : false } : {}),
       ...(!wasUncertain && !keepFeedback ? { error: null, success: null } : {}) });
     task.promise = (async () => {
@@ -122,6 +127,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
         const value = await request('read', { ...(month ? { month } : {}), ...(intent ? { action_id: intent.payload.action_id, revision: intent.payload.revision } : {}) }, { signal: task.abort.signal });
         if (owner !== generation || ticket !== readGeneration || disposed) return;
         if (intent && retry !== intent) { refreshInspection(); return; }
+        verifiedAt = now();
         const denied = value.state === 'CONSENT_REQUIRED' && !value.recovery && !(retry?.payload.health_consent === true && value.checkedAction?.status === 'ABSENT');
         if (denied) {
           // Retain only an explicit, unsaved checkbox intent after an unchanged,
@@ -285,7 +291,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
     getSnapshot: () => state, subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     load, submit, select, chooseDay: select,
     refresh: (options = {}) => load(state.month, options),
-    connectionLost() { offline = true; readGeneration++; readPending?.abort.abort(); readPending = null; set({ loading: false, viewStale: !!state.value, success: null, readDiagnostic: null, ...(state.value ? { refreshError: 'NETWORK' } : { error: 'NETWORK', refreshError: null }) }); },
+    connectionLost() { offline = true; verifiedAt = -Infinity; readGeneration++; readPending?.abort.abort(); readPending = null; set({ loading: false, viewStale: !!state.value, success: null, readDiagnostic: null, ...(state.value ? { refreshError: 'NETWORK' } : { error: 'NETWORK', refreshError: null }) }); },
     connectionRestored() { if (offline) { offline = false; startedAt = -Infinity; } },
     endSession() { ended = true; this.invalidate(); },
     beginMove() {
@@ -300,7 +306,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
       if (!state.busy && !state.loading && !state.viewStale && !unresolved() && state.value?.writable && start) set({ confirmDelete: true, editing: start, moving: false });
     },
     retry: () => reconcile(false), continueIntent: () => reconcile(true),
-    invalidate() { generation++; readGeneration++; startedAt = retryAt = -Infinity; readPending?.abort.abort(); readPending = null; mutationPending?.abort?.abort(); mutationPending = null; set({ ...hide(), busy: false, checking: false, loading: false, error: null, refreshError: null, readDiagnostic: null, success: null }); },
+    invalidate() { generation++; readGeneration++; startedAt = verifiedAt = -Infinity; clearWait(); readPending?.abort.abort(); readPending = null; mutationPending?.abort?.abort(); mutationPending = null; set({ ...hide(), busy: false, checking: false, loading: false, error: null, refreshError: null, readDiagnostic: null, success: null }); },
     dispose() { disposed = true; timers.clear(successTimer); successSequence++; clearWait(); generation++; readGeneration++; mutationPending?.abort?.abort(); readPending?.abort.abort(); readPending = null; listeners.clear(); retry = null; explicitCheck = null; },
   };
 }

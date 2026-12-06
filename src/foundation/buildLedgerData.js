@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-102",
-    "package_name": "Calendar first health grant and same-receipt recovery",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-01T10:04:23.214Z",
-    "health_catalog_version": "HC-101.0",
-    "short_summary": "Reduce repeated first-health-grant admission reads without caching authority. Fence consent/event/period writes with fresh domain/receipt checks and test Terms/lifecycle throttling through explicit same-receipt recovery.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Canonical tests 858/858 in Chromium and Windows WebKit; full Chromium PASS. Full Windows WebKit FAIL at native link-keyboard traversal; owner approved AydanTest-only delivery with the limitation retained. Existing RC26 Health 5s timeout also reproduces on101; both101/102 pass20s. SDK first-grant reads157→145; Continue136→123. Security audit0 after approved cross-spawn7.1.2. OPEN102-WK-KEYBOARD and102-WK-RC26 require macOS/Linux follow-up. No Base44 publication or live continuation. See reports/SHINKA_CALENDAR_FIRST_GRANT_102.md. Active packages098–102."
-  },
-  {
     "build_marker": "Buildmarker-103",
     "package_name": "Calendar confirmed-write and refresh feedback",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Verify uncertain cycle and daily outcomes by admitted reads, retain the initial save intent, distinguish transport from invalid session, and preserve localized progress.",
     "full_health_status": "NOT_RUN",
     "notes": "P1/P3 retained. Hosted root causes require sanitized request correlation and paired deployment. See reports/SHINKA_ONBOARDING_LIVE_RECOVERY_106.md. Active packages 102–106."
+  },
+  {
+    "build_marker": "Buildmarker-107",
+    "package_name": "Existing-account Profile and Calendar reads",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-06T15:28:07.113Z",
+    "health_catalog_version": "HC-106.0",
+    "short_summary": "Keep the owner-admitted Profile read bounded, share an in-flight read across rapid reopen, honor server backoff, and use the approved public legal links. Skip redundant Tab-return Calendar reads during a short same-month freshness window.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local measured SDK and browser runs in reports/SHINKA_EXISTING_ACCOUNT_READS_107.md. Preserve 104/105/106; hosted/device acceptance remains external. Active packages 103–107."
   }
 ];

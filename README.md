@@ -1,5 +1,7 @@
 # Base44 Project
 
+Buildmarker-107 / HC-106.0 reduces duplicate existing-account reads and opens the approved legal documents from Profile. [Measured reads and execution evidence](docs/shinka/reports/SHINKA_EXISTING_ACCOUNT_READS_107.md).
+
 Buildmarker-106 / HC-105.0 verifies uncertain onboarding and First Shinka results by read and preserves saved progress. [Source findings and test evidence](docs/shinka/reports/SHINKA_ONBOARDING_LIVE_RECOVERY_106.md).
 
 Buildmarker-105 / HC-104.0 keeps normal Calendar actions, briefly confirms verified saves and handles uncertain results through read-only verification. [User flow and regression results](docs/shinka/reports/SHINKA_CALENDAR_USER_FLOW_105.md).

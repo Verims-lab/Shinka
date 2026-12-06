@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-106
+**Current BuildMarker:** Buildmarker-107
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-105.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-106.0. Repository, synthetic and external evidence have separate results.
 
 
+
+## 107 — Existing-account read and legal-link checks
+
+HC-106.0 retains 188 case IDs. H12-038 adds YT14–YT16 for duplicate-read removal and independent final authorization, 429/503/connection/deadline handling, cooldown and scope teardown. H08-007 adds CP08/CP09 for lightweight in-app return, no read replay on managed 429, retained period and fresh recovery. H13-018 requires the dedicated real App rapid reopen, TR/EN legal links and navigation clearance in checkYouFlow. Existing scenarios and historical outcomes remain recorded. [107 evidence and execution](reports/SHINKA_EXISTING_ACCOUNT_READS_107.md).
 
 ## 106 — Onboarding and First Shinka recovery
 

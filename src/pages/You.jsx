@@ -12,6 +12,8 @@ import { youCopy } from '@/foundation/i18n/youCopy';
 import { t } from '@/foundation/i18n/strings';
 import { onboardingRequest } from '@/services/onboardingService';
 import { privacyCopy } from '@/foundation/i18n/privacyCopy';
+import { PRIVACY_URL, TERMS_URL } from '@/foundation/termsPolicy';
+import { useReadCooldown } from '@/hooks/useReadCooldown';
 
 function YouLink({ to, children, state = undefined, ...props }) {
   return useInRouterContext() ? <Link to={to} state={state} {...props}>{children}</Link> : <a href={to} {...props}>{children}</a>;
@@ -21,15 +23,19 @@ export default function You({ language = 'en', request = undefined, placeRequest
   const state = useYou(request, onSaved, onLoaded), { value, controller, busy, error } = state;
   const copy = key => youCopy(key, language), editButton = useRef(null), wasEditing = useRef(false);
   const heading = useRef(null);
+  const { hold, waiting } = useReadCooldown('you');
+  useEffect(() => { if (!value) hold(error?.retryAfterMs); }, [error, value, hold]);
   useEffect(() => { heading.current?.focus(); }, []);
   useEffect(() => { if (wasEditing.current && !state.editing) editButton.current?.focus(); wasEditing.current = state.editing; }, [state.editing]);
   const preferenceIntent = state.intent?.section === 'preferences';
   // Draft feedback only; "saved" still appears solely after a verified save.
   const preferencesDirty = !!(value && state.preferences) && (state.preferences.language_code !== value.preferences.language_code || (state.preferences.theme_code === 'dark') !== (value.preferences.theme_code === 'dark') || state.preferences.notifications_enabled !== value.preferences.notifications_enabled);
-  const errorContent = error && <div role="alert" className="space-y-3" data-you-error>
-    {!error.field && <p>{copy(error.unknown ? 'unknown' : error.code === 'YOU_EDIT_CONFLICT' ? 'conflict' : value ? 'saveError' : 'loadError')}</p>}
+  const errorContent = error && <div role="alert" className="space-y-3" data-you-error
+    data-read-code={!value ? error.diagnostic?.code : undefined} data-read-stage={!value ? error.diagnostic?.stage : undefined}
+    data-request-id={!value ? error.diagnostic?.requestId : undefined}>
+    {!error.field && <p>{copy(!value && waiting ? 'loadWait' : error.unknown ? 'unknown' : !value ? 'loadError' : error.code === 'YOU_EDIT_CONFLICT' ? 'conflict' : 'saveError')}</p>}
     {error.unknown && state.intent && <><ShinkaButton variant="secondary" disabled={busy} onClick={controller.check}>{copy('check')}</ShinkaButton><ShinkaButton variant="secondary" disabled={busy} onClick={controller.retry}>{copy('retry')}</ShinkaButton></>}
-    {(!value || error.code === 'YOU_EDIT_CONFLICT') && <ShinkaButton disabled={busy} onClick={controller.load}>{copy('reopen')}</ShinkaButton>}
+    {(!value || error.code === 'YOU_EDIT_CONFLICT') && <ShinkaButton disabled={busy || waiting} onClick={controller.load}>{copy(value ? 'reopen' : 'reload')}</ShinkaButton>}
   </div>;
   return <div lang={language} data-you-root className="relative shinka-viewport shinka-safe-shell text-shinka-ink font-body flex flex-col">
     <header className="flex flex-wrap items-center justify-between px-5 pt-6 gap-2"><YouLink to={`/?lang=${language}`} aria-label={copy('back')} className="inline-flex items-center justify-center min-h-11 min-w-11 text-shinka-plum">← {copy('back')}</YouLink>{renderProfileAccess && <ProfileLogoSlot>{renderProfileAccess(language)}</ProfileLogoSlot>}</header>
@@ -54,8 +60,8 @@ export default function You({ language = 'en', request = undefined, placeRequest
           </form>
         </ShinkaCard>
         <ShinkaCard title={copy('account')}><div className="space-y-5">
-          <div><p>{copy('privacy')}</p><p className="text-shinka-caption">{copy('legalPending')}</p></div>
-          <div><p>{copy('terms')}</p><p className="text-shinka-caption">{copy('legalPending')}</p></div>
+          <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center text-shinka-plum underline">{copy('privacy')}</a>
+          <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center text-shinka-plum underline">{copy('terms')}</a>
           <div><p>{copy('consent')}</p><p data-you-consent>{copy(value.consent.status)}</p></div>
           <YouLink to={`/account-privacy?intent=withdraw&lang=${language}`} className="flex min-h-11 items-center text-shinka-plum">{privacyCopy('withdraw', language)}</YouLink>
           <YouLink to={`/account-privacy?intent=delete&lang=${language}`} className="flex min-h-11 items-center text-shinka-plum">{privacyCopy('delete', language)}</YouLink>

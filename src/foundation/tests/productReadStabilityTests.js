@@ -16,6 +16,34 @@ const fault = (status, code = undefined, delay = '0.5') => ({ response: { status
 const view = () => ({ state:'READY',month:'2026-10',today:'2026-10-30',revision:'a'.repeat(64),writable:true,starts:[],recordedDays:[],predictedDays:[] });
 /** @type {import('./testTypes').FoundationTest[]} */
 export const PRODUCT_READ_STABILITY_TESTS = [
+ ['CP08','A quick Calendar tab return reuses only the recent confirmed month; explicit or stale views still read',async()=>{
+   let now=1000,calls=0,fail=false,release=(_value)=>{},hold=false;
+   const stored={id:'saved-period',date:'2026-10-01'},snapshot={...view(),starts:[stored]};
+   const c=createCalendarController(async(action)=>{
+     check(action==='read','automatic mutation');
+     calls++;if(hold)await new Promise(resolve=>{release=resolve;});
+     if(fail)throw {code:'SERVICE_UNAVAILABLE'};
+     return snapshot;
+   },()=>now);
+   try{
+     await c.load();now+=2000;
+     await c.refresh({background:true,tabReturn:true});
+     check(calls===1&&!c.getSnapshot().viewStale);
+     await c.refresh();check(calls===2&&c.getSnapshot().value.starts[0]===stored);
+     now+=5000;hold=true;fail=true;
+     const enter=c.refresh({background:true,tabReturn:true});await testEventTurn();
+     check(c.getSnapshot().viewStale&&c.getSnapshot().loading&&calls===3);release(undefined);await enter;
+     check(c.getSnapshot().refreshError&&c.getSnapshot().viewStale&&c.getSnapshot().value.starts[0]===stored);
+     hold=false;fail=false;await c.refresh();
+     check(calls===4&&!c.getSnapshot().viewStale&&!c.getSnapshot().refreshError&&c.getSnapshot().value.starts[0]===stored);
+     c.endSession();await c.refresh({background:true,tabReturn:true});check(calls===4&&!c.getSnapshot().value);
+   }finally{c.dispose();}
+ }],
+ ['CP09','A backend-managed Calendar throttle keeps the longer header and sends no client retry',withTestClock(async clock=>{
+   let calls=0;const sdk=client(async()=>{calls++;return {status:429,headers:{'retry-after':'2'},data:{error_code:'CALENDAR_OPERATION_FAILED',retry_scope:'CALENDAR_BACKEND',retry_after_ms:1050}};});
+   const error=await clock.run(()=>capture(calendarRequest('read',{},sdk,clock.timers,{now:clock.now})));
+   check(calls===1&&error.attempts===1&&error.retryAfterMs===2000);
+ })],
  ['CP01','Read 429/503 retries once within original budget with safe metadata and no parallel SDK attempts',withTestClock(async clock=>{
    const themes=await patternFixture().request('themes');
    for (const status of [429,503]) {

@@ -2,6 +2,7 @@ import Home from '@/pages/Home';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import You from '@/pages/You';
+import { PRIVACY_URL, TERMS_URL } from '@/foundation/termsPolicy';
 import { check } from './dataModelTests';
 import { youFixture } from './youFixture';
 const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
@@ -48,11 +49,15 @@ export const YOU_UI_TESTS=[
    await until(()=>button(host,'Check saved result'));check(host.querySelector('#display_name').disabled&&!host.textContent.includes('Your profile has been updated'));
    button(host,'Check saved result').click();await until(()=>host.textContent.includes('Your profile has been updated'));button(host,'Sign Out').click();await until(()=>!host.querySelector('[data-you-consent]'));check(logout===1&&!host.textContent.includes('Lost response'));
  })],
- ['YU04','TR/EN 320px 200% real form labels, min touch, no fake legal or notification actions; privacy links point to confirmed workflows',async()=>probe(async(root,host)=>{
+ ['YU04','TR/EN 320px 200% real form labels, min touch, approved legal links and no fake notification actions',async()=>probe(async(root,host)=>{
    for(const language of ['tr','en']) {
      const f=youFixture();root.render(createElement(You,{key:language,language,request:f.request,placeRequest:places}));await until(()=>host.querySelector('[data-you-root]')?.lang===language&&button(host,language==='tr'?'Profili düzenle':'Edit profile'));
      button(host,language==='tr'?'Profili düzenle':'Edit profile').click();await until(()=>host.querySelector('[data-you-profile-form]'));
-     check(host.textContent.includes('Terms of Service')&&!host.querySelector('a[href^="http"]'));
+     const legal=[...host.querySelectorAll('a[href^="https:"]')];
+     check(legal.length===2&&legal[0].getAttribute('href')===PRIVACY_URL&&legal[1].getAttribute('href')===TERMS_URL);
+     check(legal.every(link=>link.getAttribute('target')==='_blank'&&link.getAttribute('rel')?.includes('noopener')));
+     check(legal[1].textContent===(language==='tr'?'Kullanım Koşulları':'Terms of Service'));
+     check(!host.textContent.includes('yayımlanmadı')&&!host.textContent.includes('not been published'));
      check(host.querySelectorAll('input[type="checkbox"]').length===1&&host.querySelectorAll('input[type="time"]').length===1);
      check([...host.querySelectorAll('input,select')].every(el=>el.closest('label')||host.querySelector(`label[for="${el.id}"]`)));
      for(const scale of [1,2]) {

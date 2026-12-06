@@ -1,4 +1,4 @@
-import { lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import SessionRetry from '@/components/SessionRetry';
 import RouteBoundary from '@/components/RouteBoundary';
@@ -15,6 +15,7 @@ import { OnboardingError, validTimezone } from '../../base44/shared/onboardingVa
 import { applyAppTheme } from '@/lib/appTheme';
 import { sanitizeHealthDiagnostic } from '../../base44/shared/healthReadDiagnostics.js';
 import ProductTabs from '@/components/shinka/ProductTabs';
+import { createYouReadScope } from '@/features/you/youReadScope';
 const You = lazy(() => import('./You'));
 const Pattern = lazy(() => import('./Pattern'));
 const Calendar = lazy(() => import('./Calendar'));
@@ -26,6 +27,19 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
   const [admissionEpoch,setAdmissionEpoch]=useState(0),[failure,setFailure]=useState(null);
   const { hold,blocked,clear,waiting }=useReadCooldown(user?.id,clock);
   const generation=useRef(0),pending=useRef(null),initialization=useRef(crypto.randomUUID());
+  const activeOwner = snapshot?.state === 'ACTIVE_EXISTING_USER' && snapshot.ownerSession === user?.id ? user.id : null;
+  const youReads = useMemo(() => activeOwner ? createYouReadScope() : null, [activeOwner, admissionEpoch]);
+  useEffect(() => {
+    if (!youReads) return;
+    const invalidate = youReads.invalidate;
+    window.addEventListener('shinka-session-ended', invalidate);
+    window.addEventListener('shinka-health-access-changed', invalidate);
+    return () => {
+      invalidate();
+      window.removeEventListener('shinka-session-ended', invalidate);
+      window.removeEventListener('shinka-health-access-changed', invalidate);
+    };
+  }, [youReads]);
   useEffect(()=>{setEntry(initialEntry);},[initialEntry]);
   const load=useCallback(async()=>{
     if(pending.current===generation.current || blocked())return;
@@ -78,7 +92,7 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
   </main></PageContainer>;
   if(snapshot.state==='ACTIVE_EXISTING_USER') {
     const displayLanguage = snapshot.uiLanguage||snapshot.preferences?.language_code||language;
-    const youPage=destination==='you'&&<RouteBoundary><You key={user.id} language={displayLanguage} isAdmin={isAdmin} onLogout={logout} onLoaded={value=>setSnapshot(s=>({...s,profile:value.profile,preferences:value.preferences,uiLanguage:value.preferences.language_code}))} onSaved={value=>setSnapshot(s=>({...s,profile:value.profile,preferences:value.preferences,uiLanguage:value.preferences.language_code}))} renderProfileAccess={lang=><ProfileAccess language={lang} productReady/>}/></RouteBoundary>;
+    const youPage=destination==='you'&&<RouteBoundary><You key={user.id} request={youReads?.request} language={displayLanguage} isAdmin={isAdmin} onLogout={logout} onLoaded={value=>setSnapshot(s=>({...s,profile:value.profile,preferences:value.preferences,uiLanguage:value.preferences.language_code}))} onSaved={value=>setSnapshot(s=>({...s,profile:value.profile,preferences:value.preferences,uiLanguage:value.preferences.language_code}))} renderProfileAccess={lang=><ProfileAccess language={lang} productReady/>}/></RouteBoundary>;
     const access=lang=><ProfileAccess language={lang} productReady/>;
     const tabs=<ProductTabs key={user.id} destination={destination} render={(tab,active)=>tab==='pattern'?<RouteBoundary><Pattern language={displayLanguage} active={active} renderProfileAccess={access}/></RouteBoundary>
       :tab==='calendar'?<RouteBoundary><Calendar language={displayLanguage} active={active} renderProfileAccess={access}/></RouteBoundary>

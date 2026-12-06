@@ -10,7 +10,10 @@ export function youFixture() {
   let resolves=0;
   const geoNames = {resolve:async id=>{resolves++;if(id!==123)throw Object.assign(new Error(),{code:'fixture-place'});return place;}};
   const http = (body,owner='ownerA',options={}) => handleYouRequest(new Request('https://fixture.invalid/you',{method:'POST',body:JSON.stringify(body),...options}),()=>f.client(owner),{now:f.now,geoNames});
-  const request = (action,payload={}) => youRequest(action,payload,{functions:{invoke:async(_name,body)=>({data:await(await http(body)).json()})}});
+  const request = (action,payload={}) => youRequest(action,payload,{functions:{invoke:async(_name,body)=>{
+    const response=await http(body);
+    return {data:await response.json(),status:response.status,headers:response.headers};
+  }}});
   return {...f,http,request,place,get resolves(){return resolves;}};
 }
 export function profileIntent(view,patch={}) {

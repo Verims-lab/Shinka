@@ -13,16 +13,19 @@ export async function youRevision(row, fields) {
 }
 export function youRepository(client, principal) {
   const store = client.asServiceRole.entities, owner = principal.id;
+  const normalize = (entity, raw) => {
+    assertOwner(principal, raw);
+    const row = normalizeDomainRead(entity, raw);
+    validateDomainRecord(entity, pickFields(row, Object.keys(DOMAIN_SCHEMAS[entity].properties)));
+    if (!row.id) throw new InternalError('YOU_READ_FAILED', 503);
+    return row;
+  };
   const read = async entity => {
     const rows = await store[physicalName(entity)].filter({ user_id: owner }, 'id', 2);
     if (!Array.isArray(rows)) throw new InternalError('YOU_READ_FAILED', 503);
     rows.forEach(row => assertOwner(principal, row));
     if (rows.length > 1) throw new InternalError('DUPLICATE_OWNER_STATE', 409);
-    if (!rows.length) return null;
-    const row = normalizeDomainRead(entity, rows[0]);
-    validateDomainRecord(entity, pickFields(row, Object.keys(DOMAIN_SCHEMAS[entity].properties)));
-    if (!row.id) throw new InternalError('YOU_READ_FAILED', 503);
-    return row;
+    return rows.length ? normalize(entity, rows[0]) : null;
   };
   const update = async (entity, before, desired, admit) => {
     assertProtectedRecordMutationAllowed(entity, 'update', SYSTEM_AUTHORITIES.PROFILE);
@@ -45,5 +48,5 @@ export function youRepository(client, principal) {
       return saved;
     } catch (error) { throw Object.assign(error, { writeUnconfirmed: true }); }
   };
-  return { read, update };
+  return { read, normalize, update };
 }
