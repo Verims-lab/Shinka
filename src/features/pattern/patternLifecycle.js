@@ -4,7 +4,7 @@ export const PATTERN_REFRESH_MS = 300000;
 export const PATTERN_RUNTIME = Object.freeze({
   now: () => Date.now(), set: (fn, ms) => setTimeout(fn, ms), clear: id => clearTimeout(id),
 });
-/** @param {any} controller @param {typeof PATTERN_RUNTIME} runtime @param {EventTarget} target @param {EventTarget & {visibilityState:string}} doc */
+/** @param {any} controller @param {typeof PATTERN_RUNTIME} runtime @param {EventTarget} target @param {Pick<EventTarget,'addEventListener'|'removeEventListener'> & {visibilityState:string}} doc */
 export function bindPatternLifecycle(controller, runtime = PATTERN_RUNTIME, target = window, doc = document) {
   let sessionEnded = false, timer = null;
   const visible = () => !sessionEnded && doc.visibilityState === 'visible';
