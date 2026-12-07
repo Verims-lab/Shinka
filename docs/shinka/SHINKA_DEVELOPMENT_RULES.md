@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-113
+**Current BuildMarker:** Buildmarker-114
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 114 — Calendar return-to-month regression
+
+Verify both branches and reproduce the 113 failure on the same native fixture before changing code. Run CM01–CM09, CU09/CU16 and the App Calendar gate with the December → November → December → November sequence, a saved date, failure, verified late results and zero writes. Compare the five 113 Foundation failures against the same untouched source. Keep physical and hosted evidence separate. [114 investigation and tests](reports/SHINKA_CALENDAR_MONTH_READ_114.md).
 
 ## 113 — Month navigation release checks
 

@@ -170,4 +170,112 @@ export const CALENDAR_MONTH_TESTS = [
         c.getSnapshot().selected === '2026-11-18' && !c.getSnapshot().success);
     } finally { c.dispose(); }
   })],
+  ['CM06', 'A failed in-flight November read keeps a later December-to-November choice queued', withTestClock(async clock => {
+    for (const [code, retryAfterMs] of /** @type {[string, number][]} */ ([['SERVICE_UNAVAILABLE', 0], ['RATE_LIMITED', 3000], ['TIMEOUT', 0]])) {
+      const reads = [];
+      let failOld = () => {};
+      const c = createCalendarController(async (action, { month }) => {
+        check(action === 'read', 'month navigation dispatched a write');
+        reads.push(month);
+        if (reads.length === 2) return new Promise((_, reject) => {
+          failOld = () => reject({ code, retryAfterMs });
+        });
+        return view(month);
+      }, clock.now, clock.timers);
+      try {
+        await c.load('2026-12');
+        c.browseMonth(-1);
+        await clock.advance(150);
+        c.browseMonth(1);
+        c.browseMonth(-1);
+        check(c.getSnapshot().month === '2026-11' && c.getSnapshot().loading && reads.length === 2);
+        await clock.advance(10000);
+        failOld();
+        if (retryAfterMs) {
+          await clock.advance(retryAfterMs - 1);
+          check(reads.length === 2 && c.getSnapshot().loading && c.getSnapshot().waitingToCheck);
+          await clock.advance(1);
+        } else await clock.advance(0);
+        check(reads.join() === '2026-12,2026-11,2026-11', code + ' dropped or duplicated the latest month read');
+        const settled = c.getSnapshot();
+        check(settled.month === '2026-11' && settled.value.month === '2026-11' &&
+          settled.value.starts[0].date === '2026-11-03' && !settled.loading && !settled.refreshError);
+        await clock.advance(5000);
+        check(reads.length === 3, 'a completed month choice was replayed');
+      } finally { failOld(); c.dispose(); }
+    }
+  })],
+  ['CM07', 'A matching in-flight success satisfies a later choice without an extra read', withTestClock(async clock => {
+    const reads = [];
+    let finish = () => {};
+    const c = createCalendarController(async (action, { month }) => {
+      check(action === 'read');
+      reads.push(month);
+      if (month === '2026-11') await new Promise(resolve => { finish = () => resolve(undefined); });
+      return view(month);
+    }, clock.now, clock.timers);
+    try {
+      await c.load('2026-12');
+      c.browseMonth(-1);
+      await clock.advance(150);
+      c.browseMonth(1);
+      c.browseMonth(-1);
+      finish();
+      await clock.advance(1000);
+      check(reads.join() === '2026-12,2026-11' && c.getSnapshot().value.month === '2026-11');
+    } finally { finish(); c.dispose(); }
+  })],
+  ['CM08', 'Terminal month failure waits for an explicit read and coalesces repeated reload', withTestClock(async clock => {
+    const reads = [];
+    let releaseReload = () => {};
+    const c = createCalendarController(async (action, { month }) => {
+      check(action === 'read');
+      reads.push(month);
+      if (reads.length === 2) throw { code: 'RATE_LIMITED', retryAfterMs: 3000 };
+      if (reads.length === 3) await new Promise(resolve => { releaseReload = () => resolve(undefined); });
+      return view(month);
+    }, clock.now, clock.timers);
+    try {
+      await c.load('2026-12');
+      c.browseMonth(-1);
+      await clock.advance(150);
+      await c.refresh();
+      check(c.getSnapshot().refreshError === 'RATE_LIMITED' && !c.getSnapshot().loading && reads.length === 2);
+      await clock.advance(3000);
+      check(reads.length === 2 && !c.getSnapshot().waitingToCheck);
+      const load = c.refresh();
+      const duplicate = c.refresh();
+      check(load === duplicate && reads.length === 3 && c.getSnapshot().loading);
+      releaseReload();
+      await load;
+      check(reads.join() === '2026-12,2026-11,2026-11' && c.getSnapshot().value.month === '2026-11' && !c.getSnapshot().refreshError);
+    } finally { releaseReload(); c.dispose(); }
+  })],
+  ['CM09', 'Access loss fences a queued revisit even when a late reply targets the same month', withTestClock(async clock => {
+    for (const source of ['session','denied']) {
+      const reads = [];
+      let settle = () => {};
+      const c = createCalendarController(async (action,{month}) => {
+        check(action === 'read');
+        reads.push(month);
+        if (month === '2026-11') await new Promise((resolve,reject) => {
+          settle = () => source === 'session' ? resolve(undefined) : reject({ code: 'ACCESS_DENIED' });
+        });
+        return view(month);
+      }, clock.now, clock.timers);
+      try {
+        await c.load('2026-12');
+        c.browseMonth(-1);
+        await clock.advance(150);
+        c.browseMonth(1);
+        c.browseMonth(-1);
+        if (source === 'session') c.endSession();
+        settle();
+        await clock.advance(5000);
+        check(!c.getSnapshot().value && reads.join() === '2026-12,2026-11',
+          'owner invalidation retained previous records or dispatched a queued read');
+        if (source === 'denied') check(c.getSnapshot().error === 'ACCESS_DENIED');
+      } finally { settle(); c.dispose(); }
+    }
+  })],
 ];

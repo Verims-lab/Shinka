@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-113
+**Current BuildMarker:** Buildmarker-114
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 114 — Calendar unavailable month and reload
+
+The month title and date-only grid still change immediately. Loading and failed reads use separate TR/EN status copy. Only a verified server history can trigger the empty-history invitation. If the selected month has no verified projection after a failed read, show one clear message and Takvimi yenile / Reload calendar. Retry-After, offline state and active work disable reload. Retained same-month refreshes and pending-write notices keep their existing protections. [114 investigation and tests](reports/SHINKA_CALENDAR_MONTH_READ_114.md).
 
 ## 113 — Responsive month arrows
 

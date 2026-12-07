@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-113
+**Current BuildMarker:** Buildmarker-114
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-112.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-113.0. Repository, synthetic and external evidence have separate results.
+
+## 114 — Calendar month read completion
+
+HC-113.0 keeps the case IDs. H08-007 adds CM06–CM09 for repeated selection, 429/503/timeout, matching success, terminal failure/reload, and owner/access invalidation. H13-015 adds real App month recovery and the localized unavailable, loading and verified-empty assertions. Strict content policy registers 114 as an explicit reviewed build. [114 investigation and tests](reports/SHINKA_CALENDAR_MONTH_READ_114.md).
 
 ## 113 — Calendar month navigation
 

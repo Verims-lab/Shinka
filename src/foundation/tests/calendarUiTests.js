@@ -34,8 +34,11 @@ const refresh = host => {
     window.dispatchEvent(new Event('online'));
   }
 };
-const ordinary = host => {
-  check(!host.querySelector('[data-calendar-refresh],[data-calendar-feedback=refresh]') && !/Takvimi yenile|Refresh calendar|Takvim (güncelleniyor|henüz yenilenemedi)|Updating the calendar|calendar couldn’t refresh/i.test(host.textContent),'visible refresh UI');
+const ordinary = (host, reloadExpected = false) => {
+  const reload = host.querySelector('[data-calendar-reload]');
+  check(!!reload === reloadExpected, 'unexpected calendar reload visibility');
+  const text = reload ? host.textContent.replace(reload.textContent, '') : host.textContent;
+  check(!host.querySelector('[data-calendar-refresh],[data-calendar-feedback=refresh]') && !/Takvimi yenile|Reload calendar|Refresh calendar|Takvim (güncelleniyor|henüz yenilenemedi)|Updating the calendar|calendar couldn’t refresh/i.test(text),'legacy refresh UI');
   const labels = [...host.querySelectorAll('[aria-label],[title]')].map(node => [node.getAttribute('aria-label'),node.getAttribute('title')].join(' '));
   const technical = /Durumu kontrol et|Aynı işleme devam et|Önceki (takvim )?işlem|Yeni kayıt işlemleri bekliyor|Check status|Continue the same change|Previous (calendar )?change|New changes are paused|Deletion status|Silme durumu/i;
   check(!technical.test([host.textContent,...labels].join(' '))&&!host.querySelector('[data-calendar-check],[data-calendar-continue],[data-calendar-recovery]'),'technical Calendar UI is exposed');
@@ -109,12 +112,14 @@ export const CALENDAR_UI_TESTS = [
      await choose(host,'2026-12-01');check(host.querySelector('[data-calendar-add]')?.disabled!==false&&f.tables.UserPeriodRecord.length===1);
      check(day(host,'2026-12-01').dataset.start==='true' && !day(host,'2026-12-01').disabled);
      fail=true;host.querySelector('button[aria-label="'+(language==='tr'?'Önceki ay':'Previous month')+'"]').click();
-     await until(()=>host.querySelector('[data-calendar-month="2026-11"]')&&host.querySelector('[data-calendar-view=empty]'));
+     await until(()=>host.querySelector('[data-calendar-month="2026-11"]')&&host.querySelector('[data-calendar-view=failed]'));
      check(host.querySelector('[data-calendar-placeholder-date="2026-11-01"]')&&
        !host.querySelector('[data-calendar-date],[data-calendar-start-marker],[data-predicted=true],[data-calendar-save]')&&
        f.tables.UserPeriodRecord.length===1&&writes===1,'failed month read leaked the previous month or changed its record');
-     ordinary(host);refresh(host);
-     await until(()=>day(host,'2026-11-01')&&!host.querySelector('[data-calendar-feedback=refresh]'));
+     ordinary(host, true);
+     check(host.querySelector('[data-calendar-view=failed]').textContent.trim()===calendarCopy('monthLoadFailed',language));
+     button(host,calendarCopy('reloadCalendar',language)).click();
+     await until(()=>day(host,'2026-11-01')&&!host.querySelector('[data-calendar-reload],[data-calendar-feedback=refresh]'));
      check(!host.querySelector('[data-calendar-feedback=success]')&&writes===1);
      await choose(host,'2026-11-11');host.querySelector('[data-calendar-add]').click();
      await until(()=>host.querySelector('[data-calendar-feedback=success]'));
@@ -250,23 +255,27 @@ export const CALENDAR_UI_TESTS = [
      check(writes===1&&host.textContent.includes(language==='tr'?'Regl başlangıcı silindi':'Period start deleted')&&!host.querySelector('[data-calendar-error]'));ordinary(host);
    }
  })],
- ['CU09','Initial Calendar 429 settles from loading to a neutral empty view, then reconnect restores the grid in TR/EN',async()=>probe(async(root,host)=>{
+ ['CU09','TR/EN Calendar read failure is distinct from loading and verified empty; cooldown and offline fence reload',async()=>probe(async(root,host)=>{
    for(const language of ['tr','en']){
      let calls=0,release=()=>{};const f=nativeFixture();
      const request=async(action,body)=>{calls++;check(action==='read');if(calls===1){
        await new Promise(resolve=>{release=()=>resolve(undefined);});
-       throw {code:'RATE_LIMITED',diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'CALENDAR_SNAPSHOT'}};
+       throw {code:'RATE_LIMITED',retryAfterMs:350,diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'CALENDAR_SNAPSHOT'}};
      }return f.cal({action,...body});};
      root.render(createElement(Calendar,{key:language,language,request}));
      await until(()=>calls===1&&host.querySelector('[data-calendar-view=loading]'));
-     release();await until(()=>host.querySelector('[data-calendar-view=empty]'));
-     check(host.querySelector('[data-calendar-view=empty]').textContent===calendarCopy('emptyView',language));
+     check(!host.querySelector('[data-calendar-reload],[data-calendar-empty-intro]'));
+     release();await until(()=>host.querySelector('[data-calendar-view=failed]'));
+     check(host.querySelector('[data-calendar-view=failed]').textContent.trim()===calendarCopy('monthLoadFailed',language));
+     const reload=button(host,calendarCopy('reloadCalendar',language));
      const arrows=[...host.querySelectorAll('[data-calendar-month-header] button')];
-     check(host.querySelector('[data-calendar-root]').dataset.httpStatus==='429'&&arrows.length===2&&arrows.every(arrow=>!arrow.disabled)&&
-       host.querySelector('[data-calendar-placeholder-date]')&&!host.querySelector('[data-calendar-date],[data-calendar-start-marker],[data-predicted=true],[role=alert],[data-calendar-save]')&&!loading(host));ordinary(host);
-     window.dispatchEvent(new Event('offline'));await pause();check(calls===1&&host.querySelector('[data-calendar-view=empty]')&&!host.querySelector('[role=alert]'));
-     window.dispatchEvent(new Event('online'));await until(()=>day(host,'2026-10-01'));
-     check(calls===2&&!host.querySelector('[data-calendar-placeholder-date],[data-calendar-view],[data-calendar-error]'));
+     check(host.querySelector('[data-calendar-root]').dataset.httpStatus==='429'&&reload.disabled&&arrows.length===2&&arrows.every(arrow=>!arrow.disabled)&&
+       host.querySelector('[data-calendar-placeholder-date]')&&!host.querySelector('[data-calendar-date],[data-calendar-start-marker],[data-predicted=true],[role=alert],[data-calendar-save],[data-calendar-empty-intro]')&&!loading(host));ordinary(host,true);
+     await until(()=>!reload.disabled);check(calls===1,'terminal read cooldown dispatched IO');
+     window.dispatchEvent(new Event('offline'));await until(()=>reload.disabled);
+     check(calls===1&&host.querySelector('[data-calendar-view=failed]').textContent.trim()===calendarCopy('offline',language));
+     window.dispatchEvent(new Event('online'));await until(()=>day(host,'2026-10-01')&&host.querySelector('[data-calendar-empty-intro]'));
+     check(calls===2&&!host.querySelector('[data-calendar-placeholder-date],[data-calendar-view],[data-calendar-error],[data-calendar-reload]'));ordinary(host);
    }
  })],
  ['CU08','Selection, pending, uncertain and confirmed starts are distinct; matched receipt clears all recovery UI without a rewrite',async()=>probe(async(root,host)=>{

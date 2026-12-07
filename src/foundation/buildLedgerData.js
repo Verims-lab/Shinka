@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-109",
-    "package_name": "Mobile release audit and bounded recovery",
-    "package_type": "AUDIT_FIX",
-    "created_at": "2026-12-06T18:16:21.000Z",
-    "health_catalog_version": "HC-108.0",
-    "short_summary": "Protect owner daily history from shifting pages, stop hidden Pattern polling timers, consolidate session invalidation and remove the unreachable OAuth consent shell.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Authorized main-only exception without publication or live data changes. Local evidence, 29-entity inventory, and pending mobile and browser acceptance in reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md. Active packages 105–109."
-  },
-  {
     "build_marker": "Buildmarker-110",
     "package_name": "Released Health content policy and Moon tail",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Show the selected month immediately and coalesce authorized read-only requests without exposing previous-month records or bypassing Retry-After.",
     "full_health_status": "NOT_RUN",
     "notes": "Keep 104–112 admission, receipt, quiet failure and release policies. See reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md. Active packages 109–113. Hosted/device acceptance remains external."
+  },
+  {
+    "build_marker": "Buildmarker-114",
+    "package_name": "Calendar month read completion",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-07T08:40:09.876Z",
+    "health_catalog_version": "HC-113.0",
+    "short_summary": "Keep the latest month request when an earlier same-month read fails, and distinguish unavailable data from verified empty history with a read-only reload.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Preserve immediate navigation, bounded reads, owner and consent guards and original receipts. Reports/SHINKA_CALENDAR_MONTH_READ_114.md records local reproduction and separate outstanding hosted/device acceptance. Active packages 110–114."
   }
 ];

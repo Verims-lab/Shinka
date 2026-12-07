@@ -1,5 +1,7 @@
 # Base44 Project
 
+Buildmarker-114 / HC-113.0 preserves immediate month browsing, keeps the last queued read after earlier failure and offers a safe reload for an unavailable month. [Calendar reproduction and results](docs/shinka/reports/SHINKA_CALENDAR_MONTH_READ_114.md).
+
 Buildmarker-113 / HC-112.0 shows the chosen Calendar month immediately, then reads its authorized records and predictions. [Measured transition and regression checks](docs/shinka/reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md).
 
 Buildmarker-109 / HC-108.0 fixes daily history traversal, hidden Pattern timer work and overlapping session invalidation without changing product screens or data schemas. [Mobile release audit, local evidence and pending release checks](docs/shinka/reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md).

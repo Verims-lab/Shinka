@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-113
+**Current BuildMarker:** Buildmarker-114
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 114 — Calendar queue and read outcome
+
+Keep the pending month choice until it dispatches, a valid matching response satisfies it, or the account/access boundary invalidates it. The failure of a prior read still applies provider cooldown. A terminal failure leaves the read slot clear and waits for the ordinary lifecycle triggers or a new user request. The 150 ms debounce, 20-second deadline, scoped receipt and async health authority remain. [114 investigation and tests](reports/SHINKA_CALENDAR_MONTH_READ_114.md).
 
 ## 113 — Calendar month choice and read admission
 
