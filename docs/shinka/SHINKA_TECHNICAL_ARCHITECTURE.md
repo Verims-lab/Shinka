@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-112
-**Last Updated:** 2026-12-06
+**Current BuildMarker:** Buildmarker-113
+**Last Updated:** 2026-12-07
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
 **Scope:** Client, backend, data, integrations, internal tooling, Health framework.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 113 — Calendar month choice and read admission
+
+A relative month choice updates local inspection synchronously. A 150 ms trailing debounce retains one explicit request target behind the active read. Retry-After applies to the owner even for a superseded month, and expiry services only a queued first read. A hidden or offline Calendar defers the read. Obsolete results cannot replace a newer selection. Privacy sealing still clears the data, queued work and old response generations. [113 evidence and execution](reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md).
 
 ## 112 · Home admission proof and quiet Calendar reads
 

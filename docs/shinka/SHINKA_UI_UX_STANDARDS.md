@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-112
-**Last Updated:** 2026-12-06
+**Current BuildMarker:** Buildmarker-113
+**Last Updated:** 2026-12-07
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
 **Scope:** Tokens, primitives, navigation, screens, states, accessibility, localization.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 113 — Responsive month arrows
+
+Month arrows respond during loading, rate limits and offline browsing. Unverified months show a localized loading or neutral status with a date-only grid, without using another month's period or prediction markers. A confirmed view may show its ordinary day details; feedback and mutation fences follow 112. No new action or navigation surface. [113 evidence and execution](reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md).
 
 ## 112 · Quiet Calendar opening and Home recovery
 

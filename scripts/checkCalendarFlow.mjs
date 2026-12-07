@@ -72,7 +72,7 @@ export async function checkCalendarFlow(page, origin, directory) {
     if (directory) await page.screenshot({ path: path.join(directory, `calendar-unsupported-360-${language}.png`), fullPage: true });
     results.push({ scenario: `calendar-unsupported-${language}`, passed: true, scope: 'LOCAL_BROWSER_SYNTHETIC' });
   }
-  return results;
+  return [...results, ...await checkMonthNavigation(page, origin)];
 }
 
 // Real retained tabs and Calendar controller; the fixture is transport-only.
@@ -121,4 +121,46 @@ export async function checkCalendarContinuity(page, origin) {
     rows.push({scenario:`calendar-scroll-month-draft-unknown-refresh-layer-back-${language}`,passed:true,scroll,scope:'LOCAL_REAL_APP_SYNTHETIC_PROTOCOL_TRANSPORT'});
   }
   return rows;
+}
+async function checkMonthNavigation(page, origin) {
+  const results = [];
+  for (const [width, language] of [[320,'tr'], [430,'en']]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(origin+'/calendar?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&nativeCalendar=1&language='+language);
+    const root = page.locator('[data-calendar-root]');
+    const nextLabel = language === 'tr' ? 'Sonraki ay' : 'Next month';
+    const prevLabel = language === 'tr' ? 'Önceki ay' : 'Previous month';
+    const next = page.getByRole('button', { name: nextLabel, exact: true });
+    const prev = page.getByRole('button', { name: prevLabel, exact: true });
+    const october = root.locator('[data-calendar-date="2026-10-01"][data-start=true]');
+    await october.waitFor();
+    const count = () => page.evaluate(() => window.__authFixture.calls.filter(c=>c.name==='calendar').length);
+    const before = await count();
+    const stored = await page.evaluate(()=>JSON.stringify(window.__nativeCalendarLab.tables.UserPeriodRecord));
+    await page.evaluate(()=>window.__authFixture.holdOperation('calendar.read'));
+    try {
+      await next.click();
+      await root.locator('[data-calendar-month="2026-11"]').waitFor();
+      await page.waitForFunction(n=>window.__authFixture.calls.filter(c=>c.name==='calendar').length === n+1, before);
+      assert.equal(await root.locator('[data-calendar-placeholder-date="2026-11-01"]').count(),1);
+      assert.equal(await root.locator('[data-calendar-date],[data-calendar-start-marker],[data-predicted=true]').count(),0);
+      assert(await prev.isEnabled() && await next.isEnabled());
+      await next.evaluate(button=>{for(let i=0;i<5;i++)button.click();});
+      await root.locator('[data-calendar-month="2027-04"]').waitFor();
+      assert.equal(await count(),before+1);
+      assert.equal(await root.locator('[data-calendar-placeholder-date="2027-04-01"]').count(),1);
+      assert.equal(await root.locator('[data-calendar-view="loading"]').count(),1);
+    } finally { await page.evaluate(()=>window.__authFixture.releaseOperation('calendar.read')); }
+    await root.locator('[data-calendar-date="2027-04-01"]').waitFor();
+    assert.equal(await count(),before+2);
+    assert.equal(await root.locator('[data-calendar-month]').getAttribute('data-calendar-month'),'2027-04');
+    await prev.evaluate(button=>{for(let i=0;i<6;i++)button.click();});
+    await october.waitFor();
+    assert.equal(await count(),before+3);
+    assert.equal(await root.locator('[data-calendar-date="2026-10-29"][data-predicted=true]').count(),1);
+    assert.equal(await page.evaluate(()=>JSON.stringify(window.__nativeCalendarLab.tables.UserPeriodRecord)),stored);
+    assert.equal(await page.evaluate(()=>window.__authFixture.calls.filter(c=>c.name==='calendar'&&c.action!=='read').length),0);
+    results.push({scenario:'calendar-immediate-month-browse-'+language,width,passed:true,scope:'LOCAL_REAL_APP_SYNTHETIC'});
+  }
+  return results;
 }

@@ -26,6 +26,14 @@ const pull = host => {
     target.dispatchEvent(event);
   }
 };
+const refresh = host => {
+  if (CSS.supports('overscroll-behavior-y', 'contain')) pull(host);
+  else {
+    // Use the production reconnect read when this engine cannot pull to refresh.
+    window.dispatchEvent(new Event('offline'));
+    window.dispatchEvent(new Event('online'));
+  }
+};
 const ordinary = host => {
   check(!host.querySelector('[data-calendar-refresh],[data-calendar-feedback=refresh]') && !/Takvimi yenile|Refresh calendar|Takvim (güncelleniyor|henüz yenilenemedi)|Updating the calendar|calendar couldn’t refresh/i.test(host.textContent),'visible refresh UI');
   const labels = [...host.querySelectorAll('[aria-label],[title]')].map(node => [node.getAttribute('aria-label'),node.getAttribute('title')].join(' '));
@@ -63,7 +71,7 @@ export const CALENDAR_UI_TESTS = [
        const count=calls.length;pull(host);check(calls.length===count,'cooldown allowed a new read');
        await observed('cooldown ended',()=>!cooling(host));check(calls.length===count,'admission cooldown scheduled IO');
      }
-     pull(host);await observed('verified read settled',()=>readsFinished>=2&&!loading(host));
+     refresh(host);await observed('verified read settled',()=>readsFinished>=2&&!loading(host));
      check(calls[2].action==='read'&&calls[2].action_id===calls[1].action_id&&calls[2].revision===calls[1].revision,mode+' refreshed a different intent: '+calls.map(call=>call.action+':'+!!call.action_id).join(','));
      if(mode==='admission'){
        check(host.querySelector('[data-calendar-add]')?.disabled===false&&!host.querySelector('[data-calendar-feedback=success]'),'verified admission failure did not unlock original date');
@@ -72,7 +80,7 @@ export const CALENDAR_UI_TESTS = [
      }else{
        check(host.querySelectorAll('[data-calendar-feedback=limited]').length===1&&!host.querySelector('[data-calendar-add],[data-calendar-feedback=success]')&&!f.tables.UserPeriodRecord.length,'ambiguous absence unlocked or appeared saved');
        check(calls.filter(call=>call.action!=='read').length===1,'ambiguous request was replayed');
-       accessLost=true;pull(host);
+       accessLost=true;refresh(host);
        await observed('access notice',()=>host.querySelector('[data-calendar-error=ACCESS_DENIED]'));
        check(!host.querySelector('[role=grid],[data-calendar-feedback=success]')&&host.querySelector('[data-calendar-error]').textContent.includes('Takvimin şu anda görüntülenemiyor'),
          'loss of access misreported the uncertain write or retained health data');
@@ -94,13 +102,18 @@ export const CALENDAR_UI_TESTS = [
      await choose(host,'2026-12-01');host.querySelector('[data-calendar-add]').click();
      await until(()=>host.querySelector('[data-calendar-feedback=success]'));
      check(writes===1&&f.tables.UserCalendarAction[0].status==='APPLIED');
-     fail=true;host.querySelector('button[aria-label="'+(language==='tr'?'Önceki ay':'Previous month')+'"]').click();
+     fail=true;refresh(host);
      await until(()=>host.querySelector('[data-calendar-stale]:not([data-calendar-loading])'));
      check(!host.querySelector('[data-calendar-feedback=refresh],[data-calendar-feedback=success],[data-calendar-blocked],[data-calendar-error]'));
      check(host.querySelector('[data-refresh-control]').textContent.trim()===''&&host.querySelector('[data-calendar-root]').getAttribute('data-calendar-stale')==='true');
      await choose(host,'2026-12-01');check(host.querySelector('[data-calendar-add]')?.disabled!==false&&f.tables.UserPeriodRecord.length===1);
      check(day(host,'2026-12-01').dataset.start==='true' && !day(host,'2026-12-01').disabled);
-     ordinary(host);pull(host);
+     fail=true;host.querySelector('button[aria-label="'+(language==='tr'?'Önceki ay':'Previous month')+'"]').click();
+     await until(()=>host.querySelector('[data-calendar-month="2026-11"]')&&host.querySelector('[data-calendar-view=empty]'));
+     check(host.querySelector('[data-calendar-placeholder-date="2026-11-01"]')&&
+       !host.querySelector('[data-calendar-date],[data-calendar-start-marker],[data-predicted=true],[data-calendar-save]')&&
+       f.tables.UserPeriodRecord.length===1&&writes===1,'failed month read leaked the previous month or changed its record');
+     ordinary(host);refresh(host);
      await until(()=>day(host,'2026-11-01')&&!host.querySelector('[data-calendar-feedback=refresh]'));
      check(!host.querySelector('[data-calendar-feedback=success]')&&writes===1);
      await choose(host,'2026-11-11');host.querySelector('[data-calendar-add]').click();
@@ -248,10 +261,12 @@ export const CALENDAR_UI_TESTS = [
      await until(()=>calls===1&&host.querySelector('[data-calendar-view=loading]'));
      release();await until(()=>host.querySelector('[data-calendar-view=empty]'));
      check(host.querySelector('[data-calendar-view=empty]').textContent===calendarCopy('emptyView',language));
-     check(host.querySelector('[data-calendar-root]').dataset.httpStatus==='429'&&!host.querySelector('[role=grid],[role=alert],main button')&&!loading(host));ordinary(host);
+     const arrows=[...host.querySelectorAll('[data-calendar-month-header] button')];
+     check(host.querySelector('[data-calendar-root]').dataset.httpStatus==='429'&&arrows.length===2&&arrows.every(arrow=>!arrow.disabled)&&
+       host.querySelector('[data-calendar-placeholder-date]')&&!host.querySelector('[data-calendar-date],[data-calendar-start-marker],[data-predicted=true],[role=alert],[data-calendar-save]')&&!loading(host));ordinary(host);
      window.dispatchEvent(new Event('offline'));await pause();check(calls===1&&host.querySelector('[data-calendar-view=empty]')&&!host.querySelector('[role=alert]'));
-     window.dispatchEvent(new Event('online'));await until(()=>host.querySelector('[role=grid]'));
-     check(calls===2&&!host.querySelector('[data-calendar-view],[data-calendar-error]'));
+     window.dispatchEvent(new Event('online'));await until(()=>day(host,'2026-10-01'));
+     check(calls===2&&!host.querySelector('[data-calendar-placeholder-date],[data-calendar-view],[data-calendar-error]'));
    }
  })],
  ['CU08','Selection, pending, uncertain and confirmed starts are distinct; matched receipt clears all recovery UI without a rewrite',async()=>probe(async(root,host)=>{

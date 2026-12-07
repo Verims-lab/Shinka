@@ -31,7 +31,8 @@ async function checkDeleteRefresh(page, language) {
   const deletes = () => page.evaluate(() => window.__authFixture.calls.filter(c => c.name === 'calendar' && c.action === 'delete').length);
   const periods = () => page.evaluate(() => window.__nativeCalendarLab.tables.UserPeriodRecord.map(r => ({ id: r.id, date: r.period_start_date })));
   async function holdForegroundRead() {
-    await page.clock.setFixedTime(new Date(await page.evaluate(() => Date.now()) + 1001));
+    // Foreground refresh reuses an admitted snapshot for five seconds.
+    await page.clock.setFixedTime(new Date(await page.evaluate(() => Date.now()) + 5001));
     await page.evaluate(() => {
       window.__authFixture.holdOperation('calendar.read');
       window.dispatchEvent(new Event('focus'));
