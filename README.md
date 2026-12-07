@@ -1,5 +1,7 @@
 # Base44 Project
 
+Buildmarker-115 / HC-114.0 reuses bounded owner-verified Calendar month projections and reduces phase generation for an uncached view. [Calendar read measurements and cache protections](docs/shinka/reports/SHINKA_CALENDAR_READ_PERFORMANCE_115.md).
+
 Buildmarker-114 / HC-113.0 preserves immediate month browsing, keeps the last queued read after earlier failure and offers a safe reload for an unavailable month. [Calendar reproduction and results](docs/shinka/reports/SHINKA_CALENDAR_MONTH_READ_114.md).
 
 Buildmarker-113 / HC-112.0 shows the chosen Calendar month immediately, then reads its authorized records and predictions. [Measured transition and regression checks](docs/shinka/reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md).

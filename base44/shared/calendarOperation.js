@@ -6,6 +6,7 @@ import { readBoundedJson } from './boundedJson.js';
 import { resolveAuthenticatedOwner } from './domainSecurity.js';
 import { resolveTimezone, serverLocalDate, isCalendarDate, validTimezone } from './onboardingValidation.js';
 import { calculateCalendar, calendarMonthView, validatePeriodDate } from './calendarCalculation.js';
+import { FIRST_CALENDAR_MONTH, LAST_CALENDAR_MONTH, adjacentCalendarMonths } from './calendarMonth.js';
 import { validateCalendarAccess, validateCalendarHealth, calendarRevision, planCalendarChange, verifyCalendarCommit } from './calendarState.js';
 import { calendarReader } from './base44CalendarReader.js';
 import { nativeCalendarRecovery, readCalendarPending, calendarRecoveryIntent, verifyInitialGrantReceipt } from './nativeCalendarRecovery.js';
@@ -114,11 +115,17 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
   }
   if (compactPending) return pendingCalendarStatus(recovery, today, month);
   if (compactAbsent) return absentCalendarStatus(body, today, month);
+  // An ordinary admitted read can project the nearest months from this same
+  // snapshot. Checked receipts and mutations keep their original envelope.
+  const previewMonths = native && body.action === 'read' && !body.action_id && consent && !pendingReview &&
+    month >= FIRST_CALENDAR_MONTH && month <= LAST_CALENDAR_MONTH ? adjacentCalendarMonths(month) : [];
   let calculation = { predictions: [], phases: [], observations: [], estimate: null, coverageEnd: null };
   let calculationError = null;
   if (consent) {
     validateCalendarHealth(state, owner);
-    try { calculation = calculateCalendar({ periods: state.periods, settings: state.settings, today }); }
+    const phaseMonths = body.action === 'read' && month >= FIRST_CALENDAR_MONTH && month <= LAST_CALENDAR_MONTH
+      ? [month, ...previewMonths].sort() : null;
+    try { calculation = calculateCalendar({ periods: state.periods, settings: state.settings, today, phaseMonths }); }
     catch (error) {
       if (!(error instanceof InternalError) || !['CALENDAR_HISTORY_LIMIT', 'CALENDAR_FUTURE_RECORD'].includes(error.code)) throw error;
       calculationError = error.code;
@@ -134,6 +141,10 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
     // Derived display is calculated from confirmed observations, not advertised
     // as an already persisted phase cache or a transactionally isolated read.
     ...calendarMonthView(consent ? state.periods : [], state.settings, calculation, month),
+    ...(previewMonths.length && !calculationError ? { projectionOwner: owner, adjacentMonths: previewMonths.map(key => {
+      const { starts, recordedDays, predictedDays } = calendarMonthView(state.periods, state.settings, calculation, key);
+      return { month: key, starts, recordedDays, predictedDays };
+    }) } : {}),
     pendingReview,
     ...(recovery ? { recovery } : {}),
     ...(pendingReview ? { predictedDays: [], calculationError: 'CALENDAR_PENDING_REVIEW' } : {}),
@@ -148,13 +159,14 @@ export async function handleCalendarRequest(req, createClient, dependencies = {}
     const body = await readBoundedJson(req, 2000, fail);
     if (body.action !== 'read') stage = 'CALENDAR_WRITE';
     const value = await calendarOperation(createClient(req, reads), body, { ...dependencies, stage: name => { stage = name; reads.stage(name); } });
-    return Response.json(value, { headers: { 'X-Shinka-Calendar-Version': CALENDAR_BACKEND_VERSION } });
+    return Response.json(value, { headers: { 'X-Shinka-Calendar-Version': CALENDAR_BACKEND_VERSION, 'Cache-Control': 'no-store' } });
   } catch (error) {
     reads.close();
     const response = productFailureResponse(error, 'CALENDAR_OPERATION_FAILED', 500, stage, started, { rateLimited: true, requestId: reads.requestId, retryDelay: reads.retryDelay(), retryScope: 'CALENDAR_BACKEND' });
     const safe = await response.clone().json();
     reads.reportFailure(stage, safe.error_code, safe.diagnostic);
     response.headers.set('X-Shinka-Calendar-Version', CALENDAR_BACKEND_VERSION);
+    response.headers.set('Cache-Control', 'no-store');
     return response;
   } finally { reads.close(); }
 }

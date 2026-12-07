@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-110",
-    "package_name": "Released Health content policy and Moon tail",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-06T18:38:00.000Z",
-    "health_catalog_version": "HC-109.0",
-    "short_summary": "Register 109 and 110 for strict content verification, add a release guard, and document the separately verified five-interval Moon append.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Published 109 receipt remains historical. See reports/SHINKA_HEALTH_CONTENT_MOON_110.md for actual synthetic and live readback evidence. Publication, Full Health and Security Scan remain owner actions. Active packages 106–110."
-  },
-  {
     "build_marker": "Buildmarker-111",
     "package_name": "Dual sign-in declarations and quiet retained views",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Keep the latest month request when an earlier same-month read fails, and distinguish unavailable data from verified empty history with a read-only reload.",
     "full_health_status": "NOT_RUN",
     "notes": "Preserve immediate navigation, bounded reads, owner and consent guards and original receipts. Reports/SHINKA_CALENDAR_MONTH_READ_114.md records local reproduction and separate outstanding hosted/device acceptance. Active packages 110–114."
+  },
+  {
+    "build_marker": "Buildmarker-115",
+    "package_name": "Calendar reads and bounded month reuse",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-07T16:55:37.423Z",
+    "health_catalog_version": "HC-114.0",
+    "short_summary": "Reuse bounded owner-verified Calendar month projections and limit phase generation to its view window with unchanged independent admission and write gates.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Retain 113/114 scheduling and safe reload, current consent and unchanged backend safeguards. See reports/SHINKA_CALENDAR_READ_PERFORMANCE_115.md for measured SDK traffic and separate device evidence. Active packages 111–115."
   }
 ];

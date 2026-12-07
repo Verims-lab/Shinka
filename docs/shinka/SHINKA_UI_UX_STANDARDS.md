@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-114
+**Current BuildMarker:** Buildmarker-115
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 115 — Calendar cached view and reload wait
+
+On a reused month, show the last verified view with its own markers in read-only mode. A day selection obtains a fresh read before edit controls unlock. The grid and title remain immediate for cold months as well. Localized feedback explains why reload is temporarily unavailable during provider cooldown. Existing empty-history and confirmed-operation messages keep their separate meanings. [115 evidence and execution](reports/SHINKA_CALENDAR_READ_PERFORMANCE_115.md).
 
 ## 114 — Calendar unavailable month and reload
 

@@ -102,7 +102,7 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
     const youPage=destination==='you'&&<RouteBoundary><You key={user.id} request={youReads?.request} language={displayLanguage} isAdmin={isAdmin} onLogout={logout} onLoaded={acceptYou} onSaved={acceptYou} renderProfileAccess={lang=><ProfileAccess language={lang} productReady/>}/></RouteBoundary>;
     const access=lang=><ProfileAccess language={lang} productReady/>;
     const tabs=<ProductTabs key={user.id} destination={destination} render={(tab,active)=>tab==='pattern'?<RouteBoundary><Pattern language={displayLanguage} active={active} renderProfileAccess={access}/></RouteBoundary>
-      :tab==='calendar'?<RouteBoundary><Calendar language={displayLanguage} active={active} renderProfileAccess={access}/></RouteBoundary>
+      :tab==='calendar'?<RouteBoundary><Calendar language={displayLanguage} active={active} owner={user.id} renderProfileAccess={access}/></RouteBoundary>
       :<Home language={displayLanguage} active={active} initialDaily={snapshot.daily?snapshot:null} profile={snapshot.profile} profileVerifiedAt={snapshot.profileVerifiedAt} renderProfileAccess={access}/>}/>;
     if(destination==='you')return <>{youPage}{tabs}</>;
     return tabs;

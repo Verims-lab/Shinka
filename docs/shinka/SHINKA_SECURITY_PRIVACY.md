@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-114
+**Current BuildMarker:** Buildmarker-115
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
 **Last Updated:** 2026-12-01
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
 **Purpose:** Separate PRODUCT REQUIREMENT from BASE44 VERIFIED CAPABILITY.
 **Scope:** Auth, ownership, admin, health data, logs, secrets, restore.
 **External Verification Required:** All rows marked UNVERIFIED.
+
+## 115 — Calendar month memory
+
+Require the verified backend projection owner, the current admitted route account and the same controller generation before reuse. Invalidate on new revision or server date/zone, privacy/consent change, account departure or pending mutation. Save no data to persistent client storage. Cache-Control is no-store. The preview does not provide mutation authority. [115 evidence and execution](reports/SHINKA_CALENDAR_READ_PERFORMANCE_115.md).
 
 ## 108 — Late outcomes and the dependency gate
 

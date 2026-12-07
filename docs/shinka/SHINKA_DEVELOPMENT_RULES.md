@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-114
+**Current BuildMarker:** Buildmarker-115
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 115 — Calendar performance evidence
+
+Measure the 114 and 115 physical SDK traffic with the same loopback data and record admission, observation and final-verification reads. Verify the cold and cached paths independently in Chromium and WebKit. Keep the real device timeline and platform acceptance separate from model and browser benchmarks. [115 evidence and execution](reports/SHINKA_CALENDAR_READ_PERFORMANCE_115.md).
 
 ## 114 — Calendar return-to-month regression
 

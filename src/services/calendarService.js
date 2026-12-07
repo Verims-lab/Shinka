@@ -1,6 +1,7 @@
 import { productTransport, productReadError, productPrivacyError } from './productReadTransport';
 import { base44 } from '@/api/base44Client';
 import { isCalendarDate } from '../../base44/shared/onboardingValidation.js';
+import { adjacentCalendarMonths } from '../../base44/shared/calendarMonth.js';
 const SAFE_CODES = new Set([
   'TEST_LIFECYCLE_UNAVAILABLE', 'OWNER_REQUIRED', 'ONBOARDING_RESTART_REQUIRED', 'ACCOUNT_DELETION_IN_PROGRESS', 'TEST_LIFECYCLE_CONFLICT', 'TEST_OPERATION_BUSY',
   'CALENDAR_PENDING_REVIEW', 'CALENDAR_ACTION_CONFLICT', 'CALENDAR_WRITE_UNCONFIRMED', 'MAINTENANCE_WRITE_PAUSED', 'CONSENT_WRITE_UNCONFIRMED',
@@ -13,6 +14,23 @@ const SAFE_CODES = new Set([
   'CALENDAR_ACTION_INVALID', 'INVALID_REQUEST',
 ]);
 export const isCalendarPrivacyError = productPrivacyError;
+const belongsToMonth = (day, month) => isCalendarDate(day) && day.slice(0, 7) === month;
+const validMonthProjection = view => !!view && isCalendarDate(view.month + '-01') &&
+  Array.isArray(view.starts) && view.starts.length <= 31 && view.starts.every(row =>
+    typeof row?.id === 'string' && row.id.length > 0 && belongsToMonth(row.date, view.month)) &&
+  [view.recordedDays, view.predictedDays].every(days => Array.isArray(days) && days.length <= 31 &&
+    days.every(day => belongsToMonth(day, view.month)));
+function validAdjacentMonths(value, action, payload) {
+  if (value.adjacentMonths === undefined && value.projectionOwner === undefined) return true;
+  if (action !== 'read' || payload.action_id || value.state !== 'READY' || value.pendingReview !== false ||
+      value.recovery || value.checkedAction || value.calculationError || value.mutationConfirmed !== false ||
+      typeof value.projectionOwner !== 'string' || !value.projectionOwner || !Array.isArray(value.adjacentMonths)) return false;
+  const allowed = adjacentCalendarMonths(value.month);
+  return value.adjacentMonths.length === allowed.length && value.adjacentMonths.every((view, i) =>
+    validMonthProjection(view) && view.month === allowed[i] &&
+    Object.keys(view).every(key => ['month','starts','recordedDays','predictedDays'].includes(key)) &&
+    (!value.calculationNotice || view.predictedDays.length === 0));
+}
 // A successful transport alone never confirms the requested visible observation.
 export function assertCalendarMutation(action, payload, value) {
   if (action === 'read') return;
@@ -46,13 +64,11 @@ export async function calendarRequest(action, payload = {}, client = base44, tim
         ['action_id','revision','operation','date','period_id'].some(key => recovery[key] !== checked[key])) invalid();
       return value;
     }
-    if (!['READY', 'CONSENT_REQUIRED', 'RECOVERY_REQUIRED'].includes(value?.state) || !isCalendarDate(value.today) || !isCalendarDate(`${value.month}-01`) ||
+    if (!['READY', 'CONSENT_REQUIRED', 'RECOVERY_REQUIRED'].includes(value?.state) || !isCalendarDate(value.today) || !validMonthProjection(value) ||
       typeof value.revision !== 'string' || !/^[a-f0-9]{64}$/.test(value.revision) || typeof value.writable !== 'boolean' ||
-      !Array.isArray(value.starts) || value.starts.some(row => typeof row.id !== 'string' || !isCalendarDate(row.date)) ||
-      !Array.isArray(value.recordedDays) || !Array.isArray(value.predictedDays) ||
+      !validAdjacentMonths(value, action, payload) ||
       (value.calculationNotice != null && value.calculationNotice !== 'CYCLE_ESTIMATE_UNAVAILABLE') ||
       (value.calculationNotice && (value.predictedDays.length || value.state !== 'READY')) ||
-      [...value.recordedDays, ...value.predictedDays].some(day => !isCalendarDate(day)) ||
       (value.recovery != null && (typeof value.recovery.action_id !== 'string' || !/^[a-zA-Z0-9_-]{16,80}$/.test(value.recovery.action_id) || !/^[a-f0-9]{64}$/.test(value.recovery.revision) || !isCalendarDate(value.recovery.date) || !['add','edit','delete'].includes(value.recovery.operation) || (value.recovery.operation !== 'add' && (typeof value.recovery.period_id !== 'string' || !value.recovery.period_id)))) ||
       (value.state === 'RECOVERY_REQUIRED' && (!value.recovery || value.writable || value.starts.length || value.recordedDays.length || value.predictedDays.length)) ||
       (value.pendingReview === true && value.predictedDays.length > 0) ||

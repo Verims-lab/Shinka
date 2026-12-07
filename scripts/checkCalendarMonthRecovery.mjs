@@ -13,7 +13,7 @@ export async function checkCalendarMonthRecovery(page, origin) {
   const results = [];
   for (const {width,language,failure,revisit} of cases) {
     await page.setViewportSize({width,height:844});
-    await page.goto(origin+'/calendar?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&nativeCalendar=1&language='+language);
+    await page.goto(origin+'/calendar?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&nativeCalendar=1&calendarSingleMonth=1&language='+language);
     const root = page.locator('[data-calendar-root]');
     const previous = page.getByRole('button',{name:language==='tr'?'Önceki ay':'Previous month',exact:true});
     const next = page.getByRole('button',{name:language==='tr'?'Sonraki ay':'Next month',exact:true});
@@ -81,7 +81,7 @@ export async function checkCalendarMonthRecovery(page, origin) {
           assert.equal(await reload.count(),0);
         } else {
           await failed.waitFor();
-          assert.equal((await failed.textContent()).trim(),'Calendar data for this month couldn’t be loaded.');
+          assert.equal((await failed.textContent()).trim(),'Calendar reload is temporarily paused. Please wait before trying again.');
           assert(await reload.isDisabled());
           assert.equal(await root.locator('[data-calendar-empty-intro]').count(),0);
         }
@@ -90,6 +90,7 @@ export async function checkCalendarMonthRecovery(page, origin) {
         await page.clock.fastForward(1);
         if (!revisit) {
           await root.locator('[data-calendar-reload]:enabled').waitFor();
+          assert.equal((await failed.textContent()).trim(),'Calendar data for this month couldn’t be loaded.');
           assert.equal((await readTrace()).length,prior+1,'terminal failure repeated without a new choice');
           await reload.evaluate(button=>{button.click();button.click();});
         }

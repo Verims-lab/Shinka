@@ -4,13 +4,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadAppBackdrop, readBackdrop } from './checkAppBackdrop.mjs';
 import { inspectMobileSurface } from './mobileSurfaceMeasurements.mjs';
-import { assertNormalCalendar, completeSyntheticReceipt, pullCalendar } from './testHarness/calendarPresentation.mjs';
+import { assertNormalCalendar, completeSyntheticReceipt, refreshCalendar } from './testHarness/calendarPresentation.mjs';
 
 async function pullWithForegroundRefresh(page, action) {
   const count = await page.evaluate(() => window.__authFixture.calls.filter(c => c.name === 'calendar').length);
   await page.evaluate(name => window.__authFixture.holdOperation('calendar.' + name), action);
   try {
-    await pullCalendar(page);
+    await refreshCalendar(page);
     await page.waitForFunction(n => window.__authFixture.calls.filter(c => c.name === 'calendar').length > n, count);
     await page.clock.setFixedTime(new Date(await page.evaluate(() => Date.now()) + 1100));
     const calls = await page.evaluate(async n => {
@@ -100,11 +100,11 @@ async function checkRecoveryCooldown(page, url, language) {
   }
   await limit('read');
   const initial = (await calls()).length;
-  await pullCalendar(page);
+  await refreshCalendar(page);
   await cooldown(initial, 'read');
   assert.equal(await notice.count(), 1);
   await completeSyntheticReceipt(page);
-  await pullCalendar(page);
+  await refreshCalendar(page);
   await page.getByText(language === 'tr' ? 'Regl başlangıcı kaydedildi' : 'Period start saved', { exact: true }).waitFor();
   assert((await calls()).every(action => action === 'read'));
 
@@ -176,11 +176,11 @@ export async function checkCalendarRecovery(browser, origin, directory) {
         const receipt=await page.evaluate(()=>structuredClone(window.__nativeCalendarLab.tables.UserCalendarAction.find(r=>r.status==='PENDING')));
         const notice=page.locator('[data-calendar-feedback=limited]');
         await assertNormalCalendar(page);
-        await pullCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
-        await pullCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
+        await refreshCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
+        await refreshCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
         assert.equal(await writes(),0);assert.equal(await notice.count(),1);
         await page.getByRole('button',{name:language==='tr'?'Sonraki ay':'Next month',exact:true}).click();await day('2026-12-01').waitFor();await day('2026-12-01').click();
-        await pullCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-12-01');
+        await refreshCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-12-01');
         await page.locator('nav a:visible').first().click();await page.locator('[data-home-root]').waitFor();await page.locator('nav a:visible').nth(1).click();await day('2026-12-01').waitFor();assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-12-01');
         // Restore the CLI-only bootstrap URL to exercise an actual reload.
         await page.evaluate(url=>history.replaceState(history.state,'',url),fixtureUrl);
@@ -193,7 +193,7 @@ export async function checkCalendarRecovery(browser, origin, directory) {
         }
         const callsBeforeRefresh=await page.evaluate(()=>window.__authFixture.calls.filter(c=>c.name==='calendar').length);
         await completeSyntheticReceipt(page);
-        await pullCalendar(page);
+        await refreshCalendar(page);
         await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).waitFor();
         assert.deepEqual(await page.evaluate(n=>window.__authFixture.calls.filter(c=>c.name==='calendar').slice(n).map(c=>c.action),callsBeforeRefresh),['read']);
         assert.equal(await writes(),0);assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-11-15');assert.equal(await day('2026-11-11').getAttribute('data-start'),'true');

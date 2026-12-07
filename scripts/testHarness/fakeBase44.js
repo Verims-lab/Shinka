@@ -81,7 +81,12 @@ let testToolsLab;
 const healthRuns=[];
 async function loadCalendarLab() {
   if (!calendarLab && params.has('nativeCalendar')) calendarLab = import('@/foundation/tests/nativeFixture').then(async({nativeFixture})=>{
-    const f=nativeFixture({granted:!params.has('calendarConsent092')});if(!params.has('calendarConsent092'))await f.change('add',{date:'2026-10-01'});globalThis.__nativeCalendarLab=f;
+    const f=nativeFixture({granted:!params.has('calendarConsent092')});
+    if (params.has('calendarBrowsing115')) {
+      f.state.time = '2026-12-07T16:29:00Z';
+      f.tables.UserPeriodRecord.push({id:'fixture-period',user_id:'ownerA',period_start_date:'2026-11-10'});
+    } else if(!params.has('calendarConsent092')) await f.change('add',{date:'2026-10-01'});
+    globalThis.__nativeCalendarLab=f;
     if(params.has('calendarRecovery090')){
       f.state.time='2026-11-27T12:00:00Z';
       f.once('before',call=>call.name==='UserPeriodRecord'&&call.method==='create');
@@ -91,8 +96,15 @@ async function loadCalendarLab() {
     }
     f.tables.UserTermsAcceptance.push({ id: 'terms', user_id: 'ownerA', status: 'ACCEPTED', terms_version: termsVersion,
       document_url: TERMS_URL, intent_id: crypto.randomUUID(), accepted_at: f.now().toISOString() });
-    return { request: (action, body) => calendarOperation(createCalendarClient(f.raw(), null, () => termsVersion),
-      { ...body, action }, { native: true, now: f.now }) };
+    return { request: async (action, body, actor) => {
+      const value = await calendarOperation(createCalendarClient(f.raw(), null, () => termsVersion),
+        { ...body, action }, { native: true, now: f.now });
+      if (value.projectionOwner === 'ownerA') {
+        if (params.has('calendarSingleMonth')) { delete value.projectionOwner; delete value.adjacentMonths; }
+        else value.projectionOwner = 'synthetic-' + actor;
+      }
+      return value;
+    } };
   });
   if (!calendarLab) calendarLab = import('@/foundation/tests/calendarFixture').then(async ({ calendarFixture }) => {
     const f = calendarFixture({ granted: params.get('calendarScenario') !== 'consent' });
@@ -219,9 +231,9 @@ export const base44 = {
       try {
         if (params.get('calendarScenario') === 'blocked') {
           if (body.action !== 'read') return { data: { error_code: 'CALENDAR_ATOMIC_CAPABILITY_REQUIRED' } };
-          return { data: { ...await f.request('read', body), writable: false } };
+          return { data: { ...await f.request('read', body, actor), writable: false } };
         }
-        return { data: await f.request(body.action, body) };
+        return { data: await f.request(body.action, body, actor) };
       } catch (error) { return { data: { error_code: error.code || 'CALENDAR_OPERATION_FAILED' } }; }
     }
     if (name === 'onboarding' && body.action === 'hydrate' && session !== 'anonymous') {

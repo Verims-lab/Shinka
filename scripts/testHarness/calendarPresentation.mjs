@@ -24,6 +24,16 @@ export async function pullCalendar(page) {
   });
 }
 
+// Use the real lifecycle path when the engine does not support the custom
+// gesture. Gesture capability itself remains a separate assertion.
+export async function refreshCalendar(page) {
+  if (await page.evaluate(()=>CSS.supports('overscroll-behavior-y','contain'))) return pullCalendar(page);
+  return page.evaluate(()=>{
+    window.dispatchEvent(new Event('offline'));
+    window.dispatchEvent(new Event('online'));
+  });
+}
+
 // Only the separate loopback SDK fixture can complete this receipt. The
 // browser application must observe the result without dispatching a mutation.
 export async function completeSyntheticReceipt(page) {
