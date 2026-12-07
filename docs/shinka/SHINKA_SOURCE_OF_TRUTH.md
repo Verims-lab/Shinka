@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-113
+**Current BuildMarker:** Buildmarker-114
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 114 — Calendar month read completion
+
+A queued revisit survives failure of an earlier read. The latest choice gets one authorized read when admission permits it, and a valid matching success can satisfy that choice. Distinguish a read failure from a verified empty history. A safe reload is available for the selected month when its projection is unavailable. [114 investigation and tests](reports/SHINKA_CALENDAR_MONTH_READ_114.md).
 
 ## 113 — Calendar month browsing
 

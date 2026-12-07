@@ -15,11 +15,11 @@ const receiptMayExist = new Set(['CALENDAR_RECEIPT_CREATE', 'CALENDAR_RECEIPT_HI
 // Inspection and the immutable original write intent have independent lifetimes.
 // Both are account-scoped React memory only; no dates/receipts in browser storage.
 export function createCalendarController(request, now = () => Date.now(), timers = PRODUCT_TIMERS, visible = () => true) {
-  let state = { value: null, viewStale: false, month: null, selected: '', editing: null, moving: false, pendingOperation: null, serverPending: false, canContinue: false, confirmDelete: false, consent: false, loading: true, busy: false, checking: false, waitingToCheck: false, error: null, action: 'read', success: null, refreshError: null, readDiagnostic: null, outcome: null };
+  let state = { value: null, viewStale: false, month: null, selected: '', editing: null, moving: false, pendingOperation: null, serverPending: false, canContinue: false, confirmDelete: false, consent: false, loading: true, offline: false, busy: false, checking: false, waitingToCheck: false, error: null, action: 'read', success: null, refreshError: null, readDiagnostic: null, outcome: null };
   let generation = 0, readGeneration = 0, inspection = 0, disposed = false, mutationPending = null, retry = null, readPending = null;
   let explicitCheck = null;
   let browseDueAt = null, browseTimer;
-  let ended = false, offline = false, startedAt = -Infinity, verifiedAt = -Infinity, retryAt = -Infinity, retryTimer, successTimer, successSequence = 0;
+  let ended = false, startedAt = -Infinity, verifiedAt = -Infinity, retryAt = -Infinity, retryTimer, successTimer, successSequence = 0;
   const listeners = new Set();
   // Feedback expires independently of the verified receipt and view freshness.
   // Feedback expiry never dispatches work.
@@ -36,7 +36,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
   const cancelBrowse = () => { browseDueAt = null; timers.clear(browseTimer); browseTimer = undefined; };
   function flushBrowse() {
     timers.clear(browseTimer); browseTimer = undefined;
-    if (browseDueAt === null || disposed || ended || offline || readPending || mutationPending || now() < retryAt || !visible()) return;
+    if (browseDueAt === null || disposed || ended || state.offline || readPending || mutationPending || now() < retryAt || !visible()) return;
     const delay = browseDueAt - now();
     if (delay > 0) browseTimer = timers.set(flushBrowse, delay);
     else void load(state.month, { keepFeedback: !!state.success });
@@ -115,7 +115,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
     return false;
   };
   const load = (month = state.month, { background = false, keepFeedback = false, tabReturn = false, reuseFresh = false } = {}) => {
-    if (disposed || ended || offline || now() < retryAt) return Promise.resolve();
+    if (disposed || ended || state.offline || now() < retryAt) return Promise.resolve();
     if (readPending && (month === readPending.month || background || browseDueAt !== null) && now() - startedAt < PRODUCT_READ_MS) return readPending.promise;
     if (background && browseDueAt !== null) { flushBrowse(); return Promise.resolve(); }
     // Check and writes already read the current server state. A focus/poll
@@ -182,13 +182,13 @@ export function createCalendarController(request, now = () => Date.now(), timers
       } catch (e) {
         if (owner !== generation || ticket !== readGeneration || disposed) return;
         const current = month === state.month;
-        if (current) cancelBrowse();
         // Cooldown and access restrictions apply to the owner even if this month was superseded.
         waitBeforeRetry(e.retryAfterMs);
         const readDiagnostic = productFailureEvidence(e);
         if (isCalendarPrivacyError(e.code)) set({ ...hide(), error: e.code, readDiagnostic });
-        // Only the viewed month gets ordinary refresh feedback.
-        else if (current) set({ viewStale: !!state.value, success: null, readDiagnostic, refreshError: e.code || 'CALENDAR_READ_FAILED',
+        // A queued choice was made after this request began. A failure of
+        // that older request cannot consume the queued choice, even for the same month.
+        else if (current && browseDueAt === null) set({ viewStale: !!state.value, success: null, readDiagnostic, refreshError: e.code || 'CALENDAR_READ_FAILED',
           ...(wasUncertain ? { canContinue: false } : {}) });
       } finally {
         if (ticket === readGeneration) {
@@ -196,7 +196,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
           // duplicate that just-finished read. Explicit refresh is unaffected.
           startedAt = now();
           readPending = null;
-          set({ loading: browseDueAt !== null && !offline && !state.waitingToCheck });
+          set({ loading: browseDueAt !== null && !state.offline });
           flushBrowse();
         }
       }
@@ -211,15 +211,15 @@ export function createCalendarController(request, now = () => Date.now(), timers
     explicitCheck = null;
     browseDueAt = now() + MONTH_BROWSE_PAUSE_MS;
     const wasUncertain = unresolved();
-    set({ month, loading: !offline && !state.waitingToCheck, viewStale: !!state.value,
-      refreshError: offline ? 'NETWORK' : null, confirmDelete: false,
+    set({ month, loading: !state.offline, viewStale: !!state.value,
+      refreshError: state.offline ? 'NETWORK' : null, confirmDelete: false,
       ...(!state.moving || wasUncertain ? { selected: '', editing: null, moving: false } : {}),
       ...(!wasUncertain ? { action: 'read', error: null, success: null } : {}) });
     flushBrowse();
   };
   const hasViewedMonth = () => !!state.value && state.value.month === state.month;
   const submit = async (action, replay = false, timeoutMs = PRODUCT_READ_MS) => {
-    if (disposed || ended || offline || now() < retryAt || mutationPending || ((state.loading || state.viewStale) && !replay) || !state.value || (!replay && (!hasViewedMonth() || unresolved() || !state.value.writable))) return;
+    if (disposed || ended || state.offline || now() < retryAt || mutationPending || ((state.loading || state.viewStale) && !replay) || !state.value || (!replay && (!hasViewedMonth() || unresolved() || !state.value.writable))) return;
     let payload = replay ? retry?.payload : null;
     if (!payload) {
       if (!['delete','resume'].includes(action) && !isCalendarDate(state.selected)) { set({ error: state.selected ? 'PERIOD_DATE_INVALID' : 'PERIOD_DATE_REQUIRED', action }); return; }
@@ -262,7 +262,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
     } finally { if (mutationPending === task) { mutationPending = null; set({ busy: false }); flushBrowse(); } }
   };
   const reconcile = async (continueRequested = false) => {
-    if (disposed || ended || offline || mutationPending || now() < retryAt) return;
+    if (disposed || ended || state.offline || mutationPending || now() < retryAt) return;
     if (!retry || !state.value) return load();
     const intent = retry, owner = generation, task = { abort: new AbortController() }, started = now(), wasUncertain = unresolved();
     const prior = explicitCheck, observedRead = readPending ? null : readGeneration;
@@ -303,7 +303,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
       const dateAllowed = (intent.operation || intent.action) === 'delete' || (intent.date || intent.payload.date) <= value.today;
       if (wasUncertain && dateAllowed) {
         if (continueRequested) continueAction = pending ? 'resume' : intent.action;
-        else if ((pending || value.view === 'RECEIPT_STATUS') && value.state === 'READY' && !offline && observedRead === readGeneration) {
+        else if ((pending || value.view === 'RECEIPT_STATUS') && value.state === 'READY' && !state.offline && observedRead === readGeneration) {
           explicitCheck = { intent, owner, status: value.checkedAction.status, read: observedRead, at: checkedAt };
         }
       }
@@ -315,7 +315,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
       set({ error: e.code || 'CALENDAR_READ_FAILED', readDiagnostic: diagnostic, ...(!wasUncertain && isRejection(e.code) ? { outcome: 'rejected' } : {}),
         ...(isCalendarPrivacyError(e.code) ? hide() : {}) });
     } finally { if (mutationPending === task) { mutationPending = null; set({ busy: false, checking: false }); queueMicrotask(flushBrowse); } }
-    if (continueAction && owner === generation && !disposed && !offline && retry === intent) {
+    if (continueAction && owner === generation && !disposed && !state.offline && retry === intent) {
       const remaining = PRODUCT_READ_MS - (now() - started);
       if (remaining <= 0) { set({ error: 'TIMEOUT', outcome: 'unknown' }); return; }
       await submit(continueAction, true, remaining);
@@ -335,8 +335,12 @@ export function createCalendarController(request, now = () => Date.now(), timers
     getSnapshot: () => state, subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     load, browseMonth, submit, select, chooseDay: select,
     refresh: (options = {}) => load(state.month, options),
-    connectionLost() { offline = true; verifiedAt = -Infinity; readGeneration++; readPending?.abort.abort(); readPending = null; set({ loading: false, viewStale: !!state.value, success: null, readDiagnostic: null, refreshError: 'NETWORK' }); },
-    connectionRestored() { if (offline) { offline = false; startedAt = -Infinity; } },
+    connectionLost() { verifiedAt = -Infinity; readGeneration++; readPending?.abort.abort(); readPending = null; set({ offline: true, loading: false, viewStale: !!state.value, success: null, readDiagnostic: null, refreshError: 'NETWORK' }); },
+    connectionRestored() {
+      if (!state.offline) return;
+      startedAt = -Infinity;
+      set({ offline: false, loading: browseDueAt !== null });
+    },
     endSession() { ended = true; this.invalidate(); },
     beginMove() {
       const start = state.value?.starts.find(row => row.date === state.selected);

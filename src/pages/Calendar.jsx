@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import ProfileMenu from '@/components/profile/ProfileMenu';
 import ProfileLogoSlot from '@/components/profile/ProfileLogoSlot';
 import ProductNavigation from '@/components/shinka/ProductNavigation';
+import ShinkaButton from '@/components/shinka/ShinkaButton';
 import { calendarCopy, calendarErrorKey } from '@/foundation/i18n/calendarCopy';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import CalendarMonth from '@/features/calendar/CalendarMonth';
@@ -25,6 +26,10 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
   const notice = deleteDate ? null : saving ? 'saving' : restricted ? 'limited' : state.error ? 'error'
     : state.viewStale ? null : value?.calculationError ? 'calculation' : value?.calculationNotice ? 'estimate'
     : value && !value.writable && !state.loading ? 'unavailable' : null;
+  const accessDenied = isCalendarPrivacyError(state.error);
+  const missingView = active && !value && !accessDenied;
+  const retryView = missingView && !!state.refreshError;
+  const viewFailed = retryView && !state.loading;
   const diagnostic = state.readDiagnostic;
   return <div lang={language} data-calendar-root data-calendar-stale={state.viewStale || undefined} data-calendar-loading={state.loading || undefined}
     data-calendar-cooldown={state.waitingToCheck || undefined} data-error-code={diagnostic?.code} data-error-stage={diagnostic?.stage}
@@ -35,8 +40,14 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
     <main aria-describedby={notice === 'limited' ? 'calendar-view-notice' : undefined} className="flex-1 w-full max-w-xl mx-auto px-5 py-8 space-y-6">
       <h1 className="font-heading text-shinka-h1">{copy('title')}</h1>
       <RefreshControl language={language} refresh={controller.refresh} loading={state.loading} disabled={!active || state.busy || state.waitingToCheck || !!deleteDate}/>
-      {active && !value && !notice && <p role="status" data-calendar-view={state.loading ? 'loading' : 'empty'}>{copy(state.loading ? 'loading' : 'emptyView')}</p>}
-      {!isCalendarPrivacyError(state.error) && <CalendarMonth month={month} value={value} selected={value ? state.selected : ''}
+      {missingView && !notice && <p role="status" data-calendar-view={viewFailed ? 'failed' : 'loading'}>
+        {copy(viewFailed ? state.offline ? 'offline' : 'monthLoadFailed' : 'loading')}
+      </p>}
+      {retryView && notice !== 'saving' && <ShinkaButton variant="secondary" data-calendar-reload
+        disabled={state.loading || state.waitingToCheck || state.offline || state.busy} onClick={() => controller.refresh()}>
+        {copy('reloadCalendar')}
+      </ShinkaButton>}
+      {!accessDenied && <CalendarMonth month={month} value={value} selected={value ? state.selected : ''}
         editing={value && state.moving && !restricted ? state.editing : null} loading={!value && state.loading}
         language={language} onSelect={controller.chooseDay} onMonth={controller.browseMonth}/>}
       {value && <CalendarDayDetails state={state} language={language}/>}
