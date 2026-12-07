@@ -6,13 +6,17 @@ import ProductNavigation from '@/components/shinka/ProductNavigation';
 import { calendarCopy, calendarErrorKey } from '@/foundation/i18n/calendarCopy';
 import { useCalendar } from '@/features/calendar/useCalendar';
 import CalendarMonth from '@/features/calendar/CalendarMonth';
+import { localCalendarMonth } from '@/features/calendar/calendarMonthDate';
+import { isCalendarPrivacyError } from '@/services/calendarService';
 import CalendarDayDetails from '@/features/calendar/CalendarDayDetails';
 import CalendarDeleteDialog from '@/features/calendar/CalendarDeleteDialog';
 
 export default function Calendar({ language: initialLanguage = 'en', renderProfileAccess = undefined, request = undefined, active = true }) {
   const [language, setLanguage] = useState(initialLanguage);
   useEffect(() => { if(initialLanguage) setLanguage(initialLanguage); }, [initialLanguage]);
-  const state = useCalendar(request, active), { controller, value } = state;
+  const state = useCalendar(request, active), { controller } = state;
+  const month = state.month ?? localCalendarMonth();
+  const value = state.value?.month === month ? state.value : null;
   const copy = key => calendarCopy(key, language);
   const saving = state.outcome === 'pending';
   const restricted = !!state.pendingOperation || state.outcome === 'unknown' || state.serverPending;
@@ -32,10 +36,10 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
       <h1 className="font-heading text-shinka-h1">{copy('title')}</h1>
       <RefreshControl language={language} refresh={controller.refresh} loading={state.loading} disabled={!active || state.busy || state.waitingToCheck || !!deleteDate}/>
       {active && !value && !notice && <p role="status" data-calendar-view={state.loading ? 'loading' : 'empty'}>{copy(state.loading ? 'loading' : 'emptyView')}</p>}
-      {value && <>
-        <CalendarMonth value={value} selected={state.selected} editing={state.moving && !restricted ? state.editing : null} disabled={false} monthDisabled={state.loading || state.waitingToCheck} language={language} onSelect={controller.chooseDay} onMonth={controller.load}/>
-        <CalendarDayDetails state={state} language={language}/>
-      </>}
+      {!isCalendarPrivacyError(state.error) && <CalendarMonth month={month} value={value} selected={value ? state.selected : ''}
+        editing={value && state.moving && !restricted ? state.editing : null} loading={!value && state.loading}
+        language={language} onSelect={controller.chooseDay} onMonth={controller.browseMonth}/>}
+      {value && <CalendarDayDetails state={state} language={language}/>}
       {notice === 'saving' && <p role="status" data-calendar-feedback="pending">{copy('saving')}</p>}
       {notice === 'error' && <div role="alert" data-calendar-error={state.error} className="space-y-3">
         <p>{copy(validationError && state.error === 'PERIOD_CONFLICT' ? 'spacing' : calendarErrorKey(state.error, state.action))}</p>

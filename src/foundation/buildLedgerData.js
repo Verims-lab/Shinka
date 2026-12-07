@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-108",
-    "package_name": "Release candidate end-to-end verification",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-06T16:30:55.000Z",
-    "health_catalog_version": "HC-107.0",
-    "short_summary": "Recover late First Shinka assignments with an admitted read and no replay. Reject incomplete Health acknowledgements, preserve report-bound retry, and verify mobile controls in both engines.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Test-only delivery from d343a9f. Evidence and external acceptance in reports/SHINKA_RELEASE_READINESS_108.md. No schema, published version or live product-data change. Active packages 104–108."
-  },
-  {
     "build_marker": "Buildmarker-109",
     "package_name": "Mobile release audit and bounded recovery",
     "package_type": "AUDIT_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Keep ordinary Calendar read failures quiet from first load. Recover Home after a server-proven pre-persistence 429 without replaying an ambiguous daily write.",
     "full_health_status": "NOT_RUN",
     "notes": "See SHINKA_DEVELOPMENT_NOTES.md for scoped execution. Preserve 110 exact content/Moon validation and 111 sign-in gating. No publication, live Full Health, Security Scan or data maintenance. Active packages 108–112."
+  },
+  {
+    "build_marker": "Buildmarker-113",
+    "package_name": "Immediate Calendar month navigation",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-07T07:07:28.798Z",
+    "health_catalog_version": "HC-112.0",
+    "short_summary": "Show the selected month immediately and coalesce authorized read-only requests without exposing previous-month records or bypassing Retry-After.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Keep 104–112 admission, receipt, quiet failure and release policies. See reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md. Active packages 109–113. Hosted/device acceptance remains external."
   }
 ];

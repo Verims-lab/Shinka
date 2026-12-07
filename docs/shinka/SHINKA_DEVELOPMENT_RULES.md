@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-112
-**Last Updated:** 2026-12-06
+**Current BuildMarker:** Buildmarker-113
+**Last Updated:** 2026-12-07
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 113 — Month navigation release checks
+
+Deliver from the fast-forward of AydanTest to Buildmarker-112. Measure the same held read before and after. Run Foundation and the existing Calendar browser flow with CM01–CM05, rapid taps, a late result, cooldown, offline, same-month projection boundaries and no writes. Preserve 104–112 and report external acceptance separately. [113 evidence and execution](reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md).
 
 ## 111 · Scoped Welcome and refresh delivery
 

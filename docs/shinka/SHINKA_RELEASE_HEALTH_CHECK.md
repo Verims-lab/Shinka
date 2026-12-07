@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-112
-**Last Updated:** 2026-12-06
+**Current BuildMarker:** Buildmarker-113
+**Last Updated:** 2026-12-07
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-111.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-112.0. Repository, synthetic and external evidence have separate results.
+
+## 113 — Calendar month navigation
+
+HC-112.0 keeps the existing case IDs. H08-007 adds CM01–CM05 for immediate selection with a held 10-second read, coalesced taps, a superseded 429, offline and hidden return, session sealing, and continued original-intent isolation and four-second confirmed-write feedback. H13-015 includes TR/EN real App Calendar placeholder and verified marker assertions. The strict content-verification policy registers 113 and still rejects unreviewed later markers. [113 evidence and execution](reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md).
 
 ## 112 · Calendar opening and Home recovery
 

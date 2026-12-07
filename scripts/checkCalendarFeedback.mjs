@@ -18,7 +18,7 @@ export async function checkCalendarFeedback(browser, origin, directory) {
       try{
         const root=page.locator('[data-calendar-root]'),day=date=>page.locator('[data-calendar-date="'+date+'"]');
         await page.goto(origin+'/calendar?appFixture=1&sdkSession=admin&onboardingState=ACTIVE_EXISTING_USER&nativeCalendar=1&calendarRecovery090=1&language='+language);
-        await page.locator('[role=grid]').waitFor();await loadAppBackdrop(page);
+        await day('2026-11-11').waitFor();await loadAppBackdrop(page);
         if(safe==='ios')await page.evaluate(()=>{document.documentElement.style.setProperty('--safe-top','24px');document.documentElement.style.setProperty('--safe-bottom','34px');dispatchEvent(new Event('resize'));});
         const paint=await readBackdrop(page);
         const chrome=()=>page.evaluate(()=>{
@@ -28,7 +28,11 @@ export async function checkCalendarFeedback(browser, origin, directory) {
         });
         const protectedChrome=await chrome();
         const start=await page.evaluate(()=>Date.now());await page.clock.install({time:new Date(start)});await page.clock.pauseAt(new Date(start+1000));
-        await page.getByRole('button',{name:language==='tr'?'Önceki ay':'Previous month',exact:true}).click();await day('2026-10-19').waitFor();await day('2026-10-19').click();
+        await page.getByRole('button',{name:language==='tr'?'Önceki ay':'Previous month',exact:true}).click();
+        await root.locator('[data-calendar-placeholder-date="2026-10-19"]').waitFor();
+        assert.equal(await root.locator('[data-calendar-date],[data-calendar-start-marker],[data-predicted=true]').count(),0);
+        await page.clock.fastForward(150);
+        await day('2026-10-19').waitFor();await day('2026-10-19').click();
         await assertNormalCalendar(page);
         await completeSyntheticReceipt(page);
         await pullCalendar(page);

@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-112
-**Last Updated:** 2026-12-06
+**Current BuildMarker:** Buildmarker-113
+**Last Updated:** 2026-12-07
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
 **Scope:** Whole Shinka project (greenfield). Does not replace the uploaded source files.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 113 — Calendar month browsing
+
+The user's month choice controls the header and date grid immediately. A matching, verified owner projection controls recorded and estimated markers, consent and writes. Keep the quiet read feedback and original mutation receipt from the preceding packages. [113 evidence and execution](reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md).
 
 ## 109 — Mobile audit boundaries
 

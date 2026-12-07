@@ -1,5 +1,7 @@
 # Base44 Project
 
+Buildmarker-113 / HC-112.0 shows the chosen Calendar month immediately, then reads its authorized records and predictions. [Measured transition and regression checks](docs/shinka/reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md).
+
 Buildmarker-109 / HC-108.0 fixes daily history traversal, hidden Pattern timer work and overlapping session invalidation without changing product screens or data schemas. [Mobile release audit, local evidence and pending release checks](docs/shinka/reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md).
 
 Buildmarker-108 / HC-107.0 verifies late First Shinka assignments through owner-scoped reads, checks Health report acknowledgements and tests the full macOS Chromium/WebKit release candidate. [Test delivery and remaining hosted acceptance](docs/shinka/reports/SHINKA_RELEASE_READINESS_108.md).
