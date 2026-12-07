@@ -1,6 +1,7 @@
-import { assertNormalCalendar, pullCalendar } from './testHarness/calendarPresentation.mjs';
+import { assertNormalCalendar, refreshCalendar } from './testHarness/calendarPresentation.mjs';
 import assert from 'node:assert/strict';
 import { checkCalendarMonthRecovery } from './checkCalendarMonthRecovery.mjs';
+import { checkCalendarCache } from './checkCalendarCache.mjs';
 import { FIRST_CONTENT_SOURCE } from '../base44/shared/firstContentSource.js';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -73,7 +74,7 @@ export async function checkCalendarFlow(page, origin, directory) {
     if (directory) await page.screenshot({ path: path.join(directory, `calendar-unsupported-360-${language}.png`), fullPage: true });
     results.push({ scenario: `calendar-unsupported-${language}`, passed: true, scope: 'LOCAL_BROWSER_SYNTHETIC' });
   }
-  return [...results, ...await checkMonthNavigation(page, origin), ...await checkCalendarMonthRecovery(page, origin)];
+  return [...results, ...await checkMonthNavigation(page, origin), ...await checkCalendarMonthRecovery(page, origin), ...await checkCalendarCache(page, origin)];
 }
 
 // Real retained tabs and Calendar controller; the fixture is transport-only.
@@ -113,7 +114,7 @@ export async function checkCalendarContinuity(page, origin) {
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);
     assert.equal(await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).count(),0);
     await page.evaluate(()=>window.__calendarLab.fault(null));
-    await pullCalendar(page);
+    await refreshCalendar(page);
     await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).waitFor();
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);assert.equal(await writes(),1);
     await page.locator('[data-calendar-delete]').click();await page.locator('dialog[open]').waitFor();
@@ -127,7 +128,7 @@ async function checkMonthNavigation(page, origin) {
   const results = [];
   for (const [width, language] of [[320,'tr'], [430,'en']]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(origin+'/calendar?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&nativeCalendar=1&language='+language);
+    await page.goto(origin+'/calendar?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&nativeCalendar=1&calendarSingleMonth=1&language='+language);
     const root = page.locator('[data-calendar-root]');
     const nextLabel = language === 'tr' ? 'Sonraki ay' : 'Next month';
     const prevLabel = language === 'tr' ? 'Önceki ay' : 'Previous month';

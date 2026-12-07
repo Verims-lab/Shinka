@@ -2,6 +2,7 @@ import { InternalError } from './internalAuthorization.js';
 import { isCalendarDate } from './onboardingValidation.js';
 import { calendarDayNumber } from './dailySelection.js';
 import { cycleEstimate, cyclePhaseAtDay } from './dailyCycle.js';
+import { moveMonth } from './calendarMonth.js';
 
 export const CALENDAR_HISTORY_LIMIT = 2500;
 export const CALENDAR_DAY_LIMIT = 40000;
@@ -46,7 +47,7 @@ export function validatePeriodChange(periods, action, id, date, today) {
 
 // Pure source calculation. History is complete, never the visible month alone.
 // No row, setting, native timestamp or daily snapshot is mutated here.
-export function calculateCalendar({ periods, settings = null, today }) {
+export function calculateCalendar({ periods, settings = null, today, phaseMonths = null }) {
   const rows = orderedPeriods(periods);
   if (!rows.length) return { predictions: [], phases: [], observations: [], estimate: null, coverageEnd: null };
   if (!isCalendarDate(today)) fail('CALENDAR_DATA_CONFLICT');
@@ -63,9 +64,16 @@ export function calculateCalendar({ periods, settings = null, today }) {
   const currentCycle = length === null ? null : Math.floor((calendarDayNumber(today) - calendarDayNumber(latest.period_start_date)) / length);
   const coverageEnd = length === null ? null : addCalendarDays(latest.period_start_date, (currentCycle + 4) * length - 1);
   if (calendarDayNumber(coverageEnd ?? today) - calendarDayNumber(rows[0].period_start_date) >= CALENDAR_DAY_LIMIT) fail('CALENDAR_HISTORY_LIMIT');
+  // Calendar needs phase days from its projections only. The full history
+  // still drives validation, estimates, coverage and every cycle boundary.
+  const visibleStart = phaseMonths ? calendarDayNumber(phaseMonths[0] + '-01') : -Infinity;
+  const visibleEnd = phaseMonths ? calendarDayNumber(moveMonth(phaseMonths.at(-1), 1) + '-01') : Infinity;
   const phases = [], predictions = [];
   const appendCycle = (start, days, cycleLength, basis, reference) => {
-    for (let d = 0; d < days; d++) phases.push({
+    const startDay = calendarDayNumber(start);
+    const first = Math.max(0, visibleStart - startDay);
+    const end = Math.min(days, visibleEnd - startDay);
+    for (let d = first; d < end; d++) phases.push({
       phase_date: addCalendarDays(start, d), phase_code: cyclePhaseAtDay(cycleLength, duration, d + 1),
       calculation_basis: basis, reference_period_id: reference,
     });
@@ -92,7 +100,9 @@ export function calendarMonthView(periods, settings, calculation, month) {
   const end = addCalendarDays(next, -1);
   const duration = settings?.period_duration_days ?? 5;
   const actual = new Set();
+  const earliest = addCalendarDays(start, 1 - duration);
   periods.forEach(row => {
+    if (row.period_start_date < earliest || row.period_start_date > end) return;
     for (let i = 0; i < duration; i++) {
       const day = addCalendarDays(row.period_start_date, i);
       if (day >= start && day <= end) actual.add(day);

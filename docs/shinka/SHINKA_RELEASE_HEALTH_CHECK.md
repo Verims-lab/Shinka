@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-114
+**Current BuildMarker:** Buildmarker-115
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-113.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-114.0. Repository, synthetic and external evidence have separate results.
+
+## 115 — Calendar cache and backend performance
+
+HC-114.0 keeps the case IDs. H08-007 adds CM10–CM16, including owner-bound month windows, cache expiry, independent read before editing, request coalescing, retained cooldown and complete-history estimation. H13-015 adds end-to-end browser coverage for the November 10 record, immediate reopens and ten rapid month choices. Strict content policy registers the reviewed package 115. [115 evidence and execution](reports/SHINKA_CALENDAR_READ_PERFORMANCE_115.md).
 
 ## 114 — Calendar month read completion
 

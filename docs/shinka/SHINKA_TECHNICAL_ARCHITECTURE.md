@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-114
+**Current BuildMarker:** Buildmarker-115
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 115 — Calendar read windows
+
+A successful ordinary native read carries the verified projection owner plus up to two nearest projections sharing one revision, date and zone. Compute complete-history cycle estimates and generate phase days only within the requested window. Keep two independent observations, a pending-journal read and final admission. The controller holds up to nine months with a 30-second reuse window and preserves 113/114 debounce, cooldown, timeout and selection ordering. [115 evidence and execution](reports/SHINKA_CALENDAR_READ_PERFORMANCE_115.md).
 
 ## 114 — Calendar queue and read outcome
 

@@ -12,10 +12,10 @@ import { isCalendarPrivacyError } from '@/services/calendarService';
 import CalendarDayDetails from '@/features/calendar/CalendarDayDetails';
 import CalendarDeleteDialog from '@/features/calendar/CalendarDeleteDialog';
 
-export default function Calendar({ language: initialLanguage = 'en', renderProfileAccess = undefined, request = undefined, active = true }) {
+export default function Calendar({ language: initialLanguage = 'en', renderProfileAccess = undefined, request = undefined, active = true, owner = null }) {
   const [language, setLanguage] = useState(initialLanguage);
   useEffect(() => { if(initialLanguage) setLanguage(initialLanguage); }, [initialLanguage]);
-  const state = useCalendar(request, active), { controller } = state;
+  const state = useCalendar(request, active, owner), { controller } = state;
   const month = state.month ?? localCalendarMonth();
   const value = state.value?.month === month ? state.value : null;
   const copy = key => calendarCopy(key, language);
@@ -28,8 +28,9 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
     : value && !value.writable && !state.loading ? 'unavailable' : null;
   const accessDenied = isCalendarPrivacyError(state.error);
   const missingView = active && !value && !accessDenied;
-  const retryView = missingView && !!state.refreshError;
+  const retryView = active && !accessDenied && (!value || state.cachedView) && !!state.refreshError;
   const viewFailed = retryView && !state.loading;
+  const readStatus = state.offline ? 'offline' : state.waitingToCheck ? 'monthRetryWait' : 'monthLoadFailed';
   const diagnostic = state.readDiagnostic;
   return <div lang={language} data-calendar-root data-calendar-stale={state.viewStale || undefined} data-calendar-loading={state.loading || undefined}
     data-calendar-cooldown={state.waitingToCheck || undefined} data-error-code={diagnostic?.code} data-error-stage={diagnostic?.stage}
@@ -41,7 +42,10 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
       <h1 className="font-heading text-shinka-h1">{copy('title')}</h1>
       <RefreshControl language={language} refresh={controller.refresh} loading={state.loading} disabled={!active || state.busy || state.waitingToCheck || !!deleteDate}/>
       {missingView && !notice && <p role="status" data-calendar-view={viewFailed ? 'failed' : 'loading'}>
-        {copy(viewFailed ? state.offline ? 'offline' : 'monthLoadFailed' : 'loading')}
+        {copy(viewFailed ? readStatus : 'loading')}
+      </p>}
+      {value && state.cachedView && !notice && <p role="status" data-calendar-cached-view className="text-shinka-caption">
+        {copy(viewFailed ? state.waitingToCheck || state.offline ? readStatus : 'cachedReadFailed' : state.loading ? 'cachedUpdating' : 'cachedView')}
       </p>}
       {retryView && notice !== 'saving' && <ShinkaButton variant="secondary" data-calendar-reload
         disabled={state.loading || state.waitingToCheck || state.offline || state.busy} onClick={() => controller.refresh()}>

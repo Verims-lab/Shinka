@@ -1,11 +1,4 @@
-export const FIRST_CALENDAR_MONTH = '0001-02';
-export const LAST_CALENDAR_MONTH = '9999-11';
-
-export function moveMonth(month, delta) {
-  const [year, number] = month.split('-').map(Number);
-  const index = year * 12 + number - 1 + delta;
-  return `${String(Math.floor(index / 12)).padStart(4, '0')}-${String(index % 12 + 1).padStart(2, '0')}`;
-}
+export { FIRST_CALENDAR_MONTH, LAST_CALENDAR_MONTH, moveMonth } from '../../../base44/shared/calendarMonth.js';
 
 // A fallback for date arithmetic only. The server still supplies authoritative today.
 export function localCalendarMonth() {

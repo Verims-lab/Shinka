@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { doubleText, inspectMobileSurface } from './mobileSurfaceMeasurements.mjs';
 import { loadAppBackdrop, readBackdrop } from './checkAppBackdrop.mjs';
-import { assertNormalCalendar, completeSyntheticReceipt, pullCalendar } from './testHarness/calendarPresentation.mjs';
+import { assertNormalCalendar, completeSyntheticReceipt, refreshCalendar } from './testHarness/calendarPresentation.mjs';
 
 // Real App/guards and native Calendar handler; only SDK IO is substituted.
 export async function checkCalendarCorrections(browser, origin, directory) {
@@ -55,13 +55,13 @@ export async function checkCalendarCorrections(browser, origin, directory) {
       await page.evaluate(()=>window.__nativeCalendarLab.once('after',c=>c.name==='UserPeriodRecord'&&c.method==='deleteMany'));await page.locator('dialog').getByRole('button',{name:language==='tr'?'Regl başlangıcını sil':'Delete period start',exact:true}).click();await page.locator('[data-calendar-feedback=limited]').waitFor();
       assert.equal(await page.locator('dialog,[data-calendar-feedback=success]').count(),0);assert.equal(await writes(),3);
       await assertNormalCalendar(page);
-      await pullCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
+      await refreshCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
       assert(await page.locator('[data-calendar-feedback=limited]').isVisible());assert.equal(await writes(),3);
-      await completeSyntheticReceipt(page);await pullCalendar(page);
+      await completeSyntheticReceipt(page);await refreshCalendar(page);
       await page.getByText(language==='tr'?'Regl başlangıcı silindi':'Period start deleted',{exact:true}).waitFor();
       assert.equal(await writes(),3);assert.deepEqual(await rows(),original);assert.equal(await page.locator('[data-calendar-error]').count(),0);await assertNormalCalendar(page);
       assert.equal(await page.evaluate(()=>window.__nativeCalendarLab.state.calls.filter(c=>c.name==='UserPeriodRecord'&&c.method==='deleteMany').length),1);
-      await day('2026-10-01').click();await page.locator('[data-calendar-move]').click();await day('2026-10-02').click();await page.evaluate(()=>window.__authFixture.failOperation('calendar.read'));await page.evaluate(()=>{window.dispatchEvent(new Event('offline'));window.dispatchEvent(new Event('online'));});await page.locator('[data-calendar-stale]:not([data-calendar-loading])').waitFor();await assertNormalCalendar(page);await pullCalendar(page);await page.locator('[data-calendar-stale]').waitFor({state:'detached'});assert.equal(await day('2026-10-02').getAttribute('data-draft'),'edit');await page.locator('[data-calendar-cancel]').click();await scaleText();
+      await day('2026-10-01').click();await page.locator('[data-calendar-move]').click();await day('2026-10-02').click();await page.evaluate(()=>window.__authFixture.failOperation('calendar.read'));await page.evaluate(()=>{window.dispatchEvent(new Event('offline'));window.dispatchEvent(new Event('online'));});await page.locator('[data-calendar-stale]:not([data-calendar-loading])').waitFor();await assertNormalCalendar(page);await refreshCalendar(page);await page.locator('[data-calendar-stale]').waitFor({state:'detached'});assert.equal(await day('2026-10-02').getAttribute('data-draft'),'edit');await page.locator('[data-calendar-cancel]').click();await scaleText();
       assert.deepEqual(await chrome(),protectedChrome,'profile, heading and bottom navigation changed');const afterPaint=await readBackdrop(page);for(const key of['artWidth','artHeight','artLeft','artTop','inset','logo','position','filter','opacity','documentTop'])assert.deepEqual(afterPaint[key],paint[key],'protected artwork '+key);assert.deepEqual(errors,[]);
       // A fresh SDK fixture owns the empty-state check; prior action history is not erased or rewritten.
       await page.reload();await day('2026-10-01').waitFor();await loadAppBackdrop(page);await scaleText();

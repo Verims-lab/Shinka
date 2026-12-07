@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadAppBackdrop, readBackdrop } from './checkAppBackdrop.mjs';
-import { assertNormalCalendar, completeSyntheticReceipt, pullCalendar } from './testHarness/calendarPresentation.mjs';
+import { assertNormalCalendar, completeSyntheticReceipt, refreshCalendar } from './testHarness/calendarPresentation.mjs';
 
 // Actual App and native handler behind the CLI-only SDK fixture. All traffic
 // stays on loopback; these observations are not hosted/device acceptance.
@@ -35,7 +35,7 @@ export async function checkCalendarFeedback(browser, origin, directory) {
         await day('2026-10-19').waitFor();await day('2026-10-19').click();
         await assertNormalCalendar(page);
         await completeSyntheticReceipt(page);
-        await pullCalendar(page);
+        await refreshCalendar(page);
         await root.locator('[data-calendar-feedback=success]').waitFor();
         await page.clock.fastForward(5001);
         const limited=width===360||width===390;
@@ -60,10 +60,10 @@ export async function checkCalendarFeedback(browser, origin, directory) {
         let trace=await calls();assert.equal(trace.filter(action=>action!=='read').length,0);
         if(limited){
           const cooldown=page.locator('[data-calendar-cooldown]');await cooldown.waitFor();const count=trace.length;
-          await page.clock.fastForward(10999);await pullCalendar(page);assert.equal((await calls()).length,count);
+          await page.clock.fastForward(10999);await refreshCalendar(page);assert.equal((await calls()).length,count);
           await page.clock.fastForward(1);await cooldown.waitFor({state:'detached'});assert.equal((await calls()).length,count,'cooldown expiry dispatched IO');
         }
-        await pullCalendar(page);await page.locator('[data-calendar-add]:enabled').waitFor();
+        await refreshCalendar(page);await page.locator('[data-calendar-add]:enabled').waitFor();
         assert.equal(await root.getAttribute('data-calendar-stale'),null);
         assert.equal(await root.locator('[data-calendar-feedback=success]').count(),0,'a refreshed view reannounced an old save');
         assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-10-19');
