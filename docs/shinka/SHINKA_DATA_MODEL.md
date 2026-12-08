@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_DATA_MODEL.md
 **Status:** ACTIVE — 20 domain schemas, eight private schemas and native User. Deployed coverage is partial.
-**Current BuildMarker:** Buildmarker-117
+**Current BuildMarker:** Buildmarker-118
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-05 DB v1.2, SRC-07 Entity_Iliskiler v1.2 (SRC-06 v1.1 superseded)
 **Purpose:** Authoritative 20-entity product contract and its Base44 dependencies.

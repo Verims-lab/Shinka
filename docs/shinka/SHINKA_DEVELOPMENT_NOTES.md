@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-117
+**Current BuildMarker:** Buildmarker-118
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 118 — Pattern read failures
+
+On 8 December Base44 Monitoring showed Pattern failures at 10:31:13 and 10:31:25 Europe/Istanbul. That evidence establishes HTTP 429 and 503. See the 118 report for native query measurements, exact reference verification and open hosted validation. [118 evidence](reports/SHINKA_PATTERN_READS_118.md).
 
 ## 117 — Calendar repeat reads
 

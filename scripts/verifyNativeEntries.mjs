@@ -1,7 +1,8 @@
-import { createCalendarReadContext } from '../base44/shared/calendarReadContext.js';
+import { createCalendarReadContext, withCalendarReads } from '../base44/shared/calendarReadContext.js';
 import { createCalendarClient } from '../base44/shared/nativeCalendarClient.js';
 import { handleCalendarRequest } from '../base44/shared/calendarOperation.js';
 import { handlePatternRequest } from '../base44/shared/patternOperation.js';
+import { guardPatternReadOwner } from '../base44/shared/nativeDomainGuard.js';
 import { artifactOperation } from '../base44/shared/contentArtifactOperation.ts';
 // Execute current TS routing/session entry points with platform imports replaced.
 // Native auth/lifecycle/write guards are real; no network, SQL or user mutations.
@@ -21,7 +22,8 @@ import { internalHealthOperation } from '../base44/shared/internalHealthOperatio
 export async function verifyNativeEntries(root) {
   for (const [handler,action] of [[handleCalendarRequest,'read'],[handlePatternRequest,'themes']]) {
     const response=await handler(new Request('https://fixture.invalid/read',{method:'POST',body:JSON.stringify({action})}),()=>({auth:{me:async()=>{throw {response:{status:429,headers:{'retry-after':'2'},data:{private:'NEVER_SERIALIZE'}}};}}}));
-    const data=await response.json();assert.equal(response.status,handler===handleCalendarRequest?429:503);assert.equal(data.diagnostic.httpStatus,429);
+    const data=await response.json();assert.equal(response.status,429);assert.equal(data.diagnostic.httpStatus,429);
+    assert.equal(response.headers.get('Retry-After'),'2');
     assert.equal(data.diagnostic.stage,'SESSION_AUTH');assert.equal(data.retry_after_ms,2000);
     assert.match(data.diagnostic.requestId,/^[a-f0-9-]{36}$/);assert.ok(!JSON.stringify(data).includes('NEVER_SERIALIZE'));
   }
@@ -45,6 +47,7 @@ export async function verifyNativeEntries(root) {
     'npm:@base44/sdk@0.8.54': { createClientFromRequest: () => client },
     'base44:runtime': runtime,
     './nativeCalendarClient.js': { createCalendarClient },
+    './calendarReadContext.js': { withCalendarReads },
     './termsAcceptance.js': termsAcceptance,
     './userLifecycle.js': { withUserLifecycle }, './nativeWriteChecks.js': { withNativeWriteChecks },
   });
@@ -160,11 +163,36 @@ export async function verifyNativeEntries(root) {
     return 'native-route';
   } } });
   assert.equal(await daily.default({}), 'native-route'); assert.equal(await calendar.default({}), 'native-route');
+  const patternEvidence = [];
   const pattern = await load('base44/functions/pattern/entry.ts', {
     '../../shared/nativeClient.ts': native,
-    '../../shared/patternOperation.js': { handlePatternRequest: (_req, createClient) => { assert.equal(createClient, native.createNativeClient); return 'pattern-read-route'; } },
+    '../../shared/nativeDomainGuard.js': { guardPatternReadOwner },
+    '../../shared/patternOperation.js': { handlePatternRequest: (req, createClient, options) => {
+      assert.equal(createClient, native.createNativePatternClient);
+      assert.equal(options.guardOwner, guardPatternReadOwner);
+      return handlePatternRequest(req, createClient, { ...options, emit: row => patternEvidence.push(row) });
+    } },
   });
-  assert.equal(await pattern.default({}), 'pattern-read-route');
+  const entities = client.asServiceRole.entities;
+  entities.UserProfile = { filter: async query => {
+    assert.equal(query.user_id, 'synthetic-admin');
+    return [{ user_id: query.user_id, account_status: 'ACTIVE' }];
+  } };
+  entities.UserDailyMessage = { filter: async query => { assert.equal(query.user_id, 'synthetic-admin'); return []; } };
+  entities.MoonPhaseLookup = { filter: async () => [] };
+  const patternCall = action => pattern.default(new Request('https://fixture.invalid/pattern', {
+    method: 'POST', body: JSON.stringify({ action, timezone: 'UTC' }),
+  }));
+  for (const [action, state, reads] of [['themes','EMPTY',14], ['lunar','PARTIAL',13]]) {
+    const response = await patternCall(action);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('X-Shinka-Pattern-Version'), 'pattern-read/118');
+    assert.equal((await response.json()).state, state);
+    assert.equal(patternEvidence.at(-1).reads, reads);
+  }
+  token = false;
+  try { assert.equal((await patternCall('themes')).status, 401); }
+  finally { token = true; }
   const you = await load('base44/functions/you/entry.ts', {
     '../../shared/nativeClient.ts': native,
     'base44:runtime': { secrets: { get: name => { assert.equal(name, 'GEONAMES_USERNAME'); youSecretReads++; return 'synthetic-public-provider-name'; } } },
@@ -207,5 +235,5 @@ export async function verifyNativeEntries(root) {
   assert.equal((await healthCall({action:'healthRetention',request:{action:'dryRun'}})).status,409);
   assert.equal((await healthCall({action:'delete',entity:'User'})).status,400);
   assert.equal(historyReads,1);
-  return { scope: 'LOCAL_PLATFORM_IMPORT_SUBSTITUTION', sessionChecks: 13, termsEntryChecks:8, nativeRoutes: 5, artifactEntryChecks: 2, internalHealthEntryChecks:7, legalConfigurationReads: secretReads, otherLoginSecretReads:0, hostedVerified: false, passed: true };
+  return { scope: 'LOCAL_PLATFORM_IMPORT_SUBSTITUTION', sessionChecks: 13, termsEntryChecks:8, nativeRoutes: 5, patternEntryChecks: 3, artifactEntryChecks: 2, internalHealthEntryChecks:7, legalConfigurationReads: secretReads, otherLoginSecretReads:0, hostedVerified: false, passed: true };
 }

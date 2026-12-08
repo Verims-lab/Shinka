@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-117
+**Current BuildMarker:** Buildmarker-118
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 118 — Independent Pattern reads
+
+Keep the approved Pattern name in TR/EN, the single dominant assigned category and the verified Lunar Timeline. Empty history is an admitted empty result. Show a verified current phase even if the full cycle is unavailable. A complete timeline requires a contiguous cycle. Access changes clear both panels. [118 evidence](reports/SHINKA_PATTERN_READS_118.md).
 
 ## 117 — Calendar passive reads
 

@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-117
+**Current BuildMarker:** Buildmarker-118
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 118 — Pattern admission and bounded reads
+
+Themes and lunar stay separate request and response paths. Each performs fresh SDK identity, Terms, privacy, lifecycle, persisted user-role and ACTIVE profile checks before data and after its section read. The prior duplicate guard within each admission is consolidated. Use a validated supplied IANA timezone, otherwise read the owner's existing preference. Themes reads history and earliest day in order to limit concurrent SDK calls. [118 evidence](reports/SHINKA_PATTERN_READS_118.md).
 
 ## 117 — Calendar passive request sharing
 

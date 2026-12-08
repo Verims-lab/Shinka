@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-117
+**Current BuildMarker:** Buildmarker-118
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 118 — Pattern hosted and local evidence
+
+Record actual production invocation status separately from sanitized SDK loopback measurements. Verify independent section results, exact reference coverage, same-owner lifecycle fences, provider retry handling and bottom navigation reachability. Include PT21–PT23, PF05 and the real App matrix in the release evidence. [118 evidence](reports/SHINKA_PATTERN_READS_118.md).
 
 ## 117 — Calendar repeat-read evidence
 

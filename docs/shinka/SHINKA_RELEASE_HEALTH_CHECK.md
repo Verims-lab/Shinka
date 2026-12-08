@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-117
+**Current BuildMarker:** Buildmarker-118
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-116.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-117.0. Repository, synthetic and external evidence have separate results.
+
+## 118 — Pattern reachability and admission
+
+HC-117.0 retains the case IDs. H10-001 checks missing Moon intervals with preserved current phase, strict overlap and sequence integrity. H12-037 adds PT21–PT23 and PF05 for scoped call counts, fresh admission, section-specific telemetry and bounded Retry-After/recovery. H13-017 covers narrow and enlarged layouts, reachable retry above the bar, and independent outcomes in both engines. [118 evidence](reports/SHINKA_PATTERN_READS_118.md).
 
 ## 117 — Calendar repeat reads
 

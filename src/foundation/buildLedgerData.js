@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-113",
-    "package_name": "Immediate Calendar month navigation",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-07T07:07:28.798Z",
-    "health_catalog_version": "HC-112.0",
-    "short_summary": "Show the selected month immediately and coalesce authorized read-only requests without exposing previous-month records or bypassing Retry-After.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Keep 104–112 admission, receipt, quiet failure and release policies. See reports/SHINKA_CALENDAR_MONTH_BROWSING_113.md. Active packages 109–113. Hosted/device acceptance remains external."
-  },
-  {
     "build_marker": "Buildmarker-114",
     "package_name": "Calendar month read completion",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Use the existing authorized Calendar projection on passive tab and foreground returns and pace headerless transient read failures.",
     "full_health_status": "NOT_RUN",
     "notes": "Preserve cold server admission, read-only reuse, fresh period write authority, Retry-After and account/consent boundaries. See reports/SHINKA_CALENDAR_REPEAT_READS_117.md for matched local counts and open hosted acceptance. Active packages 113–117."
+  },
+  {
+    "build_marker": "Buildmarker-118",
+    "package_name": "Pattern reads and section recovery",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-08T16:54:13.476Z",
+    "health_catalog_version": "HC-117.0",
+    "short_summary": "Reduce repeated Pattern admission reads, pace transient failures, preserve independent sections and handle incomplete Moon coverage.",
+    "full_health_status": "NOT_RUN",
+    "notes": "The 118 report records production Monitoring and reference evidence separately from isolated SDK/browser execution. Hosted candidate acceptance remains open. Active packages 114–118."
   }
 ];
