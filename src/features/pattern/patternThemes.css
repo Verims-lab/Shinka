@@ -1,0 +1,16 @@
+/* Recurring theme name presentation. Colours, family and page heading are untouched. */
+.pattern-themes-card { padding-block: 1rem; }
+.pattern-themes { display: grid; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.pattern-theme { display: flex; align-items: center; min-width: 0; min-height: 1.6em; font-size: 18px; }
+.pattern-theme-name {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
