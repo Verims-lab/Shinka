@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-117
-**Last Updated:** 2026-12-07
+**Current BuildMarker:** Buildmarker-118
+**Last Updated:** 2026-12-08
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
 **Scope:** Tokens, primitives, navigation, screens, states, accessibility, localization.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 118 — Pattern empty, unavailable and retry states
+
+Keep the existing styling and two independent sections. Genuine empty history and incomplete Moon coverage have separate plain language states. Keep confirmed sibling content during ordinary section failures. Lay out each retry beside its notice where it fits, wrap at narrow or enlarged sizes and preserve the fixed navigation's existing content reservation. [118 evidence](reports/SHINKA_PATTERN_READS_118.md).
 
 ## 116 — Calendar forecast and load feedback
 

@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-117
+**Current BuildMarker:** Buildmarker-118
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
 **Purpose:** Separate PRODUCT REQUIREMENT from BASE44 VERIFIED CAPABILITY.
 **Scope:** Auth, ownership, admin, health data, logs, secrets, restore.
 **External Verification Required:** All rows marked UNVERIFIED.
+
+## 118 — Pattern access and evidence
+
+Pattern retries are read-only. Reuse successful sections in the current account's mounted memory for up to 30 seconds, bounded by the current lunar interval when present. Logout/access change invalidates both, and final backend admission rejects data after identity, legal, reset or deletion changes. Pattern diagnostics include section, sanitized stage/status, SDK counts and a request ID. They exclude owner IDs, query contents and history. [118 evidence](reports/SHINKA_PATTERN_READS_118.md).
 
 ## 117 — Calendar read-only return boundary
 

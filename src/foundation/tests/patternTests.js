@@ -7,10 +7,27 @@ import { patternFixture, patternRow, PATTERN_NOW } from './patternFixture';
 import { calculatePatternSummary, calculateLunarTimeline, patternWindowStart } from '../../../base44/shared/patternCalculation.js';
 import { reconcileDailyRows } from '../../../base44/shared/nativeDailyPersistence.js';
 import { handlePatternRequest } from '../../../base44/shared/patternOperation.js';
+import { guardPatternReadOwner } from '../../../base44/shared/nativeDomainGuard.js';
+import { withCalendarReads } from '../../../base44/shared/calendarReadContext.js';
+import { TERMS_URL, withTermsAdmission } from '../../../base44/shared/termsAcceptance.js';
 import { patternRequest, validatePatternResponse } from '@/services/patternService';
 import { createPatternController } from '@/features/pattern/patternController';
 const reject = async (run, code = null) => { try { await run(); } catch (error) { check(!code || error.code === code, `${code} expected; ${error.code} received`); return; } throw new Error(`Expected rejection ${code}`); };
 const summary = (rows, firstDay = null) => calculatePatternSummary({ rows, firstDay, owner: 'ownerA', timezone: 'Europe/Istanbul', instant: new Date(PATTERN_NOW) });
+
+function admitPatternFixture(f) {
+  f.tables.UserTermsAcceptance.push({ id: 'terms', user_id: 'ownerA', terms_version: 'fixture', status: 'ACCEPTED',
+    document_url: TERMS_URL, intent_id: crypto.randomUUID(), accepted_at: f.now().toISOString() });
+}
+async function nativePatternReply(f, section, body = {}) {
+  const evidence = [];
+  const req = new Request('https://fixture.invalid/pattern', { method: 'POST',
+    body: JSON.stringify({ action: section, timezone: 'Europe/Istanbul', ...body }) });
+  const reply = await handlePatternRequest(req, (_req, observed) =>
+    withTermsAdmission(withCalendarReads(f.raw(), observed), () => 'fixture'),
+  { guardOwner: guardPatternReadOwner, now: f.now, emit: row => evidence.push(row) });
+  return { reply, evidence };
+}
 /** @type {import('./testTypes').FoundationTest[]} */
 export const PATTERN_TESTS = [
  ...PATTERN_REFRESH_TESTS, ...PRODUCT_READ_STABILITY_TESTS,
@@ -102,7 +119,13 @@ export const PATTERN_TESTS = [
      const changed=structuredClone(valid);mutate(changed);
      await reject(()=>validatePatternResponse({section:'lunar',state:'READY',lunar:changed},'lunar'),'PATTERN_RESPONSE_INVALID');
    }
-   for(const altered of [rows.filter((_,i)=>i!==2),rows.map((r,i)=>i===1?{...r,phase_code:'FULL'}:r),rows.map((r,i)=>i===1?{...r,start_at_utc:'2026-10-07T00:00:00Z'}:r),rows.map((r,i)=>i===1?{...r,start_at_utc:'2026-10-08T00:00:00'}:r)]) await reject(()=>calculateLunarTimeline(altered,new Date(PATTERN_NOW),'UTC'));
+   const missingActive = calculateLunarTimeline(rows.filter((_,i)=>i!==2),new Date(PATTERN_NOW),'UTC');
+   check(missingActive.current===null && missingActive.timeline===null);
+   const gapBefore = calculateLunarTimeline(rows.filter((_,i)=>i!==1),new Date(PATTERN_NOW),'UTC');
+   check(gapBefore.current.phase_code==='FULL' && gapBefore.timeline===null);
+   const gapOutside = calculateLunarTimeline(rows.filter((_,i)=>i!==5),new Date(PATTERN_NOW),'UTC');
+   check(gapOutside.current.phase_code==='FULL' && gapOutside.timeline.nodes.length===5);
+   for(const altered of [rows.map((r,i)=>i===1?{...r,phase_code:'FULL'}:r),rows.map((r,i)=>i===1?{...r,start_at_utc:'2026-10-07T00:00:00Z'}:r),rows.map((r,i)=>i===1?{...r,start_at_utc:'2026-10-08T00:00:00'}:r)]) await reject(()=>calculateLunarTimeline(altered,new Date(PATTERN_NOW),'UTC'));
  }],
  ['PT10', 'Actual HTTP handler returns both valid sections, safe non-2xx error paths and no writes', async () => {
    const f = patternFixture(); f.tables.UserDailyMessage.push(patternRow('2026-10-19'));
@@ -116,7 +139,8 @@ export const PATTERN_TESTS = [
    const res = await handlePatternRequest(new Request('https://fixture.invalid',{method:'POST',body:'{"action":"themes"}'}),()=>f.client(),{now:f.now});
    const error=await res.json();
    check(res.status===503 && error.error_code==='PATTERN_READ_FAILED');
-   check(JSON.stringify(Object.keys(error).sort())===JSON.stringify(['diagnostic','error_code']) && error.diagnostic.stage==='PATTERN_READ' && /^[a-f0-9-]{36}$/.test(error.diagnostic.requestId));
+   check(JSON.stringify(Object.keys(error).sort())===JSON.stringify(['diagnostic','error_code','retry_scope']) &&
+     error.diagnostic.stage==='PATTERN_THEMES' && error.retry_scope==='PATTERN_BACKEND' && /^[a-f0-9-]{36}$/.test(error.diagnostic.requestId));
    check(Object.keys(error.diagnostic).length===5&&!JSON.stringify(error).includes('private diagnostic'),'unsafe error envelope');
    check(JSON.stringify(f.tables)===before && f.state.calls.every(c=>c.method==='filter'));
  }],
@@ -212,4 +236,76 @@ export const PATTERN_TESTS = [
    const view=await f.request('themes');check(view.summary.primary_category_id==='category-0');
    check(!f.state.calls.some(c=>c.name==='UserPatternSummary'));
  }],
+  ['PT21', 'Native Pattern repeats fresh admission around each independent section and records the physical read budget', async () => {
+    for (const [sections, expected] of [[1, [15, 13]], [0, [14, 13]]]) {
+      const f = patternFixture();
+      if (sections) f.tables.UserDailyMessage.push(patternRow('2026-10-19'));
+      admitPatternFixture(f);
+      const before = JSON.stringify(f.tables);
+      for (const [i, section] of ['themes', 'lunar'].entries()) {
+        f.state.calls.length = 0;
+        const { reply, evidence } = await nativePatternReply(f, section);
+        const value = validatePatternResponse(await reply.json(), section);
+        check(reply.ok && reply.headers.get('X-Shinka-Pattern-Version') === 'pattern-read/118');
+        check(value.state === (!sections && section === 'themes' ? 'EMPTY' : 'READY'));
+        check(evidence.length === 1 && evidence[0].reads === expected[i] &&
+          evidence[0].section === section && evidence[0].stage === 'PATTERN_RESPONSE_VERIFY');
+        const fields = f.state.calls.map(call => call.name);
+        for (const entity of ['User','UserPrivacyRequest','AdminTestOperation','UserTermsAcceptance','UserProfile']) {
+          check(fields.filter(name => name === entity).length === 2, 'Missing fresh ' + entity + ' verification');
+        }
+        check(!fields.includes('UserPreferences') && f.state.calls.every(call => call.method === 'filter'));
+      }
+      check(JSON.stringify(f.tables) === before);
+    }
+    const f = patternFixture();
+    admitPatternFixture(f);
+    const { reply } = await nativePatternReply(f, 'lunar', { timezone: 'Not/AZone' });
+    check(reply.ok && f.state.calls.filter(call => call.name === 'UserPreferences').length === 1);
+  }],
+  ['PT22', 'Pattern refuses stale owner/privacy/Terms proof and reports SDK throttles by section without leaking data', async () => {
+    for (const [change, status] of [['identity',401], ['privacy',403], ['terms',403], ['active',403]]) {
+      const f = patternFixture(); admitPatternFixture(f);
+      f.state.after = call => {
+        if (call.name !== 'MoonPhaseLookup') return;
+        if (change === 'identity') f.state.signedOut = true;
+        if (change === 'privacy') f.tables.UserPrivacyRequest.push({ id: 'privacy', user_id: 'ownerA', kind: 'DELETE_ACCOUNT',
+          status: 'IN_PROGRESS', request_key: 'delete', requested_at: f.now().toISOString() });
+        if (change === 'terms') f.tables.UserTermsAcceptance.length = 0;
+        if (change === 'active') f.tables.UserProfile[0].account_status = 'INACTIVE';
+      };
+      const { reply, evidence } = await nativePatternReply(f, 'lunar');
+      const body = await reply.json();
+      check(reply.status === status && !body.lunar && evidence[0].stage === 'PATTERN_RESPONSE_VERIFY', 'late ' + change + ' escaped');
+    }
+    const f = patternFixture(); admitPatternFixture(f);
+    f.state.before = call => {
+      if (call.name === 'MoonPhaseLookup') throw { response: { status: 429, headers: { 'Retry-After': '12' } }, message: 'PRIVATE_DO_NOT_LOG' };
+    };
+    const { reply, evidence } = await nativePatternReply(f, 'lunar');
+    const body = await reply.json();
+    check(reply.status === 429 && reply.headers.get('Retry-After') === '12' && body.retry_after_ms === 12000 &&
+      body.diagnostic.stage === 'PATTERN_LUNAR' && body.retry_scope === 'PATTERN_BACKEND');
+    check(evidence[0].reads === 7 && evidence[0].failedRead.entity === 'MoonPhaseLookup' &&
+      evidence[0].failedRead.status === 429 && !JSON.stringify({ evidence, body }).includes('PRIVATE_DO_NOT_LOG'));
+    check((await nativePatternReply(f, 'themes')).reply.ok && f.state.calls.every(call => call.method === 'filter'));
+  }],
+  ['PT23', 'A backend Pattern 503 without guidance finishes once; one hinted retry fits inside the original read deadline', withTestClock(async clock => {
+    const fixture = patternFixture(), result = await fixture.request('themes');
+    for (const [status, delay, expected] of [[503,null,1],[429,2000,2],[503,21000,1]]) {
+      let calls = 0;
+      const client = { functions: { invoke: async () => {
+        if (++calls > 1) return { data: result };
+        throw { response: { status, data: { error_code: 'PATTERN_READ_FAILED', retry_scope: 'PATTERN_BACKEND',
+          ...(delay === null ? {} : { retry_after_ms: delay }) } } };
+      } } };
+      try {
+        const value = await clock.run(() => patternRequest('themes', client, 20000, clock.timers, { now: clock.now }));
+        check(expected === 2 && value.state === 'EMPTY');
+      } catch (error) {
+        check(expected === 1 && error.diagnostic?.httpStatus === status);
+      }
+      check(calls === expected && clock.pending() === 0);
+    }
+  })],
 ];

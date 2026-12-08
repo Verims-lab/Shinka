@@ -2,13 +2,18 @@ import { InternalError } from './internalAuthorization.js';
 import { validateDomainRecord } from './domainValidation.js';
 
 export const MOON_PHASE_ORDER = Object.freeze(['NEW', 'WAXING', 'FULL', 'WANING']);
-export function validateMoonIntervals(rows, start = null, end = null) {
+export function validateMoonIntervals(rows, start = null, end = null, { allowGaps = false } = {}) {
   if (!Array.isArray(rows) || !rows.length || rows.length > 1200) throw new InternalError('MOON_LOOKUP_NOT_READY', 503);
   const sorted = [...rows].sort((a, b) => a.start_at_utc.localeCompare(b.start_at_utc));
   sorted.forEach((row, index) => {
     validateDomainRecord('moon_phase_lookup', { phase_code: row.phase_code, start_at_utc: row.start_at_utc, end_at_utc: row.end_at_utc });
     const previous = sorted[index - 1];
-    if (previous && (Date.parse(previous.end_at_utc) !== Date.parse(row.start_at_utc) || MOON_PHASE_ORDER[(MOON_PHASE_ORDER.indexOf(previous.phase_code) + 1) % 4] !== row.phase_code)) throw new InternalError('MOON_LOOKUP_CONFLICT', 409);
+    if (!previous) return;
+    const spacing = Date.parse(row.start_at_utc) - Date.parse(previous.end_at_utc);
+    const nextPhase = MOON_PHASE_ORDER[(MOON_PHASE_ORDER.indexOf(previous.phase_code) + 1) % 4];
+    if (spacing < 0 || (spacing > 0 && !allowGaps) || (spacing === 0 && nextPhase !== row.phase_code)) {
+      throw new InternalError('MOON_LOOKUP_CONFLICT', 409);
+    }
   });
   if (start && Date.parse(sorted[0].start_at_utc) > start.getTime() || end && Date.parse(sorted.at(-1).end_at_utc) < end.getTime()) throw new InternalError('MOON_LOOKUP_COVERAGE_REQUIRED', 503);
   return sorted;

@@ -58,7 +58,9 @@ export async function productTransport(invoke, { readOnly, accepts, fallback, st
         const envelope = error?.response?.data ?? error?.data ?? error?.originalError?.response?.data;
         const backendManaged = calendarRead && envelope?.retry_scope === 'CALENDAR_BACKEND';
         const lostConnection = youRead && raw === 'ERR_NETWORK' && safe.diagnostic.code === 'NETWORK_UNAVAILABLE' && status == null;
-        const retryable = calendarRead ? busy || (transient && safe.diagnostic.httpStatus === 429) : transient || lostConnection;
+        const patternRead = stage === 'PATTERN_READ' && envelope?.retry_scope === 'PATTERN_BACKEND';
+        const retryable = calendarRead ? busy || (transient && safe.diagnostic.httpStatus === 429)
+          : patternRead ? transient && safe.retryAfterMs > 0 : transient || lostConnection;
         if (!readOnly || backendManaged || !retryable || attempts >= 2 || remaining() <= delay + 250) {
           throw Object.assign(safe, { attempts });
         }

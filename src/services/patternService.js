@@ -4,7 +4,9 @@ import { validateDomainRecord } from '../../base44/shared/domainValidation.js';
 import { validTimezone } from '../../base44/shared/onboardingValidation.js';
 import { validateMoonIntervals } from '../../base44/shared/moonIntervals.js';
 import { CONTENT_CATEGORY_DECISION } from '../../base44/shared/contentCategoryDecision.js';
-export const isPatternPrivacyError = productPrivacyError;
+const restricted = new Set(['PRIVACY_STATE_UNCONFIRMED', 'PRIVACY_CONCURRENT_CONFLICT',
+  'TERMS_REQUIRED', 'TERMS_FORBIDDEN', 'TERMS_CONFIGURATION_REQUIRED']);
+export const isPatternPrivacyError = code => productPrivacyError(code) || restricted.has(code);
 const SAFE_CODES = new Set([
   'PATTERN_CATEGORY_CONFLICT','PATTERN_DATA_CHANGED','PATTERN_DATA_INVALID','PATTERN_READ_FAILED','PATTERN_RESPONSE_INVALID',
   'MOON_LOOKUP_CONFLICT','MOON_LOOKUP_COVERAGE_REQUIRED','MOON_LOOKUP_NOT_READY','MOON_LOOKUP_SIZE_CONFLICT',
@@ -13,7 +15,7 @@ const SAFE_CODES = new Set([
   'HEALTH_CONSENT_REQUIRED','HEALTH_DELETION_PENDING','HEALTH_DELETION_UNCONFIRMED','CONSENT_STATE_CHANGED',
   'CONSENT_TIMESTAMP_INVALID','CONSENT_EVENT_UNCONFIRMED','CONSENT_VERSION_CONFLICT','SESSION_UNAVAILABLE','PRIVACY_STATE_UNCONFIRMED',
 ]);
-const accepts = code => SAFE_CODES.has(code);
+const accepts = code => SAFE_CODES.has(code) || restricted.has(code);
 export function validatePatternResponse(value, section) {
   const invalid = () => { throw Object.assign(new Error('PATTERN_RESPONSE_INVALID'), { code: 'PATTERN_RESPONSE_INVALID' }); };
   if (value?.section !== section) invalid();

@@ -47,14 +47,17 @@ export function calculatePatternSummary({ rows, owner, timezone, instant, firstD
 // is the next NEW transition; no interpolated astronomical phase is invented.
 export function calculateLunarTimeline(rows, instant, timezone) {
   if (!validTimezone(timezone) || !Number.isFinite(instant.getTime())) fail('PATTERN_DATA_INVALID');
-  const sorted = Array.isArray(rows) && !rows.length ? [] : validateMoonIntervals(rows);
+  const sorted = Array.isArray(rows) && !rows.length ? [] : validateMoonIntervals(rows, null, null, { allowGaps: true });
   const time = instant.getTime();
   const current = sorted.find(row => Date.parse(row.start_at_utc) <= time && time < Date.parse(row.end_at_utc));
   const interval = row => row ? { phase_code: row.phase_code, start_at_utc: row.start_at_utc, end_at_utc: row.end_at_utc } : null;
   const startIndex = sorted.findLastIndex(row => row.phase_code === 'NEW' && Date.parse(row.start_at_utc) <= time);
   const cycle = startIndex < 0 ? [] : sorted.slice(startIndex, startIndex + 4);
   let timeline = null;
-  if (current && cycle.length === 4 && time < Date.parse(cycle[3].end_at_utc)) {
+  // A verified interval can stand on its own. Only a contiguous four-phase
+  // cycle may supply the five timeline transitions.
+  if (current && cycle.length === 4 && cycle.includes(current) &&
+      cycle.slice(1).every((row, i) => Date.parse(cycle[i].end_at_utc) === Date.parse(row.start_at_utc))) {
     const start = Date.parse(cycle[0].start_at_utc), end = Date.parse(cycle[3].end_at_utc);
     timeline = {
       today_position: (time - start) / (end - start),

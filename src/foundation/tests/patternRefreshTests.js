@@ -62,7 +62,8 @@ export const PATTERN_REFRESH_TESTS = [
      check(calls===4,'event burst duplicated active request');
      releases.splice(0).forEach(fn=>fn());await testEventTurn();
      target.dispatchEvent(new Event('focus'));check(calls===4,'completed event burst duplicated read');
-     await clock.advance(1001);target.dispatchEvent(new Event('focus'));target.dispatchEvent(new Event('online'));doc.dispatchEvent(new Event('visibilitychange'));check(calls===6);
+     await clock.advance(1001);target.dispatchEvent(new Event('focus'));target.dispatchEvent(new Event('online'));doc.dispatchEvent(new Event('visibilitychange'));check(calls===4);
+     await clock.advance(28999);target.dispatchEvent(new Event('focus'));check(calls===6);
      target.dispatchEvent(new Event('shinka-session-ended'));check(!c.getSnapshot().themes.value&&!c.getSnapshot().lunar.value);
      releases.splice(0).forEach(fn=>fn());await clock.advance(300000);check(calls===6&&!c.getSnapshot().lunar.value,'session revived');
    } finally {stop();}
@@ -79,4 +80,35 @@ export const PATTERN_REFRESH_TESTS = [
      mode='ok';await c.refresh();const current=c.getSnapshot();releases.forEach(fn=>fn());await old;check(c.getSnapshot()===current,'old generation changed new account snapshot');
    }finally{c.dispose();}
  }],
+ ['PF05','Pattern shares a recent panel per owner, waits for Retry-After and never restarts a failed sibling on cooldown expiry',withTestClock(async clock=>{
+   const calls=[];
+   let rateLimit=true;
+   const c=createPatternController(async section=>{
+     calls.push(section);
+     if(section==='lunar' && rateLimit)throw {code:'RATE_LIMITED',retryAfterMs:7500,diagnostic:{code:'RATE_LIMITED',httpStatus:429}};
+     return {section};
+   },clock.now,clock.timers);
+   const background=()=>c.refresh({background:true});
+   try {
+     await c.refresh();
+     check(c.getSnapshot().themes.value?.section==='themes' && c.getSnapshot().lunar.retryBlocked && calls.length===2);
+     for(let i=0;i<5;i++) {
+       await clock.advance(1400);
+       await background();
+       await c.load('lunar');
+       check(calls.length===2 && c.getSnapshot().lunar.retryBlocked);
+     }
+     await clock.advance(500);
+     check(calls.length===2 && !c.getSnapshot().lunar.retryBlocked && clock.pending()===0);
+     rateLimit=false;
+     await Promise.all([c.load('lunar'), c.load('lunar')]);
+     check(calls.join()==='themes,lunar,lunar' && c.getSnapshot().lunar.value);
+     await clock.advance(22500);
+     await background();
+     check(calls.join()==='themes,lunar,lunar,themes', 'expired theme and recent moon did not separate');
+     c.endSession();
+     await background();
+     check(calls.length===4 && !c.getSnapshot().themes.value && !c.getSnapshot().lunar.value);
+   }finally{c.dispose();}
+ })],
 ];

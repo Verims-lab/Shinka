@@ -73,6 +73,69 @@ export async function checkPatternFlow(page, origin, directory) {
     assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='pattern').length),0);
     results.push({scenario:`pattern-route-${session}-incomplete-denied`,passed:true,scope:'LOCAL_BROWSER_SYNTHETIC'});
   }
+  results.push(...await checkPatternFailureGeometry(page, origin));
   if (visualAssets) await page.unroute('**/*', publicAssets);
+  return results;
+}
+
+async function checkPatternFailureGeometry(page, origin) {
+  const results = [];
+  const scenarios = [
+    { width: 320, height: 568, inset: 0, language: 'en', both: false },
+    { width: 360, height: 640, inset: 34, language: 'tr', both: true },
+    { width: 390, height: 640, inset: 0, language: 'en', both: true },
+    { width: 430, height: 932, inset: 34, language: 'tr', both: false },
+    { width: 740, height: 320, inset: 34, language: 'en', both: false, largeText: true },
+  ];
+  for (const { width, height, inset, language, both, largeText } of scenarios) {
+    await page.setViewportSize({ width, height });
+    await page.goto(origin + '/?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&language=' + language);
+    const tab = page.locator('nav:visible a[href^="/pattern?"]');
+    await tab.waitFor();
+    await page.evaluate(({ inset, both }) => {
+      document.documentElement.style.setProperty('--safe-bottom', inset + 'px');
+      window.dispatchEvent(new Event('resize'));
+      const fail = section => window.__authFixture.failOperation('pattern.' + section, {
+        response: { status: 503, data: { error_code: 'PATTERN_READ_FAILED', retry_scope: 'PATTERN_BACKEND' } },
+      });
+      fail('lunar');
+      if (both) fail('themes');
+    }, { inset, both });
+    await tab.click();
+    const pattern = page.locator('[data-pattern-root]');
+    const lunar = pattern.locator('[data-pattern-section=lunar]');
+    const retry = lunar.getByRole('button', { name: language === 'tr' ? 'Tekrar dene' : 'Try again', exact: true });
+    await retry.waitFor();
+    if (both) await pattern.locator('[data-pattern-section=themes] [role=alert]').waitFor();
+    else await pattern.locator('[data-theme-id]').waitFor();
+    if (largeText) {
+      await pattern.locator('[role=alert] :is(p,button)').evaluateAll(nodes => {
+        for (const node of nodes) node.style.fontSize = parseFloat(getComputedStyle(node).fontSize) * 2 + 'px';
+      });
+    }
+    const measure = () => retry.evaluate(button => {
+      const r = button.getBoundingClientRect();
+      const bar = button.closest('[data-pattern-root]').querySelector('.shinka-product-nav').getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { bottom: r.bottom, navTop: bar.top, height: r.height, hit: button.contains(hit),
+        fits: document.documentElement.scrollWidth <= innerWidth + 1 };
+    });
+    const initial = await measure();
+    if (both) assert(initial.bottom <= initial.navTop + 1 && initial.hit, JSON.stringify({ width, initial }));
+    await retry.evaluate(button => button.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    const reachable = await measure();
+    assert(reachable.bottom <= reachable.navTop + 1 && reachable.hit && reachable.fits && reachable.height >= 44,
+      JSON.stringify({ width, initial, reachable }));
+    await retry.click();
+    await lunar.locator('[data-lunar-node]').first().waitFor();
+    assert.equal(await lunar.getByRole('alert').count(), 0);
+    assert.equal(await pattern.locator('[data-pattern-section=themes] [role=alert]').count(), both ? 1 : 0);
+    assert.deepEqual(await page.evaluate(() => {
+      const calls = window.__sdkLabCalls.filter(call => call.name === 'pattern');
+      return calls.map(call => call.action).sort();
+    }), ['lunar', 'lunar', 'themes']);
+    assert(await page.evaluate(() => window.__patternLab.state.calls.every(call => call.method === 'filter')));
+    results.push({ scenario: 'pattern-retry-placement-' + width, passed: true, initial, reachable, scope: 'LOCAL_BROWSER_SYNTHETIC' });
+  }
   return results;
 }
