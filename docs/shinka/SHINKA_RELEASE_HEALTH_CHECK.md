@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-116
-**Last Updated:** 2026-12-07
+**Current BuildMarker:** Buildmarker-117
+**Last Updated:** 2026-12-08
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-115.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-116.0. Repository, synthetic and external evidence have separate results.
+
+## 117 — Calendar repeat reads
+
+HC-116.0 keeps the case IDs. H08-007 adds CM21–CM23 for the five passive reopens, one shared expiry read, fresh authority before actions, access invalidation and headerless 429/503 pacing. H13-015 extends the real-App TR/EN cache cases with five retained-tab returns, hidden and visible foreground events, the recorded November marker and an explicit fresh read before actions become available. Record zero passive writes and hosted outcomes separately. [117 evidence and execution](reports/SHINKA_CALENDAR_REPEAT_READS_117.md).
 
 ## 116 — Calendar first read, forecasts and quiet cache
 

@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-116
-**Last Updated:** 2026-12-06
+**Current BuildMarker:** Buildmarker-117
+**Last Updated:** 2026-12-08
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 117 — Calendar repeat reads
+
+The retained-tab path previously expired after five seconds and bypassed the already authorized month cache. Local tests separate cold costs, passive reads, transient failures and writes. The reported production sample has no trigger attribution. Full measurements, regression results and hosted follow-up are recorded in the 117 report. [117 evidence and execution](reports/SHINKA_CALENDAR_REPEAT_READS_117.md).
 
 ## 112 · Calendar opening and Home 429 recovery
 

@@ -4,6 +4,7 @@ import { isCalendarPrivacyError, assertCalendarMutation } from '@/services/calen
 import { FIRST_CALENDAR_MONTH, LAST_CALENDAR_MONTH, localCalendarMonth, moveMonth } from './calendarMonthDate';
 import { createCalendarMonthCache } from './calendarMonthCache';
 const CALENDAR_TAB_RETURN_MS = 5000;
+const CALENDAR_PASSIVE_RETRY_MS = 30000;
 const MONTH_BROWSE_PAUSE_MS = 150;
 const isRejection = code => /^(PERIOD_|CALENDAR_(STATE_CHANGED|ACTION_CONFLICT|ACTION_INVALID|DATA_CONFLICT|ATOMIC_CAPABILITY_REQUIRED)|CYCLE_RANGE_DECISION_REQUIRED|INVALID_REQUEST|WRITE_CONFLICT|ACTION_CONFLICT|MAINTENANCE_)/.test(code || '');
 // A business conflict in one of these server stages can leave a durable
@@ -22,6 +23,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
   let explicitCheck = null;
   let browseDueAt = null, browseTimer;
   let ended = false, startedAt = -Infinity, verifiedAt = -Infinity, retryAt = -Infinity, retryTimer, successTimer, successSequence = 0;
+  let passiveRetryAt = -Infinity;
   const listeners = new Set();
   // Feedback expires independently of the verified receipt and view freshness.
   // Feedback expiry never dispatches work.
@@ -123,10 +125,25 @@ export function createCalendarController(request, now = () => Date.now(), timers
     // Check and writes already read the current server state. A focus/poll
     // event during either request must not start another snapshot.
     if (background && (mutationPending || (month === state.month && now() - startedAt < 1000))) return Promise.resolve();
-    // Tab/foreground bursts can share the recent verified month. Reconnect
-    // invalidates freshness; explicit gestures and unresolved receipts still read.
-    if (background && (tabReturn || reuseFresh) && month === state.value?.month && !state.viewStale && !state.refreshError &&
-        !state.error && !unresolved() && now() - verifiedAt < CALENDAR_TAB_RETURN_MS) return Promise.resolve();
+    const passive = background && (tabReturn || reuseFresh);
+    if (passive && now() < passiveRetryAt) return Promise.resolve();
+    const currentView = state.value;
+    if (passive && currentView && currentView.month === month && !state.refreshError && !state.error && !unresolved()) {
+      if (!state.viewStale && now() - verifiedAt < CALENDAR_TAB_RETURN_MS) return Promise.resolve();
+      // A retained tab can browse its admitted month until the projection
+      // expires. Keep drafts and sections that need current server authority
+      // on the ordinary read path. Selecting an eligible day revalidates.
+      const canBrowse = currentView.hasPeriods && !currentView.calculationNotice && (state.cachedView || currentView.writable);
+      if (canBrowse && !retry && !state.moving && !state.confirmDelete && !state.consent &&
+          (!state.selected || state.selected > currentView.today)) {
+        const preview = months.get(month);
+        if (preview) {
+          if (preview !== currentView) set({ value: preview, viewStale: true, cachedView: true });
+          return Promise.resolve();
+        }
+      }
+    }
+    passiveRetryAt = -Infinity;
     explicitCheck = null;
     cancelBrowse();
     readPending?.abort.abort();
@@ -202,6 +219,10 @@ export function createCalendarController(request, now = () => Date.now(), timers
         // Cooldown and access restrictions apply to the owner even if this month was superseded.
         waitBeforeRetry(e.retryAfterMs);
         const readDiagnostic = productFailureEvidence(e);
+        // Without a server hint, passive events share a short pause.
+        // Explicit refresh and queued month choices keep their existing path.
+        if (!(e.retryAfterMs > 0) && (['RATE_LIMITED', 'SERVICE_UNAVAILABLE'].includes(e.code) ||
+            [429, 503].includes(readDiagnostic?.httpStatus))) passiveRetryAt = now() + CALENDAR_PASSIVE_RETRY_MS;
         if (isCalendarPrivacyError(e.code)) set({ ...hide(), error: e.code, readDiagnostic });
         // A queued choice was made after this request began. A failure of
         // that older request cannot consume the queued choice, even for the same month.
@@ -365,7 +386,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
     connectionLost() { months.clear(); verifiedAt = -Infinity; readGeneration++; readPending?.abort.abort(); readPending = null; set({ offline: true, loading: false, viewStale: !!state.value, success: null, readDiagnostic: null, refreshError: 'NETWORK' }); },
     connectionRestored() {
       if (!state.offline) return;
-      startedAt = -Infinity;
+      startedAt = passiveRetryAt = -Infinity;
       set({ offline: false, loading: browseDueAt !== null });
     },
     endSession() { ended = true; this.invalidate(); },
@@ -381,7 +402,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
       if (hasViewedMonth() && !state.busy && !state.loading && !state.viewStale && !unresolved() && state.value?.writable && start) set({ confirmDelete: true, editing: start, moving: false });
     },
     retry: () => reconcile(false), continueIntent: () => reconcile(true),
-    invalidate() { generation++; readGeneration++; startedAt = verifiedAt = -Infinity; clearWait(); readPending?.abort.abort(); readPending = null; mutationPending?.abort?.abort(); mutationPending = null; set({ ...hide(), busy: false, checking: false, loading: false, error: null, refreshError: null, readDiagnostic: null, success: null }); },
+    invalidate() { generation++; readGeneration++; startedAt = verifiedAt = passiveRetryAt = -Infinity; clearWait(); readPending?.abort.abort(); readPending = null; mutationPending?.abort?.abort(); mutationPending = null; set({ ...hide(), busy: false, checking: false, loading: false, error: null, refreshError: null, readDiagnostic: null, success: null }); },
     dispose() { disposed = true; months.clear(); timers.clear(successTimer); successSequence++; clearWait(); cancelBrowse(); generation++; readGeneration++; mutationPending?.abort?.abort(); readPending?.abort.abort(); readPending = null; listeners.clear(); retry = null; explicitCheck = null; },
   };
 }

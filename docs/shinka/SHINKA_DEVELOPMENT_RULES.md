@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-116
-**Last Updated:** 2026-12-07
+**Current BuildMarker:** Buildmarker-117
+**Last Updated:** 2026-12-08
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 117 — Calendar repeat-read evidence
+
+Measure cold opening separately from five retained-tab returns, focus/visibility and rapid month navigation on the same 116 and candidate fixtures. Keep physical SDK reads and writes, transport failure counts and hosted acceptance separate. Run CM21–CM23, manual refresh/fresh edit and both-engine Calendar/Health regression. Preserve failure evidence and verify delivery only on AydanTest. [117 evidence and execution](reports/SHINKA_CALENDAR_REPEAT_READS_117.md).
 
 ## 116 — Calendar first-read and forecast evidence
 

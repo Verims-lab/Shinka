@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-112",
-    "package_name": "Quiet Calendar opening and bounded Home assignment recovery",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-06T19:16:00.000Z",
-    "health_catalog_version": "HC-111.0",
-    "short_summary": "Keep ordinary Calendar read failures quiet from first load. Recover Home after a server-proven pre-persistence 429 without replaying an ambiguous daily write.",
-    "full_health_status": "NOT_RUN",
-    "notes": "See SHINKA_DEVELOPMENT_NOTES.md for scoped execution. Preserve 110 exact content/Moon validation and 111 sign-in gating. No publication, live Full Health, Security Scan or data maintenance. Active packages 108–112."
-  },
-  {
     "build_marker": "Buildmarker-113",
     "package_name": "Immediate Calendar month navigation",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Show six future Calendar cycles, keep verified month reuse quiet and remove a redundant consent lookup from the first admitted read.",
     "full_health_status": "NOT_RUN",
     "notes": "Retain final admission, two independent health observations, write fences and owner-bound memory. See reports/SHINKA_CALENDAR_FORECAST_FIRST_READ_116.md for local SDK and browser evidence and open hosted acceptance. Active packages 112–116."
+  },
+  {
+    "build_marker": "Buildmarker-117",
+    "package_name": "Calendar repeat reads",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-08T09:18:31.454Z",
+    "health_catalog_version": "HC-116.0",
+    "short_summary": "Use the existing authorized Calendar projection on passive tab and foreground returns and pace headerless transient read failures.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Preserve cold server admission, read-only reuse, fresh period write authority, Retry-After and account/consent boundaries. See reports/SHINKA_CALENDAR_REPEAT_READS_117.md for matched local counts and open hosted acceptance. Active packages 113–117."
   }
 ];
