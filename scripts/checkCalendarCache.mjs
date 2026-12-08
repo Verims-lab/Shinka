@@ -85,6 +85,63 @@ export async function checkCalendarCache(page, origin) {
       results.push({scenario:'calendar-projection-cache-'+language,width,adjacentMs,revisitMs,warmReads:0,writes:0,passed:true,
         scope:'LOCAL_REAL_APP_NATIVE_SYNTHETIC'});
     } finally { await page.evaluate(()=>window.__authFixture.releaseOperation('calendar.read')); }
+    results.push(await checkRetainedCalendar(page.context().browser(), origin, language, width));
   }
   return results;
+}
+
+async function checkRetainedCalendar(browser, origin, language, width) {
+  const page = await browser.newPage({viewport:{width,height:844}});
+  const errors = [];
+  page.on('pageerror', error => errors.push(error));
+  try {
+    await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const time = new Date('2026-12-07T16:29:00Z');
+    await page.clock.install({time});
+    await page.clock.pauseAt(new Date(time.getTime() + 5000));
+    await page.goto(origin+'/calendar?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&nativeCalendar=1&calendarBrowsing115=1&language='+language);
+    const root = page.locator('[data-calendar-root]');
+    const actions = () => page.evaluate(() => window.__authFixture.calls.filter(call => call.name === 'calendar').map(call => call.action));
+    const navigate = async (href, tab) => {
+      await page.locator('nav:visible a[href^="'+href+'?"]').evaluate(link => link.click());
+      await page.locator('[data-product-tab="'+tab+'"]:not([hidden])').waitFor();
+    };
+    const show = () => page.evaluate(() => {
+      window.dispatchEvent(new Event('focus'));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await root.locator('[data-calendar-date="2026-12-01"]').waitFor();
+    const before = await page.evaluate(() => JSON.stringify(window.__nativeCalendarLab.tables));
+    for (let revisit = 0; revisit < 5; revisit++) {
+      await navigate('/', 'home');
+      await page.clock.fastForward(5100);
+      await show(); // Hidden Calendar must issue no read on foreground events.
+      await navigate('/calendar', 'calendar');
+      await show();
+      await page.locator('[data-calendar-root][data-calendar-stale]').waitFor();
+      assert.deepEqual(await actions(), ['read']);
+    }
+    await assertNormalCalendar(page);
+    assert.equal(await root.locator('[data-calendar-view]').count(), 0);
+    assert.equal(await root.locator('[data-calendar-date="2026-12-08"][data-predicted=true]').count(), 1);
+    await root.getByRole('button',{name:language==='tr'?'Önceki ay':'Previous month',exact:true}).evaluate(button => button.click());
+    const start = root.locator('[data-calendar-date="2026-11-10"][data-start=true]');
+    await start.waitFor();
+    assert.deepEqual(await actions(), ['read']);
+    await page.evaluate(() => window.__authFixture.holdOperation('calendar.read'));
+    await start.evaluate(button => button.click());
+    const remove = root.locator('[data-calendar-delete]');
+    assert(await remove.isDisabled());
+    await show();
+    assert.deepEqual(await actions(), ['read','read']);
+    await page.evaluate(() => window.__authFixture.releaseOperation('calendar.read'));
+    await root.locator('[data-calendar-delete]:enabled').waitFor();
+    assert.deepEqual(await actions(), ['read','read']);
+    assert.equal(await page.evaluate(() => JSON.stringify(window.__nativeCalendarLab.tables)), before);
+    assert.deepEqual(errors, []);
+    return {scenario:'retained-calendar-passive-returns-'+language,width,warmReads:0,writes:0,passed:true,
+      scope:'LOCAL_REAL_APP_NATIVE_SYNTHETIC'};
+  } finally {
+    await page.close();
+  }
 }

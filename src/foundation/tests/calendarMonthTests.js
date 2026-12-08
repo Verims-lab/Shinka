@@ -585,4 +585,117 @@ export const CALENDAR_MONTH_TESTS = [
       check(observedPeriods === periodReads && f.state.calls.every(call => call.method === 'filter'), 'unexpected health read/write after ' + fault);
     }
   }],
+  ['CM21', 'Five passive Calendar returns share the owner projection, then one read revalidates it at expiry', withTestClock(async clock => {
+    const reads = [];
+    let release = () => {};
+    const projection = { ...view('2026-12'), projectionOwner: 'ownerA', timezone: 'Europe/Istanbul' };
+    const c = createCalendarController(async (action, { month }) => {
+      check(action === 'read', 'passive return sent a write');
+      reads.push(month);
+      if (reads.length > 1) await new Promise(resolve => { release = () => resolve(undefined); });
+      return projection;
+    }, clock.now, clock.timers, () => true, 'ownerA');
+    const tab = () => c.refresh({ background: true, tabReturn: true });
+    const focus = () => c.refresh({ background: true, reuseFresh: true });
+    try {
+      await c.load('2026-12');
+      for (let revisit = 0; revisit < 5; revisit++) {
+        await clock.advance(5100);
+        await Promise.all([tab(), focus(), focus()]);
+        const { value, cachedView, viewStale, loading } = c.getSnapshot();
+        check(reads.length === 1 && cachedView && viewStale && !loading && !value.writable &&
+          value.starts[0].date === '2026-12-03', 'passive revisit discarded or reread permitted data');
+      }
+      await clock.advance(4499);
+      await focus();
+      check(reads.length === 1, 'a passive revisit shortened the admitted window');
+      await clock.advance(1);
+      const fresh = focus();
+      check(tab() === fresh && focus() === fresh && reads.length === 2 && c.getSnapshot().loading,
+        'passive triggers did not share the one expired-month read');
+      release();
+      await fresh;
+      check(!c.getSnapshot().cachedView && c.getSnapshot().value.writable && reads.every(month => month === '2026-12'));
+    } finally { release(); c.dispose(); }
+  })],
+  ['CM22', 'Passive Calendar reuse requires fresh target authority for writes and clears on consent or session changes', withTestClock(async clock => {
+    const reads = [];
+    let release = () => {};
+    const admitted = { ...view('2026-12'), projectionOwner: 'ownerA', timezone: 'Europe/Istanbul' };
+    const denied = { ...view('2026-12'), state: 'CONSENT_REQUIRED', writable: true,
+      starts: [], recordedDays: [], predictedDays: [], hasPeriods: false, revision: 'b'.repeat(64) };
+    let withdrawn = false;
+    const c = createCalendarController(async (action, { month }) => {
+      check(action === 'read', 'cached authority sent a write');
+      reads.push(month);
+      if (reads.length === 2 || reads.length === 4) await new Promise(resolve => { release = () => resolve(undefined); });
+      return withdrawn ? denied : admitted;
+    }, clock.now, clock.timers, () => true, 'ownerA');
+    const tab = () => c.refresh({ background: true, tabReturn: true });
+    try {
+      await c.load('2026-12');
+      await clock.advance(5100);
+      await tab();
+      check(c.getSnapshot().cachedView && reads.length === 1);
+      c.select('2026-12-03');
+      c.beginMove();
+      c.deletePrompt(true);
+      await c.submit('edit');
+      await c.submit('delete');
+      check(reads.length === 2 && c.getSnapshot().loading && !c.getSnapshot().moving && !c.getSnapshot().confirmDelete,
+        'record actions unlocked before revalidation');
+      withdrawn = true;
+      release();
+      await settleCalendarRead(c);
+      check(!c.getSnapshot().cachedView && !c.getSnapshot().value.starts.length && !c.getSnapshot().selected,
+        'withdrawn consent left admitted health markers');
+      await clock.advance(5100);
+      withdrawn = false;
+      await tab();
+      check(reads.length === 3 && c.getSnapshot().value.starts.length === 1, 'permission screen incorrectly reused');
+      await clock.advance(5100);
+      await tab();
+      check(c.getSnapshot().cachedView && reads.length === 3);
+      const late = c.refresh();
+      c.invalidate();
+      release();
+      await late;
+      check(!c.getSnapshot().value && !c.getSnapshot().cachedView, 'privacy invalidation accepted a late projection');
+      c.endSession();
+      await tab();
+      check(reads.length === 4 && !c.getSnapshot().value, 'ended session reused or refreshed Calendar');
+    } finally { release(); c.dispose(); }
+  })],
+  ['CM23', 'Headerless 429 and 503 pace passive returns without delaying an explicit read or scheduling retries', withTestClock(async clock => {
+    for (const [code, httpStatus] of [['RATE_LIMITED', 429], ['SERVICE_UNAVAILABLE', 503]]) {
+      let reads = 0, failed = true;
+      const c = createCalendarController(async action => {
+        check(action === 'read', 'retry sent a write');
+        reads++;
+        if (failed) throw { code, diagnostic: { code, httpStatus } };
+        return view('2026-12');
+      }, clock.now, clock.timers);
+      const tab = () => c.refresh({ background: true, tabReturn: true });
+      const focus = () => c.refresh({ background: true, reuseFresh: true });
+      try {
+        await c.load('2026-12');
+        check(reads === 1 && c.getSnapshot().refreshError === code && !c.getSnapshot().waitingToCheck);
+        for (let revisit = 0; revisit < 5; revisit++) {
+          await clock.advance(1400);
+          await Promise.all([tab(), focus()]);
+        }
+        check(reads === 1 && clock.pending() === 0, 'temporary error triggered redundant passive reads');
+        await c.refresh();
+        check(reads === 2, 'headerless fallback blocked explicit refresh');
+        await clock.advance(29999);
+        await tab();
+        check(reads === 2);
+        await clock.advance(1);
+        check(reads === 2, 'fallback deadline dispatched a read');
+        failed = false;
+        await focus();
+        check(reads === 3 && c.getSnapshot().value.month === '2026-12' && !c.getSnapshot().refreshError);
+      } finally { c.dispose(); }
+    }
+  })],
 ];

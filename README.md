@@ -1,5 +1,7 @@
 # Base44 Project
 
+Buildmarker-117 / HC-116.0 reuses verified Calendar months during passive returns and paces headerless transient read failures. [Calendar read measurements and verification](docs/shinka/reports/SHINKA_CALENDAR_REPEAT_READS_117.md).
+
 Buildmarker-116 / HC-115.0 extends Calendar forecasts to six cycles, keeps month reuse quiet and shortens the first admitted read. [Calendar verification and performance measurements](docs/shinka/reports/SHINKA_CALENDAR_FORECAST_FIRST_READ_116.md).
 
 Buildmarker-115 / HC-114.0 reuses bounded owner-verified Calendar month projections and reduces phase generation for an uncached view. [Calendar read measurements and cache protections](docs/shinka/reports/SHINKA_CALENDAR_READ_PERFORMANCE_115.md).

@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-116
-**Last Updated:** 2026-12-07
+**Current BuildMarker:** Buildmarker-117
+**Last Updated:** 2026-12-08
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
 **Scope:** Client, backend, data, integrations, internal tooling, Health framework.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 117 — Calendar passive request sharing
+
+Use the existing single in-flight read and per-controller owner-scoped month cache for passive returns. The five-second fresh-view shortcut retains its scope. Valid inspection views can reuse the bounded 30-second projection without extending its timestamp or carrying write authority. Headerless 429/503 defer passive refresh for 30 seconds without scheduling work. Keep explicit reads, queued month choices, the visible polling cadence and authoritative Retry-After behavior. [117 evidence and execution](reports/SHINKA_CALENDAR_REPEAT_READS_117.md).
 
 ## 116 — Calendar forecast horizon and admitted first read
 

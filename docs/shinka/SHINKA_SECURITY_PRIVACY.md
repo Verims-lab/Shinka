@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-116
+**Current BuildMarker:** Buildmarker-117
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
-**Last Updated:** 2026-12-01
+**Last Updated:** 2026-12-08
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
 **Purpose:** Separate PRODUCT REQUIREMENT from BASE44 VERIFIED CAPABILITY.
 **Scope:** Auth, ownership, admin, health data, logs, secrets, restore.
 **External Verification Required:** All rows marked UNVERIFIED.
+
+## 117 — Calendar read-only return boundary
+
+An unexpired Calendar projection remains owner-bound and read-only after tab or foreground reuse. Eligible actions start from freshly admitted data, and the existing backend guards still run on every write. Account/session/access invalidation rejects late responses and discards cached data. Expiry uses the original request time; no Calendar data is stored persistently on the client. [117 evidence and execution](reports/SHINKA_CALENDAR_REPEAT_READS_117.md).
 
 ## 116 — Calendar read confirmation
 

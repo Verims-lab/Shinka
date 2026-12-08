@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-116
-**Last Updated:** 2026-12-07
+**Current BuildMarker:** Buildmarker-117
+**Last Updated:** 2026-12-08
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
 **Scope:** Whole Shinka project (greenfield). Does not replace the uploaded source files.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 117 — Calendar passive reads
+
+On a retained Calendar tab, passive return and foreground events can reuse an unexpired owner-verified month for inspection. The original 30-second window applies. Verified writes still require server authority, and selecting an eligible day from the reused view revalidates. Empty/consent, drafts, access restrictions and unresolved writes keep their own behavior. Reuse stays quiet in TR/EN. [117 evidence and execution](reports/SHINKA_CALENDAR_REPEAT_READS_117.md).
 
 ## 116 — Calendar forecasts and quiet month views
 
