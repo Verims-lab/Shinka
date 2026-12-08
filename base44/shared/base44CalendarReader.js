@@ -26,16 +26,19 @@ export function calendarReader(client, principal, requestTimezone = null) {
     if (rows.length > 1) fail('DUPLICATE_OWNER_STATE');
     return rows[0] || null;
   };
-  const domainAccess = async () => {
+  const activeProfile = async () => {
     const profile = await one('user_profile');
     assertActiveAccount(owner, profile);
-    const [consent, jobs] = await Promise.all([
-      one('user_health_consent'),
-      read('health_data_deletion_job', 1, 0, { job_status: { $ne: 'COMPLETED' } }),
-    ]);
+    return profile;
+  };
+  const pendingDeletion = () => read('health_data_deletion_job', 1, 0, { job_status: { $ne: 'COMPLETED' } });
+  const grantEvents = grantedAt => read('user_health_consent_event', 3, 0, { occurred_at: { $gte: grantedAt } });
+  const domainAccess = async () => {
+    const profile = await activeProfile();
+    const [consent, jobs] = await Promise.all([one('user_health_consent'), pendingDeletion()]);
     // Read only history relevant to the current grant; past withdrawal history is
     // valid after reconsent and must not be mistaken for duplicate current grants.
-    const events = consent?.consent_status === 'GRANTED' ? await read('user_health_consent_event', 3, 0, { occurred_at: { $gte: consent.granted_at } }) : [];
+    const events = consent?.consent_status === 'GRANTED' ? await grantEvents(consent.granted_at) : [];
     const state = { profile, consent, jobs, events };
     validateCalendarAccess(state, owner);
     return state;
@@ -101,14 +104,26 @@ export function calendarReader(client, principal, requestTimezone = null) {
     if (data.consent?.consent_status === 'GRANTED') await confirmAccess(data);
     return data;
   };
+  const recheckVerifiedGrant = async grantedAt => {
+    await assertPrivacyAccess(client, owner, { health: true });
+    const profile = await activeProfile();
+    const [jobs, events] = await Promise.all([pendingDeletion(), grantEvents(grantedAt)]);
+    const consent = await one('user_health_consent');
+    if (consent?.granted_at !== grantedAt) fail('CONSENT_STATE_CHANGED');
+    const state = { profile, consent, jobs, events };
+    validateCalendarAccess(state, owner);
+    return state;
+  };
   // Mutation callers complete this pair with a fresh domain check inside
   // their write. Native full reads check ownerAccess after the journal read.
-  const repeatObservation = async first => {
-    const middle = await confirmAccess(first);
-    const granted = middle.consent?.consent_status === 'GRANTED';
-    // Check the grant again after its event lookup and before a second health
-    // read. This boundary applies to observations separated by a journal write too.
-    if (granted && JSON.stringify(middle.consent) !== JSON.stringify(await one('user_health_consent'))) fail('CONSENT_STATE_CHANGED');
+  const repeatObservation = async (first, { ordinaryRead = false } = {}) => {
+    const knownGrant = ordinaryRead && first.consent?.consent_status === 'GRANTED';
+    // The first verified grant only supplies the event window. Its freshly
+    // observed event and exact consent must still match before any health read.
+    const middle = await confirmAccess(first, knownGrant ? () => recheckVerifiedGrant(first.consent.granted_at) : access);
+    // Writes and receipt checks retain their independent post-event lookup.
+    if (!knownGrant && middle.consent?.consent_status === 'GRANTED' &&
+        JSON.stringify(middle.consent) !== JSON.stringify(await one('user_health_consent'))) fail('CONSENT_STATE_CHANGED');
     const second = await readData(middle);
     validateCalendarHealth(second, owner);
     if (await calendarRevision(first) !== await calendarRevision(second)) fail('CALENDAR_STATE_CHANGED');

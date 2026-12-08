@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-115
+**Current BuildMarker:** Buildmarker-116
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 116 — Calendar forecasts and quiet month views
+
+Calendar displays six future cycles when an estimate is available. It derives the estimate from the latest real start and complete verified history. Real records take priority. Recalculate after a confirmed record change and retain an unavailable estimate for unsupported history. Reuse the owner-verified month window silently. Keep one plain read failure and a safe reload when the requested month or a selected eligible date is blocked, plus the separate warning for unconfirmed changes. [116 evidence and execution](reports/SHINKA_CALENDAR_FORECAST_FIRST_READ_116.md).
 
 ## 115 — Calendar month projection reuse
 

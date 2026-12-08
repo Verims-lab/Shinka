@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-115
+**Current BuildMarker:** Buildmarker-116
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 116 — Calendar forecast and load feedback
+
+Keep cached markers and background refresh quiet in TR/EN. Show loading while a requested month has no verified view. A failed month or verification that blocks a selected eligible date gets localized failure feedback and a read-only reload, paced by Retry-After. Keep one pending-change notice when the result of a write is uncertain. The six-cycle horizon uses existing forecast markers, separate from saved starts. [116 evidence and execution](reports/SHINKA_CALENDAR_FORECAST_FIRST_READ_116.md).
 
 ## 115 — Calendar cached view and reload wait
 

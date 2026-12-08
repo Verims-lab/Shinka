@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-115
+**Current BuildMarker:** Buildmarker-116
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-114.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-115.0. Repository, synthetic and external evidence have separate results.
+
+## 116 — Calendar first read, forecasts and quiet cache
+
+HC-115.0 retains the case IDs. H08-007 adds CM17–CM20 for six supported cycles, reanchoring on a new record, unchanged unavailable estimates, a 29-read first view and changed admission or health proofs. H13-015 extends the App cache matrix with April and May markers, quiet TR/EN verification, a plain read-only retry for blocked edits and zero browse writes. Register 116 in the strict content policy and keep hosted verification separate. [116 evidence and execution](reports/SHINKA_CALENDAR_FORECAST_FIRST_READ_116.md).
 
 ## 115 — Calendar cache and backend performance
 

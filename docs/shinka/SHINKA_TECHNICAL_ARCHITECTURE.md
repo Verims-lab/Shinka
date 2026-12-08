@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-115
+**Current BuildMarker:** Buildmarker-116
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 116 — Calendar forecast horizon and admitted first read
+
+Calendar display computes six future cycles with the existing estimate and real-record priority. The existing derived-row persistence and Daily input keep their original scope. For an ordinary native read with a confirmed grant, the middle observation uses its admitted grant timestamp to query the fresh event window alongside unfinished deletion jobs. It reads the exact consent after the event query and compares all access fields before the second health observation. Check the pending journal and fresh actor, Terms and health admission before returning data. Keep the bounded 115 memory, cooldown and receipt paths. [116 evidence and execution](reports/SHINKA_CALENDAR_FORECAST_FIRST_READ_116.md).
 
 ## 115 — Calendar read windows
 

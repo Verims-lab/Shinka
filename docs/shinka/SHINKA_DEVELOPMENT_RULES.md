@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-115
+**Current BuildMarker:** Buildmarker-116
 **Last Updated:** 2026-12-07
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 116 — Calendar first-read and forecast evidence
+
+Compare the same cold and warm approved-owner fixture against 115 using the actual SDK on loopback. Report the read stages and measure simulated wall time separately from hosted acceptance. Verify CM17–CM20, TR/EN Calendar and Health in both browser engines. Preserve existing acceptance failures and keep live performance open until the matching hosted source is measured on device. [116 evidence and execution](reports/SHINKA_CALENDAR_FORECAST_FIRST_READ_116.md).
 
 ## 115 — Calendar performance evidence
 

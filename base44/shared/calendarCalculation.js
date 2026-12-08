@@ -6,6 +6,7 @@ import { moveMonth } from './calendarMonth.js';
 
 export const CALENDAR_HISTORY_LIMIT = 2500;
 export const CALENDAR_DAY_LIMIT = 40000;
+export const CALENDAR_FORECAST_CYCLES = 6;
 const fail = code => { throw new InternalError(code, 409); };
 export const addCalendarDays = (day, n) => new Date((calendarDayNumber(day) + n) * 86400000).toISOString().slice(0, 10);
 
@@ -46,8 +47,8 @@ export function validatePeriodChange(periods, action, id, date, today) {
 }
 
 // Pure source calculation. History is complete, never the visible month alone.
-// No row, setting, native timestamp or daily snapshot is mutated here.
-export function calculateCalendar({ periods, settings = null, today, phaseMonths = null }) {
+// Calendar display opts into a longer horizon. Existing derived rows use the default.
+export function calculateCalendar({ periods, settings = null, today, phaseMonths = null, forecastCycles = 3 }) {
   const rows = orderedPeriods(periods);
   if (!rows.length) return { predictions: [], phases: [], observations: [], estimate: null, coverageEnd: null };
   if (!isCalendarDate(today)) fail('CALENDAR_DATA_CONFLICT');
@@ -62,7 +63,8 @@ export function calculateCalendar({ periods, settings = null, today, phaseMonths
   // Validate settings even when this window has no supported estimate.
   cyclePhaseAtDay(length ?? 28, duration, 1);
   const currentCycle = length === null ? null : Math.floor((calendarDayNumber(today) - calendarDayNumber(latest.period_start_date)) / length);
-  const coverageEnd = length === null ? null : addCalendarDays(latest.period_start_date, (currentCycle + 4) * length - 1);
+  const lastCycle = currentCycle === null ? null : currentCycle + forecastCycles;
+  const coverageEnd = lastCycle === null ? null : addCalendarDays(latest.period_start_date, (lastCycle + 1) * length - 1);
   if (calendarDayNumber(coverageEnd ?? today) - calendarDayNumber(rows[0].period_start_date) >= CALENDAR_DAY_LIMIT) fail('CALENDAR_HISTORY_LIMIT');
   // Calendar needs phase days from its projections only. The full history
   // still drives validation, estimates, coverage and every cycle boundary.
@@ -85,7 +87,7 @@ export function calculateCalendar({ periods, settings = null, today, phaseMonths
   });
   if (length === null) return { predictions, phases, observations, estimate, coverageEnd };
   appendCycle(latest.period_start_date, length, length, 'RECORDED_START', latest.id);
-  for (let cycle = 1; cycle <= currentCycle + 3; cycle++) {
+  for (let cycle = 1; cycle <= lastCycle; cycle++) {
     const start = addCalendarDays(latest.period_start_date, cycle * length);
     predictions.push({ reference_period_id: latest.id, predicted_start_date: start, predicted_end_date: addCalendarDays(start, length - 1), estimated_cycle_length_days: length });
     appendCycle(start, length, length, 'PREDICTED', latest.id);

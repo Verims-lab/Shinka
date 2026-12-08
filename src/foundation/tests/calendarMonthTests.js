@@ -3,7 +3,11 @@ import { check } from './dataModelTests';
 import { withTestClock } from './testClock';
 import { nativeFixture } from './nativeFixture';
 import { calendarRequest } from '@/services/calendarService';
-import { addCalendarDays, calculateCalendar, calendarMonthView } from '../../../base44/shared/calendarCalculation.js';
+import { addCalendarDays, CALENDAR_FORECAST_CYCLES, calculateCalendar, calendarMonthView } from '../../../base44/shared/calendarCalculation.js';
+import { handleCalendarRequest } from '../../../base44/shared/calendarOperation.js';
+import { createCalendarReadContext } from '../../../base44/shared/calendarReadContext.js';
+import { createCalendarClient } from '../../../base44/shared/nativeCalendarClient.js';
+import { TERMS_URL } from '../../../base44/shared/termsAcceptance.js';
 
 const view = month => ({
   state: 'READY', month, today: '2026-12-31', revision: 'a'.repeat(64),
@@ -19,6 +23,24 @@ async function settleCalendarRead(controller) {
       if (!controller.getSnapshot().loading) { unsub(); resolve(undefined); }
     });
   });
+}
+
+
+function admittedReadFixture() {
+  const f = nativeFixture();
+  f.state.time = '2026-12-07T16:29:00Z';
+  f.tables.UserPeriodRecord.push({ id: 'november', user_id: 'ownerA', period_start_date: '2026-11-10' });
+  f.tables.UserTermsAcceptance.push({ id: 'terms', user_id: 'ownerA', terms_version: 'fixture', status: 'ACCEPTED',
+    document_url: TERMS_URL, intent_id: crypto.randomUUID(), accepted_at: f.now().toISOString() });
+  return { ...f, async read() {
+    const logs = [];
+    const reads = createCalendarReadContext({ emit: (event, data) => logs.push([event, data]) });
+    const request = new Request('https://fixture.invalid/calendar', { method: 'POST',
+      body: JSON.stringify({ action: 'read', month: '2026-11', timezone: 'Europe/Istanbul' }) });
+    const response = await handleCalendarRequest(request, (_request, context) => createCalendarClient(f.raw(), context, () => 'fixture'),
+      { native: true, now: f.now, reads });
+    return { response, logs };
+  } };
 }
 
 /** @type {import('./testTypes').FoundationTest[]} */
@@ -471,5 +493,96 @@ export const CALENDAR_MONTH_TESTS = [
     const crossing = [{id:'october',period_start_date:'2026-10-30'}];
     const view = calendarMonthView(crossing,null,calculateCalendar({periods:crossing,today,phaseMonths:months}),'2026-11');
     check(view.recordedDays.join() === '2026-11-01,2026-11-02,2026-11-03' && !view.starts.length);
+  }],
+  ['CM17', 'A November 10 record yields six display forecasts through May and reanchors after a real December start', async () => {
+    const f = nativeFixture();
+    f.state.time = '2026-12-07T16:29:00Z';
+    f.tables.UserPeriodRecord.push({ id: 'november', user_id: 'ownerA', period_start_date: '2026-11-10' });
+    const original = JSON.stringify(f.tables);
+    const november = await f.cal({ action: 'read', month: '2026-11' });
+    check(november.starts.length === 1 && november.starts[0].date === '2026-11-10' && !november.predictedDays.length);
+    const predicted = {
+      '2026-12': [8, 9, 10, 11, 12],
+      '2027-01': [5, 6, 7, 8, 9],
+      '2027-02': [2, 3, 4, 5, 6],
+      '2027-03': [2, 3, 4, 5, 6, 30, 31],
+      '2027-04': [1, 2, 3, 27, 28, 29, 30],
+      '2027-05': [1],
+    };
+    for (const [month, dates] of Object.entries(predicted)) {
+      const value = await f.cal({ action: 'read', month });
+      check(value.coverageEnd === '2027-05-24' && !value.starts.length && !value.recordedDays.length &&
+        value.predictedDays.join() === dates.map(day => month + '-' + String(day).padStart(2, '0')).join(), 'incorrect estimate for ' + month);
+    }
+    check(JSON.stringify(f.tables) === original && f.state.calls.every(call => call.method === 'filter'), 'forecast navigation wrote records');
+    f.state.time = '2026-12-12T12:00:00Z';
+    const saved = await f.change('add', { month: '2026-12', date: '2026-12-11' });
+    check(saved.mutationConfirmed && saved.starts[0]?.date === '2026-12-11' && saved.recordedDays.includes('2026-12-12') &&
+      !saved.predictedDays.length && f.tables.UserPeriodRecord.length === 2);
+    const january = await f.cal({ action: 'read', month: '2027-01' });
+    check(january.predictedDays[0] === '2027-01-11' && !january.predictedDays.includes('2027-01-05') && !january.starts.length);
+  }],
+  ['CM18', 'Six display cycles retain irregular-cycle outlier and unavailable estimate rules', () => {
+    const periods = ['2026-07-29', '2026-08-25', '2026-09-23', '2026-11-09']
+      .map((period_start_date, i) => ({ id: 'irregular-' + i, period_start_date }));
+    const today = '2026-12-07';
+    const calculation = calculateCalendar({ periods, today, forecastCycles: CALENDAR_FORECAST_CYCLES });
+    check(calculation.estimate.length === 28 && calculation.estimate.used.join() === '27,29' && calculation.estimate.excluded.join() === '47');
+    check(calculation.predictions.filter(row => row.predicted_start_date > today).length === 6);
+    const unsupported = periods.slice(0, 2).map((period, i) => ({ ...period, period_start_date: i ? '2026-11-10' : '2026-07-29' }));
+    const uncertain = calculateCalendar({ periods: unsupported, today, forecastCycles: CALENDAR_FORECAST_CYCLES });
+    check(uncertain.estimate.length === null && uncertain.coverageEnd === null && !uncertain.predictions.length);
+    const november = calendarMonthView(unsupported, null, uncertain, '2026-11');
+    check(november.starts[0]?.date === '2026-11-10' && !november.predictedDays.length);
+  }],
+  ['CM19', 'Ordinary native read uses 29 SDK calls and still verifies two health observations and final admission', async () => {
+    const f = admittedReadFixture();
+    const original = JSON.stringify(f.tables);
+    const { response, logs } = await f.read();
+    const value = await response.json();
+    check(response.ok && value.starts[0]?.date === '2026-11-10' && value.projectionOwner === 'ownerA' && !value.mutationConfirmed);
+    const stages = logs.filter(([, data]) => data.phase === 'END').map(([, data]) => [data.stage, data.reads, data.writes]);
+    check(JSON.stringify(stages.slice(-3)) === JSON.stringify([
+      ['CALENDAR_ADMISSION', 5, 0], ['CALENDAR_SNAPSHOT', 19, 0], ['CALENDAR_RESPONSE_VERIFY', 29, 0],
+    ]), 'unexpected physical SDK call count');
+    const calls = f.state.calls.map(call => call.name);
+    check(calls.filter(name => name === 'UserHealthConsent').length === 3 &&
+      calls.filter(name => name === 'UserPeriodRecord').length === 2 && calls.filter(name => name === 'UserCycleSettings').length === 2);
+    check(calls.lastIndexOf('UserTermsAcceptance') > calls.indexOf('UserCalendarAction') && JSON.stringify(f.tables) === original);
+  }],
+  ['CM20', 'Optimized confirmation refuses changes to grants, stored history, privacy, current Terms or identity', async () => {
+    for (const [fault, errorCode, periodReads] of [
+      ['consent', 'CONSENT_STATE_CHANGED', 1], ['event', 'CONSENT_STATE_CHANGED', 1],
+      ['revision', 'CALENDAR_STATE_CHANGED', 2], ['privacy', 'HEALTH_DELETION_PENDING', 2],
+      ['terms', 'TERMS_REQUIRED', 2], ['identity', 'AUTH_REQUIRED', 2],
+    ]) {
+      const f = admittedReadFixture();
+      let eventReads = 0, observedPeriods = 0;
+      f.state.before = async call => {
+        if (call.name === 'UserHealthConsentEvent' && ++eventReads === 2 && fault === 'event') {
+          f.tables.UserHealthConsentEvent.push({ id: 'withdrawal', user_id: 'ownerA', event_type: 'WITHDRAWN',
+            consent_version: f.tables.UserHealthConsent[0].consent_version, occurred_at: '2026-12-07T16:29:30Z' });
+        }
+        if (call.name === 'UserPeriodRecord' && ++observedPeriods === 2 && fault === 'revision') {
+          f.tables.UserPeriodRecord.push({ id: 'earlier', user_id: 'ownerA', period_start_date: '2026-10-13' });
+        }
+      };
+      f.state.after = async call => {
+        if (call.name === 'UserHealthConsentEvent' && eventReads === 2 && fault === 'consent') {
+          f.tables.UserHealthConsent[0].consent_status = 'WITHDRAWN';
+          f.tables.UserHealthConsent[0].withdrawn_at = '2026-12-07T16:29:30Z';
+        }
+        if (call.name === 'UserCalendarAction' && fault === 'privacy') {
+          f.tables.UserPrivacyRequest.push({ id: 'privacy', user_id: 'ownerA', request_key: 'withdraw', kind: 'WITHDRAW_HEALTH',
+            status: 'IN_PROGRESS', requested_at: '2026-12-07T16:29:30Z' });
+        }
+        if (call.name === 'UserCalendarAction' && fault === 'terms') f.tables.UserTermsAcceptance.length = 0;
+        if (call.name === 'UserCalendarAction' && fault === 'identity') f.state.signedOut = true;
+      };
+      const { response } = await f.read();
+      const value = await response.json();
+      check(!response.ok && value.error_code === errorCode && !('starts' in value) && !('adjacentMonths' in value), 'unsafe response after ' + fault);
+      check(observedPeriods === periodReads && f.state.calls.every(call => call.method === 'filter'), 'unexpected health read/write after ' + fault);
+    }
   }],
 ];

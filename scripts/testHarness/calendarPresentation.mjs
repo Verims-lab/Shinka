@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 
-export async function assertNormalCalendar(page) {
+export async function assertNormalCalendar(page, reloadExpected = false) {
   const view = await page.locator('[data-calendar-root]').evaluate(root => ({
     text: [root.textContent, ...[...root.querySelectorAll('[aria-label],[title]')]
       .map(node => [node.getAttribute('aria-label'), node.getAttribute('title')].join(' '))].join(' '),
     legacyControls: root.querySelectorAll('[data-calendar-check],[data-calendar-continue],[data-calendar-recovery]').length,
+    reloadControls: root.querySelectorAll('[data-calendar-reload]').length,
   }));
   assert.equal(view.legacyControls, 0);
-  assert.doesNotMatch(view.text,/Takvimi yenile|Refresh calendar|Takvim (güncelleniyor|henüz yenilenemedi)|Updating the calendar|calendar couldn’t refresh/i);
+  assert.equal(view.reloadControls, reloadExpected ? 1 : 0);
+  assert.doesNotMatch(view.text,/Refresh calendar|Takvim (güncelleniyor|henüz yenilenemedi)|Updating the calendar|calendar couldn’t refresh|Son doğrulanan|Takvimdeki güncellemeler kontrol ediliyor|last verified view|Checking for updates to this calendar view/i);
   assert.doesNotMatch(view.text, /Durumu kontrol et|Aynı işleme devam et|Önceki (takvim )?işlem|Yeni kayıt işlemleri bekliyor|Check status|Continue the same change|Previous (calendar )?change|New changes are paused|Deletion status|Silme durumu/i);
 }
 
