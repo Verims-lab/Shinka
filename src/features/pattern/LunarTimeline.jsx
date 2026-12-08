@@ -1,8 +1,20 @@
 import { patternCopy } from '@/foundation/i18n/patternCopy';
 import LunarMoon from './LunarMoon';
-import LunarBotanical from './LunarBotanical';
 import LunarScroll from './LunarScroll';
 import './lunarTimeline.css';
+
+// One soft arc carries the four quarter events of the current cycle. Geometry
+// lives in a 100 x 78 space: the arc occupies the upper 44 units and the labels
+// keep the rest, so every name and date has its own room at any width.
+const ARC = { cx: 50, cy: 36, rx: 42, ry: 26, height: 78 };
+const pointOnArc = ratio => {
+  const angle = Math.PI * (1 - ratio);
+  return { x: ARC.cx + ARC.rx * Math.cos(angle), y: ARC.cy - ARC.ry * Math.sin(angle) };
+};
+// The NEW / WAXING / FULL / WANING rows begin at the new moon, first quarter,
+// full moon and last quarter instants, so the arc names exactly those events
+// and shows their validated dates. An interval boundary is never relabelled.
+const QUARTERS = ['NEW', 'firstQuarter', 'FULL', 'lastQuarter'];
 
 // Consume validated server ratios unchanged. Decoration never calculates time.
 export default function LunarTimeline({ lunar, language }) {
@@ -11,8 +23,7 @@ export default function LunarTimeline({ lunar, language }) {
     {lunar.current && <p data-lunar-current>{copy('currentPhase')}: {copy(lunar.current.phase_code)}</p>}
     <p role="status">{copy('unavailable')}</p>
   </div>;
-  // Dates keep the validated owner timezone for correctness; only the day and
-  // month are shown under each phase (times and the timezone row are not shown).
+  // Dates keep the validated owner timezone; only day and month are shown.
   const formatter = new Intl.DateTimeFormat(language === 'tr' ? 'tr-TR' : 'en-GB', {
     timeZone: lunar.timezone, day: '2-digit', month: '2-digit',
   });
@@ -20,24 +31,28 @@ export default function LunarTimeline({ lunar, language }) {
     const parts = formatter.formatToParts(new Date(instant)), part = key => parts.find(p => p.type === key).value;
     return `${part('day')}.${part('month')}`;
   };
-  const gap = Math.min(...timeline.nodes.slice(1).map((node, i) => node.position - timeline.nodes[i].position));
+  const nodes = timeline.nodes.slice(0, 4), span = nodes[3].position || 1;
+  // Today keeps its validated time ratio, independent of where the events fall.
+  const today = pointOnArc(Math.min(.98, Math.max(.02, timeline.today_position / span)));
   return <div data-lunar-timeline className="lunar-timeline">
     <p className="sr-only" data-lunar-current>{copy('today')} · {copy(timeline.nodes[timeline.active_index].phase_code)} · {copy('active')}</p>
     <LunarScroll label={copy('lunar')}>
-      <div className="lunar-composition" data-lunar-layout style={/** @type {import('react').CSSProperties} */ ({ '--lunar-min-width': `${4.6 + 4.6 / gap}em`, '--lunar-label-width': `min(7em, ${100 * gap / (1 + gap)}%)` })}>
-        <div className="lunar-axis" aria-hidden="true">
-          <LunarBotanical nodes={timeline.nodes}/>
-          <span className="lunar-today" data-today-marker data-position={timeline.today_position} style={{ left: `${timeline.today_position * 100}%` }}>{copy('today')}</span>
-        </div>
+      <div className="lunar-composition" data-lunar-layout>
+        <svg className="lunar-arc-line" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d={`M${ARC.cx - ARC.rx} ${ARC.cy}A${ARC.rx} ${ARC.ry} 0 0 1 ${ARC.cx + ARC.rx} ${ARC.cy}`}/>
+        </svg>
+        <span className="lunar-today" data-today-marker data-position={timeline.today_position}
+          style={{ left: `${today.x}%`, top: `${(today.y / ARC.height) * 100}%` }}>{copy('today')}</span>
         <ol className="lunar-nodes" role="list" aria-label={copy('lunar')}>
-          {timeline.nodes.map((node, index) => {
-            const date = label(node.instant), active = index === timeline.active_index;
-            return <li key={node.instant} className="lunar-node" data-lunar-node data-position={node.position} style={{ left: `calc(${node.position} * (100% - var(--lunar-label-width)) + var(--lunar-label-width) / 2)` }}>
+          {nodes.map((node, index) => {
+            const spot = pointOnArc(node.position / span), active = index === timeline.active_index;
+            return <li key={node.instant} className="lunar-node" data-lunar-node data-position={node.position}
+              style={{ left: `${spot.x}%`, top: `${(spot.y / ARC.height) * 100}%` }}>
               <LunarMoon phase={node.phase_code} active={active}/>
               <div className="lunar-label" data-lunar-label aria-current={active ? 'step' : undefined}>
-                <span className="lunar-phase">{copy(index === 4 ? 'nextNew' : node.phase_code)}</span>
+                <span className="lunar-phase">{copy(QUARTERS[index])}</span>
                 {active && <span className="sr-only">{copy('active')}</span>}
-                <time className="lunar-date-below" dateTime={node.instant}>{date}</time>
+                <time className="lunar-date-below" dateTime={node.instant}>{label(node.instant)}</time>
               </div>
             </li>;
           })}

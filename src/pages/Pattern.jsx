@@ -17,8 +17,8 @@ export default function Pattern({ language: initialLanguage = 'en', renderProfil
     <header className="flex flex-wrap items-center justify-end px-5 pt-2 gap-2">
       <ProfileLogoSlot>{renderProfileAccess?.(language) || <ProfileMenu language={language}/>}</ProfileLogoSlot>
     </header>
-    <main className={`flex-1 w-full max-w-xl mx-auto px-5 py-8 ${compactErrors ? 'space-y-3' : 'space-y-6'}`}>
-      <h1 className="font-heading text-shinka-h1">{copy('title')}</h1>
+    <main className={`flex-1 w-full max-w-xl mx-auto px-5 pt-2 pb-8 ${compactErrors ? 'space-y-3' : 'space-y-6'}`}>
+      <h1 className="sr-only">{copy('title')}</h1>
       {['themes', 'lunar'].map(section => {
         const part = state[section], initialError = part.error && !part.value;
         return <section key={section} aria-labelledby={`pattern-${section}`} aria-busy={part.loading} data-pattern-section={section}
