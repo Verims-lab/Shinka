@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { assertNormalCalendar } from './testHarness/calendarPresentation.mjs';
 
 export async function checkCalendarCache(page, origin) {
   const results = [];
@@ -28,7 +29,9 @@ export async function checkCalendarCache(page, origin) {
     assert.equal(initial,1);
     const adjacentMs = await readCacheTiming(previous);
     assert.equal((await calls()).length,initial);
-    await root.locator('[data-calendar-cached-view]').waitFor();
+    await page.locator('[data-calendar-root][data-calendar-stale]').waitFor();
+    await assertNormalCalendar(page);
+    assert.equal(await root.locator('[data-calendar-view]').count(),0);
     await next.evaluate(button=>button.click());
     await dec.waitFor();
     const revisitMs = await readCacheTiming(previous);
@@ -40,19 +43,43 @@ export async function checkCalendarCache(page, origin) {
       await page.waitForFunction(value=>window.__authFixture.calls.filter(c=>c.name==='calendar').length===value+1,initial);
       const remove = root.locator('[data-calendar-delete]');
       assert(await remove.isDisabled());
-      await page.evaluate(()=>window.__authFixture.releaseOperation('calendar.read'));
+      await assertNormalCalendar(page);
+      assert.equal(await root.locator('[data-calendar-view]').count(),0);
+      await page.evaluate(()=>{
+        window.__authFixture.failOperation('calendar.read',{ response:{status:503} });
+        window.__authFixture.releaseOperation('calendar.read');
+      });
+      const failed = root.locator('[data-calendar-view=failed]');
+      await failed.waitFor();
+      assert.equal(await failed.textContent(),language==='tr'?'Takvim yenilenemedi.':'The calendar couldn’t be refreshed.');
+      await assertNormalCalendar(page, true);
+      assert(await remove.isDisabled());
+      const reload = root.locator('[data-calendar-reload]');
+      await reload.click();
       await root.locator('[data-calendar-delete]:enabled').waitFor();
-      assert.equal(await root.locator('[data-calendar-cached-view]').count(),0);
+      await assertNormalCalendar(page);
 
       await page.evaluate(()=>window.__authFixture.holdOperation('calendar.read'));
       await next.evaluate(button=>{for(let i=0;i<10;i++)button.click();});
       await root.locator('[data-calendar-placeholder-date="2027-09-01"]').waitFor();
-      await page.waitForFunction(value=>window.__authFixture.calls.filter(c=>c.name==='calendar').length===value+2,initial);
+      await page.waitForFunction(value=>window.__authFixture.calls.filter(c=>c.name==='calendar').length===value+3,initial);
       assert.equal(await nov.count(),0);
       assert(await previous.isEnabled() && await next.isEnabled());
       await page.evaluate(()=>window.__authFixture.releaseOperation('calendar.read'));
       await root.locator('[data-calendar-date="2027-09-01"]').waitFor();
-      assert.deepEqual(await calls(),['read','read','read']);
+      assert.deepEqual(await calls(),['read','read','read','read']);
+
+      // The April read projects March and May from the same verified snapshot.
+      await previous.evaluate(button=>{for(let i=0;i<5;i++)button.click();});
+      await root.locator('[data-calendar-date="2027-04-27"][data-predicted=true]').waitFor();
+      assert.equal(await root.locator('[data-calendar-date="2027-04-01"][data-predicted=true]').count(),1);
+      assert.equal(await root.locator('[data-calendar-date][data-start=true]').count(),0);
+      const forecastReads = (await calls()).length;
+      assert.equal(forecastReads,initial+4);
+      await next.evaluate(button=>button.click());
+      await root.locator('[data-calendar-date="2027-05-01"][data-predicted=true]').waitFor();
+      assert.equal((await calls()).length,forecastReads);
+      await assertNormalCalendar(page);
       assert.equal(await rows(),startingRows);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       results.push({scenario:'calendar-projection-cache-'+language,width,adjacentMs,revisitMs,warmReads:0,writes:0,passed:true,

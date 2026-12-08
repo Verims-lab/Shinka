@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-111",
-    "package_name": "Dual sign-in declarations and quiet retained views",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-06T19:09:00.000Z",
-    "health_catalog_version": "HC-110.0",
-    "short_summary": "Require both declarations before Apple or Google sign-in; retain verified Home and Calendar views silently and recover through bounded reads without replaying a write.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Published request correlation and validation limits are recorded in SHINKA_DEVELOPMENT_NOTES.md. Protect 109/110 and register 111 under the existing exact content policy. No publication, live Full Health, Security Scan or maintenance write. Active packages 107–111."
-  },
-  {
     "build_marker": "Buildmarker-112",
     "package_name": "Quiet Calendar opening and bounded Home assignment recovery",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Reuse bounded owner-verified Calendar month projections and limit phase generation to its view window with unchanged independent admission and write gates.",
     "full_health_status": "NOT_RUN",
     "notes": "Retain 113/114 scheduling and safe reload, current consent and unchanged backend safeguards. See reports/SHINKA_CALENDAR_READ_PERFORMANCE_115.md for measured SDK traffic and separate device evidence. Active packages 111–115."
+  },
+  {
+    "build_marker": "Buildmarker-116",
+    "package_name": "Calendar forecasts, quiet views and first read",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-07T18:06:31.000Z",
+    "health_catalog_version": "HC-115.0",
+    "short_summary": "Show six future Calendar cycles, keep verified month reuse quiet and remove a redundant consent lookup from the first admitted read.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Retain final admission, two independent health observations, write fences and owner-bound memory. See reports/SHINKA_CALENDAR_FORECAST_FIRST_READ_116.md for local SDK and browser evidence and open hosted acceptance. Active packages 112–116."
   }
 ];

@@ -28,9 +28,10 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
     : value && !value.writable && !state.loading ? 'unavailable' : null;
   const accessDenied = isCalendarPrivacyError(state.error);
   const missingView = active && !value && !accessDenied;
-  const retryView = active && !accessDenied && (!value || state.cachedView) && !!state.refreshError;
+  const blockedDate = value && !deleteDate && !restricted && state.viewStale && state.selected && state.selected <= value.today;
+  const retryView = active && !accessDenied && (!value || blockedDate) && !!state.refreshError;
   const viewFailed = retryView && !state.loading;
-  const readStatus = state.offline ? 'offline' : state.waitingToCheck ? 'monthRetryWait' : 'monthLoadFailed';
+  const readStatus = state.offline ? 'offline' : state.waitingToCheck ? 'monthRetryWait' : value ? 'refreshFailed' : 'monthLoadFailed';
   const diagnostic = state.readDiagnostic;
   return <div lang={language} data-calendar-root data-calendar-stale={state.viewStale || undefined} data-calendar-loading={state.loading || undefined}
     data-calendar-cooldown={state.waitingToCheck || undefined} data-error-code={diagnostic?.code} data-error-stage={diagnostic?.stage}
@@ -41,11 +42,8 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
     <main aria-describedby={notice === 'limited' ? 'calendar-view-notice' : undefined} className="flex-1 w-full max-w-xl mx-auto px-5 py-8 space-y-6">
       <h1 className="font-heading text-shinka-h1">{copy('title')}</h1>
       <RefreshControl language={language} refresh={controller.refresh} loading={state.loading} disabled={!active || state.busy || state.waitingToCheck || !!deleteDate}/>
-      {missingView && !notice && <p role="status" data-calendar-view={viewFailed ? 'failed' : 'loading'}>
+      {(missingView || viewFailed) && !notice && <p role="status" data-calendar-view={viewFailed ? 'failed' : 'loading'}>
         {copy(viewFailed ? readStatus : 'loading')}
-      </p>}
-      {value && state.cachedView && !notice && <p role="status" data-calendar-cached-view className="text-shinka-caption">
-        {copy(viewFailed ? state.waitingToCheck || state.offline ? readStatus : 'cachedReadFailed' : state.loading ? 'cachedUpdating' : 'cachedView')}
       </p>}
       {retryView && notice !== 'saving' && <ShinkaButton variant="secondary" data-calendar-reload
         disabled={state.loading || state.waitingToCheck || state.offline || state.busy} onClick={() => controller.refresh()}>
@@ -59,7 +57,7 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
       {notice === 'error' && <div role="alert" data-calendar-error={state.error} className="space-y-3">
         <p>{copy(validationError && state.error === 'PERIOD_CONFLICT' ? 'spacing' : calendarErrorKey(state.error, state.action))}</p>
       </div>}
-      {notice === 'limited' && <p data-calendar-feedback="limited" id="calendar-view-notice" role="status">{copy(state.viewStale ? 'changeNotShownStale' : 'changeNotShown')}</p>}
+      {notice === 'limited' && <p data-calendar-feedback="limited" id="calendar-view-notice" role="status">{copy(value && state.viewStale ? 'changeNotShownStale' : 'changeNotShown')}</p>}
       {notice === 'unavailable' && <p role="status" data-calendar-blocked>{copy('unavailable')}</p>}
       {notice === 'calculation' && <p role="alert">{copy(value.calculationError === 'CALENDAR_FUTURE_RECORD' ? 'futureRecord' : 'calculation')}</p>}
       {notice === 'estimate' && <p role="status" data-calendar-estimate-unavailable>{copy('estimateUnavailable')}</p>}

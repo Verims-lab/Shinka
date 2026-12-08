@@ -48,7 +48,7 @@ export async function checkCalendarFeedback(browser, origin, directory) {
         },limited);
         await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
         await page.locator('[data-calendar-stale]:not([data-calendar-loading])').waitFor();
-        await assertNormalCalendar(page);
+        await assertNormalCalendar(page, true);
         assert.equal(await root.getAttribute('data-http-status'),limited?'429':'500');
         assert(await day('2026-10-19').isEnabled());
         assert.equal(await root.locator('[data-calendar-feedback=success],[data-calendar-blocked],[data-calendar-error],[data-calendar-feedback=limited]').count(),0);

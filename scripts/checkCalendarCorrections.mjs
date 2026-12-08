@@ -61,7 +61,7 @@ export async function checkCalendarCorrections(browser, origin, directory) {
       await page.getByText(language==='tr'?'Regl başlangıcı silindi':'Period start deleted',{exact:true}).waitFor();
       assert.equal(await writes(),3);assert.deepEqual(await rows(),original);assert.equal(await page.locator('[data-calendar-error]').count(),0);await assertNormalCalendar(page);
       assert.equal(await page.evaluate(()=>window.__nativeCalendarLab.state.calls.filter(c=>c.name==='UserPeriodRecord'&&c.method==='deleteMany').length),1);
-      await day('2026-10-01').click();await page.locator('[data-calendar-move]').click();await day('2026-10-02').click();await page.evaluate(()=>window.__authFixture.failOperation('calendar.read'));await page.evaluate(()=>{window.dispatchEvent(new Event('offline'));window.dispatchEvent(new Event('online'));});await page.locator('[data-calendar-stale]:not([data-calendar-loading])').waitFor();await assertNormalCalendar(page);await refreshCalendar(page);await page.locator('[data-calendar-stale]').waitFor({state:'detached'});assert.equal(await day('2026-10-02').getAttribute('data-draft'),'edit');await page.locator('[data-calendar-cancel]').click();await scaleText();
+      await day('2026-10-01').click();await page.locator('[data-calendar-move]').click();await day('2026-10-02').click();await page.evaluate(()=>window.__authFixture.failOperation('calendar.read'));await page.evaluate(()=>{window.dispatchEvent(new Event('offline'));window.dispatchEvent(new Event('online'));});await page.locator('[data-calendar-stale]:not([data-calendar-loading])').waitFor();await assertNormalCalendar(page, true);await refreshCalendar(page);await page.locator('[data-calendar-stale]').waitFor({state:'detached'});assert.equal(await day('2026-10-02').getAttribute('data-draft'),'edit');await page.locator('[data-calendar-cancel]').click();await scaleText();
       assert.deepEqual(await chrome(),protectedChrome,'profile, heading and bottom navigation changed');const afterPaint=await readBackdrop(page);for(const key of['artWidth','artHeight','artLeft','artTop','inset','logo','position','filter','opacity','documentTop'])assert.deepEqual(afterPaint[key],paint[key],'protected artwork '+key);assert.deepEqual(errors,[]);
       // A fresh SDK fixture owns the empty-state check; prior action history is not erased or rewritten.
       await page.reload();await day('2026-10-01').waitFor();await loadAppBackdrop(page);await scaleText();
@@ -70,7 +70,21 @@ export async function checkCalendarCorrections(browser, origin, directory) {
       assert.equal(await page.locator('[data-calendar-selection]').textContent(),(await page.locator('#calendar-selected-date').textContent())+(language==='tr'?'Regl başlangıcı olarak kaydet':'Save as period start'));
       assert(!/No period predictions yet|Henüz regl tahmini yok|No period start is recorded|Bu tarihte kayıtlı bir regl başlangıcı yok/.test(await page.locator('[data-calendar-root]').textContent()));assert.equal(await page.locator('[data-predicted=true]').count(),0);await capture('empty-concise');
       if(scale===1&&width<500){
-        await page.getByRole('button',{name:language==='tr'?'Sonraki ay':'Next month',exact:true}).click();await day('2026-11-01').waitFor();await page.locator('[data-calendar-empty-intro]').waitFor();assert.equal(await page.locator('input[type=checkbox]').count(),0);
+        await page.getByRole('button',{name:language==='tr'?'Sonraki ay':'Next month',exact:true}).click();
+        await day('2026-11-01').waitFor();
+        // A recent post-delete read may already have supplied November in its window.
+        const retained = page.locator('[data-calendar-root][data-calendar-stale]');
+        const needsRefresh = await page.locator('[data-calendar-root]').evaluate(root => {
+          const stale = root.hasAttribute('data-calendar-stale');
+          if (stale && root.querySelector('[data-calendar-empty-intro]')) throw new Error('A cached view unlocked the empty intro');
+          return stale;
+        });
+        if (needsRefresh) {
+          await refreshCalendar(page);
+          await retained.waitFor({state:'detached'});
+        }
+        await page.locator('[data-calendar-empty-intro]').waitFor();
+        assert.equal(await page.locator('input[type=checkbox]').count(),0);
         await page.goto(origin+'/calendar?appFixture=1&sdkSession=admin&onboardingState=ACTIVE_EXISTING_USER&nativeCalendar=1&calendarConsent092=1&themeFixture=1&theme='+theme+'&language='+language);
         await page.locator('[data-calendar-empty-intro]').waitFor();await loadAppBackdrop(page);const consent=()=>page.locator('[data-calendar-root] input[type=checkbox]');
         assert.equal(await consent().count(),1);assert.equal(await consent().isChecked(),false);assert.equal(await page.locator('[data-calendar-add]').count(),0);

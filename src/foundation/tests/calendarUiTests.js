@@ -42,7 +42,7 @@ const ordinary = (host, reloadExpected = false) => {
   const text = baseView.textContent;
   check(!host.querySelector('[data-calendar-refresh],[data-calendar-feedback=refresh]') && !/Takvimi yenile\b|Reload calendar|Refresh calendar|Takvim (güncelleniyor|henüz yenilenemedi)|Updating the calendar|calendar couldn’t refresh/i.test(text),'legacy refresh UI');
   const labels = [...host.querySelectorAll('[aria-label],[title]')].map(node => [node.getAttribute('aria-label'),node.getAttribute('title')].join(' '));
-  const technical = /Durumu kontrol et|Aynı işleme devam et|Önceki (takvim )?işlem|Yeni kayıt işlemleri bekliyor|Check status|Continue the same change|Previous (calendar )?change|New changes are paused|Deletion status|Silme durumu/i;
+  const technical = /Durumu kontrol et|Aynı işleme devam et|Önceki (takvim )?işlem|Yeni kayıt işlemleri bekliyor|Check status|Continue the same change|Previous (calendar )?change|New changes are paused|Deletion status|Silme durumu|Son doğrulanan|Takvimdeki güncellemeler kontrol ediliyor|last verified view|Checking for updates to this calendar view/i;
   check(!technical.test([host.textContent,...labels].join(' '))&&!host.querySelector('[data-calendar-check],[data-calendar-continue],[data-calendar-recovery]'),'technical Calendar UI is exposed');
 };
 /** @type {import('./testTypes').FoundationTest[]} */

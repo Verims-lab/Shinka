@@ -5,7 +5,7 @@ import { InternalError, requireAuthenticatedUser } from './internalAuthorization
 import { readBoundedJson } from './boundedJson.js';
 import { resolveAuthenticatedOwner } from './domainSecurity.js';
 import { resolveTimezone, serverLocalDate, isCalendarDate, validTimezone } from './onboardingValidation.js';
-import { calculateCalendar, calendarMonthView, validatePeriodDate } from './calendarCalculation.js';
+import { CALENDAR_FORECAST_CYCLES, calculateCalendar, calendarMonthView, validatePeriodDate } from './calendarCalculation.js';
 import { FIRST_CALENDAR_MONTH, LAST_CALENDAR_MONTH, adjacentCalendarMonths } from './calendarMonth.js';
 import { validateCalendarAccess, validateCalendarHealth, calendarRevision, planCalendarChange, verifyCalendarCommit } from './calendarState.js';
 import { calendarReader } from './base44CalendarReader.js';
@@ -45,9 +45,9 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
       // With no consent and an explicit timezone there are no health rows or
       // preferences to compare. The final ownerAccess after journal inspection
       // provides the independent, freshly admitted confirmation of this state.
-      const confirmEmptyAtResponse = client.shinkaAssertCalendarOwner && !body.action_id &&
-        first.consent === null && validTimezone(body.timezone);
-      state = statusOnly || confirmEmptyAtResponse ? first : await reader.repeatObservation(first);
+      const ordinaryRead = !!client.shinkaAssertCalendarOwner && !body.action_id;
+      const confirmEmptyAtResponse = ordinaryRead && first.consent === null && validTimezone(body.timezone);
+      state = statusOnly || confirmEmptyAtResponse ? first : await reader.repeatObservation(first, { ordinaryRead });
     } else state = await reader.confirmedSnapshot();
   }
   catch (error) {
@@ -125,7 +125,7 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
     validateCalendarHealth(state, owner);
     const phaseMonths = body.action === 'read' && month >= FIRST_CALENDAR_MONTH && month <= LAST_CALENDAR_MONTH
       ? [month, ...previewMonths].sort() : null;
-    try { calculation = calculateCalendar({ periods: state.periods, settings: state.settings, today, phaseMonths }); }
+    try { calculation = calculateCalendar({ periods: state.periods, settings: state.settings, today, phaseMonths, forecastCycles: CALENDAR_FORECAST_CYCLES }); }
     catch (error) {
       if (!(error instanceof InternalError) || !['CALENDAR_HISTORY_LIMIT', 'CALENDAR_FUTURE_RECORD'].includes(error.code)) throw error;
       calculationError = error.code;

@@ -2,7 +2,7 @@ import { APPROVED_COPY } from '../uiuxTables';
 
 const en = {
   changeNotShown: 'We can’t show your latest calendar change yet.',
-  changeNotShownStale: 'We can’t show your latest change yet. You’re seeing the last verified view.',
+  changeNotShownStale: 'Your latest change isn’t visible yet. The calendar still shows earlier dates.',
   tryLater: 'Your calendar is temporarily unavailable. Please try again in a moment.',
   emptyIntro: 'For more personalized insights into your cycle, you can add the start date of your last period.', dateActions: 'Date actions', legend: 'Calendar indicators',
   recordedStart: 'Period start recorded', changeDate: 'Change date', deleteRecord: 'Delete record', markStart: 'Save as period start',
@@ -19,8 +19,7 @@ const en = {
   loading: 'Loading your calendar', saving: 'Saving your changes',
   monthLoadFailed: 'Calendar data for this month couldn’t be loaded.', reloadCalendar: 'Reload calendar',
   monthRetryWait: 'Calendar reload is temporarily paused. Please wait before trying again.',
-  cachedView: 'Showing the last verified view.', cachedUpdating: 'Checking for updates to this calendar view…',
-  cachedReadFailed: 'The calendar couldn’t be refreshed. Showing the last verified view.',
+  refreshFailed: 'The calendar couldn’t be refreshed.',
   draft: 'Selected date; not saved yet',
   loadError: 'Your calendar isn’t available right now',
   unavailable: 'Calendar changes are temporarily unavailable',
@@ -38,7 +37,7 @@ const en = {
 };
 const tr = {
   changeNotShown: 'Takvimindeki son değişiklik henüz görünmüyor.',
-  changeNotShownStale: 'Son değişikliğin henüz görünmüyor. Son doğrulanan takvim görünümünü gösteriyoruz.',
+  changeNotShownStale: 'Son değişikliğin henüz görünmüyor. Takvimde önceki tarihler gösteriliyor.',
   tryLater: 'Takvimine şu anda erişilemiyor. Biraz sonra tekrar dene.',
   emptyIntro: 'Döngüne dair daha kişisel yorumlar için son regl başlangıç tarihini ekleyebilirsin.', dateActions: 'Tarih işlemleri', legend: 'Takvim işaretleri',
   recordedStart: 'Regl başlangıcı kaydedilmiş', changeDate: 'Tarihi değiştir', deleteRecord: 'Kaydı sil', markStart: 'Regl başlangıcı olarak kaydet',
@@ -55,8 +54,7 @@ const tr = {
   loading: 'Takvimin yükleniyor', saving: 'Değişikliklerin kaydediliyor',
   monthLoadFailed: 'Bu ayın takvim verileri yüklenemedi.', reloadCalendar: 'Takvimi yenile',
   monthRetryWait: 'Takvimi yenilemek için biraz bekle.',
-  cachedView: 'Son doğrulanan takvim görünümü.', cachedUpdating: 'Takvimdeki güncellemeler kontrol ediliyor…',
-  cachedReadFailed: 'Takvim yenilenemedi. Son doğrulanan görünüm gösteriliyor.',
+  refreshFailed: 'Takvim yenilenemedi.',
   draft: 'Seçili tarih henüz kaydedilmedi',
   loadError: 'Takvimin şu anda görüntülenemiyor',
   unavailable: 'Takvimde değişiklik yapmak şu anda mümkün değil',
