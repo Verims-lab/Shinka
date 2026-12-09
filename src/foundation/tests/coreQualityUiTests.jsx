@@ -69,7 +69,13 @@ export const CORE_QUALITY_UI_TESTS=[
    const f=youFixture();let failCheck=true;
    const request=(action,payload)=>action==='verifyPreferences'&&failCheck?Promise.reject({code:'YOU_READ_FAILED',unknown:false}):f.request(action,payload);
    root.render(createElement(You,{language:'en',request}));await waitForFixture(()=>host.querySelector('[data-you-preferences-form]'),host,context);
-   flushSync(()=>host.querySelector('input[type=checkbox]').click());
+   flushSync(()=>host.querySelector('#you-theme').click());
+   const darkChoice=()=>document.querySelector('[data-pref-sheet="you-theme"] [data-option="dark"]');
+   await waitForFixture(darkChoice,host,context);
+   const option=darkChoice();
+   if (!(option instanceof HTMLButtonElement)) throw new Error('Missing dark option');
+   flushSync(()=>option.click());
+   await waitForFixture(()=>host.querySelector('#you-theme')?.getAttribute('data-value')==='dark'&&!darkChoice(),host,context);
    f.once('after',c=>c.name==='UserPreferences'&&c.method==='updateMany');host.querySelector('[data-you-preferences-form]').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
    await waitForFixture(()=>button(host,'Check saved result'),host,context);
    check(button(host,'Edit profile').disabled,'profile edit remains enabled');button(host,'Edit profile').click();

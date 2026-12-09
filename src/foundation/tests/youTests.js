@@ -176,8 +176,87 @@ export const YOU_TESTS = [
  }],
  ['YT12','Failure after one section never marks another section saved; stale identity invalidation clears drafts',async()=>{
    const f=youFixture(),c=createYouController(f.request);await c.load();c.edit();c.change('display_name','Keep');await c.saveProfile();
-   c.preference('notifications_enabled',true);f.once('before',r=>r.name==='UserPreferences'&&r.method==='updateMany');await c.savePreferences();
+   c.preference('theme_code','dark');f.once('before',r=>r.name==='UserPreferences'&&r.method==='updateMany');await c.savePreferences();
    check(c.getSnapshot().value.profile.display_name==='Keep'&&c.getSnapshot().value.preferences.notifications_enabled===false&&!c.getSnapshot().result);
    c.invalidate();check(!c.getSnapshot().value&&!c.getSnapshot().preferences&&!c.getSnapshot().intent);c.dispose();
+ }],
+
+ ['YT17','Unchanged and normalized-equivalent profile drafts close with no function call, write or saved callback',async()=>{
+   const f=youFixture(),actions=[];let saved=0;
+   const c=createYouController((action,payload)=>{actions.push(action);return f.request(action,payload);},()=>saved++);
+   await c.load();
+   for(const name of ['Ada','  Ada  ']){
+     c.edit();c.change('display_name',name);await c.saveProfile();
+     check(!c.getSnapshot().editing && !c.getSnapshot().result && !c.getSnapshot().intent);
+   }
+   check(actions.join(',')==='read' && saved===0 && writes(f).length===0);
+   c.edit();c.change('display_name','Ada updated');await c.saveProfile();
+   check(actions.join(',')==='read,saveProfile' && saved===1 && writes(f).length===1);
+   c.dispose();
+ }],
+ ['YT18','Native saves use four trusted phases and omit both notification fields from ordinary preferences',async()=>{
+   const f=youFixture({native:true});
+   f.tables.UserPreferences[0].notifications_enabled=true;
+   const view=await f.request('read');
+   for(const [action,intent,entity] of [
+     ['saveProfile',profileIntent(view,{display_name:'Native changed'}),'UserProfile'],
+     ['savePreferences',{language_code:'en',theme_code:'dark',revision:view.preferences.revision},'UserPreferences'],
+   ]){
+     f.state.calls.length=0;
+     const result=await f.request(action,intent);
+     check(result.state==='VERIFIED');
+     const reads=name=>f.state.calls.filter(c=>c.method==='filter'&&c.name===name).length;
+     check(reads('UserTermsAcceptance')===4 && reads('UserProfile')===4 &&
+       reads('HealthDataDeletionJob')===2 && reads('UserPrivacyRequest')===8 && reads('AdminTestOperation')===8);
+     const [call]=writes(f);
+     check(writes(f).length===1 && call.name===entity && call.method==='updateMany' && call.args[0].user_id==='ownerA');
+     if(entity==='UserPreferences')check(call.args[0].notifications_enabled===true &&
+       !Object.hasOwn(call.args[1].$set,'notifications_enabled') && !Object.hasOwn(call.args[1].$set,'notification_time') &&
+       result.preferences.notifications_enabled===true && result.preferences.notification_time==='06:00');
+   }
+   const fresh=await f.request('read');
+   f.tables.UserPreferences[0].notifications_enabled=false;
+   f.state.calls.length=0;
+   await rejects(()=>f.request('savePreferences',{language_code:'tr',revision:fresh.preferences.revision}),'YOU_EDIT_CONFLICT');
+   check(writes(f).length===0 && f.tables.UserPreferences[0].notifications_enabled===false);
+ }],
+ ['YT19','You native save rejects late deletion, missing Terms and health cleanup before write, and withholds an unconfirmed commit',async()=>{
+   for(const failure of ['privacy','terms','health','after']){
+     const f=youFixture({native:true}),view=await f.request('read');
+     let terms=0;f.state.calls.length=0;
+     const deleting=()=>f.tables.UserPrivacyRequest.push({
+       id:'delete', user_id:'ownerA', request_key:'request', kind:'DELETE_ACCOUNT',status:'IN_PROGRESS',requested_at:f.now().toISOString(),
+     });
+     f.state.before=call=>{
+       if(call.name==='UserTermsAcceptance' && ++terms===2 && failure==='terms') f.tables.UserTermsAcceptance.length=0;
+       if(call.name==='HealthDataDeletionJob' && failure==='health') f.tables.HealthDataDeletionJob.push({id:'job',user_id:'ownerA',job_status:'PENDING'});
+     };
+     f.state.after=call=>{
+       if(call.name==='UserTermsAcceptance' && terms===2 && failure==='privacy') deleting();
+       if(call.method==='updateMany' && failure==='after') deleting();
+     };
+     const response=await f.http({action:'saveProfile',...profileIntent(view,{display_name:'Pending'})});
+     const body=await response.json();
+     check(!response.ok && !body.profile && writes(f).length===(failure==='after'?1:0),failure);
+     if(failure==='after')check(body.write_outcome==='UNCONFIRMED'&&f.tables.UserProfile[0].display_name==='Pending');
+     else check(f.tables.UserProfile[0].display_name==='Ada');
+   }
+ }],
+ ['YT20','Native SDK 429 and 503 after dispatch preserve Retry-After and reconcile read-only with one write',async()=>{
+   for(const status of [429,503]){
+     const f=youFixture({native:true}),v=await f.request('read');
+     const intent={language_code:'en',revision:v.preferences.revision};
+     f.state.after=call=>{
+       if(call.name==='UserPreferences'&&call.method==='updateMany')
+         throw { response:{status,headers:{'Retry-After':'3'},data:{reason:'PRIVATE_PAYLOAD'}} };
+     };
+     const response=await f.http({action:'savePreferences',...intent});
+     const body=await response.json();
+     check(response.status===status && response.headers.get('Retry-After')==='3' &&
+        body.retry_after_ms===3000 && body.write_outcome==='UNCONFIRMED' && !JSON.stringify(body).includes('PRIVATE_PAYLOAD'));
+     const failure=await failureOf(youRequest('savePreferences',intent,{functions:{invoke:async()=>({data:body,status,headers:response.headers})}}));
+     check(failure.unknown===true && failure.retryAfterMs===3000);
+     check((await f.request('verifyPreferences',intent)).state==='VERIFIED' && writes(f).length===1);
+   }
  }],
 ];

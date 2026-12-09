@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-115",
-    "package_name": "Calendar reads and bounded month reuse",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-07T16:55:37.423Z",
-    "health_catalog_version": "HC-114.0",
-    "short_summary": "Reuse bounded owner-verified Calendar month projections and limit phase generation to its view window with unchanged independent admission and write gates.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Retain 113/114 scheduling and safe reload, current consent and unchanged backend safeguards. See reports/SHINKA_CALENDAR_READ_PERFORMANCE_115.md for measured SDK traffic and separate device evidence. Active packages 111–115."
-  },
-  {
     "build_marker": "Buildmarker-116",
     "package_name": "Calendar forecasts, quiet views and first read",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Show the current Moon phase and three future astronomical transitions in a horizontal Pattern card, without changing the Pattern read contract.",
     "full_health_status": "NOT_RUN",
     "notes": "SHINKA_LUNAR_WINDOW_119.md distinguishes executed projection checks and static geometry from pending browser/Preview checks. No Publish. Active packages 115–119."
+  },
+  {
+    "build_marker": "Buildmarker-120",
+    "package_name": "You save performance and notification visibility",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-09T14:57:34.577Z",
+    "health_catalog_version": "HC-119.0",
+    "short_summary": "Hide the notification section in You, avoid unchanged saves and reduce repeated SDK reads around verified profile and preference updates.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See reports/SHINKA_YOU_SAVES_120.md for matched SDK timings, retained guards and verified test outcomes. Hosted acceptance remains open. Active packages 116–120."
   }
 ];

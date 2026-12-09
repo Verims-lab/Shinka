@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-119
+**Current BuildMarker:** Buildmarker-120
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 120 — You write latency and notification visibility
+
+The 119 baseline sent an unnecessary verification request when the profile draft was unchanged and repeated generic actor/target SDK checks around each same-owner write. The scoped 120 path keeps one write and four fresh admission phases. TR/EN notification presentation is removed. [120 measurements and tests](reports/SHINKA_YOU_SAVES_120.md).
 
 ## 118 — Pattern read failures
 

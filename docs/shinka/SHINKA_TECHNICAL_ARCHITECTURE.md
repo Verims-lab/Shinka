@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-119
+**Current BuildMarker:** Buildmarker-120
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 120 — Verified You saves
+
+The native You write path is self-service and scopes its conditional SDK update to UserProfile or UserPreferences. One fresh actor-and-target admission immediately precedes the physical update. Fresh post-write admission, exact readback and independent final admission remain. The profile read from the domain guard supplies the same-phase snapshot and profile readback. The ordinary preference payload excludes notification fields, and the revision predicate and readback protect them. SDK pressure and timing evidence comes from matched loopback fixtures. [120 measurements and tests](reports/SHINKA_YOU_SAVES_120.md).
 
 ## 118 — Pattern admission and bounded reads
 

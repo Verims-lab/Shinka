@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-119
+**Current BuildMarker:** Buildmarker-120
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 120 — You saves and verification
+
+Compare unchanged and changed profile saves and preference saves with the same loopback SDK and fixture delays. Preserve both notification fields when the current UI saves language or appearance. Test the TR/EN absence, four admission boundaries, conflict, response loss, timeout and account/privacy invalidation. Keep Pattern and Calendar regressions and separate hosted acceptance from local results. [120 measurements and tests](reports/SHINKA_YOU_SAVES_120.md).
 
 ## 118 — Pattern hosted and local evidence
 

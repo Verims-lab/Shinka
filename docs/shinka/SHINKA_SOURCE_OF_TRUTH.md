@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-119
+**Current BuildMarker:** Buildmarker-120
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 120 — You package 1
+
+You shows profile, language, appearance and account controls. Stored notification preferences remain in place while the notification section and technical permission, schedule and delivery copy are absent. A future notification control can be a simple on/off toggle. Saving an unchanged profile closes the editor without dispatching a request. Real edits continue to need verified server persistence and revision checks. [120 measurements and tests](reports/SHINKA_YOU_SAVES_120.md).
 
 ## 118 — Independent Pattern reads
 

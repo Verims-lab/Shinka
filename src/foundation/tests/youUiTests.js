@@ -58,7 +58,7 @@ export const YOU_UI_TESTS=[
      check(legal.every(link=>link.getAttribute('target')==='_blank'&&link.getAttribute('rel')?.includes('noopener')));
      check(legal[1].textContent===(language==='tr'?'Kullanım Koşulları':'Terms of Service'));
      check(!host.textContent.includes('yayımlanmadı')&&!host.textContent.includes('not been published'));
-     check(host.querySelectorAll('input[type="checkbox"]').length===1&&host.querySelectorAll('input[type="time"]').length===1);
+     check(host.querySelectorAll('input[type="checkbox"]').length===0&&host.querySelectorAll('input[type="time"]').length===1);
      check([...host.querySelectorAll('input,select')].every(el=>el.closest('label')||host.querySelector(`label[for="${el.id}"]`)));
      for(const scale of [1,2]) {
        if(scale===2){const sizes=[...host.querySelectorAll('h1,h2,p,dt,dd,button,a,span,label,input,select,legend')].map(el=>({el,size:parseFloat(getComputedStyle(el).fontSize)}));for(const {el,size} of sizes)el.style.fontSize=`${size*2}px`;}

@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-119
+**Current BuildMarker:** Buildmarker-120
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -12,6 +12,10 @@
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
 
+
+## 120 — Profile and preference saves
+
+An unchanged profile closes without a save. A changed profile, language or appearance is shown as saved after server verification. You leaves the account's existing notification choice and schedule intact. A failed or uncertain request keeps the applicable draft and the verified prior values. [120 measurements and tests](reports/SHINKA_YOU_SAVES_120.md).
 
 ## 112 · Daily write certainty and Calendar read presentation
 

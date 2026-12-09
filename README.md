@@ -1,5 +1,7 @@
 # Base44 Project
 
+Buildmarker-120 / HC-119.0 hides notifications in You, skips unchanged profile saves and reduces SDK reads for verified profile and preference writes. [You save performance](docs/shinka/reports/SHINKA_YOU_SAVES_120.md).
+
 Buildmarker-118 / HC-117.0 reduces Pattern SDK reads and keeps the two sections independently available. [Pattern investigation and verification](docs/shinka/reports/SHINKA_PATTERN_READS_118.md).
 
 Buildmarker-117 / HC-116.0 reuses verified Calendar months during passive returns and paces headerless transient read failures. [Calendar read measurements and verification](docs/shinka/reports/SHINKA_CALENDAR_REPEAT_READS_117.md).
