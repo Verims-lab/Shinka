@@ -81,7 +81,7 @@ export const CORE_QUALITY_UI_TESTS=[
    check(button(host,'Edit profile').disabled,'profile edit remains enabled');button(host,'Edit profile').click();
    flushSync(()=>button(host,'Check saved result').click());await waitForFixture(()=>button(host,'Check saved result')&&!button(host,'Check saved result').disabled,host,context);
    check(host.querySelector('#you-language').disabled&&!host.querySelector('[data-you-profile-form]'),'failed check unlocked form');
-   failCheck=false;flushSync(()=>button(host,'Check saved result').click());await waitForFixture(()=>host.textContent.includes('Your preferences have been updated'),host,context);
+   failCheck=false;flushSync(()=>button(host,'Check saved result').click());await waitForFixture(()=>host.querySelector('[data-you-preferences-status]')?.textContent==='Preferences saved.',host,context);
    check(!button(host,'Edit profile').disabled&&f.state.calls.filter(c=>c.name==='UserPreferences'&&c.method==='updateMany').length===1);
  })],
 ];

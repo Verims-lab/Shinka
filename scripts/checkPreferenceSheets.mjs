@@ -63,11 +63,11 @@ export async function checkPreferenceSheets(browser, origin, directory) {
     await page.goto(url());await page.locator('#you-theme').waitFor();
     await pickPreference(page,'you-theme','dark');await notice().waitFor();
     await page.evaluate(()=>window.__authFixture.holdOperation('you'));await save();
-    await page.waitForFunction(()=>document.querySelector('#you-theme').disabled);assert.equal(await notice().count(),0);assert.equal(await page.getByText('Your preferences have been updated',{exact:true}).count(),0);
+    await page.waitForFunction(()=>document.querySelector('#you-theme').disabled);assert.equal(await notice().count(),0);assert.equal(await page.getByText('Preferences saved.',{exact:true}).count(),0);
     assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'light');
-    await page.evaluate(()=>window.__authFixture.releaseOperation('you'));await page.getByText('Your preferences have been updated',{exact:true}).waitFor();assert.equal(await notice().count(),0);
+    await page.evaluate(()=>window.__authFixture.releaseOperation('you'));await page.getByText('Preferences saved.',{exact:true}).waitFor();assert.equal(await notice().count(),0);
     await page.locator('nav a:visible').first().click();await page.locator('[data-home-root]').waitFor();await page.locator('[data-profile-trigger]:visible').click();await page.locator('#you-theme').waitFor();
-    assert.equal(await preferenceValue(page,'you-theme'),'dark');assert.equal(await notice().count(),0);assert.equal(await page.getByText('Your preferences have been updated',{exact:true}).count(),0);
+    assert.equal(await preferenceValue(page,'you-theme'),'dark');assert.equal(await notice().count(),0);assert.equal(await page.getByText('Preferences saved.',{exact:true}).count(),0);
     // A known conflict keeps the draft and the old applied theme; reopen clears the intent.
     await pickPreference(page,'you-theme','light');
     await page.evaluate(()=>{window.__youLab.tables.UserPreferences[0].notifications_enabled=true;});

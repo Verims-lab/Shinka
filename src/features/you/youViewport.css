@@ -1,0 +1,5 @@
+/* Leave room to scroll to the end if the keyboard overlays the layout viewport.
+   Resizing hosts already supply this space; other pages keep their own dock. */
+[data-you-root][data-you-keyboard] { --shinka-nav-height: 0px !important; }
+[data-you-root][data-you-keyboard] > .shinka-nav-safe-area { height: var(--you-keyboard-inset, 0px) !important; }
+[data-you-root][data-you-keyboard] > .shinka-nav-safe-area > .shinka-nav-dock { display: none; }

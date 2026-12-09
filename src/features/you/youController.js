@@ -1,5 +1,6 @@
 import { optionalName, optionalBirthTime, validateBirthDate, OnboardingError } from '../../../base44/shared/onboardingValidation.js';
 import { isYouPrivacyError, deviceTimezone } from '@/services/youService';
+import { visiblePreferencesChanged } from './youPreferences';
 const profileDraft = p => ({ display_name: p.display_name ?? '', birth_date: p.birth_date, birth_time: p.birth_time ?? '', birthplace: { selection: p.birthplace_geonames_id == null ? null : p, incomplete: false }, revision: p.revision });
 export function createYouController(request, onSaved = (_value, _section = undefined) => {}, onLoaded = (_value) => {}) {
   let state = { value: null, loading: false, busy: false, error: null, editing: false, draft: null, preferences: null, intent: null, result: null };
@@ -12,7 +13,8 @@ export function createYouController(request, onSaved = (_value, _section = undef
   };
   const accept = (section, result) => {
     const value = { ...state.value, [section]: result[section] };
-    emit({ value, intent: null, error: null, result: section, ...(section === 'profile' ? { editing: false, draft: null } : { preferences: { ...result.preferences } }) });
+    const showSuccess = section === 'profile' || visiblePreferencesChanged(result.preferences, state.value.preferences);
+    emit({ value, intent: null, error: null, result: showSuccess ? section : null, ...(section === 'profile' ? { editing: false, draft: null } : { preferences: { ...result.preferences } }) });
     onSaved(value, section);
   };
   const load = async () => {

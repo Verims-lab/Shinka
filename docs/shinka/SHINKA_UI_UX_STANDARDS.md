@@ -13,6 +13,10 @@
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
 
+## You · Mobile presentation follow-up
+
+Compact profile header, card-local verified save notices, a localized civil birth date with native date input, separated privacy actions and locale-specific links to the existing public legal documents. Only You suspends its fixed dock for a reduced mobile editor viewport; the shared navigation and scroll owner are unchanged. [Scope and pending device acceptance](reports/SHINKA_YOU_MOBILE_UX.md).
+
 ## 120 — You notification visibility and saves
 
 The notification checkbox, target time and all notification preference, phone permission, guidance and availability text are absent in both languages. The hidden section has no placeholder. Profile Save on an unchanged draft closes the editor and returns focus without a saved notice. A verified change uses the existing success feedback. A rate-limit wait keeps the draft and locks its save and recovery actions until the provider delay elapses. [120 measurements and tests](reports/SHINKA_YOU_SAVES_120.md).

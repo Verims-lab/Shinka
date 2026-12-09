@@ -13,7 +13,7 @@ export async function checkAppTheme(browser, origin) {
   const url=(theme,language='en')=>`${origin}/you?appFixture=1&themeFixture=1&sdkSession=admin&onboardingState=ACTIVE_EXISTING_USER&theme=${theme}&language=${language}`;
   const theme=expected=>page.waitForFunction(value=>document.documentElement.classList.contains('dark')===(value==='dark')&&getComputedStyle(document.documentElement).colorScheme===value,expected);
   const save=()=>page.locator('[data-you-preferences-form] button[type=submit]').click();
-  const saved=()=>page.getByText('Your preferences have been updated',{exact:true}).waitFor();
+  const saved=()=>page.getByText('Preferences saved.',{exact:true}).waitFor();
   const current=()=>page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme);
   try {
     for(const os of ['light','dark'])for(const app of ['light','dark'])for(const language of ['tr','en'])for(const width of [360,390]) {

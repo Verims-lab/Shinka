@@ -17,7 +17,7 @@ export async function checkYouFlow(page, origin, directory) {
     assert.equal(await page.locator('nav a:visible').count(),3);
     for(const [label,href] of [[language==='tr'?'Gizlilik Politikası':'Privacy Policy',PRIVACY_URL],[language==='tr'?'Kullanım Koşulları':'Terms of Service',TERMS_URL]]) {
       const link=page.getByRole('link',{name:label,exact:true});
-      assert.equal(await link.getAttribute('href'),href);
+      assert.equal(await link.getAttribute('href'),`${href}?lang=${language}`);
       assert.equal(await link.getAttribute('target'),'_blank');
       assert(await link.isVisible());
     }
@@ -89,10 +89,14 @@ export async function checkYouFlow(page, origin, directory) {
   await page.getByRole('button',{name:'Edit profile',exact:true}).click();
   await page.locator('#display_name').fill('Synthetic updated name');
   await page.locator('[data-you-profile-form] button[type="submit"]').click();
-  await page.getByText('Your profile has been updated',{exact:true}).waitFor();
+  await page.getByText('Profile saved.',{exact:true}).waitFor();
+  assert.equal(await page.locator('[data-you-profile-status]').innerText(),'Profile saved.');
+  assert.equal(await page.locator('[data-you-preferences-status]').textContent(),'');
   await pickPreference(page,'you-language','tr');
   await page.locator('[data-you-preferences-form] button[type="submit"]').click();
-  await page.getByText('Tercihlerin güncellendi',{exact:true}).waitFor();
+  await page.getByText('Tercihler kaydedildi.',{exact:true}).waitFor();
+  assert.equal(await page.locator('[data-you-preferences-status]').innerText(),'Tercihler kaydedildi.');
+  assert.equal(await page.locator('[data-you-profile-status]').textContent(),'');
   assert(await page.evaluate(()=>{
     const row=window.__youLab.tables.UserPreferences[0];
     const writes=window.__youLab.state.calls.filter(call=>call.name==='UserPreferences'&&call.method==='updateMany');
@@ -156,5 +160,21 @@ export async function checkYouFlow(page, origin, directory) {
   assert(await resultCheck.isEnabled()&&await sameSave.isEnabled());
   assert.deepEqual(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='you').map(c=>c.action)),['read','savePreferences']);
   results.push({scenario:'you-retry-after-unlocks-without-a-request',passed:true,scope:'LOCAL_BROWSER_SYNTHETIC'});
+
+  await page.setViewportSize({width:373,height:900});
+  await page.goto(`${origin}/you?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&language=en`);
+  await page.getByRole('button',{name:'Edit profile',exact:true}).click();
+  await page.locator('#birthplace').focus();
+  const you=page.locator('[data-you-root]'), nav=you.locator('.shinka-product-nav');
+  await nav.waitFor({state:'visible'});
+  await page.setViewportSize({width:373,height:540});
+  await page.locator('[data-you-keyboard]').waitFor();
+  await nav.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.querySelector('#birthplace').getBoundingClientRect().bottom<=(visualViewport?.height??innerHeight)+(visualViewport?.offsetTop??0));
+  await page.setViewportSize({width:373,height:900});
+  await page.locator('[data-you-keyboard]').waitFor({state:'detached'});
+  await nav.waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'birthplace');
+  results.push({scenario:'you-373px-simulated-keyboard-dock-hidden-and-restored',passed:true,scope:'LOCAL_BROWSER_SYNTHETIC'});
   return results;
 }
