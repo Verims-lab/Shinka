@@ -1,18 +1,8 @@
-/* The night palette belongs to the card only, in either saved app theme. */
-.lunar-card {
+/* Both Pattern cards share the same night surface in either saved app theme. */
+.lunar-card, .pattern-themes-card {
   --lunar-paper: #2c1b34;
   --lunar-wash: #6c4268;
   --lunar-text: #ffe8db;
-  --lunar-muted: #e1bfca;
-  --lunar-gold: #ffcaad;
-  --moon-shadow-light: #523351;
-  --moon-shadow: #211526;
-  --moon-light: #f7dacb;
-  --moon-edge: #bf8eac;
-  --moon-pigment: #794a70;
-  --moon-rim: #c591ac66;
-  container-type: inline-size;
-  padding: 15px 10px 17px;
   color: var(--lunar-text);
   border-color: #a1749d66;
   background:
@@ -25,6 +15,18 @@
     radial-gradient(circle at 97% 73%, #e6bcda80 0 .7px, transparent 1.6px),
     radial-gradient(ellipse farthest-side at 8% 6%, var(--lunar-wash), transparent),
     linear-gradient(155deg, #39243f, transparent 74%), var(--lunar-paper);
+}
+.lunar-card {
+  --lunar-muted: #e1bfca;
+  --lunar-gold: #ffcaad;
+  --moon-shadow-light: #523351;
+  --moon-shadow: #211526;
+  --moon-light: #f7dacb;
+  --moon-edge: #bf8eac;
+  --moon-pigment: #794a70;
+  --moon-rim: #c591ac66;
+  container-type: inline-size;
+  padding: 15px 10px 17px;
 }
 .lunar-window { overflow-x: clip; padding-block: .45rem .15rem; }
 .lunar-layout { position: relative; --lunar-gap: .3rem; --lunar-moon-size: clamp(2.55rem, 18cqi, 5.25rem); }

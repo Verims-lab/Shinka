@@ -1,7 +1,6 @@
 import './patternThemes.css';
 
-// Presentation only: the stored theme name is rendered unchanged, at roughly
-// three quarters of the previous card heading size, italic and centred.
+// Presentation only: the localized theme name is rendered unchanged.
 export default function PatternThemes({ themes, language }) {
   return <ul className="pattern-themes">
     {themes.map(theme => <li key={theme.id} data-theme-id={theme.id} className="pattern-theme">
