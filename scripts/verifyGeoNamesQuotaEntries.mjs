@@ -23,6 +23,7 @@ export async function verifyGeoNamesQuotaEntries(root) {
   const client=()=>withNativeWriteChecks(withUserLifecycle(raw));
   const imports={
    '../../shared/nativeClient.ts':{createNativeClient:client},
+   '../../shared/nativeYouClient.js':{createYouClient:client},
    'npm:@base44/sdk@0.8.54':{createClientFromRequest:()=>raw},
    'base44:runtime':{secrets:{get:()=>{secrets++;throw new Error('secret must stay lazy');}}},
    '../../shared/geonamesAdapter.js':{createGeoNamesAdapter:()=>{provider++;throw new Error('provider forbidden');}},

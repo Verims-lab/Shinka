@@ -3,6 +3,7 @@ import { createCalendarClient } from '../base44/shared/nativeCalendarClient.js';
 import { handleCalendarRequest } from '../base44/shared/calendarOperation.js';
 import { handlePatternRequest } from '../base44/shared/patternOperation.js';
 import { guardPatternReadOwner } from '../base44/shared/nativeDomainGuard.js';
+import { createYouClient } from '../base44/shared/nativeYouClient.js';
 import { artifactOperation } from '../base44/shared/contentArtifactOperation.ts';
 // Execute current TS routing/session entry points with platform imports replaced.
 // Native auth/lifecycle/write guards are real; no network, SQL or user mutations.
@@ -194,13 +195,13 @@ export async function verifyNativeEntries(root) {
   try { assert.equal((await patternCall('themes')).status, 401); }
   finally { token = true; }
   const you = await load('base44/functions/you/entry.ts', {
-    '../../shared/nativeClient.ts': native,
+    '../../shared/nativeYouClient.js': { createYouClient },
     'base44:runtime': { secrets: { get: name => { assert.equal(name, 'GEONAMES_USERNAME'); youSecretReads++; return 'synthetic-public-provider-name'; } } },
     '../../shared/geonamesGuard.js': geonamesGuard,
     '../../shared/geonamesDailyQuota.js': { createDailyQuota: () => async () => null },
     'npm:@base44/sdk@0.8.54': { createClientFromRequest: () => ({ asServiceRole: { entities: { GeoNamesDailyQuota: {} } } }) },
     '../../shared/geonamesAdapter.js': { createGeoNamesAdapter: config => ({ resolve: async id => { assert.equal(id, 123); return { fixture: config.username }; } }) },
-    '../../shared/youOperation.js': { handleYouRequest: (_req, createClient, deps) => { assert.equal(createClient, native.createNativeClient); assert.equal(typeof deps.geoNamesFor, 'function'); assert.equal(deps.geoNames, undefined); youDeps = deps; return 'you-route'; } },
+    '../../shared/youOperation.js': { handleYouRequest: (_req, createClient, deps) => { assert.equal(typeof createClient(_req).shinkaUpdateYou, 'function'); assert.equal(typeof deps.geoNamesFor, 'function'); assert.equal(deps.geoNames, undefined); youDeps = deps; return 'you-route'; } },
   });
   let youSecretReads = 0, youDeps = null;
   assert.equal(await you.default({}), 'you-route');

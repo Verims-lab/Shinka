@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-119
+**Current BuildMarker:** Buildmarker-120
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
 **Purpose:** Separate PRODUCT REQUIREMENT from BASE44 VERIFIED CAPABILITY.
 **Scope:** Auth, ownership, admin, health data, logs, secrets, restore.
 **External Verification Required:** All rows marked UNVERIFIED.
+
+## 120 — You save ownership and recovery
+
+The scoped SDK mutation retains current Terms, persisted owner and role, ACTIVE profile, lifecycle/reset and privacy checks, including a pending health data deletion check before writing and during readback. The native predicate uses owner, ID, verified values and the available revision timestamp. Readback and independent final authorization gate successful output. Transient errors preserve safe status and Retry-After metadata. An uncertain write retains its original intent and is never replayed automatically. [120 measurements and tests](reports/SHINKA_YOU_SAVES_120.md).
 
 ## 118 — Pattern access and evidence
 

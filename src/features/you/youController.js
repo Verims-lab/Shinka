@@ -38,22 +38,33 @@ export function createYouController(request, onSaved = (_value, _section = undef
     finally { if (ticket === generation) emit({ busy: false }); }
   };
   const saveProfile = async () => {
-    if (state.busy || !state.draft) return;
+    if (state.busy || state.error?.unknown || !state.draft || !state.value) return;
     try {
       const d = state.draft;
-      validateBirthDate(d.birth_date, state.value.today); optionalBirthTime(d.birth_time); optionalName(d.display_name);
+      const birthDate = validateBirthDate(d.birth_date, state.value.today);
+      const birthTime = optionalBirthTime(d.birth_time), displayName = optionalName(d.display_name);
       if (d.birthplace.incomplete) throw new OnboardingError('PLACE_SELECTION_INCOMPLETE', 'birthplace');
-      await send({ section: 'profile', payload: { display_name: optionalName(d.display_name), birth_date: d.birth_date, birth_time: optionalBirthTime(d.birth_time), birthplace_geonames_id: d.birthplace.selection?.birthplace_geonames_id ?? null, revision: d.revision } });
+      const payload = {
+        display_name: displayName, birth_date: birthDate, birth_time: birthTime,
+        birthplace_geonames_id: d.birthplace.selection?.birthplace_geonames_id ?? null, revision: d.revision,
+      };
+      const saved = state.value.profile;
+      if (payload.display_name === optionalName(saved.display_name) && payload.birth_date === saved.birth_date &&
+          payload.birth_time === optionalBirthTime(saved.birth_time) && payload.birthplace_geonames_id === (saved.birthplace_geonames_id ?? null)) {
+        emit({ editing: false, draft: null, error: null, result: null, intent: null });
+        return;
+      }
+      await send({ section: 'profile', payload });
     } catch (error) { fail(error); }
   };
   return {
     subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); }, getSnapshot: () => state, load,
     edit: () => { if (!state.busy && state.value && !state.error?.unknown) emit({ editing: true, draft: profileDraft(state.value.profile), error: null, result: null, intent: null }); },
     change: (key, value) => { if (!state.busy && state.draft && !state.error?.unknown) emit({ draft: { ...state.draft, [key]: value }, error: null, result: null, intent: null }); },
-    preference: (key, value) => { if (!state.busy && state.preferences && !state.error?.unknown) emit({ preferences: { ...state.preferences, [key]: value }, error: null, result: null, intent: null }); },
+    preference: (key, value) => { if (['language_code', 'theme_code'].includes(key) && !state.busy && state.preferences && !state.error?.unknown) emit({ preferences: { ...state.preferences, [key]: value }, error: null, result: null, intent: null }); },
     cancel: () => { if (!state.busy && !state.error?.unknown) emit({ editing: false, draft: null, error: null, result: null, intent: null }); },
     saveProfile,
-    savePreferences: () => state.preferences && send({ section: 'preferences', payload: { language_code: state.preferences.language_code, notifications_enabled: state.preferences.notifications_enabled, timezone: deviceTimezone(), theme_code: state.preferences.theme_code === 'dark' ? 'dark' : 'light', revision: state.preferences.revision } }),
+    savePreferences: () => state.preferences && send({ section: 'preferences', payload: { language_code: state.preferences.language_code, timezone: deviceTimezone(), theme_code: state.preferences.theme_code === 'dark' ? 'dark' : 'light', revision: state.preferences.revision } }),
     retry: () => state.intent && send(state.intent), check: () => state.intent && send(state.intent, true),
     invalidate: () => { generation++; emit({ value: null, draft: null, preferences: null, intent: null, busy: false, loading: false, editing: false, error: { code: 'AUTH_REQUIRED' }, result: null }); },
     dispose: () => { generation++; state = { ...state, value: null, draft: null, preferences: null, intent: null }; disposed = true; listeners.clear(); },

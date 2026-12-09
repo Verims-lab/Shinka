@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-119
+**Current BuildMarker:** Buildmarker-120
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-118.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-119.0. Repository, synthetic and external evidence have separate results.
+
+## 120 — You profile and preferences
+
+HC-119.0 keeps all case IDs. H11-007 and H12-038 add YT17–YT20 for the no-op request boundary, scoped SDK admission, retained notification fields, late access changes and uncertain 429/503 recovery. H13-018 and H14-004 verify the TR/EN notification UI is absent during open, save, retry and account change. The disabled workflow, SDK envelope and legacy persistence tests remain in the gate. H05-009 retains the same approved content policy for this package. [120 measurements and tests](reports/SHINKA_YOU_SAVES_120.md).
 
 ## 119 — Four-phase lunar window
 

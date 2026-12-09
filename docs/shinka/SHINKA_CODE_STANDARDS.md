@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_CODE_STANDARDS.md
 **Status:** ACTIVE — enforceable
-**Current BuildMarker:** Buildmarker-119
+**Current BuildMarker:** Buildmarker-120
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-04 §14, SRC-05 §2
 **Purpose:** Engineering rules every package must satisfy.
@@ -37,6 +37,10 @@
 - **X. Repository data health:** run `npm run health:repo` along with existing required checks. Preserve exactly 20 product entities, one logical/physical mapping, only explicitly allowlisted guarded content-import writers and no duplicate timestamp fields. Synthetic fixtures must remain isolated and must not write live product rows.
 
 
+
+## 120 — Reuse same-phase You data
+
+Use the active profile already returned by the current domain guard. Verify the owner and affected row at each required write boundary. Keep the self-service mutation allowlist narrow and the revision predicate intact. Compare normalized profile draft fields before invocation, and keep hidden notification fields out of preference assignments. [120 measurements and tests](reports/SHINKA_YOU_SAVES_120.md).
 
 ## 106 — Onboarding and First Shinka recovery
 

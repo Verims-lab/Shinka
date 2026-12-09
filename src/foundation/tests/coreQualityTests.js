@@ -44,7 +44,7 @@ export const CORE_QUALITY_TESTS = [
  }],
  ['CQ03','Unknown preferences save cannot be discarded by edit, load, cancel or a second section save',async()=>{
    const f=youFixture(),controller=createYouController(f.request);await controller.load();
-   controller.preference('notifications_enabled',!controller.getSnapshot().preferences.notifications_enabled);
+   controller.preference('theme_code','dark');
    f.once('after',c=>c.name==='UserPreferences'&&c.method==='updateMany');await controller.savePreferences();
    const intent=controller.getSnapshot().intent;check(intent&&controller.getSnapshot().error.unknown,'fault not reached');
    const calls=f.state.calls.length;
@@ -56,7 +56,7 @@ export const CORE_QUALITY_TESTS = [
  ['CQ04','Failed read-only verification preserves original unknown save; same payload check later reconciles without another write',async()=>{
    const f=youFixture();let failCheck=true;
    const controller=createYouController((action,payload)=>action==='verifyPreferences'&&failCheck?Promise.reject({code:'YOU_READ_FAILED',unknown:false}):f.request(action,payload));
-   await controller.load();controller.preference('notifications_enabled',!controller.getSnapshot().preferences.notifications_enabled);
+   await controller.load();controller.preference('theme_code','dark');
    f.once('after',c=>c.name==='UserPreferences'&&c.method==='updateMany');await controller.savePreferences();const intent=controller.getSnapshot().intent;
    await controller.check();check(controller.getSnapshot().error.unknown&&controller.getSnapshot().intent===intent,'failed check unlocked unknown write');
    failCheck=false;await controller.check();check(controller.getSnapshot().result==='preferences'&&!controller.getSnapshot().error);

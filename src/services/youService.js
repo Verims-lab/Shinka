@@ -1,4 +1,5 @@
 import { healthReadDiagnostic } from '../../base44/shared/healthReadDiagnostics.js';
+import { responseRetryDelay } from '../../base44/shared/healthReadRetry.js';
 import { sanitizeGeoNamesDiagnostic } from '../../base44/shared/geonamesDiagnostics.js';
 import { base44 } from '@/api/base44Client';
 import { optionalName, optionalBirthTime, isCalendarDate, validTimezone } from '../../base44/shared/onboardingValidation.js';
@@ -42,7 +43,7 @@ export async function youRequest(action, payload = {}, client = base44, timeoutM
   let timer;
   try {
     const response = await Promise.race([client.functions.invoke('you', { action, ...payload }), new Promise((_, reject) => { timer = setTimeout(() => reject({ code: 'TIMEOUT' }), timeoutMs); })]);
-    if (response?.data?.error_code) throw { response: { data: response.data } };
+    if (response?.data?.error_code) throw { response };
     return validateYouResponse(response?.data, action);
   } catch (error) {
     const raw = error?.response?.data?.error_code || error?.code;
@@ -53,7 +54,7 @@ export async function youRequest(action, payload = {}, client = base44, timeoutM
     const definite = field !== null || ['INVALID_REQUEST','YOU_EDIT_CONFLICT','DUPLICATE_OWNER_STATE','HEALTH_DELETION_PENDING','GEONAMES_UNAVAILABLE','GEONAMES_RATE_LIMITED','MAINTENANCE_WRITE_PAUSED'].includes(code) || isYouPrivacyError(code);
     const retry = error?.response?.data?.retry_after_seconds;
     const retryAfterSeconds = Number.isInteger(retry) && retry > 0 && retry <= 172800 ? retry : null;
-    throw Object.assign(new Error(code), { code, field, retryAfterSeconds, diagnostic:sanitizeGeoNamesDiagnostic(error?.response?.data?.diagnostic) || healthReadDiagnostic(error), unknown: action.startsWith('save') && (!definite || error?.response?.data?.write_outcome === 'UNCONFIRMED') });
+    throw Object.assign(new Error(code), { code, field, retryAfterSeconds, retryAfterMs: responseRetryDelay(error), diagnostic:sanitizeGeoNamesDiagnostic(error?.response?.data?.diagnostic) || healthReadDiagnostic(error), unknown: action.startsWith('save') && (!definite || error?.response?.data?.write_outcome === 'UNCONFIRMED') });
   } finally { clearTimeout(timer); }
 }
 
@@ -62,7 +63,7 @@ export const youInvoke = (action, payload, options) => youRequest(action, payloa
 /** @param {string} next @param {{functions:{invoke:(name:string,body:object)=>Promise<{data:any}>}}} client */
 export async function persistProductLanguage(next, client = base44) {
   const { preferences } = await youRequest('readPreferences', {}, client);
-  const payload = { language_code: next, notifications_enabled: preferences.notifications_enabled, timezone: deviceTimezone(), revision: preferences.revision };
+  const payload = { language_code: next, timezone: deviceTimezone(), revision: preferences.revision };
   try { return await youRequest('savePreferences', payload, client); }
   catch (failure) {
     if (!failure.unknown) throw failure;

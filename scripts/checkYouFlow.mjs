@@ -27,18 +27,22 @@ export async function checkYouFlow(page, origin, directory) {
     await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement?.id),'birth_date');
     await page.locator('#birthplace').focus();
     assert(await page.locator('#birthplace').evaluate(el=>getComputedStyle(el).outlineStyle==='none'&&getComputedStyle(el).boxShadow==='none'&&parseFloat(getComputedStyle(el).borderTopWidth)===0&&getComputedStyle(el.closest('.shinka-framed-field')).outlineStyle==='solid'));
-    const notifications=page.getByRole('checkbox',{name:language==='tr'?'Günlük Bildirimler':'Daily Notifications',exact:true});
-    await notifications.focus();await page.keyboard.press('Space');assert(await notifications.isChecked());
-    await page.locator('[data-notification-save-state="unsaved"]').waitFor();
-    assert((await page.locator('[data-notification-preference]').innerText()).endsWith(language==='tr'?'Kapalı':'Off'));
-    assert((await page.locator('[data-notification-permission]').innerText()).endsWith(language==='tr'?'Doğrulanmadı':'Not verified'));
-    for(const id of (await notifications.getAttribute('aria-describedby')).split(' '))assert.equal(await page.locator('#'+id).count(),1);
-    await page.keyboard.press(controlTab);assert.equal(await page.evaluate(()=>document.activeElement?.closest('[data-you-preferences-form]')!==null&&document.activeElement?.getAttribute('type')==='submit'),true);
+    const root=page.locator('[data-you-root]');
+    assert.equal(await root.locator('#you-notifications,[data-notification-status],input[type="checkbox"]').count(),0);
+    assert(!/Günlük Bildirimler|Daily Notifications|Telefon izni|Phone permission|06:00 local target time|Hedef yerel saat/.test(await root.innerText()));
+    await page.locator('#you-theme').focus();
+    await page.keyboard.press(controlTab);
+    assert.equal(await page.evaluate(()=>document.activeElement?.matches('[data-you-preferences-form] button[type="submit"]')),true);
+    await page.locator('[data-you-profile-form] button[type="submit"]').click();
+    await page.locator('[data-you-profile-form]').waitFor({state:'detached'});
+    assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='you'&&c.action==='saveProfile').length),0);
+    await page.getByRole('button',{name:language==='tr'?'Profili düzenle':'Edit profile',exact:true}).click();
+    await page.waitForSelector('[data-you-profile-form]');
 
     for(const scale of [1,2]) {
       if(scale===2)await page.evaluate(()=>{const sizes=[...document.querySelectorAll('[data-you-root] h1,[data-you-root] h2,[data-you-root] p,[data-you-root] dt,[data-you-root] dd,[data-you-root] button,[data-you-root] a,[data-you-root] span,[data-you-root] label,[data-you-root] input,[data-you-root] select,[data-you-root] legend')].map(el=>({el,size:parseFloat(getComputedStyle(el).fontSize)}));for(const {el,size} of sizes)el.style.fontSize=`${size*2}px`;});
-      const geometry=await page.evaluate(()=>({tightNotificationText:[...document.querySelectorAll('[data-notification-status] p')].filter(el=>parseFloat(getComputedStyle(el).lineHeight)<parseFloat(getComputedStyle(el).fontSize)).length,width:innerWidth,scroll:document.documentElement.scrollWidth,controls:[...document.querySelectorAll('[data-you-root] button,[data-you-root] a,[data-you-root] select,[data-you-root] input:not([type="checkbox"])')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};})}));
-      assert(geometry.tightNotificationText===0&&geometry.scroll<=width+1&&geometry.controls.every(r=>r.width>=44&&r.height>=44));
+      const geometry=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,controls:[...document.querySelectorAll('[data-you-root] button,[data-you-root] a,[data-you-root] select,[data-you-root] input:not([type="checkbox"])')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};})}));
+      assert(geometry.scroll<=width+1&&geometry.controls.every(r=>r.width>=44&&r.height>=44));
       // Text resize changes the fixed dock before ResizeObserver updates its
       // document reservation. Scroll to the actual bottom only after both agree.
       await page.waitForFunction(()=>{
@@ -60,6 +64,7 @@ export async function checkYouFlow(page, origin, directory) {
   }
   await page.goto(`${origin}/you?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&language=en`);
   await page.waitForSelector('[data-you-consent]');
+  await page.evaluate(()=>{window.__youLab.tables.UserPreferences[0].notifications_enabled=true;});
   await page.locator('nav a:visible').first().click();
   await page.waitForSelector('[data-home-root]:visible');
   const reads=()=>page.evaluate(()=>window.__sdkLabCalls.filter(call=>call.name==='you'&&call.action==='read').length);
@@ -88,7 +93,13 @@ export async function checkYouFlow(page, origin, directory) {
   await pickPreference(page,'you-language','tr');
   await page.locator('[data-you-preferences-form] button[type="submit"]').click();
   await page.getByText('Tercihlerin güncellendi',{exact:true}).waitFor();
-  const dailyCalls=()=>page.evaluate(()=>window.__sdkLabCalls.filter(call=>call.name==='dailyMessage'&&call.action==='today').length);
+  assert(await page.evaluate(()=>{
+    const row=window.__youLab.tables.UserPreferences[0];
+    const writes=window.__youLab.state.calls.filter(call=>call.name==='UserPreferences'&&call.method==='updateMany');
+    return row.notifications_enabled===true&&row.notification_time==='06:00'&&writes.length===1&&
+      writes.every(call=>!('notifications_enabled' in call.args[1].$set)&&!('notification_time' in call.args[1].$set));
+  }));
+  const dailyCalls=()=>page.evaluate(()=>window.__sdkLabCalls.filter(call=>call.name==='dailyMessage'&&['today','existing'].includes(call.action)).length);
   const beforeHome=await dailyCalls();
   // This scenario specifically holds a fresh tab-return request, not a return
   // inside the normal one-second passive-read deduplication window.
@@ -97,7 +108,7 @@ export async function checkYouFlow(page, origin, directory) {
   const greeting=page.locator('[data-home-root] h1');
   try {
     await page.locator('nav a:visible').nth(0).click();await page.waitForSelector('[data-home-root] [data-daily-id]');
-    await page.waitForFunction(count=>window.__sdkLabCalls.filter(call=>call.name==='dailyMessage'&&call.action==='today').length===count+1,beforeHome);
+    await page.waitForFunction(count=>window.__sdkLabCalls.filter(call=>call.name==='dailyMessage'&&['today','existing'].includes(call.action)).length===count+1,beforeHome);
     assert.equal(await greeting.innerText(),'Merhaba, Synthetic updated name','a retained daily response must not show the previous name while refresh is pending');
   } finally {await page.evaluate(()=>window.__authFixture.releaseOperation('dailyMessage'));}
   await page.locator('[data-home-root] [data-refresh-control][aria-busy=false]').waitFor({state:'attached'});
@@ -129,5 +140,21 @@ export async function checkYouFlow(page, origin, directory) {
     assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='you').length),0);
     results.push({scenario:`you-route-${session}-incomplete`,passed:true,scope:'LOCAL_BROWSER_SYNTHETIC'});
   }
+  await page.goto(`${origin}/you?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&language=en`);
+  await page.waitForSelector('[data-you-consent]');
+  await pickPreference(page,'you-theme','dark');
+  await page.evaluate(()=>window.__authFixture.failOperation('you.savePreferences',{
+    response:{status:429,headers:{'Retry-After':'3'},data:{error_code:'YOU_WRITE_UNCONFIRMED',write_outcome:'UNCONFIRMED',retry_after_ms:3000}},
+  }));
+  await page.locator('[data-you-preferences-form] button[type="submit"]').click();
+  const resultCheck=page.getByRole('button',{name:'Check saved result',exact:true});
+  const sameSave=page.getByRole('button',{name:'Retry the same save',exact:true});
+  await resultCheck.waitFor();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('[data-you-error] button')).every(button=>button.disabled));
+  assert(await resultCheck.isDisabled()&&await sameSave.isDisabled());
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('[data-you-error] button')).every(button=>!button.disabled));
+  assert(await resultCheck.isEnabled()&&await sameSave.isEnabled());
+  assert.deepEqual(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='you').map(c=>c.action)),['read','savePreferences']);
+  results.push({scenario:'you-retry-after-unlocks-without-a-request',passed:true,scope:'LOCAL_BROWSER_SYNTHETIC'});
   return results;
 }
