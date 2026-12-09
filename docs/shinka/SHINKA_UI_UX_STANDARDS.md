@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-118
+**Current BuildMarker:** Buildmarker-119
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 119 — Four visible lunar phases
+
+The Lunar Timeline shows the current phase and three following phases in a straight row inside a night-plum card. The current Moon has the only halo and uses the owner’s local observation date; future Moons use their local transition dates. Show localized names and GG.AA dates only. This supersedes the 063 timeline presentation, including the five-node display, Today marker, timezone footer and keyboard scroller. The Pattern backdrop, themes, navigation and independent availability/retry behavior are unchanged. [119 methods and evidence](reports/SHINKA_LUNAR_WINDOW_119.md).
 
 ## 118 — Pattern empty, unavailable and retry states
 
@@ -488,7 +492,7 @@ Functional transitions ≈200 ms. No continuous decorative animation.
 44×44 targets; readable type; AA contrast; accessible names for icon controls and screen-reader text for icon-only controls; state never by color alone (icon + text); visible focus; text scaling supported; no horizontal overflow at supported mobile width (360). Foundation checks are not an accessibility certification.
 
 ## Responsive rules
-Mobile-first; content within 20 px page padding; 063 Lunar Timeline shows five nodes at normal mobile widths; narrow screens or enlarged text may scroll only inside its keyboard-accessible region.
+Mobile-first; content within 20 px page padding. The 119 Lunar Timeline shows four equal columns at normal mobile widths with no horizontal scroll; enlarged text can reflow vertically.
 
 ## Localization
 EN/TR. Centralized stable keys; no duplicated visible strings in components; business enums locale-independent; "Terms of Service" consistent everywhere. Approved English strings in v1.1 are source copy; TR via localization. Short mobile messages have no terminal period. Device language applies to opening texts. Approved EN copy dictionary: `APPROVED_COPY` in `src/foundation/uiuxTables.js` (verbatim, e.g. "We couldn’t sign you in. Please try again", "Deactivate your account?", "Your account is now inactive"); customer screens import it via central localization.
@@ -514,7 +518,7 @@ Greeting is followed directly by the cards; the technical `DAILY_DUPLICATE_RECON
 Monthly view; actual period pastel pink, predicted light lavender, selected day ring; legend Period / Predicted / Selected; phases not color-split. Mark period start (select date → validate → save). Correction: select existing start → new date → same action updates. Delete period start only on actual starts, with confirmation (date + prediction update explained; Cancel changes nothing); busy state blocks re-taps; success only after actual-date readback and recalculation; ordinary read failure keeps the last verified grid browsable but read-only, or shows a neutral empty view without a verified grid; no refresh notice or button. After verified deletion of the last start, the verified empty grid still allows marking a date. Health display hidden without consent.
 
 ## Pattern UX
-Read-only: **Your Recurring Themes** (one dominant assigned category; approved copy/art only) and **Lunar Timeline / Ay Zaman Çizelgesi** (proportional five transitions and Today, with accessible ordered local date/time labels). See 063 above for presentation and preserved incomplete-source behavior.
+Read-only: **Your Recurring Themes** (one dominant assigned category; approved copy/art only) and **Lunar Timeline / Ay Zaman Çizelgesi** (current phase and three following phases in an accessible ordered row with owner-local dates, see 119). Incomplete Moon data retains the existing unavailable state and known phase when provided.
 
 ## You UX
 Opened from top-right icon only. **My Profile** (inline edit: optional name, required DOB, optional birth time, optional GeoNames birthplace, read-only Sun sign). **App Preferences** (Language TR/EN; Daily Notifications on/off, local 06:00 shown, no time picker, no timezone picker). **Account & Privacy** (Privacy Policy, Terms of Service, Health Data Consent, Sign Out, Delete Account). Delete Account → one owner-erasure scope confirmation; active account/data removal must be verified and platform erasure stays explicitly pending (023). No menstrual data editing in You.

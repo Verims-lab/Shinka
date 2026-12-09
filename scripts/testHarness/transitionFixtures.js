@@ -8,7 +8,7 @@ export async function transitionFixtures() {
   const f = nativeFixture();
   f.tables.UserDailyMessage.push({ ...dailyRecordFixture(), message_pair_id:f.tables.MessagePair[0].id, category_id:f.tables.MessagePair[0].category_id, shinka_date: '2026-10-20' });
   await f.change('add', { date: '2026-10-01' });
-  const p = patternFixture();
+  const p = patternFixture({ astronomical: true });
   p.tables.UserDailyMessage.push(patternRow('2026-10-19'));
   const you = await (await handleYouRequest(new Request('https://fixture.invalid/you', {
     method: 'POST', body: JSON.stringify({ action: 'read' }),

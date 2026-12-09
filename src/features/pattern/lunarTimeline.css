@@ -1,44 +1,47 @@
-/* Explicit .dark follows the saved app choice, never the OS. */
+/* The night palette belongs to the card only, in either saved app theme. */
 .lunar-card {
-  --lunar-paper: #fff7f3;
-  --lunar-wash: #fbe7e7;
-  --lunar-flora: #ba747f;
-  --lunar-glow: #d58c86;
-  --moon-light: #ffe4d6;
-  --moon-mid: #edb6ac;
-  --moon-edge: #d1969e;
-  --moon-pigment: #a35e77;
-  --moon-rim: #fff2e7;
-  padding: 18px 8px 14px;
-  border-color: rgb(var(--shinka-white) / .7);
-  border-radius: 24px;
-  background: radial-gradient(ellipse at 50% 0, var(--lunar-wash), transparent 75%), var(--lunar-paper);
+  --lunar-paper: #2c1b34;
+  --lunar-wash: #6c4268;
+  --lunar-text: #ffe8db;
+  --lunar-muted: #e1bfca;
+  --lunar-gold: #ffcaad;
+  --moon-shadow-light: #523351;
+  --moon-shadow: #211526;
+  --moon-light: #f7dacb;
+  --moon-edge: #bf8eac;
+  --moon-pigment: #794a70;
+  --moon-rim: #c591ac66;
+  container-type: inline-size;
+  padding: 15px 10px 17px;
+  color: var(--lunar-text);
+  border-color: #a1749d66;
+  background:
+    radial-gradient(circle at 9% 19%, #ffdec3a6 0 1px, transparent 1.8px),
+    radial-gradient(circle at 18% 84%, #e5aacc66 0 1px, transparent 1.6px),
+    radial-gradient(circle at 31% 12%, #e6bcda96 0 .7px, transparent 1.6px),
+    radial-gradient(circle at 56% 87%, #ffe4d380 0 .8px, transparent 1.7px),
+    radial-gradient(circle at 63% 16%, #e5aacc80 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 93% 32%, #ffe4c599 0 .8px, transparent 1.6px),
+    radial-gradient(circle at 97% 73%, #e6bcda80 0 .7px, transparent 1.6px),
+    radial-gradient(ellipse farthest-side at 8% 6%, var(--lunar-wash), transparent),
+    linear-gradient(155deg, #39243f, transparent 74%), var(--lunar-paper);
 }
-html.dark .lunar-card {
-  --lunar-paper: #30202b;
-  --lunar-wash: #4c303d;
-  --lunar-flora: #d5a0ac;
-  --lunar-glow: #ebac9f;
-  --moon-light: #f4d2c5;
-  --moon-mid: #dca4a0;
-  --moon-edge: #bc8798;
-  --moon-pigment: #884e6e;
-  --moon-rim: #f0c9c6;
+.lunar-window { overflow-x: clip; padding-block: .45rem .15rem; }
+.lunar-layout { position: relative; --lunar-gap: .3rem; --lunar-moon-size: clamp(2.55rem, 18cqi, 5.25rem); }
+.lunar-track {
+  position: absolute;
+  inset-inline: calc((100% - 3 * var(--lunar-gap)) / 8);
+  top: calc(var(--lunar-moon-size) / 2 - 3px);
+  height: 6px;
+  background:
+    radial-gradient(circle at 16.667% 50%, var(--lunar-gold) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle at 50% 50%, var(--lunar-gold) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle at 83.333% 50%, var(--lunar-gold) 0 1.5px, transparent 2.4px),
+    linear-gradient(90deg, #c0879880, #ffc5aa90 50%, #c0879866) center / 100% 1px no-repeat;
 }
-.lunar-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: rgb(var(--shinka-mauve)) transparent; border-radius: 12px; }
-.lunar-scroll:focus-visible { outline: 2px solid rgb(var(--shinka-plum)); outline-offset: 2px; }
-/* The half-circle composition: arc in the upper 44 of 78 units, labels below. */
-.lunar-composition { position: relative; width: 100%; aspect-ratio: 100 / 78; min-width: 19em; font-size: 12px; }
-.lunar-arc-line { position: absolute; top: 0; left: 0; width: 100%; height: 56.41%; overflow: visible; }
-.lunar-arc-line path { fill: none; stroke: var(--lunar-flora); stroke-width: 1; stroke-linecap: round; opacity: .7; vector-effect: non-scaling-stroke; }
-.lunar-nodes { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
-.lunar-node { position: absolute; width: 4.2em; transform: translate(-50%, -1.7em); text-align: center; min-width: 0; }
-.lunar-node .lunar-moon { display: block; width: 3.4em; height: 3.4em; margin: 0 auto; position: static; transform: none; pointer-events: none; }
-.lunar-moon-new { --moon-light: #b58a9c; --moon-mid: #916b88; --moon-edge: #755370; --moon-pigment: #513452; }
-html.dark .lunar-moon-new { --moon-light: #c6a2b4; --moon-mid: #ab849f; --moon-edge: #926d8d; --moon-pigment: #583a59; }
-.lunar-halo { stroke: var(--lunar-glow); }
-.lunar-label { margin-top: .55em; }
-.lunar-phase { display: block; font-family: var(--font-heading); font-size: calc(13 / 12 * 1em); line-height: 1.15; min-height: 2.3em; overflow-wrap: break-word; }
-.lunar-date-below { display: block; line-height: 1.3; font-variant-numeric: tabular-nums; margin-top: .25em; opacity: .72; }
-.lunar-today { position: absolute; transform: translate(-50%, calc(-100% - 1.3em)); line-height: 1.3; white-space: nowrap; background: var(--lunar-wash); border-radius: 20px; padding: .22em .65em; }
-.lunar-today::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -3px; border: 3px solid transparent; border-top-color: var(--lunar-wash); }
+.lunar-nodes { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--lunar-gap); margin: 0; padding: 0; list-style: none; }
+.lunar-node { display: grid; grid-template-rows: var(--lunar-moon-size) 1fr auto; justify-items: center; min-width: 0; gap: .28rem; text-align: center; }
+.lunar-moon { display: block; width: min(100%, var(--lunar-moon-size)); height: var(--lunar-moon-size); }
+.lunar-halo { stroke: var(--lunar-gold); filter: drop-shadow(0 0 4px #ffc5aaad); }
+.lunar-phase { min-width: 0; max-width: 100%; font-family: var(--font-heading); font-size: clamp(.8125rem, 4cqi, 1.25rem); line-height: 1.08; font-weight: 600; font-style: italic; text-wrap: balance; overflow-wrap: anywhere; }
+.lunar-date { min-width: 0; max-width: 100%; color: var(--lunar-muted); font-size: clamp(.6875rem, 3.25cqi, .9375rem); line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

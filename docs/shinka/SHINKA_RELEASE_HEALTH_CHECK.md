@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-118
+**Current BuildMarker:** Buildmarker-119
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-117.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-118.0. Repository, synthetic and external evidence have separate results.
+
+## 119 — Four-phase lunar window
+
+H13-017 keeps the same case ID and now expects four visible phases, one current halo, owner-local dates, cyclic continuation and contained horizontal layout; H10-001’s proportional backend projection remains unchanged. [119 evidence and browser limits](reports/SHINKA_LUNAR_WINDOW_119.md).
 
 ## 118 — Pattern reachability and admission
 

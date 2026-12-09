@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-114",
-    "package_name": "Calendar month read completion",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-07T08:40:09.876Z",
-    "health_catalog_version": "HC-113.0",
-    "short_summary": "Keep the latest month request when an earlier same-month read fails, and distinguish unavailable data from verified empty history with a read-only reload.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Preserve immediate navigation, bounded reads, owner and consent guards and original receipts. Reports/SHINKA_CALENDAR_MONTH_READ_114.md records local reproduction and separate outstanding hosted/device acceptance. Active packages 110–114."
-  },
-  {
     "build_marker": "Buildmarker-115",
     "package_name": "Calendar reads and bounded month reuse",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Reduce repeated Pattern admission reads, pace transient failures, preserve independent sections and handle incomplete Moon coverage.",
     "full_health_status": "NOT_RUN",
     "notes": "The 118 report records production Monitoring and reference evidence separately from isolated SDK/browser execution. Hosted candidate acceptance remains open. Active packages 114–118."
+  },
+  {
+    "build_marker": "Buildmarker-119",
+    "package_name": "Four-phase lunar window",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-09T09:05:00.000Z",
+    "health_catalog_version": "HC-118.0",
+    "short_summary": "Show the current Moon phase and three future astronomical transitions in a horizontal Pattern card, without changing the Pattern read contract.",
+    "full_health_status": "NOT_RUN",
+    "notes": "SHINKA_LUNAR_WINDOW_119.md distinguishes executed projection checks and static geometry from pending browser/Preview checks. No Publish. Active packages 115–119."
   }
 ];
