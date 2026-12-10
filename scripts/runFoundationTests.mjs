@@ -17,6 +17,7 @@ import { verifyApprovedContentSource } from './verifyApprovedContentSource.mjs';
 import { verifyTestDeletionEntry } from './verifyTestDeletionEntry.mjs';
 import { checkOnboardingClosure } from './checkOnboardingClosure.mjs';
 import { checkOnboardingPresentation } from './checkOnboardingPresentation.mjs';
+import { checkOnboardingLayers } from './checkOnboardingLayers.mjs';
 import { verifyNotifications } from './verifyNotifications.mjs';
 import { checkMobileExperience } from "./checkMobileExperience.mjs";
 import { checkStartupRoutes } from './checkStartupRoutes.mjs';
@@ -162,6 +163,10 @@ try {
   } else if (process.env.FOUNDATION_TIMING_ONLY === '1') {
     const timing = await checkHealthTiming(browser, origin);
     console.log(JSON.stringify({scope:'LOCAL_SYNTHETIC_TIMER_FAULT_INJECTION',timing},null,2));
+  } else if (process.env.FOUNDATION_ONBOARDING_LAYERS_ONLY === '1') {
+    const onboardingLayers = await checkOnboardingLayers(browser, origin, process.env.FOUNDATION_ONBOARDING_LAYERS_DIR);
+    console.log(JSON.stringify({ onboardingLayers, pageErrors }));
+    if (pageErrors.length) process.exitCode = 1;
   } else if (process.env.FOUNDATION_ONBOARDING_PRESENTATION_ONLY === '1') {
     const onboardingPresentation=await checkOnboardingPresentation(browser,origin,process.env.FOUNDATION_ONBOARDING_PRESENTATION_DIR);
     console.log(JSON.stringify({onboardingPresentation,pageErrors},null,2));

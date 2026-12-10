@@ -20,16 +20,18 @@ export async function checkTermsAcceptance(browser,origin,directory){
       const measurements=await page.evaluate(()=>{
         const panel=document.querySelector('[data-auth-shell]'),age=panel.querySelector('#age-declaration'),terms=panel.querySelector('#terms-declaration');
         const texts=[...panel.querySelectorAll('.shinka-declaration-copy')],heading=panel.closest('main').querySelector('h1');
-        const box=element=>{const {top,bottom,width,height}=element.getBoundingClientRect();return {top,bottom,width,height};};
+        const box=element=>{const {top,bottom,left,width,height}=element.getBoundingClientRect();return {top,bottom,left,width,height};};
         const privacy=panel.querySelector('.shinka-privacy-information');
-        const headings={text:heading.textContent,subtitle:!!heading.nextElementSibling,gap:box(age.labels[0]).top-box(heading).bottom};
+        const headings={text:heading.textContent,subtitle:!!heading.nextElementSibling,align:getComputedStyle(heading).textAlign,fontsize:parseFloat(getComputedStyle(heading).fontSize)};
         const sequence=[age.labels[0],terms.labels[0],...panel.querySelectorAll('[data-provider]'),privacy].map(box);
         return {headings,sequence,fonts:texts.map(text=>parseFloat(getComputedStyle(text).fontSize)),privacyFont:parseFloat(getComputedStyle(privacy).fontSize),privacyAlign:getComputedStyle(privacy).textAlign,checkbox:box(age),checked:[age.checked,terms.checked],names:[age.labels[0].textContent,terms.labels[0].textContent],privacy:privacy.textContent,links:[...panel.querySelectorAll('a')].map(link=>({url:link.href,text:link.textContent,height:link.getBoundingClientRect().height})),checkboxCount:panel.querySelectorAll('[type=checkbox]').length,overflow:document.documentElement.scrollWidth>innerWidth+1,light:!document.documentElement.classList.contains('dark')};
       });
       assert.equal(measurements.headings.text,language==='tr'?'Hoş geldin':'Welcome');
-      assert(!measurements.headings.subtitle && measurements.headings.gap>=0 && measurements.headings.gap<=12.5,'the first declaration follows the heading without a subtitle or large gap');
+      assert(!measurements.headings.subtitle && measurements.headings.align==='center','the Welcome heading is centered without a subtitle');
+      assert.equal(measurements.headings.fontsize,34*scale,'the existing Welcome heading size is preserved');
       assert(measurements.fonts.every(font=>Math.abs(font-16*scale)<.1),'both declaration labels are 16px and grow with text');
-      assert(measurements.privacyAlign==='center'&&measurements.privacyFont<measurements.fonts[0],'Privacy is centered and secondary');
+      assert(measurements.privacyAlign==='left'&&Math.abs(measurements.privacyFont-13*scale)<.1,'Privacy keeps its caption size and aligns left');
+      assert(Math.abs(measurements.sequence[4].left-measurements.sequence[2].left)<.5,'Privacy starts on the provider column');
       assert(measurements.sequence.every((entry,index,all)=>!index||entry.top>=all[index-1].bottom),'age, Terms, Apple, Google, then Privacy');
       assert(measurements.sequence.slice(2,4).every(button=>button.height>=52),'provider buttons retain the primary touch target');
       assert.equal(await page.locator('[data-auth-returning]').count(),0);
@@ -58,7 +60,7 @@ export async function checkTermsAcceptance(browser,origin,directory){
     }finally{await context.close();}
   }
   for(const language of ['tr','en']){
-    const context=await browser.newContext({locale:language==='tr'?'tr-TR':'en-US',viewport:{width:390,height:844}}),page=await context.newPage();
+    const context=await browser.newContext({locale:language==='tr'?'tr-TR':'en-US',viewport:{width:390,height:844},hasTouch:true}),page=await context.newPage();
     await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
     const open=async()=>{await page.goto(`${origin}/login?appFixture=1&sdkSession=user&termsFixture=1&authFirst=new&language=${language}`);await page.locator('[data-terms-gate]').waitFor();await page.locator('[data-terms-accept]:not(:disabled)').waitFor();};
     const confirm=async()=>{await page.locator('#age-declaration').check();await page.locator('#terms-declaration').check();};

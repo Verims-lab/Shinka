@@ -5,6 +5,8 @@ import path from 'node:path';
 import { artwork, loadAppBackdrop } from './checkAppBackdrop.mjs';
 import { doubleText } from './mobileSurfaceMeasurements.mjs';
 
+const closeTo = (value, expected, label) => assert(Math.abs(value - expected) < .5, `${label}: ${value} vs ${expected}`);
+
 async function checkIntroLayout(page, scale) {
   await loadAppBackdrop(page);
   const result = await page.evaluate(() => {
@@ -68,7 +70,6 @@ async function checkIntroLayout(page, scale) {
   assert(!result.introParagraph && result.scrollWidth <= result.width + 1, 'no intro paragraph or horizontal overflow');
   assert(result.ctaHeight >= 52 && !result.ctaDisabled, 'Begin keeps its primary touch target');
   const [first, second, third] = result.rows;
-  const closeTo = (value, expected, label) => assert(Math.abs(value - expected) < .5, `${label}: ${value} vs ${expected}`);
   assert(result.headingGap >= 5.5 && result.rows.every(row => row.textFits && row.textGap >= 1.5));
   for (const row of [second, third]) {
     closeTo(row.height, first.height, 'equal height');
@@ -102,6 +103,9 @@ export async function checkSignInLayout(page, scale = 1) {
     const providers = [...panel.querySelectorAll('[data-provider]')];
     const shell = getComputedStyle(panel.closest('.shinka-safe-content'));
     const privacy = panel.querySelector('.shinka-privacy-information');
+    const heading = main.querySelector('h1');
+    const title = heading.getBoundingClientRect();
+    const privacyBox = privacy.getBoundingClientRect();
     const controls = [age.labels[0], terms.labels[0], ...providers, privacy.querySelector('a')].map(element => {
       const rect = element.getBoundingClientRect();
       const css = getComputedStyle(element);
@@ -122,7 +126,10 @@ export async function checkSignInLayout(page, scale = 1) {
       actionableDeclarations: !age.disabled && !terms.disabled,
       providersDisabled: providers.every(element => element instanceof HTMLButtonElement && element.disabled),
       policyFailed: !!panel.querySelector('[data-policy-error]'),
-      controls, scrollY, privacyBottom: privacy.getBoundingClientRect().bottom,
+      controls, scrollY, privacyBottom: privacyBox.bottom, privacyLeft: privacyBox.left,
+      privacyAlign: getComputedStyle(privacy).textAlign,
+      titleTop: title.top + scrollY, titleAlign: getComputedStyle(heading).textAlign,
+      headingGap: controls[0].top - title.bottom,
       width: viewport?.width ?? innerWidth, height: viewport?.height ?? innerHeight,
       viewportLeft: viewport?.offsetLeft ?? 0, viewportTop: viewport?.offsetTop ?? 0,
       scrollHeight: document.documentElement.scrollHeight,
@@ -137,6 +144,16 @@ export async function checkSignInLayout(page, scale = 1) {
   assert(result.unchecked && result.actionableDeclarations && result.providersDisabled, 'both declarations start unchecked and providers remain disabled');
   assert(result.controls.every(control => control.visible && control.height >= 44), 'visible controls and Privacy link retain their touch targets');
   assert(!result.artworkSpacer, 'the shared logo clearance replaces the empty ON-02 artwork slot');
+  const [age, terms, apple, google] = result.controls;
+  assert.equal(result.titleAlign, 'center', 'Welcome heading is centered');
+  assert.equal(result.privacyAlign, 'left', 'Privacy text is left-aligned');
+  closeTo(result.privacyLeft, apple.left, 'Privacy starts on the provider column');
+  const declarationGap = terms.top - age.bottom;
+  assert(declarationGap >= 3.5 && declarationGap <= 8.5, 'declarations retain balanced spacing');
+  if (!result.policyFailed) {
+    const providerGap = google.top - apple.bottom;
+    assert(apple.top - terms.bottom >= providerGap + 5.5, 'the provider group is separated from the declarations');
+  }
   assert(result.privacyBottom + result.scrollY + result.paddingBottom <= result.scrollHeight + 1, 'Privacy remains reachable above the bottom safe padding');
   if (scale === 1 && result.width < result.height) {
     const { viewportTop, viewportLeft, width, height } = result;
@@ -153,6 +170,11 @@ export async function checkSignInLayout(page, scale = 1) {
     }
   }
   return result;
+}
+
+function verifyEntrySpacing(intro, signIn) {
+  closeTo(signIn.titleTop, intro.titleTop, 'logo-to-heading clearance matches ON-01');
+  closeTo(signIn.headingGap, intro.headingGap, 'first declaration matches the first card gap');
 }
 
 // Real App + Onboarding + bundled backdrop together. SDK transport is synthetic.
@@ -275,18 +297,20 @@ export async function checkOnboardingLayers(browser, origin, directory) {
       await page.locator(ready).waitFor();await prepare();
     };
     try {
-      let introPaint;
+      let introPaint, introLayout, safeIntroLayout;
       for(const step of height===shortHeight?[1,2]:[1,2,3,4,5,'preparation']) {
         await resetText();await visit(step);
         const checkLayout = step === 1 ? checkIntroLayout : step === 2 ? checkSignInLayout : null;
         const layout = checkLayout ? await checkLayout(page, scale) : null;
         let safeArea;
-        if (language === 'tr' && width === 390 && scale === 1) {
-          await page.evaluate(() => {
-            document.documentElement.style.setProperty('--safe-top', '47px');
-            document.documentElement.style.setProperty('--safe-bottom', '34px');
-            document.documentElement.style.setProperty('--safe-left', '16px');
-          });
+        const iosInset = language === 'tr' && width === 390;
+        const androidInset = width === 360 && height === 640 && (step === 1 || step === 2);
+        if (scale === 1 && (iosInset || androidInset)) {
+          await page.evaluate(ios => {
+            document.documentElement.style.setProperty('--safe-top', ios ? '47px' : '24px');
+            document.documentElement.style.setProperty('--safe-bottom', ios ? '34px' : '24px');
+            if (ios) document.documentElement.style.setProperty('--safe-left', '16px');
+          }, iosInset);
           try {
             verify(await inspect());
             if(checkLayout) safeArea = await checkLayout(page, scale);
@@ -297,6 +321,13 @@ export async function checkOnboardingLayers(browser, origin, directory) {
               document.documentElement.style.removeProperty('--safe-left');
             });
           }
+        }
+        if (step === 1) {
+          introLayout = layout;
+          safeIntroLayout = safeArea;
+        } else if (step === 2 && scale === 1) {
+          verifyEntrySpacing(introLayout, layout);
+          if (safeArea) verifyEntrySpacing(safeIntroLayout, safeArea);
         }
         const views=[];
         for(const [label,fraction] of [['top',0],['middle',0.5],['bottom',1]]) {

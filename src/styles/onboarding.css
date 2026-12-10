@@ -17,18 +17,25 @@ h1.shinka-unframed-title:focus,
 /* Keep the existing spacing on the separate signed-in terms gate. */
 .shinka-sign-in { padding-top: 5dvh; }
 
-/* ON-02: keep the title away from the main star to its right, then give
-   available height to the controls rather than to decorative spacing. */
+/* ON-02 matches the introduction's heading clearance. The declaration
+   and provider areas get more breathing room when the viewport allows it. */
 .shinka-welcome-layout {
   --welcome-gap: clamp(6px, calc((var(--shinka-onboarding-viewport-height, 100dvh) - 410px) / 16), 12px);
+  padding-block-start: var(--onboarding-entry-heading-offset);
 }
 .shinka-welcome-layout, .shinka-welcome-form, .shinka-welcome-providers {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: var(--welcome-gap);
 }
-.shinka-welcome-layout h1 { text-align: start; }
+.shinka-welcome-layout { row-gap: var(--onboarding-entry-heading-gap); }
 .shinka-welcome-form { row-gap: calc(var(--welcome-gap) + 2px); }
+.shinka-welcome-form .shinka-legal-declarations > label:first-child {
+  margin-block-end: clamp(4px, calc((var(--intro-room) - 340px) / 12), 8px);
+}
+.shinka-welcome-form > .shinka-legal-declarations + .shinka-welcome-providers {
+  margin-block-start: clamp(4px, calc((var(--intro-room) - 300px) / 10), 16px);
+}
 .shinka-welcome-form .shinka-declaration-copy { font-size: 1em; line-height: 1.35; }
 .shinka-welcome-form :is(.shinka-declaration-copy, .shinka-privacy-information, .shinka-legal-link) { overflow-wrap: anywhere; }
 .shinka-welcome-form .shinka-legal-link { max-inline-size: 100%; }

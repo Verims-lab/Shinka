@@ -60,7 +60,7 @@ export default function SignIn({language='en',authenticate=beginProviderAuth,onB
       <ShinkaButton className="w-full" disabled={providerDisabled} onClick={()=>signIn('google')} data-provider="google"><GoogleIcon className="h-5 w-5"/>{t('google')}</ShinkaButton>
     </div>
     {error&&!['AGE_DECLARATION_REQUIRED','TERMS_CONFIRMATION_REQUIRED'].includes(error)&&<p role="alert" data-error-code={error}>{t(error)==='COPY_KEY_MISSING'?t('TERMS_STATE_UNAVAILABLE'):t(error)}</p>}
-    <p className="shinka-privacy-information text-center text-shinka-caption text-shinka-taupe">
+    <p className="shinka-privacy-information text-left text-shinka-caption text-shinka-taupe">
       <LegalSentence language={language} textKey="privacyInformation" phraseKey="privacyLink" url={legalLinks?.privacy ?? PRIVACY_URL} />
     </p>
   </div>;

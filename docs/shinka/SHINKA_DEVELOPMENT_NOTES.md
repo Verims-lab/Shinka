@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-120
-**Last Updated:** 2026-12-08
+**Current BuildMarker:** Buildmarker-121
+**Last Updated:** 2026-12-10
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 121 — Welcome layout
+
+The current main used a left-aligned Welcome title and the same narrow gap for most controls. The 121 styles share the introduction's two heading gaps and give the lower controls their own responsive spacing. [Baseline, browser checks and release limits](reports/SHINKA_ONBOARDING_WELCOME_LAYOUT_121.md).
 
 ## 120 — You write latency and notification visibility
 

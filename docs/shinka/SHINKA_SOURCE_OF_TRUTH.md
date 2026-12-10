@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-120
-**Last Updated:** 2026-12-08
+**Current BuildMarker:** Buildmarker-121
+**Last Updated:** 2026-12-10
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
 **Scope:** Whole Shinka project (greenfield). Does not replace the uploaded source files.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 121 — Anonymous Welcome presentation
+
+The Welcome screen shares the introduction's responsive heading clearance and first-content gap. The heading is centered and the Privacy caption is left-aligned below the providers. Both declarations and current policy still gate OAuth. [121 scope and evidence](reports/SHINKA_ONBOARDING_WELCOME_LAYOUT_121.md).
 
 ## 120 — You package 1
 
