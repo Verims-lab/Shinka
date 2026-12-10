@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 export async function checkUnifiedAuthentication(browser, origin) {
   const results = [];
   const scenarios = [
-    { name: 'new', progress: 'new', terms: true, step: 'AUTHENTICATED_NAME_REQUIRED' },
+    { name: 'new', progress: 'new', carryTermsIntent: true, step: 'AUTHENTICATED_NAME_REQUIRED' },
     { name: 'incomplete-name', progress: 'new', current: true, step: 'AUTHENTICATED_NAME_REQUIRED' },
     { name: 'incomplete-profile', progress: 'partial', current: true, step: 'AUTHENTICATED_PROFILE_REQUIRED' },
     { name: 'incomplete-cycle', progress: 'cycle', current: true, step: 'AUTHENTICATED_CYCLE_STEP' },
     { name: 'complete', progress: 'complete', current: true },
     { name: 'complete-null-name', progress: 'null-name', current: true },
-    { name: 'complete-explicit-terms', progress: 'complete', current: true, terms: true },
+    { name: 'complete-explicit-terms', progress: 'complete', current: true, carryTermsIntent: true },
     { name: 'missing-acceptance', progress: 'new', gate: true },
     { name: 'outdated-acceptance', progress: 'complete', gate: true, outdated: true },
     { name: 'unavailable-acceptance', progress: 'complete', gate: true, unavailable: true },
@@ -37,10 +37,12 @@ export async function checkUnifiedAuthentication(browser, origin) {
           await page.goto(url.href);
           await page.locator('[data-auth-shell]').waitFor();
           assert.equal(await page.locator('[data-auth-returning]').count(), 0);
+          const button = page.locator(`[data-provider=${provider}]`);
           await page.locator('#age-declaration').check();
-          if (scenario.terms) await page.locator('#terms-declaration').check();
+          assert(await button.isDisabled(), 'age alone cannot start a provider');
+          await page.locator('#terms-declaration').check();
           await page.evaluate(() => window.__authFixture.providerMode('redirect'));
-          await page.locator(`[data-provider=${provider}]`).click();
+          await button.click();
           await page.waitForFunction(() => window.__authFixture.providerCalls.length === 1);
 
           await page.evaluate(scenario => {
@@ -49,7 +51,9 @@ export async function checkUnifiedAuthentication(browser, origin) {
             const url = new URL(location.href);
             url.pathname = callback.pathname;
             url.searchParams.delete('terms_intent');
-            if (callback.searchParams.has('terms_intent')) {
+            // An admitted provider request always has both confirmations. The
+            // other scenarios exercise a return without that matching intent.
+            if (scenario.carryTermsIntent && callback.searchParams.has('terms_intent')) {
               url.searchParams.set('terms_intent', callback.searchParams.get('terms_intent'));
             }
             history.pushState(history.state, '', url);

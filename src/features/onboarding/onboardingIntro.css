@@ -1,16 +1,23 @@
+/* Both entry screens use the spacing established by the introduction. */
+.shinka-intro-viewport,
+.shinka-welcome-layout {
+  --intro-room: calc(var(--shinka-onboarding-viewport-height, 100dvh) - var(--shinka-brand-space, max(24px, var(--safe-top))) - max(24px, var(--safe-bottom)));
+  --onboarding-entry-heading-offset: clamp(0px, calc((var(--intro-room) - 365px) / 3), 48px);
+  --onboarding-entry-heading-gap: clamp(6px, calc((var(--intro-room) - 300px) / 8), 16px);
+}
+
 /* ON-01 only: spend the room below the existing logo on the cards, never on clipped text. */
 .shinka-intro-viewport {
-  --intro-room: calc(var(--shinka-onboarding-viewport-height, 100dvh) - var(--shinka-brand-space, max(24px, var(--safe-top))) - max(24px, var(--safe-bottom)));
   --intro-card-gap: clamp(6px, calc((var(--intro-room) - 316px) / 9), 12px);
   block-size: max(0px, var(--intro-room));
   min-block-size: min-content;
 }
 .shinka-intro-top-space {
   flex: 1 1 0px;
-  max-block-size: clamp(0px, calc((var(--intro-room) - 365px) / 3), 48px);
+  max-block-size: var(--onboarding-entry-heading-offset);
 }
 .shinka-intro-heading {
-  margin-block-end: clamp(6px, calc((var(--intro-room) - 300px) / 8), 16px);
+  margin-block-end: var(--onboarding-entry-heading-gap);
 }
 [data-onboarding-intro] {
   display: grid;

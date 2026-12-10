@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-120
-**Last Updated:** 2026-12-08
+**Current BuildMarker:** Buildmarker-121
+**Last Updated:** 2026-12-10
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-119.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-120.0. Repository, synthetic and external evidence have separate results.
+
+## 121 — Welcome mobile geometry
+
+HC-120.0 retains the case IDs. H13-012 compares ON-02 title clearance and the first declaration row against ON-01 at the same viewport. Check both languages, 320/360/390/430px, short portrait, simulated Android/iOS insets, text enlargement and control reachability. H13-021 keeps both declarations, verified policy, keyboard order, 44px links and disabled-provider touch checks. Verify the privacy caption's left edge and existing text. H05-009 retains the approved content policy for 121. [121 verification](reports/SHINKA_ONBOARDING_WELCOME_LAYOUT_121.md).
 
 ## 120 — You profile and preferences
 

@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-116",
-    "package_name": "Calendar forecasts, quiet views and first read",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-07T18:06:31.000Z",
-    "health_catalog_version": "HC-115.0",
-    "short_summary": "Show six future Calendar cycles, keep verified month reuse quiet and remove a redundant consent lookup from the first admitted read.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Retain final admission, two independent health observations, write fences and owner-bound memory. See reports/SHINKA_CALENDAR_FORECAST_FIRST_READ_116.md for local SDK and browser evidence and open hosted acceptance. Active packages 112–116."
-  },
-  {
     "build_marker": "Buildmarker-117",
     "package_name": "Calendar repeat reads",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Hide the notification section in You, avoid unchanged saves and reduce repeated SDK reads around verified profile and preference updates.",
     "full_health_status": "NOT_RUN",
     "notes": "See reports/SHINKA_YOU_SAVES_120.md for matched SDK timings, retained guards and verified test outcomes. Hosted acceptance remains open. Active packages 116–120."
+  },
+  {
+    "build_marker": "Buildmarker-121",
+    "package_name": "Mobile Welcome layout",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-10T17:25:10.806Z",
+    "health_catalog_version": "HC-120.0",
+    "short_summary": "Match the introduction's responsive heading spacing on anonymous Welcome, separate the declarations and provider group, and left-align the existing privacy caption.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See reports/SHINKA_ONBOARDING_WELCOME_LAYOUT_121.md for the local browser matrix, baseline comparison and hosted/device acceptance limits. Active packages 117–121."
   }
 ];
