@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-118",
-    "package_name": "Pattern reads and section recovery",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-08T16:54:13.476Z",
-    "health_catalog_version": "HC-117.0",
-    "short_summary": "Reduce repeated Pattern admission reads, pace transient failures, preserve independent sections and handle incomplete Moon coverage.",
-    "full_health_status": "NOT_RUN",
-    "notes": "The 118 report records production Monitoring and reference evidence separately from isolated SDK/browser execution. Hosted candidate acceptance remains open. Active packages 114–118."
-  },
-  {
     "build_marker": "Buildmarker-119",
     "package_name": "Four-phase lunar window",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Reduce same-owner Cycle save and recovery reads while preserving fresh write admission, consent and durable readback.",
     "full_health_status": "NOT_RUN",
     "notes": "Matched synthetic SDK counts, recovery scenarios, browser execution and release order are recorded in reports/SHINKA_ONBOARDING_CYCLE_READS_122.md. Hosted and physical acceptance remain open. Active packages 118–122."
+  },
+  {
+    "build_marker": "Buildmarker-123",
+    "package_name": "Foundation closure and Cycle read verification",
+    "package_type": "STABILIZATION",
+    "created_at": "2026-12-10T21:52:25.728Z",
+    "health_catalog_version": "HC-122.0",
+    "short_summary": "Align browser regressions with verified product behavior, fit narrow Pattern labels and close completed Cycle submissions before loading preferences.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local SDK and two-engine evidence in reports/SHINKA_FOUNDATION_CYCLE_123.md. Active packages 119–123."
   }
 ];

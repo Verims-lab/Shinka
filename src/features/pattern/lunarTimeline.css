@@ -30,6 +30,10 @@
 }
 .lunar-window { overflow-x: clip; padding-block: .45rem .15rem; }
 .lunar-layout { position: relative; --lunar-gap: .3rem; --lunar-moon-size: clamp(2.55rem, 18cqi, 5.25rem); }
+/* Give the four labels the full row when a two-word line needs the gutter. */
+@container (max-width: 17rem) {
+  .lunar-layout { --lunar-gap: 0px; }
+}
 .lunar-track {
   position: absolute;
   inset-inline: calc((100% - 3 * var(--lunar-gap)) / 8);

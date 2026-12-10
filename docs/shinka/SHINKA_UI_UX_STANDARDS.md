@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-122
+**Current BuildMarker:** Buildmarker-123
 **Last Updated:** 2026-12-10
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -12,6 +12,10 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 123 — Narrow lunar timeline
+
+Within a lunar card of at most 17rem (272 CSS px at the default root font size), the four equal columns use the available grid width for labels. At 320 px in Turkish the labels fit in two lines at normal text size. Larger text can wrap and the last content remains reachable above the measured bottom menu. [123 evidence](reports/SHINKA_FOUNDATION_CYCLE_123.md).
 
 ## 121 — Mobile Welcome layout
 

@@ -10,6 +10,15 @@ import { testDelay } from '../testExecution';
 import { check } from './dataModelTests';
 const daily={persisted:true,state:'ACTIVE_EXISTING_USER',profile:{display_name:'Synthetic'},daily:{id:'reopen-fixture',shinka_date:'2026-10-20',message_tr_snapshot:'TR',suggestion_tr_snapshot:'TR',message_en_snapshot:'EN',suggestion_en_snapshot:'EN'}};
 const diagnostic={code:'SERVICE_UNAVAILABLE',httpStatus:503,stage:'LIFECYCLE_OPERATION_READ',durationMs:23,requestId:'12345678-1234-1234-1234-123456789012'};
+function assertQuietHome(host,language) {
+  const main=host.querySelector('[data-home-root] main');
+  const controls=[...main.querySelectorAll('button,[role="button"],input[type="submit"]')];
+  check(controls.length===1 && controls[0].matches('[data-profile-logo-slot] [data-profile-trigger]'),
+    'only the existing profile control belongs in Home content');
+  check(!host.querySelector('[role="alert"]') && !/Tekrar dene|Try again|Retry/i.test(main.textContent) &&
+    ['failure','offline'].every(key=>!main.textContent.includes(dailyCopy(key,language))),
+    'Home exposed recovery copy or an alert');
+}
 async function fixture(context,run){
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;width:360px';document.body.appendChild(host);
   const root=createRoot(host);let closed=false;const dispose=()=>{if(!closed){closed=true;root.unmount();host.remove();}};context.cleanup?.(dispose);
@@ -26,7 +35,7 @@ export const REOPEN_DAILY_TESTS=[
     check(!!host.querySelector('[data-daily-id]')===retained,'transient removed/created personal view');
     const status=host.querySelector('[data-daily-state]');
     check(status.dataset.dailyState===(retained?'ready':'empty')&&!host.textContent.includes('TEST_LIFECYCLE_UNAVAILABLE'),'incorrect retained/empty state or raw copy');
-    check(!status.querySelector('main button,[role=alert]')&&!/Tekrar dene|Try again|Retry/i.test(status.querySelector('main').textContent),'Home recovery UI leaked');
+    assertQuietHome(host,language);
     if(!retained)check(status.textContent.includes(dailyCopy('empty',language)));
     check(status.dataset.errorStage==='LIFECYCLE_OPERATION_READ'&&status.dataset.httpStatus==='503'&&status.dataset.requestId===diagnostic.requestId,'safe evidence lost');
     await testDelay(1050,context.signal);
@@ -46,7 +55,7 @@ export const REOPEN_DAILY_TESTS=[
      };
      root.render(h(Home,{language:'en',request}));
      await wait(()=>host.querySelector('[data-daily-state=empty]'));
-     check(!host.querySelector('[role=alert],main button'),'retry UI surfaced');
+     assertQuietHome(host,'en');
      window.dispatchEvent(new Event('focus'));
      check(actions.join()==='today','Retry-After was ignored');
      if(proven){

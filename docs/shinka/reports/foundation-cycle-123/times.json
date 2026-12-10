@@ -1,0 +1,208 @@
+{
+  "scope": "LOCAL_SYNTHETIC_LOOPBACK",
+  "unit": "ms",
+  "backendResponseDelayMs": 8,
+  "orderPerRound": [
+    [
+      121,
+      122,
+      123
+    ],
+    [
+      122,
+      123,
+      121
+    ],
+    [
+      123,
+      121,
+      122
+    ]
+  ],
+  "samplesPerVersionScenario": 3,
+  "businessTime": "2026-10-20T12:00:00.000Z",
+  "excludes": [
+    "virtualized Retry-After",
+    "user decision time",
+    "modeled client deadline",
+    "hosted and device latency"
+  ],
+  "sourceHashes": {
+    "121": "589ea47ccb4368c3274194969e4e9f47f79f65591e66dea6727d4dfc8f90a819",
+    "122": "27715d0fddcf98a1aa5a15ff682688b1f777342ab73fbdda0be8fe5dc54c4838",
+    "123": "87c49f5f4b9acc6a5605d1be55e4247f20a52c697f8130b60de650cc40b94294"
+  },
+  "samples": {
+    "121": {
+      "first-with-settings": [
+        1512.6,
+        1467.6,
+        1512
+      ],
+      "no-optional-settings": [
+        1138.5,
+        1115.6,
+        1163.6
+      ],
+      "partial-grant-event": [
+        904.5,
+        904,
+        922.7
+      ],
+      "complete-replay": [
+        321.4,
+        317.6,
+        331.5
+      ],
+      "429-before-write": [
+        292.6,
+        276.1,
+        288.9
+      ],
+      "429-final-readback": [
+        1622.3,
+        1621.2,
+        1655.4
+      ],
+      "all-fields-empty": [
+        111.5,
+        109.9,
+        112.2
+      ],
+      "complete-with-daily": [
+        99.9,
+        102,
+        109.1
+      ],
+      "429-before-write-explicit-retry": [
+        1911.8,
+        1814,
+        1899
+      ],
+      "lost-success-response": [
+        1692.1,
+        1646.4,
+        1713.7
+      ],
+      "timeout-then-late-save": [
+        1850.8,
+        1837.8,
+        1877.8
+      ]
+    },
+    "122": {
+      "first-with-settings": [
+        913.3,
+        917.7,
+        1003
+      ],
+      "no-optional-settings": [
+        717.5,
+        695.5,
+        736.4
+      ],
+      "partial-grant-event": [
+        591.7,
+        572,
+        609.8
+      ],
+      "complete-replay": [
+        261,
+        267.7,
+        289.6
+      ],
+      "429-before-write": [
+        267.3,
+        255.9,
+        283.6
+      ],
+      "429-final-readback": [
+        1051.3,
+        1086.4,
+        1094
+      ],
+      "all-fields-empty": [
+        102.1,
+        100.4,
+        107.8
+      ],
+      "complete-with-daily": [
+        94.5,
+        101.9,
+        100.2
+      ],
+      "429-before-write-explicit-retry": [
+        1293,
+        1256,
+        1332.6
+      ],
+      "lost-success-response": [
+        1120.3,
+        1125.8,
+        1125.8
+      ],
+      "timeout-then-late-save": [
+        1270.6,
+        1226.3,
+        1306.4
+      ]
+    },
+    "123": {
+      "first-with-settings": [
+        913.5,
+        886.7,
+        1005.6
+      ],
+      "no-optional-settings": [
+        712.1,
+        703.2,
+        747.2
+      ],
+      "partial-grant-event": [
+        597.1,
+        585.4,
+        599.8
+      ],
+      "complete-replay": [
+        276.1,
+        264.2,
+        274.6
+      ],
+      "429-before-write": [
+        265.8,
+        264,
+        275.1
+      ],
+      "429-final-readback": [
+        1046.6,
+        1037,
+        1068.5
+      ],
+      "all-fields-empty": [
+        102.3,
+        101.4,
+        104.6
+      ],
+      "complete-with-daily": [
+        93.5,
+        93.2,
+        96.1
+      ],
+      "429-before-write-explicit-retry": [
+        1301.4,
+        1284.6,
+        1299
+      ],
+      "lost-success-response": [
+        1076.9,
+        1117.7,
+        1123
+      ],
+      "timeout-then-late-save": [
+        1242.6,
+        1263.3,
+        1276.8
+      ]
+    }
+  }
+}

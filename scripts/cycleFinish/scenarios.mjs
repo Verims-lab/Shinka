@@ -14,10 +14,10 @@ export const callCounts = calls => ({
   entity:calls.filter(c=>c.method==='filter').length,auth:calls.filter(c=>c.method==='me').length,
   writes:calls.filter(c=>['create','upsert'].includes(c.method)).length,
 });
-function stageGroup(stage) {
+function stageGroup(stage, inCycle) {
   const prefix = 'ONBOARDING_CYCLE_';
   if (stage.startsWith(prefix)) return stage.slice(prefix.length).toLowerCase();
-  return stage === 'ONBOARDING_DAILY_READ' ? 'route' : 'entry';
+  return stage === 'ONBOARDING_DAILY_READ' && inCycle ? 'route' : 'entry';
 }
 
 export async function exercise(rt, sdk, frontendSdk, scenario, seed, delayMs, time) {
@@ -34,8 +34,9 @@ export async function exercise(rt, sdk, frontendSdk, scenario, seed, delayMs, ti
   let fault = false, stage = 'ENTRY';
   globalThis.__cycleFinishStage = value => { stage = value; };
   const backend = await backendTransport(f,sdk,(request,entity,method)=>{
-    const responseAdmission = stage==='SESSION_AUTH' && events.some(e=>e.invocation===request.id && e.stage.startsWith('ONBOARDING_CYCLE_'));
-    const phase = request.action==='hydrate'?'recovery':responseAdmission?'response-admission':stageGroup(stage);
+    const inCycle = events.some(e=>e.invocation===request.id && e.stage.startsWith('ONBOARDING_CYCLE_'));
+    const responseAdmission = stage==='SESSION_AUTH' && inCycle;
+    const phase = request.action==='hydrate'?'recovery':responseAdmission?'response-admission':stageGroup(stage,inCycle);
     const reject = !fault && method==='filter' && (
       (scenario.startsWith('429-before-write') && stage==='ONBOARDING_CYCLE_PRECHECK' && entity==='UserProfile') ||
       (scenario==='429-final-readback' && stage==='ONBOARDING_CYCLE_READBACK' && entity==='UserPeriodRecord'));

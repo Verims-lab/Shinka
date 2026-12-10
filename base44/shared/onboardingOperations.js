@@ -59,6 +59,15 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
     if(!geoNames)fail('GEONAMES_UNAVAILABLE',503);
     return geoNames.search(body.query,body.language_code,body.page??0);
   }
+  const checkUnfinished = async () => {
+    const daily = await read('ONBOARDING_DAILY_READ', () => rows('user_daily_message', 1));
+    if (daily.length) { verifiedDailyRecord(daily[0],owner); fail('ONBOARDING_ALREADY_SAVED',409); }
+    return daily;
+  };
+  // The immutable completion marker closes this form regardless of timezone.
+  // An open form still needs a fresh check inside the gate before health inventory.
+  const cycleSubmission = body.action==='saveCycle' && body.health_consent===true && !!body.period_start_date;
+  let admissionDaily = cycleSubmission && !dependencies.resetFlow ? await checkUnfinished() : null;
   const loadPreferences = () => read('ONBOARDING_PREFERENCES_READ', () => singleton('user_preferences'));
   const loadPreviousDaily = () => read('ONBOARDING_DAILY_READ', async () => {
     const daily = profile && !dependencies.resetFlow ? await rows('user_daily_message', 1) : [];
@@ -133,10 +142,8 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
   // A completed owner edits through You/Calendar, never the onboarding writer.
   // Check durable completion independently of profile readiness (a damaged or
   // stale profile must not reopen this mutation path). Reset has its own gate.
-  let admissionDaily=null;
-  if(!dependencies.resetFlow&&['saveProfile','saveCycle'].includes(body.action)){
-    admissionDaily=await rows('user_daily_message',1);
-    if(admissionDaily.length){verifiedDailyRecord(admissionDaily[0],owner);fail('ONBOARDING_ALREADY_SAVED',409);}
+  if(admissionDaily===null && !dependencies.resetFlow && ['saveProfile','saveCycle'].includes(body.action)) {
+    admissionDaily=await checkUnfinished();
   }
   if(body.action==='saveProfile') {
     const input={...await prepareProfileInput(body,{today,geoNames,sunSign}),account_status:'ACTIVE'};

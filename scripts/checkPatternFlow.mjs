@@ -32,28 +32,40 @@ export async function checkPatternFlow(page, origin, directory) {
         const layout=document.querySelector('[data-lunar-layout]'), windowBox=layout.parentElement;
         const slots=[...layout.querySelectorAll('[data-lunar-node]')];
         const dates=slots.map(el=>rect(el.querySelector('time'))), icons=slots.map(el=>rect(el.querySelector('svg')));
-        const names=slots.map(el=>el.querySelector('.lunar-phase'));
+        const labelLines=slots.map(slot=>{
+          const range=document.createRange();range.selectNodeContents(slot.querySelector('.lunar-phase'));
+          return [...range.getClientRects()];
+        });
         return {width:innerWidth,scroll:document.documentElement.scrollWidth,layout:rect(layout),windowBox:rect(windowBox),
           scrollWidth:windowBox.scrollWidth,slots:slots.map(rect),dates,icons,
-          lines:names.map(el=>{const r=document.createRange();r.selectNodeContents(el);return new Set([...r.getClientRects()].map(row=>Math.round(row.top))).size;}),
+          lines:labelLines.map(lines=>new Set(lines.map(row=>Math.round(row.top))).size),
+          labelsInSlots:labelLines.every((lines,i)=>{const slot=rect(slots[i]);return lines.every(line=>line.left>=slot.left-1 && line.right<=slot.right+1);}),
           textFits:[...layout.querySelectorAll('time,.lunar-phase')].every(el=>el.scrollWidth<=el.clientWidth+1)};
       });
       if(directory)await page.screenshot({path:path.join(directory,`pattern-${width}-${language}-${theme}-${scale}x.png`),fullPage:true});
       const center=r=>(r.left+r.right)/2;
       assert(geometry.scroll<=width+1 && geometry.windowBox.left>=0 && geometry.windowBox.right<=width && geometry.textFits && geometry.slots.length===4 && geometry.scrollWidth<=geometry.windowBox.width+1,JSON.stringify({width,language,theme,scale,geometry}));
-      assert(geometry.slots.every((r,i)=>r.left>=geometry.layout.left-1 && r.right<=geometry.layout.right+1 && (!i || r.left>=geometry.slots[i-1].right)), 'slots overlap');
+      assert(geometry.labelsInSlots && geometry.slots.every((r,i)=>r.left>=geometry.layout.left-1 && r.right<=geometry.layout.right+1 && (!i || r.left>=geometry.slots[i-1].right)), 'phase slots or label text overlap');
       assert(geometry.icons.every((r,i)=>Math.abs(r.top-geometry.icons[0].top)<=1 && Math.abs(center(r)-center(geometry.dates[i]))<=1),'icons uneven or misaligned dates');
       if (scale===1) assert(geometry.lines.every(n=>n<=2) && geometry.dates.every(r=>Math.abs(r.top-geometry.dates[0].top)<=1),JSON.stringify({width,language,geometry}));
       assert.equal(await page.locator('[data-lunar-halo]').count(),1);
       assert.equal(await page.locator('[data-theme-id]').count(),1);
       assert.equal(await page.locator(backdropSelector).count(),1);
-      assert(await page.locator('[data-lunar-layout]').evaluate(layout=>{
+      // At 200% the dock can grow in this frame. Measure the last reachable
+      // content after its ResizeObserver has reserved the new height.
+      await page.waitForFunction(()=>{
+        const space=document.querySelector('[data-pattern-root] .shinka-nav-safe-area');
+        const nav=space.querySelector('.shinka-product-nav').getBoundingClientRect();
+        return Math.abs(space.getBoundingClientRect().height-(document.documentElement.clientHeight-nav.top))<=1;
+      });
+      const clearance=await page.locator('[data-lunar-layout]').evaluate(layout=>{
         window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
         const bottom=layout.getBoundingClientRect().bottom;
         const nav=layout.closest('[data-pattern-root]').querySelector('.shinka-product-nav').getBoundingClientRect();
-        return bottom<=nav.top+1;
-      }), 'timeline is covered by navigation');
-      results.push({scenario:`pattern-${width}-${language}-${theme}-${scale}x`,passed:true,geometry,publicAssets:visualAssets?'LOADED':'BLOCKED_BY_FIXTURE',scope:'LOCAL_BROWSER_SYNTHETIC'});
+        return {bottom,navTop:nav.top,scrollY,scrollHeight:document.documentElement.scrollHeight};
+      });
+      assert(clearance.bottom<=clearance.navTop+1, JSON.stringify({width,language,theme,scale,clearance}));
+      results.push({scenario:`pattern-${width}-${language}-${theme}-${scale}x`,passed:true,geometry,clearance,publicAssets:visualAssets?'LOADED':'BLOCKED_BY_FIXTURE',scope:'LOCAL_BROWSER_SYNTHETIC'});
     }
     assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='dailyMessage').length),0);
     assert(await page.evaluate(()=>window.__patternLab.state.calls.every(c=>c.method==='filter')));

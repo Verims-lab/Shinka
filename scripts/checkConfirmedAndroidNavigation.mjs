@@ -39,14 +39,17 @@ export async function checkConfirmedAndroidNavigation(browser,origin,directory) 
   try {
     for(const width of [fixture.width,320,390,430]) {
       const context=await browser.newContext({viewport:{width,height:fixture.viewportBottom},screen:{width,height:fixture.screenAvailableHeight},isMobile:true,hasTouch:true,userAgent:android}),page=await context.newPage(),errors=[];
-      page.on('pageerror',error=>errors.push(error.message));
+      let step='setup';
+      page.on('pageerror',error=>errors.push({width,step,message:error.message}));
       await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
       await seed(page,width);
       try {
         for(const [surface,path,ready] of surfaces) {
+          step=surface+'/open';
           await page.goto(origin+path+'?appFixture=1&sdkSession=admin&onboardingState=ACTIVE_EXISTING_USER&language=tr');
           await page.locator(ready).first().waitFor();
           for(const [phase,layoutHeight,visualHeight,offsetTop] of [['recorded',724,null,0],['stale-visual',724,772,0],['keyboard-visual',724,400,0],['keyboard-layout',400,null,0],['keyboard-pan',724,380,20],['restored',724,null,0]]) {
+            step=surface+'/'+phase;
             await page.setViewportSize({width,height:layoutHeight});
             await page.evaluate(({visualHeight,offsetTop})=>window.__confirmedNavigationViewport({height:visualHeight,offsetTop}),{visualHeight,offsetTop});
             const expectedBottom=Math.min(layoutHeight,(visualHeight??layoutHeight)+offsetTop);
@@ -63,6 +66,7 @@ export async function checkConfirmedAndroidNavigation(browser,origin,directory) 
             }
           }
           // Changing into genuine edge-to-edge geometry invalidates the match.
+          step=surface+'/edge-to-edge';
           await page.setViewportSize({width,height:fixture.screenAvailableHeight});
           await page.evaluate(()=>window.__confirmedNavigationViewport({height:null,offsetTop:0}));
           await waitPosition(page,fixture.screenAvailableHeight-fixture.safeBottom);
@@ -70,6 +74,7 @@ export async function checkConfirmedAndroidNavigation(browser,origin,directory) 
           rows.push({surface,width,scenario:'restore-genuine-edge-to-edge',...await measure(page),passed:true,physicalDevice:false});
           await page.setViewportSize({width,height:fixture.viewportBottom});await waitPosition(page,fixture.viewportBottom);
           if(width===fixture.width&&surface==='home') {
+            step=surface+'/negative-inset';
             const oldRule=await page.addStyleTag({content:'.shinka-nav-safe-area { --shinka-viewport-consumed-bottom:0px!important; }'});
             await waitPosition(page,fixture.before.barBottom);const before=await measure(page);
             assert.equal(before.barBottom,fixture.before.barBottom);assert.equal(before.dockBottom,fixture.before.dockBottom);assert.equal(before.visibleBottomToBar,fixture.before.gap);
@@ -77,7 +82,25 @@ export async function checkConfirmedAndroidNavigation(browser,origin,directory) 
             rows.push({scenario:'082-css-position-regression-rejected',before,after:await measure(page),passed:true,physicalDevice:false});
           }
         }
-        assert.equal(errors.length,0);
+        if(width===fixture.width) {
+          step='history/open';
+          await page.goto(origin+'/?appFixture=1&sdkSession=admin&onboardingState=ACTIVE_EXISTING_USER&language=tr');
+          await page.locator('[data-daily-id]:visible').waitFor();
+          for(const [tab,ready] of [['calendar','[data-calendar-date]'],['pattern','[data-lunar-timeline]']]) {
+            await page.locator('nav.shinka-product-nav:visible a[href^="/'+tab+'?"]').click();
+            await page.locator(ready+':visible').first().waitFor();
+          }
+          for(const [tab,path,ready] of [['calendar','/calendar','[data-calendar-date]'],['home','/','[data-daily-id]']]) {
+            step='history/back-'+tab;
+            await page.goBack();
+            await page.locator(ready+':visible').first().waitFor();
+            assert.equal(new URL(page.url()).pathname,path);
+            await waitPosition(page,fixture.viewportBottom);
+            assert.equal(await page.locator('nav.shinka-product-nav:visible a[aria-current="page"]').getAttribute('href'),path+'?lang=tr');
+          }
+          rows.push({scenario:'android-viewport-browser-back-pattern-calendar-home',passed:true,physicalDevice:false});
+        }
+        assert.deepEqual(errors,[],'Android navigation must have zero page errors: '+JSON.stringify(errors));
       }finally{await context.close();}
     }
     rows.push(...await checkProtectedNavigationInsets(browser,origin));
