@@ -12,5 +12,5 @@ const guard = createGeoNamesGuard();
 export default function onboarding(req) {
   const dailyQuota = createDailyQuota(createClientFromRequest(req).asServiceRole.entities.GeoNamesDailyQuota);
   const geoNamesFor = owner => guard.forOwner(owner, fetcher => createGeoNamesAdapter({ username: secrets.get('GEONAMES_USERNAME'), fetcher }), { dailyQuota });
-  return handleOnboardingRequest(req, createNativeClient, { geoNamesFor });
+  return handleOnboardingRequest(req, request => createNativeClient(request, { onboardingCycle: true }), { geoNamesFor });
 }

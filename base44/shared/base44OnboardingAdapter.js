@@ -20,11 +20,11 @@ const FIELDS=Object.fromEntries(Object.entries(DOMAIN_SCHEMAS).map(([entity,spec
 const identical=(entity,row,expected)=>FIELDS[entity].every(k=>(row[k]??null)===(expected[k]??null));
 // A real, request-scoped service-role adapter. It deliberately does NOT implement
 // domainAtomic.commitOwnerAction: Base44 upsert is not a multi-entity transaction.
-export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date(),consentVersion=HEALTH_CONSENT_VERSION,cycleGate=onboardingCycleGate,allowReadyProfile=false,trace=(_phase)=>{}}={}) {
+export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date(),consentVersion=HEALTH_CONSENT_VERSION,cycleGate=onboardingCycleGate,allowReadyProfile=false,confirmCaller=null,trace=(_phase)=>{}}={}) {
   assertAuthenticatedPrincipal(principal);
   const owner=principal.id,store=client.asServiceRole.entities;
-  const read=async(entity,query={})=>{
-    const result=await store[physicalName(entity)].filter({...query,user_id:owner},'-created_date',2);
+  const read=async(entity,query={},columns=undefined)=>{
+    const result=await store[physicalName(entity)].filter({...query,user_id:owner},'-created_date',2,0,columns);
     if(!Array.isArray(result))fail('ONBOARDING_READ_FAILED',503);
     result.forEach(row=>assertOwner(principal,row));
     if(result.length>1)fail('DUPLICATE_OWNER_STATE');
@@ -36,10 +36,11 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     return profile;
   };
   const unfinished=async()=>{
-    if(allowReadyProfile)return; // Only the existing guarded reset adapter opts in.
-    const daily=await store.UserDailyMessage.filter({user_id:owner},'-created_date',1);
+    if(allowReadyProfile)return null; // Only the existing guarded reset adapter opts in.
+    const daily=await store.UserDailyMessage.filter({user_id:owner},'-created_date',1,0,['id',...FIELDS.user_daily_message]);
     if(!Array.isArray(daily))fail('ONBOARDING_READ_FAILED',503);
     if(daily.length){assertOwner(principal,daily[0]);verifiedDailyRecord(daily[0],owner);fail('ONBOARDING_ALREADY_SAVED');}
+    return daily;
   };
   const record=(entity,input)=>{
     if(input.user_id!==undefined&&input.user_id!==owner)fail('FORGED_OWNER',403);
@@ -47,11 +48,11 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     // SDK updates merge. Explicit nulls are essential to clear optional fields.
     return Object.fromEntries(FIELDS[entity].map(k=>[k,validated[k]??null]));
   };
-  const verify=async(entity,expected,query={})=>{
-    const saved=await read(entity,query);
-    if(!saved?.id||!identical(entity,saved,expected))fail('ONBOARDING_READBACK_CONFLICT');
+  const confirmed=(entity,saved,expected,expectedId=null)=>{
+    if(!saved?.id||(expectedId && saved.id!==expectedId)||!identical(entity,saved,expected))fail('ONBOARDING_READBACK_CONFLICT');
     return saved;
   };
+  const verify=async(entity,expected,expectedId=null)=>confirmed(entity,await read(entity),expected,expectedId);
   let cyclePhase = 'ONBOARDING_CYCLE_PRECHECK';
   const unconfirmed = error => {
     if (error instanceof InternalError) throw error;
@@ -109,19 +110,36 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     }
     const saved=await verify('user_profile',expected);assertActiveAccount(owner,saved);return saved;
   };
-  const healthAllowed=async()=>{
+  const healthAllowed=async(checkGrant=null)=>{
     if(!consentVersion)fail('HEALTH_CONSENT_SOURCE_REQUIRED',503);
-    await active();
-    await unfinished();
-    if(await read('health_data_deletion_job',{job_status:{$ne:'COMPLETED'}}))fail('HEALTH_DELETION_PENDING');
+    assertActiveAccount(owner,await read('user_profile',{},['id','user_id','account_status']));
+    if(await read('health_data_deletion_job',{job_status:{$ne:'COMPLETED'}},['id','user_id','job_status']))fail('HEALTH_DELETION_PENDING');
+    if(checkGrant)await checkGrant();
+    return unfinished();
   };
-  const insert=async(entity,expected,authority)=>{
+  const writeCycleRow=async(entity,expected,key,authority,beforeWrite)=>{
     assertProtectedRecordMutationAllowed(entity,'create',authority);
-    try {await store[physicalName(entity)].create(expected);}
-    catch (error) { unconfirmed(error); }
+    const name=physicalName(entity),method=key?'upsert':'create',args=key?[[expected],{key}]:[expected];
+    let admitted=false;
+    const admit=async()=>{await beforeWrite();admitted=true;};
+    try {
+      let receipt;
+      if(client.shinkaWriteOnboardingCycle && !allowReadyProfile)receipt=await client.shinkaWriteOnboardingCycle(name,method,args,admit);
+      else {await admit();receipt=await store[name][method](...args);}
+      // SDK create returns a row and keyed upsert returns {created,updated,records}.
+      // The ID binds the next independent storage read to the acknowledged row.
+      const rows=receipt?.records;
+      const row=key?(Array.isArray(rows)&&rows.length===1?rows[0]:null):receipt;
+      if(typeof row?.id!=='string'||!row.id.trim()||!identical(entity,row,expected))fail('ONBOARDING_WRITE_UNCONFIRMED',503);
+      return row.id;
+    } catch(error) {
+      // Failure in the pre-write admission cannot be an unacknowledged SDK write.
+      if(!admitted)throw error;
+      unconfirmed(error);
+    }
   };
   const saveCycle=createOnboardingCyclePersistence({
-    owner,now,consentVersion,gate:cycleGate,read,record,verify,insert,upsert,
+    owner,now,consentVersion,gate:cycleGate,read,record,verify,writeCycleRow,confirmCaller,
     identical,fields:FIELDS,healthAllowed,trace:phase=>{cyclePhase=phase;trace(phase);},
   });
   const inspectCycle=async(expected=null)=>{
@@ -134,12 +152,11 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     if(!expected&&!period)return {complete:false,verification:'PARTIAL'};
     const event=await read('user_health_consent_event');
     if(!expected&&!event)return {complete:false,verification:'PARTIAL'};
-    if(event)await verify('user_health_consent_event',onboardingGrantEvent(grant));
+    if(event)confirmed('user_health_consent_event',event,onboardingGrantEvent(grant));
     if(period)record('user_period_record',{period_start_date:period.period_start_date});
     const settings=await read('user_cycle_settings');
     if(settings)record('user_cycle_settings',{period_duration_days:settings.period_duration_days,initial_cycle_length_days:settings.initial_cycle_length_days});
-    await healthAllowed();
-    await verify('user_health_consent',grant);
+    await healthAllowed(()=>verify('user_health_consent',grant,consent.id));
     const complete=!!period&&!!event;
     if (!expected) return {complete,verification:complete?'VERIFIED':'PARTIAL'};
     const expectsSettings=expected.period_duration_days!=null || expected.initial_cycle_length_days!=null;

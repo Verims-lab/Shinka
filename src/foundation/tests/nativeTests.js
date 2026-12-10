@@ -1,4 +1,5 @@
 import { seedLegacyReset } from './historicalResetFixture';
+import { ONBOARDING_CYCLE_ACCESS_TESTS } from './onboardingCycleAccessTests';
 import { nativeFixture, barrier } from './nativeFixture';
 import { check } from './dataModelTests';
 import { reconcileDailyRows } from '../../../base44/shared/nativeDailyPersistence.js';
@@ -9,6 +10,7 @@ const add = f => f.change('add', { date: '2026-10-01' });
 const request = async (f, action, extra = {}) => ({ action, action_id: crypto.randomUUID(), revision: (await f.cal()).revision, ...extra });
 /** @type {import('./testTypes').FoundationTest[]} */
 export const NATIVE_TESTS = [
+ ...ONBOARDING_CYCLE_ACCESS_TESTS,
  ['NA01','Current native User role and tombstone override cached identity',async()=>{
   const f=nativeFixture(); check((await f.client('adminA').auth.me()).role==='admin'); f.tables.User.find(r=>r.id==='adminA').role='user'; check((await f.client('adminA').auth.me()).role==='user');
   await rejects(()=>f.preview(),'FORBIDDEN_INTERNAL_TOOLING'); await rejects(()=>f.client(null).auth.me(),'AUTH_REQUIRED'); f.tables.User=f.tables.User.filter(r=>r.id!=='ownerA'); await rejects(()=>f.today(),'AUTH_REQUIRED');

@@ -65,13 +65,15 @@ export async function sessionTermsStatus(client, principal, policy, onUnavailabl
       ...(delay !== null ? {retry_after_ms:delay} : {}) };
   }
 }
+export async function requireCurrentTerms(client, principal, version) {
+  const status = await readTermsStatus(client, principal, termsPolicy(version));
+  if (status.state !== 'CURRENT') fail(status.state === 'CONFIGURATION_REQUIRED' ? 'TERMS_CONFIGURATION_REQUIRED' : 'TERMS_REQUIRED', status.state === 'CONFIGURATION_REQUIRED' ? 503 : 403);
+}
 export function withTermsAdmission(client, readVersion) {
   const wrapped = { ...client };
   Object.defineProperty(wrapped, 'auth', { value: { ...client.auth, async me() {
     const principal = await requireAuthenticatedUser(client);
-    const policy = termsPolicy(readVersion());
-    const status = await readTermsStatus(client, principal, policy);
-    if (status.state !== 'CURRENT') fail(status.state === 'CONFIGURATION_REQUIRED' ? 'TERMS_CONFIGURATION_REQUIRED' : 'TERMS_REQUIRED', status.state === 'CONFIGURATION_REQUIRED' ? 503 : 403);
+    await requireCurrentTerms(client, principal, readVersion());
     return { id: principal.id, role: principal.role };
   } } });
   return wrapped;

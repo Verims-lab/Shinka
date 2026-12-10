@@ -1,0 +1,198 @@
+{
+  "source": "60d01715379c7ca531293c3e1a00252d14dcce4a",
+  "scope": "OnboardingScreen, real services and handlers, isolated SDK entities, browser fixture only",
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "tests": [
+        {
+          "id": "OV07",
+          "passed": true
+        },
+        {
+          "id": "OV08",
+          "passed": true
+        },
+        {
+          "id": "OV11",
+          "passed": true
+        },
+        {
+          "id": "OV10",
+          "passed": true
+        }
+      ],
+      "normal": [
+        {
+          "language": "tr",
+          "passed": true,
+          "finishClicks": 1,
+          "calls": [
+            {
+              "function": "onboarding",
+              "action": "saveCycle",
+              "phase": "sent"
+            },
+            {
+              "function": "onboarding",
+              "action": "saveCycle",
+              "phase": "returned",
+              "state": "FIRST_SHINKA_DEPENDENCY",
+              "persisted": true
+            },
+            {
+              "function": "dailyMessage",
+              "action": "today",
+              "phase": "sent"
+            },
+            {
+              "function": "dailyMessage",
+              "action": "today",
+              "phase": "returned",
+              "state": "ACTIVE_EXISTING_USER",
+              "persisted": true
+            }
+          ],
+          "transitions": [
+            "FIRST_SHINKA_DEPENDENCY",
+            "ACTIVE_EXISTING_USER"
+          ]
+        },
+        {
+          "language": "en",
+          "passed": true,
+          "finishClicks": 1,
+          "calls": [
+            {
+              "function": "onboarding",
+              "action": "saveCycle",
+              "phase": "sent"
+            },
+            {
+              "function": "onboarding",
+              "action": "saveCycle",
+              "phase": "returned",
+              "state": "FIRST_SHINKA_DEPENDENCY",
+              "persisted": true
+            },
+            {
+              "function": "dailyMessage",
+              "action": "today",
+              "phase": "sent"
+            },
+            {
+              "function": "dailyMessage",
+              "action": "today",
+              "phase": "returned",
+              "state": "ACTIVE_EXISTING_USER",
+              "persisted": true
+            }
+          ],
+          "transitions": [
+            "FIRST_SHINKA_DEPENDENCY",
+            "ACTIVE_EXISTING_USER"
+          ]
+        }
+      ],
+      "externalRequestAttempts": 0,
+      "pageErrors": []
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "tests": [
+        {
+          "id": "OV07",
+          "passed": true
+        },
+        {
+          "id": "OV08",
+          "passed": true
+        },
+        {
+          "id": "OV11",
+          "passed": true
+        },
+        {
+          "id": "OV10",
+          "passed": true
+        }
+      ],
+      "normal": [
+        {
+          "language": "tr",
+          "passed": true,
+          "finishClicks": 1,
+          "calls": [
+            {
+              "function": "onboarding",
+              "action": "saveCycle",
+              "phase": "sent"
+            },
+            {
+              "function": "onboarding",
+              "action": "saveCycle",
+              "phase": "returned",
+              "state": "FIRST_SHINKA_DEPENDENCY",
+              "persisted": true
+            },
+            {
+              "function": "dailyMessage",
+              "action": "today",
+              "phase": "sent"
+            },
+            {
+              "function": "dailyMessage",
+              "action": "today",
+              "phase": "returned",
+              "state": "ACTIVE_EXISTING_USER",
+              "persisted": true
+            }
+          ],
+          "transitions": [
+            "FIRST_SHINKA_DEPENDENCY",
+            "ACTIVE_EXISTING_USER"
+          ]
+        },
+        {
+          "language": "en",
+          "passed": true,
+          "finishClicks": 1,
+          "calls": [
+            {
+              "function": "onboarding",
+              "action": "saveCycle",
+              "phase": "sent"
+            },
+            {
+              "function": "onboarding",
+              "action": "saveCycle",
+              "phase": "returned",
+              "state": "FIRST_SHINKA_DEPENDENCY",
+              "persisted": true
+            },
+            {
+              "function": "dailyMessage",
+              "action": "today",
+              "phase": "sent"
+            },
+            {
+              "function": "dailyMessage",
+              "action": "today",
+              "phase": "returned",
+              "state": "ACTIVE_EXISTING_USER",
+              "persisted": true
+            }
+          ],
+          "transitions": [
+            "FIRST_SHINKA_DEPENDENCY",
+            "ACTIVE_EXISTING_USER"
+          ]
+        }
+      ],
+      "externalRequestAttempts": 0,
+      "pageErrors": []
+    }
+  ]
+}

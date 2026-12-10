@@ -1,5 +1,6 @@
 import { createCalendarReadContext, withCalendarReads } from '../base44/shared/calendarReadContext.js';
 import { createCalendarClient } from '../base44/shared/nativeCalendarClient.js';
+import { onboardingCycleAccess } from '../base44/shared/onboardingCycleAccess.js';
 import { handleCalendarRequest } from '../base44/shared/calendarOperation.js';
 import { handlePatternRequest } from '../base44/shared/patternOperation.js';
 import { guardPatternReadOwner } from '../base44/shared/nativeDomainGuard.js';
@@ -48,10 +49,14 @@ export async function verifyNativeEntries(root) {
     'npm:@base44/sdk@0.8.54': { createClientFromRequest: () => client },
     'base44:runtime': runtime,
     './nativeCalendarClient.js': { createCalendarClient },
+    './onboardingCycleAccess.js': { onboardingCycleAccess },
     './calendarReadContext.js': { withCalendarReads },
     './termsAcceptance.js': termsAcceptance,
     './userLifecycle.js': { withUserLifecycle }, './nativeWriteChecks.js': { withNativeWriteChecks },
   });
+  assert.equal(native.createNativeClient({}).shinkaWriteOnboardingCycle, undefined);
+  assert.equal(native.createNativeClient({}, { terms:false, onboardingCycle:true }).shinkaWriteOnboardingCycle, undefined);
+  assert.equal(typeof native.createNativeClient({}, { onboardingCycle:true }).shinkaWriteOnboardingCycle, 'function');
   const session = await load('base44/functions/applicationSession/entry.ts', {
     '../../shared/nativeClient.ts': native, '../../shared/internalAuthorization.js': authorization,
     '../../shared/privacyPolicy.js': privacyPolicy, '../../shared/healthReadDiagnostics.js': healthReadDiagnostics, '../../shared/boundedJson.js': boundedJson,
@@ -236,5 +241,5 @@ export async function verifyNativeEntries(root) {
   assert.equal((await healthCall({action:'healthRetention',request:{action:'dryRun'}})).status,409);
   assert.equal((await healthCall({action:'delete',entity:'User'})).status,400);
   assert.equal(historyReads,1);
-  return { scope: 'LOCAL_PLATFORM_IMPORT_SUBSTITUTION', sessionChecks: 13, termsEntryChecks:8, nativeRoutes: 5, patternEntryChecks: 3, artifactEntryChecks: 2, internalHealthEntryChecks:7, legalConfigurationReads: secretReads, otherLoginSecretReads:0, hostedVerified: false, passed: true };
+  return { scope: 'LOCAL_PLATFORM_IMPORT_SUBSTITUTION', sessionChecks: 13, termsEntryChecks:8, cycleClientChecks:3, nativeRoutes: 5, patternEntryChecks: 3, artifactEntryChecks: 2, internalHealthEntryChecks:7, legalConfigurationReads: secretReads, otherLoginSecretReads:0, hostedVerified: false, passed: true };
 }

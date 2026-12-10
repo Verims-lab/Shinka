@@ -66,6 +66,11 @@ export const DATA_MODEL_TESTS = [
    const guarded=inspectProductWriteSurface({'/src/injected.js':"client.shinkaCalendarWrite('MessagePair','create',[row],verify);",
      '/base44/shared/nativeCalendarPersistence.js':"writeCalendarEntity(state,'UserProfile','create',[row]);"});
    check(!guarded.ok && guarded.unexpected.length===2);
+   const cycle=inspectProductWriteSurface({
+     '/src/injected.js':"client.shinkaWriteOnboardingCycle(name,method,args,admit);",
+     '/base44/shared/onboardingCyclePersistence.js':"writeCycleRow('user_profile',row,null,S.CYCLE,allowed);",
+   });
+   check(cycle.unexpected.length===2 && !cycle.ok);
    for(const [file,code] of [
      ['/src/injected.js',"writeCalendarGrant('UserHealthConsent','create',[row],proof);"],
      ['/base44/shared/nativeCalendarGrant.js',"writeCalendarGrant('UserProfile','create',[row],proof);"],

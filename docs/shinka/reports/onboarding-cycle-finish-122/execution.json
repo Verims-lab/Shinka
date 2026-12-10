@@ -1,0 +1,725 @@
+{
+  "scope": "LOCAL_SYNTHETIC",
+  "date_istanbul": "2026-12-11",
+  "build": "Buildmarker-122",
+  "health": "HC-121.0",
+  "synchronization": {
+    "test_and_origin_test_before": "9586e05",
+    "fetched_origin_main": "60d01715379c7ca531293c3e1a00252d14dcce4a",
+    "method": "FAST_FORWARD",
+    "commits": 36
+  },
+  "measurement": {
+    "source_before_sha256": "589ea47ccb4368c3274194969e4e9f47f79f65591e66dea6727d4dfc8f90a819",
+    "source_after_sha256": "27715d0fddcf98a1aa5a15ff682688b1f777342ab73fbdda0be8fe5dc54c4838",
+    "backend_sdk": "0.8.54",
+    "frontend_sdk": "0.8.65",
+    "scenarios": 11,
+    "separate_http_legs": true,
+    "first_9_baseline_scenarios_reproduced": true,
+    "timing_samples_per_version_per_scenario": 3,
+    "source_files_after": 83,
+    "raw": [
+      "before.json",
+      "after.json",
+      "timing.json"
+    ]
+  },
+  "health_catalog_changes": {
+    "added": 0,
+    "updated": [
+      "H07-007",
+      "H07-011",
+      "H11-004"
+    ],
+    "removed": 0,
+    "approved_content_policy": "Includes current build; approved content unchanged"
+  },
+  "quality": {
+    "install": "npm ci --offline --no-audit --no-fund: PASS",
+    "npm ls --all": "PASS",
+    "npm run security:deps": "PASS, zero vulnerabilities",
+    "npm run lint": "PASS",
+    "npm run typecheck": "PASS",
+    "npm run build": "PASS",
+    "npm run health:repo": "PASS, 20/20",
+    "node scripts/recordBuild.mjs --check": "PASS, 118–122",
+    "performance": {
+      "command": "node scripts/measureMaintenance.mjs <local-output-directory>",
+      "exit": 0,
+      "passed": true,
+      "budget": {
+        "initialRaw": 500000,
+        "initialGzip": 165000,
+        "cssRaw": 90000,
+        "cssGzip": 16000
+      },
+      "production": {
+        "initialJS": {
+          "raw": 467050,
+          "gzip": 157260
+        },
+        "css": {
+          "raw": 65990,
+          "gzip": 14530
+        },
+        "chunkCount": 62
+      },
+      "cycles": 0,
+      "forbiddenInitialModules": [],
+      "routes": 9,
+      "samples": 27,
+      "pageErrors": [],
+      "lazyRetry": {
+        "passed": true,
+        "scope": "Synthetic network asset failure and full-reload retry, real App route"
+      },
+      "vitals": {
+        "status": "NOT_MEASURED",
+        "reason": "No field p75 or INP; local LCP/CLS only, not a production acceptance gate"
+      },
+      "environment": {
+        "node": "v26.0.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "browser": "Playwright Chromium, headless, cold context, 360x740, loopback, no throttling; SDK transport stubbed, external fonts blocked; not user metrics"
+      }
+    }
+  },
+  "foundation": {
+    "untouched_main": {
+      "chromium": {
+        "command": "FOUNDATION_BROWSER=chromium npm run test:foundation",
+        "result": "FAIL",
+        "canonical": {
+          "passed": 917,
+          "total": 923,
+          "failed_ids": [
+            "NU03",
+            "PU03",
+            "SS09",
+            "DU07",
+            "DU11",
+            "DU04"
+          ]
+        },
+        "affected_cases": {
+          "O36": "PASS",
+          "P33": "PASS",
+          "P34": "PASS",
+          "OV07": "PASS",
+          "OV08": "PASS",
+          "OV10": "PASS",
+          "OV11": "PASS",
+          "T02": "PASS",
+          "D22": "PASS"
+        },
+        "stock_runner_stop": "checkProductNavigation: initial route wait timed out"
+      },
+      "webkit": {
+        "command": "FOUNDATION_BROWSER=webkit npm run test:foundation",
+        "result": "FAIL",
+        "canonical": {
+          "passed": 917,
+          "total": 923,
+          "failed_ids": [
+            "NU03",
+            "PU03",
+            "SS09",
+            "DU07",
+            "DU11",
+            "DU04"
+          ]
+        },
+        "affected_cases": {
+          "O36": "PASS",
+          "P33": "PASS",
+          "P34": "PASS",
+          "OV07": "PASS",
+          "OV08": "PASS",
+          "OV10": "PASS",
+          "OV11": "PASS",
+          "T02": "PASS",
+          "D22": "PASS"
+        },
+        "stock_runner_stop": "checkConfirmedAndroidNavigation: restored navigation expected 0, observed 2"
+      }
+    },
+    "delivery": {
+      "chromium": {
+        "command": "FOUNDATION_BROWSER=chromium npm run test:foundation",
+        "result": "FAIL",
+        "canonical": {
+          "passed": 922,
+          "total": 928,
+          "failed_ids": [
+            "NU03",
+            "PU03",
+            "SS09",
+            "DU07",
+            "DU11",
+            "DU04"
+          ]
+        },
+        "affected_cases": {
+          "O36": "PASS",
+          "P33": "PASS",
+          "P34": "PASS",
+          "OV07": "PASS",
+          "OV08": "PASS",
+          "OV10": "PASS",
+          "OV11": "PASS",
+          "T02": "PASS",
+          "D22": "PASS",
+          "P35": "PASS",
+          "P36": "PASS",
+          "NA35": "PASS",
+          "NA36": "PASS",
+          "OV14": "PASS"
+        },
+        "stock_runner_stop": "checkProductNavigation: initial route wait timed out"
+      },
+      "webkit": {
+        "command": "FOUNDATION_BROWSER=webkit npm run test:foundation",
+        "result": "FAIL",
+        "canonical": {
+          "passed": 922,
+          "total": 928,
+          "failed_ids": [
+            "NU03",
+            "PU03",
+            "SS09",
+            "DU07",
+            "DU11",
+            "DU04"
+          ]
+        },
+        "affected_cases": {
+          "O36": "PASS",
+          "P33": "PASS",
+          "P34": "PASS",
+          "OV07": "PASS",
+          "OV08": "PASS",
+          "OV10": "PASS",
+          "OV11": "PASS",
+          "T02": "PASS",
+          "D22": "PASS",
+          "P35": "PASS",
+          "P36": "PASS",
+          "NA35": "PASS",
+          "NA36": "PASS",
+          "OV14": "PASS"
+        },
+        "stock_runner_stop": "checkProductNavigation: initial route wait timed out"
+      }
+    },
+    "continuation": {
+      "scope": "LOCAL_SYNTHETIC_POST_CANONICAL_CONTINUATION",
+      "date": "2026-12-11",
+      "officialRunnerResult": "reported separately; independent continuation does not change its exit",
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "156.0.8078.4",
+          "identity": {
+            "contract": "shinka.browser-probes/1",
+            "buildMarker": "Buildmarker-122",
+            "sourceDigest": "1b059e0e7175e8a7f9db0383477380c6a61e75c52d44821b90feb22b6a4c95e4",
+            "origin": "http://127.0.0.1:50882",
+            "environment": "LOCAL"
+          },
+          "initialSupplementBlocks": [],
+          "completed": true,
+          "pageErrors": [],
+          "matrixGroups": [
+            {
+              "name": "healthEvidence-static",
+              "status": "PASS",
+              "returnedItems": 63
+            },
+            {
+              "name": "healthEvidence-onboarding",
+              "status": "PASS",
+              "returnedItems": 23
+            },
+            {
+              "name": "healthEvidence-daily",
+              "status": "PASS",
+              "returnedItems": 9
+            },
+            {
+              "name": "healthEvidence-calendar",
+              "status": "PASS",
+              "returnedItems": 6
+            },
+            {
+              "name": "healthEvidence-adminTest",
+              "status": "PASS",
+              "returnedItems": 3
+            },
+            {
+              "name": "previewProbes",
+              "status": "PASS",
+              "returnedItems": 4
+            },
+            {
+              "name": "startupRoutes",
+              "status": "PASS",
+              "returnedItems": 1
+            },
+            {
+              "name": "productNavigation",
+              "status": "FAIL",
+              "returnedItems": null,
+              "error": "TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.",
+              "source": [
+                "    at checkProductNavigation (/scripts/checkProductNavigation.mjs:24:105)"
+              ]
+            },
+            {
+              "name": "adminNavigation",
+              "status": "PASS",
+              "returnedItems": 19
+            },
+            {
+              "name": "mobileExperience",
+              "status": "PASS",
+              "returnedItems": 150
+            },
+            {
+              "name": "mobile",
+              "status": "PASS",
+              "returnedItems": 87
+            },
+            {
+              "name": "dailyFlow",
+              "status": "PASS",
+              "returnedItems": 5
+            },
+            {
+              "name": "patternFlow",
+              "status": "FAIL",
+              "returnedItems": null,
+              "error": "AssertionError [ERR_ASSERTION]: {\"width\":320,\"language\":\"tr\",\"geometry\":{\"width\":320,\"scroll\":320,\"layout\":{\"left\":31,\"right\":289,\"top\":368.75,\"bottom\":479.96875,\"width\":258},\"windowBox\":{\"left\":31,\"right\":289,\"top\":361.5625,\"bottom\":482.359375,\"width\":258},\"scrollWidth\":258,\"slots\":[{\"left\":31,\"right\":91.890625,\"top\":",
+              "source": [
+                "    at checkPatternFlow (file:///scripts/checkPatternFlow.mjs:46:22)"
+              ]
+            },
+            {
+              "name": "appTheme",
+              "status": "PASS",
+              "returnedItems": 89
+            },
+            {
+              "name": "appBackdrop",
+              "status": "PASS",
+              "returnedItems": 67
+            },
+            {
+              "name": "youFlow",
+              "status": "PASS",
+              "returnedItems": 43
+            },
+            {
+              "name": "preferenceSheets",
+              "status": "PASS",
+              "returnedItems": 1
+            },
+            {
+              "name": "privacyFlow",
+              "status": "PASS",
+              "returnedItems": 38
+            },
+            {
+              "name": "calendarFlow",
+              "status": "PASS",
+              "returnedItems": 18
+            },
+            {
+              "name": "calendarContinuity",
+              "status": "PASS",
+              "returnedItems": 2
+            },
+            {
+              "name": "calendarCorrections",
+              "status": "PASS",
+              "returnedItems": 40
+            },
+            {
+              "name": "calendarRecovery",
+              "status": "PASS",
+              "returnedItems": 20
+            },
+            {
+              "name": "adminTestFlow",
+              "status": "PASS",
+              "returnedItems": 4
+            },
+            {
+              "name": "inAppHealth",
+              "status": "PASS",
+              "returnedItems": 1
+            },
+            {
+              "name": "healthReportRecovery",
+              "status": "PASS",
+              "returnedItems": 1
+            },
+            {
+              "name": "healthTiming",
+              "status": "PASS",
+              "returnedItems": 4
+            }
+          ],
+          "matrixTotals": {
+            "PASS": 24,
+            "FAIL": 2
+          },
+          "localHealthReadiness": {
+            "PASS": 149,
+            "BLOCKED": 13
+          },
+          "confirmedOlderFailures": [
+            {
+              "group": "productNavigation",
+              "reproducedOn121": true,
+              "source": "at checkProductNavigation (/scripts/checkProductNavigation.mjs:24:105)"
+            },
+            {
+              "group": "patternFlow",
+              "reproducedOn121": true,
+              "source": "at checkPatternFlow (/scripts/checkPatternFlow.mjs:46:22)"
+            }
+          ],
+          "additionalChecks": [
+            {
+              "name": "productionRouting",
+              "status": "PASS",
+              "data": [
+                {
+                  "session": "anonymous",
+                  "expected": "UNAUTHENTICATED_SIGN_IN",
+                  "passed": true
+                },
+                {
+                  "session": "admin",
+                  "expected": "AUTHENTICATED_PROFILE_REQUIRED",
+                  "passed": true
+                },
+                {
+                  "session": "admin-session-preserved-with-external-evidence",
+                  "passed": true
+                },
+                {
+                  "session": "anonymous-top-level-probe",
+                  "passed": true
+                },
+                {
+                  "session": "admin-top-level-probe",
+                  "passed": true
+                }
+              ]
+            },
+            {
+              "name": "writeHealthAudit",
+              "status": "PASS",
+              "data": {
+                "canonical": 928,
+                "registry": 188,
+                "reportCases": 162
+              }
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "identity": {
+            "contract": "shinka.browser-probes/1",
+            "buildMarker": "Buildmarker-122",
+            "sourceDigest": "1b059e0e7175e8a7f9db0383477380c6a61e75c52d44821b90feb22b6a4c95e4",
+            "origin": "http://127.0.0.1:50909",
+            "environment": "LOCAL"
+          },
+          "initialSupplementBlocks": [
+            {
+              "name": "calendarCorrections",
+              "status": "BLOCKED",
+              "error": "Error: SUPPLEMENT_TIMEOUT_180S"
+            }
+          ],
+          "completed": true,
+          "pageErrors": [],
+          "matrixGroups": [
+            {
+              "name": "healthEvidence-static",
+              "status": "PASS",
+              "returnedItems": 63
+            },
+            {
+              "name": "healthEvidence-onboarding",
+              "status": "PASS",
+              "returnedItems": 23
+            },
+            {
+              "name": "healthEvidence-daily",
+              "status": "PASS",
+              "returnedItems": 9
+            },
+            {
+              "name": "healthEvidence-calendar",
+              "status": "PASS",
+              "returnedItems": 6
+            },
+            {
+              "name": "healthEvidence-adminTest",
+              "status": "PASS",
+              "returnedItems": 3
+            },
+            {
+              "name": "previewProbes",
+              "status": "PASS",
+              "returnedItems": 4
+            },
+            {
+              "name": "startupRoutes",
+              "status": "PASS",
+              "returnedItems": 1
+            },
+            {
+              "name": "productNavigation",
+              "status": "FAIL",
+              "returnedItems": null,
+              "error": "TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.",
+              "source": [
+                "    at checkProductNavigation (/scripts/checkProductNavigation.mjs:24:105)"
+              ]
+            },
+            {
+              "name": "adminNavigation",
+              "status": "PASS",
+              "returnedItems": 19
+            },
+            {
+              "name": "mobileExperience",
+              "status": "PASS",
+              "returnedItems": 150
+            },
+            {
+              "name": "mobile",
+              "status": "PASS",
+              "returnedItems": 87
+            },
+            {
+              "name": "dailyFlow",
+              "status": "PASS",
+              "returnedItems": 5
+            },
+            {
+              "name": "patternFlow",
+              "status": "FAIL",
+              "returnedItems": null,
+              "error": "AssertionError [ERR_ASSERTION]: {\"width\":320,\"language\":\"tr\",\"geometry\":{\"width\":320,\"scroll\":320,\"layout\":{\"left\":31,\"right\":289,\"top\":368.75,\"bottom\":479.96875,\"width\":258},\"windowBox\":{\"left\":31,\"right\":289,\"top\":361.5625,\"bottom\":482.359375,\"width\":258},\"scrollWidth\":258,\"slots\":[{\"left\":31,\"right\":91.890625,\"top\":",
+              "source": [
+                "    at checkPatternFlow (file:///scripts/checkPatternFlow.mjs:46:22)"
+              ]
+            },
+            {
+              "name": "appTheme",
+              "status": "PASS",
+              "returnedItems": 89
+            },
+            {
+              "name": "appBackdrop",
+              "status": "PASS",
+              "returnedItems": 67
+            },
+            {
+              "name": "youFlow",
+              "status": "PASS",
+              "returnedItems": 43
+            },
+            {
+              "name": "preferenceSheets",
+              "status": "PASS",
+              "returnedItems": 1
+            },
+            {
+              "name": "privacyFlow",
+              "status": "PASS",
+              "returnedItems": 38
+            },
+            {
+              "name": "calendarFlow",
+              "status": "PASS",
+              "returnedItems": 18
+            },
+            {
+              "name": "calendarContinuity",
+              "status": "PASS",
+              "returnedItems": 2
+            },
+            {
+              "name": "calendarCorrections",
+              "status": "PASS",
+              "returnedItems": 40
+            },
+            {
+              "name": "calendarRecovery",
+              "status": "PASS",
+              "returnedItems": 20
+            },
+            {
+              "name": "adminTestFlow",
+              "status": "PASS",
+              "returnedItems": 4
+            },
+            {
+              "name": "inAppHealth",
+              "status": "PASS",
+              "returnedItems": 1
+            },
+            {
+              "name": "healthReportRecovery",
+              "status": "PASS",
+              "returnedItems": 1
+            },
+            {
+              "name": "healthTiming",
+              "status": "PASS",
+              "returnedItems": 4
+            }
+          ],
+          "matrixTotals": {
+            "PASS": 24,
+            "FAIL": 2
+          },
+          "localHealthReadiness": {
+            "PASS": 149,
+            "BLOCKED": 13
+          },
+          "confirmedOlderFailures": [
+            {
+              "group": "productNavigation",
+              "reproducedOn121": true,
+              "source": "at checkProductNavigation (/scripts/checkProductNavigation.mjs:24:105)"
+            },
+            {
+              "group": "patternFlow",
+              "reproducedOn121": true,
+              "source": "at checkPatternFlow (/scripts/checkPatternFlow.mjs:46:22)"
+            }
+          ],
+          "additionalChecks": [
+            {
+              "name": "productionRouting",
+              "status": "PASS",
+              "data": [
+                {
+                  "session": "anonymous",
+                  "expected": "UNAUTHENTICATED_SIGN_IN",
+                  "passed": true
+                },
+                {
+                  "session": "admin",
+                  "expected": "AUTHENTICATED_PROFILE_REQUIRED",
+                  "passed": true
+                },
+                {
+                  "session": "admin-session-preserved-with-external-evidence",
+                  "passed": true
+                },
+                {
+                  "session": "anonymous-top-level-probe",
+                  "passed": true
+                },
+                {
+                  "session": "admin-top-level-probe",
+                  "passed": true
+                }
+              ]
+            },
+            {
+              "name": "writeHealthAudit",
+              "status": "PASS",
+              "data": {
+                "canonical": 928,
+                "registry": 188,
+                "reportCases": 162
+              }
+            }
+          ]
+        }
+      ],
+      "source_note": "Supplementary local browser matrices on the 122 candidate; the final canonical and SDK results above also include the acknowledged-ID guard."
+    }
+  },
+  "regressions": {
+    "production_onboarding_and_privacy_fixture": "65/65 PASS",
+    "sdk_gate_default": "Pinned 0.8.54 resolved offline and all 11 scenarios passed; a missing package and a wrong-version override both failed explicitly",
+    "first_grant_id_replacement": {
+      "baseline": {
+        "swapped": true,
+        "grantBefore": "sdk-3",
+        "persisted": false,
+        "code": "ONBOARDING_READBACK_CONFLICT",
+        "eventRows": 0,
+        "settingsRows": 0,
+        "periodRows": 0
+      },
+      "candidate-before-fix": {
+        "swapped": true,
+        "grantBefore": "sdk-3",
+        "persisted": true,
+        "code": null,
+        "eventRows": 1,
+        "settingsRows": 1,
+        "periodRows": 1
+      },
+      "after-fix": {
+        "swapped": true,
+        "grantBefore": "sdk-3",
+        "persisted": false,
+        "code": "ONBOARDING_READBACK_CONFLICT",
+        "eventRows": 0,
+        "settingsRows": 0,
+        "periodRows": 0
+      }
+    },
+    "write_receipt_sdk": {
+      "scope": "actual pinned Base44 0.8.54 Axios SDK client against synthetic loopback server",
+      "sdkCalls": [
+        {
+          "method": "POST",
+          "entity": "UserHealthConsent",
+          "operation": "create"
+        },
+        {
+          "method": "POST",
+          "entity": "UserHealthConsentEvent",
+          "operation": "upsert"
+        }
+      ],
+      "createShape": [
+        "user_id",
+        "consent_status",
+        "id"
+      ],
+      "upsertShape": [
+        "created",
+        "updated",
+        "records"
+      ],
+      "createRowIdMatches": true,
+      "upsertRecordIdMatches": true
+    },
+    "two_overlapping_callers": "P36 keeps one reconciliation, fresh per-caller proof and conflict rejection until both proofs settle",
+    "denied_ui": "OV14 reproduced old behavior, then verified no second request containing the denied health intent in TR and EN",
+    "development_attempts": "Early T02 and D22 inspector failures were reproduced and corrected; both IDs are included in final delivery results."
+  },
+  "external_not_run": [
+    "Hosted saveCycle, user mutations and live data operations",
+    "Physical-device or hosted elapsed time",
+    "Hosted Full Health and platform Security Scan"
+  ]
+}

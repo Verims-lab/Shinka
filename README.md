@@ -1,5 +1,7 @@
 # Base44 Project
 
+Buildmarker-122 / HC-121.0 reduces the reads required to finish onboarding Cycle and verify an uncertain save. [Matched SDK measurements, regressions and release order](docs/shinka/reports/SHINKA_ONBOARDING_CYCLE_READS_122.md).
+
 Buildmarker-121 / HC-120.0 aligns the anonymous Welcome heading and first declaration with the introduction spacing, separates providers from the declarations and left-aligns Privacy. [Welcome layout and verification](docs/shinka/reports/SHINKA_ONBOARDING_WELCOME_LAYOUT_121.md).
 
 Buildmarker-120 / HC-119.0 hides notifications in You, skips unchanged profile saves and reduces SDK reads for verified profile and preference writes. [You save performance](docs/shinka/reports/SHINKA_YOU_SAVES_120.md).
@@ -258,6 +260,8 @@ npm run build
 ```
 
 The CLI executes the comprehensive `src/foundation/tests` definitions; Health Center runs the declared in-app subset in a temporary local Chromium or WebKit harness. It renders real pages for DOM probes and substitutes only backend access with synthetic fixtures; it never contacts live Base44. Any failed test, Health evidence check or browser exception returns a non-zero exit code. Node must permit a loopback listener and the selected browser execution. Standard Playwright browser-cache configuration is supported.
+
+The full Chromium Foundation run measures Cycle with the SDK version pinned by the backend. On a fresh machine, prime the npm cache once with `npm cache add https://registry.npmjs.org/@base44/sdk/-/sdk-0.8.54.tgz`, or set `CYCLE_SDK_ROOT` to an extracted copy. The measurement runs offline. [Cycle SDK setup and scope](docs/shinka/reports/onboarding-cycle-finish-122/README.md).
 
 The full Foundation command includes the mandatory auth-first onboarding check. Use `FOUNDATION_AUTH_FIRST_ONLY=1 npm run test:foundation` for the focused run. For release acceptance, run `node scripts/checkPublishedOnboarding.mjs` from the release checkout after publication. It checks the live anonymous UI and expected Buildmarker in fresh mobile browser contexts using public assets, public settings and the anonymous session read. The separate real OAuth callback check is recorded under H06-007.
 

@@ -5,16 +5,23 @@ import { InternalError } from './internalAuthorization.js';
 export function createOnboardingCycleGate(limit = 256) {
   const pending = new Map();
   return {
-    run(owner, requestKey, work) {
-      const existing = pending.get(owner);
-      if (existing) {
-        if (existing.requestKey !== requestKey) throw new InternalError('ACTION_CONFLICT', 409);
-        return existing.promise;
+    run(owner, requestKey, work, confirm = null) {
+      let entry = pending.get(owner);
+      if (entry && entry.requestKey !== requestKey) throw new InternalError('ACTION_CONFLICT', 409);
+      if (!entry) {
+        if (pending.size >= limit) throw new InternalError('ONBOARDING_BUSY', 503);
+        entry = { requestKey, work: Promise.resolve().then(work), callers: 0, sharedResult: null };
+        pending.set(owner, entry);
       }
-      if (pending.size >= limit) throw new InternalError('ONBOARDING_BUSY', 503);
-      const promise = Promise.resolve().then(work).finally(() => pending.delete(owner));
-      pending.set(owner, { requestKey, promise });
-      return promise;
+      // Basic callers (including privacy) share their exact pending Promise.
+      // Cycle callers each retain a slot until their own verification settles.
+      if (!confirm && entry.sharedResult) return entry.sharedResult;
+      entry.callers++;
+      const result = (confirm ? entry.work.then(confirm) : entry.work).finally(() => {
+        if (--entry.callers === 0) pending.delete(owner);
+      });
+      if (!confirm) entry.sharedResult = result;
+      return result;
     },
   };
 }
