@@ -113,6 +113,13 @@ export default function OnboardingScreen({
       title.current?.ownerDocument.getElementById(error.field === 'birth_date' ? 'birth_date-error' : error.field)?.focus();
   }, [error, busy]);
   const showError = (e) => {
+    if (state === 'AUTHENTICATED_CYCLE_STEP' && [401,403].includes(e.responseStatus)) {
+      // Re-admit the session without forwarding the old owner's health intent.
+      action.current = null;
+      setCyclePending(false);
+      onRestricted(isOnboardingPrivacyRestriction(e.code) ? e.code : e.responseStatus === 401 ? 'AUTH_REQUIRED' : 'ACCESS_DENIED');
+      return;
+    }
     if (isOnboardingPrivacyRestriction(e.code)) { onRestricted(e.code); return; }
     if (action.current?.unconfirmed) hold(e.retryAfterMs);
     setError({

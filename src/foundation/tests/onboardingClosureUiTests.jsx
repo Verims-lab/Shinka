@@ -16,6 +16,22 @@ const button=(host,text)=>[...host.querySelectorAll('button')].find(b=>b.textCon
 const state=host=>host.querySelector('[data-onboarding-state]')?.getAttribute('data-onboarding-state');
 /** @type {import('./testTypes').FoundationTest[]} */
 export const ONBOARDING_CLOSURE_UI_TESTS=[
+ ['OV14','A refused Cycle save leaves the protected screen without sending a recovery request for the old intent',async(context={})=>{
+  for(const status of [401,403]){
+   const invocations=[],restrictions=[];
+   const client={functions:{invoke:async(_name,body)=>{
+    invocations.push(body.action);
+    throw {status,data:{error_code:status===401?'AUTH_REQUIRED':'OWNER_REQUIRED'}};
+   }}};
+   await auditScreen('AUTHENTICATED_CYCLE_STEP',async(f,host,wait,turn)=>{
+    input(host,'period_start_date','2026-10-01');host.querySelector('#health_consent').click();await turn();
+    button(host,'Finish').click();
+    await wait(()=>restrictions.length>0 || f.calls.some(row=>row.action==='hydrate') || host.querySelector('[data-onboarding-error]'));
+    await turn();
+    check(restrictions.length===1 && invocations.join(',')==='saveCycle' && !f.transitions.length,'access refusal retained or replayed an old Cycle intent');
+   },context,{request:(action,payload)=>onboardingRequest(action,payload,client),props:{onRestricted:code=>restrictions.push(code)}});
+  }
+ }],
  ['OV07','Real cycle UI confirms a saved response loss in TR/EN without sending a second write',async(context={})=>{
   for(const language of ['tr','en']){
    const backend=await closureFixture();await backend.request('saveProfile',auditProfile);
@@ -28,9 +44,12 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
    await auditScreen('AUTHENTICATED_CYCLE_STEP',async(f,host,wait,turn)=>{
     f.locale(language);await wait(()=>host.querySelector('main[lang='+language+']'));
     input(host,'period_start_date','2026-10-01');host.querySelector('#health_consent').click();await turn();
-    button(host,language==='tr'?'Bitir':'Finish').click();
+    const finish=button(host,language==='tr'?'Bitir':'Finish');
+    finish.click();
+    finish.form.requestSubmit(); // A second submit can arrive before React paints the busy state.
     await wait(()=>f.transitions.some(row=>row.next==='ACTIVE_EXISTING_USER'));
-    check(f.calls.filter(row=>row.action==='saveCycle').length===1&&f.calls.some(row=>row.action==='hydrate'&&row.payload.cycle_intent.period_start_date==='2026-10-01'),'missing read-only confirmation or duplicate submit');
+    const confirmations=f.calls.filter(row=>row.action==='hydrate'&&row.payload.cycle_intent);
+    check(f.calls.filter(row=>row.action==='saveCycle').length===1&&confirmations.length===1&&confirmations[0].payload.cycle_intent.period_start_date==='2026-10-01','expected one save and one read-only confirmation');
     check(backend.rows.user_period_record.length===1&&backend.rows.user_health_consent_event.length===1&&backend.rows.user_health_consent.length===1&&backend.rows.user_daily_message.length===1);
     check(!host.textContent.includes('PRIVATE_RESPONSE_LOSS')&&!host.textContent.includes('ONBOARDING_OPERATION_FAILED')&&!host.querySelector('[data-provider]'));
    },context,{request:backend.request,props:{dailyRequest:backend.daily}});
@@ -57,9 +76,12 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
    await wait(()=>f.calls.some(row=>row.action==='hydrate')&&!button(host,'Finish')?.disabled);
    check(f.calls.filter(row=>row.action==='saveCycle').length===1&&backend.rows.user_health_consent.length===1&&!backend.rows.user_period_record.length,'passive verification wrote');
    const stamp=backend.rows.user_health_consent[0].granted_at;
-   button(host,'Finish').click();
+   const retry=button(host,'Finish');
+   retry.click();
+   retry.form.requestSubmit();
    await wait(()=>f.transitions.some(row=>row.next==='ACTIVE_EXISTING_USER'));
    const ids=f.calls.filter(row=>row.action==='saveCycle').map(row=>row.payload.action_id);
+   check(f.calls.filter(row=>row.action==='hydrate'&&row.payload.cycle_intent).length===2,'expected one passive and one fresh explicit confirmation');
    check(ids.length===2&&ids[0]===ids[1]&&backend.rows.user_period_record.length===1&&backend.rows.user_health_consent_event.length===1&&backend.rows.user_health_consent_event[0].occurred_at===stamp,'explicit recovery lost original identity or duplicated storage');
   },context,{request:backend.request,props:{dailyRequest:backend.daily}});
  }],

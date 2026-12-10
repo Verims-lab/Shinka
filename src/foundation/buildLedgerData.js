@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-117",
-    "package_name": "Calendar repeat reads",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-08T09:18:31.454Z",
-    "health_catalog_version": "HC-116.0",
-    "short_summary": "Use the existing authorized Calendar projection on passive tab and foreground returns and pace headerless transient read failures.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Preserve cold server admission, read-only reuse, fresh period write authority, Retry-After and account/consent boundaries. See reports/SHINKA_CALENDAR_REPEAT_READS_117.md for matched local counts and open hosted acceptance. Active packages 113–117."
-  },
-  {
     "build_marker": "Buildmarker-118",
     "package_name": "Pattern reads and section recovery",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Match the introduction's responsive heading spacing on anonymous Welcome, separate the declarations and provider group, and left-align the existing privacy caption.",
     "full_health_status": "NOT_RUN",
     "notes": "See reports/SHINKA_ONBOARDING_WELCOME_LAYOUT_121.md for the local browser matrix, baseline comparison and hosted/device acceptance limits. Active packages 117–121."
+  },
+  {
+    "build_marker": "Buildmarker-122",
+    "package_name": "Onboarding Cycle save and recovery reads",
+    "package_type": "PERFORMANCE",
+    "created_at": "2026-12-10T21:02:43.058Z",
+    "health_catalog_version": "HC-121.0",
+    "short_summary": "Reduce same-owner Cycle save and recovery reads while preserving fresh write admission, consent and durable readback.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Matched synthetic SDK counts, recovery scenarios, browser execution and release order are recorded in reports/SHINKA_ONBOARDING_CYCLE_READS_122.md. Hosted and physical acceptance remain open. Active packages 118–122."
   }
 ];

@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-121
-**Last Updated:** 2026-12-10
+**Current BuildMarker:** Buildmarker-122
+**Last Updated:** 2026-12-11
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-120.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-121.0. Repository, synthetic and external evidence have separate results.
+
+## 122 — Cycle read budgets and recovery
+
+HC-121.0 strengthens H07-007, H07-011 and H11-004 on partial and late acknowledgements, concurrent record changes and fresh same-owner access. The local two-SDK loopback gate checks the read and write budgets per scenario. OV07/OV08 exercise duplicate Finish events and read-only recovery in the rendered UI. OV14 covers a definitive 401/403 without a follow-up carrying the previous intent. H05-009 retains the approved source, relationships and count policy for 122. Each local engine passed the five new regression IDs. The full Foundation gate has six canonical failures also observed on main. This delivery records their IDs and the additional browser results. [122 measurements and execution](reports/SHINKA_ONBOARDING_CYCLE_READS_122.md).
 
 ## 121 — Welcome mobile geometry
 

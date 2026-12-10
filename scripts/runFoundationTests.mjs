@@ -67,6 +67,9 @@ let server,browser;
 try {
   verifyDependencyRules();
   const focused = process.env.FOUNDATION_TEST_IDS || Object.keys(process.env).some(k => /^FOUNDATION_.*_ONLY$/.test(k) && process.env[k] === '1');
+  if (browserName === 'chromium' && !focused) {
+    execFileSync(process.execPath, ['scripts/measureCycleFinish.mjs'], { cwd: root, stdio: 'inherit' });
+  }
   if (browserName === 'chromium' && (!focused || process.env.FOUNDATION_CALENDAR_ONLY === '1')) {
     execFileSync(process.execPath, ['scripts/measureCalendarQuota.mjs'], { cwd: root, stdio: 'inherit' });
     execFileSync(process.execPath, ['scripts/measureCalendarGrant.mjs'], { cwd: root, stdio: 'inherit' });

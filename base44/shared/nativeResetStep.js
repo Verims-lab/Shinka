@@ -41,7 +41,7 @@ export async function nativeResetStep({ client, reset, owner, body, perform, exp
     // verified; changes belong to Calendar. Skip remains a no-health-write path.
     if (!snapshot.periods.some(row => row.period_start_date === input.period_start_date) ||
       ['period_duration_days', 'initial_cycle_length_days'].some(field => input[field] != null && input[field] !== snapshot.settings?.[field])) testToolError('TEST_RESET_CYCLE_USE_CALENDAR');
-    return { persisted: true };
+    return { persisted: true, daily: null };
   };
   const { result } = await perform({ persistence });
   await guard();

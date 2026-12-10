@@ -1,0 +1,130 @@
+{
+  "unit": "ms",
+  "scope": "Node service start to admitted result; synthetic loopback latency; excludes virtual Retry-After and modeled client deadline",
+  "order": [
+    "before1",
+    "after1",
+    "after2",
+    "before2",
+    "before3",
+    "after3"
+  ],
+  "samplesPerVersion": 3,
+  "delayPerBackendHTTPms": 8,
+  "samples": {
+    "before": {
+      "first-with-settings": [
+        2798.4,
+        2450.4,
+        2111.8
+      ],
+      "no-optional-settings": [
+        1923.7,
+        1758.5,
+        1989.4
+      ],
+      "partial-grant-event": [
+        1360.1,
+        1234.3,
+        1276.6
+      ],
+      "complete-replay": [
+        426.8,
+        497.9,
+        427.9
+      ],
+      "429-before-write": [
+        530.2,
+        581.9,
+        439.6
+      ],
+      "429-final-readback": [
+        2607.4,
+        2462.1,
+        2148.8
+      ],
+      "all-fields-empty": [
+        201.4,
+        188.3,
+        160.2
+      ],
+      "complete-with-daily": [
+        128.7,
+        156.1,
+        182.2
+      ],
+      "429-before-write-explicit-retry": [
+        3401.2,
+        3425.8,
+        3145.5
+      ],
+      "lost-success-response": [
+        2191.3,
+        2472.2,
+        3596.4
+      ],
+      "timeout-then-late-save": [
+        2347.9,
+        2818.8,
+        3765.4
+      ]
+    },
+    "after": {
+      "first-with-settings": [
+        1935.2,
+        1678.5,
+        2517.7
+      ],
+      "no-optional-settings": [
+        905.6,
+        1200.5,
+        1240.1
+      ],
+      "partial-grant-event": [
+        707.8,
+        1073.2,
+        1077.3
+      ],
+      "complete-replay": [
+        310.5,
+        472.7,
+        429.9
+      ],
+      "429-before-write": [
+        330.2,
+        548.8,
+        520.3
+      ],
+      "429-final-readback": [
+        1429.1,
+        1607.4,
+        1800.5
+      ],
+      "all-fields-empty": [
+        141,
+        167.7,
+        160.5
+      ],
+      "complete-with-daily": [
+        127.8,
+        350.2,
+        171.9
+      ],
+      "429-before-write-explicit-retry": [
+        1656,
+        2284.2,
+        2140.9
+      ],
+      "lost-success-response": [
+        1305.7,
+        1565.9,
+        1478.9
+      ],
+      "timeout-then-late-save": [
+        1527.7,
+        1588.9,
+        1697.9
+      ]
+    }
+  }
+}

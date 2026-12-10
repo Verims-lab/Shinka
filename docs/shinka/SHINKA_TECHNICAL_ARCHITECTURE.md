@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-121
-**Last Updated:** 2026-12-08
+**Current BuildMarker:** Buildmarker-122
+**Last Updated:** 2026-12-11
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
 **Scope:** Client, backend, data, integrations, internal tooling, Health framework.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 122 — Cycle save and response boundaries
+
+For normal onboarding, the server admits a single identified owner immediately before and after each of the four allowed Cycle writes. The admission checks native identity, the current User, Terms, lifecycle and health privacy. The domain check also reads the ACTIVE profile, deletion job, durable daily marker and applicable grant before writing. Initial inventory reads can overlap after admission. Each SDK write returns a native row ID. An independent store read must match that identity and the expected fields. A malformed write acknowledgement leaves the outcome unconfirmed. Final persisted period, event, optional settings and grant proofs precede the response. Each caller gets its own response admission and durable readback. On the same worker, a different intent for the owner must wait until every caller has finished that verification. The final daily observation supplies the route. Legacy reset and other native writers use their existing boundaries. [122 measurements and execution](reports/SHINKA_ONBOARDING_CYCLE_READS_122.md).
 
 ## 120 — Verified You saves
 

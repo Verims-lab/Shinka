@@ -144,4 +144,89 @@ export const CONSENT_PERSISTENCE_TESTS = [
       check(!result.persisted&&result.state==='FIRST_SHINKA_DEPENDENCY'&&JSON.stringify(f.rows)===before&&writes(f).length===count);
     }
   }],
+  ['P35','Cycle replay verifies the native identities and fields again after reconciliation',async()=>{
+    const input={...cycle,period_duration_days:5,initial_cycle_length_days:28};
+    // Even the first grant must keep its own native ID across the pre-event
+    // admission. A different row can have identical consent fields/timestamp.
+    const fresh=await ready();
+    await rejects(()=>call(fresh,input,{trace:stage=>{
+      if(stage==='ONBOARDING_CYCLE_EVENT')fresh.rows.user_health_consent[0].id='concurrent-grant';
+    }}),'ONBOARDING_READBACK_CONFLICT');
+    check(!fresh.rows.user_health_consent_event.length&&!fresh.rows.user_period_record.length,'replacement grant authorized downstream writes');
+    for(const broken of ['create','upsert']){
+      const f=await ready();
+      if(broken==='create'){
+        const api=f.client.asServiceRole.entities.UserHealthConsent,create=api.create;
+        api.create=async record=>{const row=await create(record);return {...row,id:''};};
+      }else{
+        const api=f.client.asServiceRole.entities.UserHealthConsentEvent,upsert=api.upsert;
+        api.upsert=async(records,options)=>{await upsert(records,options);return {created:1,updated:0,records:[]};};
+      }
+      await rejects(()=>call(f,input),'ONBOARDING_WRITE_UNCONFIRMED');
+      check(f.rows.user_health_consent.length===1&&!f.rows.user_cycle_settings.length&&!f.rows.user_period_record.length,'malformed write receipt advanced');
+    }
+    for(const replaced of ['user_health_consent','user_health_consent_event','user_cycle_settings','user_period_record','settings-fields','period-absent']){
+      const f=await ready();
+      await call(f,input);
+      const storedWrites=writes(f).length;
+      let changed=false;
+      await rejects(()=>call(f,input,{trace:stage=>{
+        if(stage!=='ONBOARDING_CYCLE_READBACK')return;
+        changed=true;
+        if(replaced==='settings-fields')f.rows.user_cycle_settings[0].period_duration_days=6;
+        else if(replaced==='period-absent')f.rows.user_period_record.length=0;
+        else f.rows[replaced][0].id='concurrent-replacement';
+      }}),'ONBOARDING_READBACK_CONFLICT');
+      check(changed&&writes(f).length===storedWrites,'replay accepted or rewrote competing evidence');
+    }
+    // Recovery compares its final grant with the one it actually inspected.
+    const f=await ready();await call(f,input);
+    const readEvent=f.client.asServiceRole.entities.UserHealthConsentEvent.filter;
+    f.client.asServiceRole.entities.UserHealthConsentEvent.filter=async(...args)=>{
+      const rows=await readEvent(...args);f.rows.user_health_consent[0].id='replaced-grant';return rows;
+    };
+    const storedWrites=writes(f).length;
+    const {action:_action,...cycle_intent}=input;
+    await rejects(()=>call(f,{action:'hydrate',cycle_intent}),'ONBOARDING_READBACK_CONFLICT');
+    check(writes(f).length===storedWrites,'response proof wrote during recovery');
+  }],
+  ['P36','Concurrent identical Finish submissions share writes but each caller must reauthenticate its own response',async()=>{
+    const f=await ready();
+    let followers=0,release=()=>{},secondAuth=0;
+    const bothAtGate=new Promise(resolve=>{release=()=>resolve(undefined);});
+    const cycleGate={run(owner,key,work,confirm){
+      const pending=f.cycleGate.run(owner,key,async()=>{await bothAtGate;return work();},confirm);
+      if(++followers===2)release();
+      return pending;
+    }};
+    const second={...f.client,auth:{me:async()=>({id:++secondAuth===1?'ownerA':'ownerB',role:'user'})}};
+    const args={now:()=>new Date(NOW),cycleGate};
+    const [accepted,rejected]=await Promise.allSettled([
+      onboardingOperation(f.client,cycle,args),onboardingOperation(second,cycle,args),
+    ]);
+    check(accepted.status==='fulfilled' && accepted.value.persisted && rejected.status==='rejected' &&
+      rejected.reason.code==='AUTH_REQUIRED' && secondAuth===2 && followers===2,'leader admission was reused by the other caller');
+    check(f.rows.user_health_consent.length===1&&f.rows.user_health_consent_event.length===1&&f.rows.user_period_record.length===1,'coalescing duplicated cycle storage');
+    // Hold a second caller at its final admission after the leader's success.
+    // A differing intent would otherwise be able to add optional settings here.
+    const g=await ready();
+    const blockedCaller=()=>{
+      let started=()=>{},release=()=>{},checks=0;
+      const atProof=new Promise(resolve=>{started=()=>resolve(undefined);});
+      const barrier=new Promise(resolve=>{release=()=>resolve(undefined);});
+      const client={...g.client,auth:{me:async()=>{
+        if(++checks===2){started();await barrier;}
+        return {id:'ownerA',role:'user'};
+      }}};
+      return {atProof,release,result:onboardingOperation(client,cycle,{now:()=>new Date(NOW),cycleGate:g.cycleGate})};
+    };
+    const leader=blockedCaller();await leader.atProof;
+    const follower=blockedCaller();await follower.atProof;
+    leader.release();
+    try{
+      await leader.result;
+      await rejects(()=>call(g,{...cycle,period_duration_days:5}),'ACTION_CONFLICT');
+      check(!g.rows.user_cycle_settings.length,'conflicting intent wrote while a final proof was pending');
+    }finally{follower.release();await follower.result;}
+  }],
 ];

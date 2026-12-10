@@ -5,15 +5,17 @@ import { withUserLifecycle } from './userLifecycle.js';
 import { withNativeWriteChecks } from './nativeWriteChecks.js';
 import { secrets } from 'base44:runtime';
 import { withTermsAdmission } from './termsAcceptance.js';
+import { onboardingCycleAccess } from './onboardingCycleAccess.js';
 
-// Calendar uses a self-service owner boundary. Other native consumers retain
-// their existing target-scoped checks, including admin-on-behalf-of writes.
-export function createNativeClient(req, { terms = true, calendarReads = null, sessionPrivacy = null } = {}) {
+// Calendar and normal Cycle writes are self-service. Generic entity methods
+// keep target-scoped checks, including admin-on-behalf-of writes.
+export function createNativeClient(req, { terms = true, calendarReads = null, sessionPrivacy = null, onboardingCycle = false } = {}) {
   const raw = createClientFromRequest(req);
   const readVersion = () => secrets.get('SHINKA_TERMS_VERSION');
   if (calendarReads) return createCalendarClient(raw, calendarReads, readVersion);
   const client = withUserLifecycle(raw, { sessionPrivacy });
-  return withNativeWriteChecks(terms ? withTermsAdmission(client, readVersion) : client);
+  const guarded = withNativeWriteChecks(terms ? withTermsAdmission(client, readVersion) : client);
+  return terms && onboardingCycle ? { ...guarded, ...onboardingCycleAccess(raw, readVersion) } : guarded;
 }
 
 // Pattern runs its domain checks explicitly at each response boundary.

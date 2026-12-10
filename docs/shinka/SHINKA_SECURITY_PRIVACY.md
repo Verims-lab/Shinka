@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-121
+**Current BuildMarker:** Buildmarker-122
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
-**Last Updated:** 2026-12-08
+**Last Updated:** 2026-12-11
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
 **Purpose:** Separate PRODUCT REQUIREMENT from BASE44 VERIFIED CAPABILITY.
 **Scope:** Auth, ownership, admin, health data, logs, secrets, restore.
 **External Verification Required:** All rows marked UNVERIFIED.
+
+## 122 — Cycle self-service writes
+
+A normal Cycle mutation binds the authenticated user to one owner and admits the target on both sides of the physical write. The same check applies to an admin using their own onboarding. Current Terms, privacy and lifecycle checks remain per boundary. Grant identity and immutable values are verified against storage. A denied or uncertain write cannot advance the UI without a fresh admitted read. [122 measurements and execution](reports/SHINKA_ONBOARDING_CYCLE_READS_122.md).
 
 ## 120 — You save ownership and recovery
 

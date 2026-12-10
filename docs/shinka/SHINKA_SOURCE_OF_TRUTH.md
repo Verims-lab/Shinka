@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-121
-**Last Updated:** 2026-12-10
+**Current BuildMarker:** Buildmarker-122
+**Last Updated:** 2026-12-11
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
 **Scope:** Whole Shinka project (greenfield). Does not replace the uploaded source files.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 122 — Authority for Cycle completion
+
+Finish with health inputs can advance from the cycle form when the server verifies the persisted grant, grant event, requested settings or their absence, and period for the authenticated owner. Leaving all health inputs empty advances with `persisted:false` and creates no consent or period. A complete matching replay before the first daily record needs no additional writes. Read-only recovery uses the same frozen intent. The stored daily record continues to close the onboarding writer. [122 measurements and execution](reports/SHINKA_ONBOARDING_CYCLE_READS_122.md).
 
 ## 121 — Anonymous Welcome presentation
 
