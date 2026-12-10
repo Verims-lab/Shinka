@@ -15,28 +15,34 @@ async function checkIntroLayout(page, scale) {
     const root = getComputedStyle(document.documentElement);
     const shell = getComputedStyle(screen.closest('.shinka-safe-content'));
     const title = screen.querySelector('h1').getBoundingClientRect();
-    const copy = intro.querySelector('p').getBoundingClientRect();
     const cta = intro.querySelector('button');
     const button = cta.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? innerHeight);
+    const receivesInput = cta.contains(document.elementFromPoint(button.x + button.width / 2, button.y + button.height / 2));
     const rows = [...intro.querySelectorAll('[data-intro-row]')].map(row => {
       const text = row.querySelector('[data-intro-description]');
       const bounds = row.getBoundingClientRect();
       const range = document.createRange();
       range.selectNodeContents(text);
       const lines = new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+      const label = text.previousElementSibling.getBoundingClientRect();
+      const description = text.getBoundingClientRect();
       return {
         id: row.dataset.introRow, lines, height: bounds.height, top: bounds.top, bottom: bounds.bottom,
+        left: bounds.left, right: bounds.right,
+        textGap: description.top - label.bottom,
+        textFits: description.bottom <= bounds.bottom && description.right <= bounds.right && text.scrollWidth <= text.clientWidth + 1,
         titleFont: parseFloat(getComputedStyle(text.previousElementSibling).fontSize),
         descriptionFont: parseFloat(getComputedStyle(text).fontSize),
       };
     });
     const bottomPadding = parseFloat(shell.paddingBottom);
     const safeTop = parseFloat(root.getPropertyValue('--safe-top')) || 0;
-    const originalTitleTop = screen.getBoundingClientRect().top + scrollY;
+    const usableHeight = viewportBottom - screen.getBoundingClientRect().top - bottomPadding;
     return {
       width: innerWidth, height: innerHeight, scrollY, scrollHeight: document.documentElement.scrollHeight,
-      safeTop, bottomPadding, originalTitleTop,
-      usableHeight: Math.max(0, innerHeight - Math.max(24,safeTop) - bottomPadding - button.height),
+      safeTop, bottomPadding, viewportBottom, usableHeight, receivesInput, scrollWidth: document.documentElement.scrollWidth,
       safeLeft: parseFloat(root.getPropertyValue('--safe-left')) || 0,
       safeRight: parseFloat(root.getPropertyValue('--safe-right')) || 0, clientWidth: document.documentElement.clientWidth,
       artTop: parseFloat(art.top), artLeft: parseFloat(art.left)+(parseFloat(art.marginLeft)||0), artWidth: parseFloat(art.width), artHeight: parseFloat(art.height),
@@ -44,7 +50,8 @@ async function checkIntroLayout(page, scale) {
       wash: getComputedStyle(backdrop, '::after').content,
       duplicateWordmark: [...screen.querySelectorAll('span')].some(span => span.textContent.trim() === 'Shinka'),
       counterPresent: !!screen.querySelector('p[data-onboarding-step]'),
-      titleTop: title.top, headingGap: copy.top - title.bottom, copyBottom: copy.bottom,
+      titleTop: title.top, headingGap: rows[0].top - title.bottom,
+      introParagraph: !!intro.querySelector('p'),
       ctaTop: button.top, ctaBottom: button.bottom,
       ctaHeight: button.height, ctaDisabled: cta.disabled, rows,
     };
@@ -58,24 +65,22 @@ async function checkIntroLayout(page, scale) {
   assert.equal(result.wash, 'none');
   assert(result.titleTop + result.scrollY >= result.artTop + result.artHeight * artwork.logoBottom / artwork.height + 4, 'title clears the original logo');
   assert.equal(result.rows.length, 3);
+  assert(!result.introParagraph && result.scrollWidth <= result.width + 1, 'no intro paragraph or horizontal overflow');
   assert(result.ctaHeight >= 52 && !result.ctaDisabled, 'Begin keeps its primary touch target');
+  const [first, second, third] = result.rows;
+  const closeTo = (value, expected, label) => assert(Math.abs(value - expected) < .5, `${label}: ${value} vs ${expected}`);
+  assert(result.headingGap >= 5.5 && result.rows.every(row => row.textFits && row.textGap >= 1.5));
+  for (const row of [second, third]) {
+    closeTo(row.height, first.height, 'equal height');
+    closeTo(row.left, first.left, 'common left edge');
+    closeTo(row.right, first.right, 'common right edge');
+  }
+  closeTo(second.top - first.bottom, third.top - second.bottom, 'equal card gaps');
   if (scale === 1 && result.width < result.height) {
-    const closeTo = (value, expected, label) => assert(Math.abs(value - expected) < .5, `${label}: ${value} vs ${expected}`);
     assert(result.scrollY === 0 && result.scrollHeight <= result.height + 1, 'intro fits at first paint');
-    const safeBottom = result.height - result.bottomPadding;
-    assert(result.copyBottom <= result.ctaTop && result.ctaBottom <= safeBottom + 1, 'copy and Begin are inside the safe content area');
-    closeTo(result.headingGap, result.usableHeight * .025, 'heading to intro copy is 2.5 units');
-    const room = safeBottom - result.originalTitleTop - (result.ctaBottom - result.titleTop);
-    const target = result.usableHeight * .10;
-    closeTo(result.titleTop - result.originalTitleTop, Math.max(0, Math.min(target, room)), 'heading moves down 10 units or available room');
-    const [first, second, third] = result.rows;
-    for (const gap of [second.top - first.bottom, third.top - second.bottom, result.ctaTop - third.bottom]) {
-      closeTo(gap, 12, 'gap is 1.5 times the previous 8px');
-    }
-    assert(result.rows.every(row => row.height <= 60 && row.titleFont === 20 && Math.abs(row.descriptionFont - 13.6) < .1), 'compact row dimensions');
-    for (const id of ['introMoon', 'birthChart']) {
-      assert.equal(result.rows.find(row => row.id === id).lines, 1, id + ' description');
-    }
+    assert(result.ctaTop > third.bottom && result.ctaBottom <= result.viewportBottom - result.bottomPadding + 1 && result.receivesInput, 'Begin is unobstructed inside the initial safe viewport');
+    assert(result.rows.every(row => row.titleFont === 20 && Math.abs(row.descriptionFont - 13.6) < .1), 'card type is unchanged');
+    if (result.usableHeight >= 425 && result.rows.every(row => row.lines === 1)) closeTo(first.height, 68, 'roomy one-line card height');
   }
   if (scale === 2) {
     assert(result.rows.every(row => row.descriptionFont >= 27.1), 'descriptions scale with text enlargement');
@@ -147,7 +152,8 @@ export async function checkOnboardingLayers(browser, origin, directory) {
   const fontCss = (await readFile('index.html','utf8')).match(/href="(https:\/\/fonts.googleapis.com\/css2[^\"]+)"/)[1];
   const assets = new Map(), results = [];
   if (directory) await mkdir(directory,{recursive:true});
-  const sizes = [[320,568],[320,640],[360,640],[390,844],[430,932],[768,1024],[844,390],[1280,900]];
+  const shortHeight = 500;
+  const sizes = [...[320,360,390,430].map(width=>[width,shortHeight]),[320,568],[320,640],[360,640],[390,844],[430,932],[768,1024],[844,390],[1280,900]];
   for (const language of ['tr','en']) for (const [width,height] of sizes) for (const scale of [1,2]) {
     const context = await browser.newContext({locale:language==='tr'?'tr-TR':'en-US',viewport:{width,height},colorScheme:'dark'});
     const page = await context.newPage(), errors = [];
@@ -261,7 +267,7 @@ export async function checkOnboardingLayers(browser, origin, directory) {
     };
     try {
       let introPaint;
-      for(const step of [1,2,3,4,5,'preparation']) {
+      for(const step of height===shortHeight?[1]:[1,2,3,4,5,'preparation']) {
         await resetText();await visit(step);
         const checkLayout = step === 1 ? checkIntroLayout : step === 2 ? checkSignInLayout : null;
         const layout = checkLayout ? await checkLayout(page, scale) : null;
