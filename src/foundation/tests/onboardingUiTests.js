@@ -289,20 +289,26 @@ export const ONBOARDING_UI_TESTS=[
    check(doc.documentElement.scrollWidth<=361,`${language} ${step} overflow`);
   },{language},context);
  }],
- ['U16','ON-01 shows all three intro rows with descriptions together in EN/TR; Begin goes to ON-02 once; no overflow at 320/360',async(context={})=>{
-  const expect={en:['Your cycle','The Moon','Your birth chart'],tr:['Döngün','Ay','Doğum haritan']};
-  for(const language of ['en','tr'])for(const width of [320,360])await onboardingProbe('UNAUTHENTICATED_INTRO',width,async(doc,win)=>{
+ ['U16','ON-01 keeps the bilingual title and equal-height cards without the paragraph; Begin fits short portrait and opens ON-02',async(context={})=>{
+   const expect={en:['Your cycle','The Moon','Your birth chart'],tr:['Döngün','Ay','Doğum haritan']};
+   for(const language of ['en','tr'])for(const width of [320,360,390,430])await onboardingProbe('UNAUTHENTICATED_INTRO',width,async(doc,win)=>{
    unframedTitle(doc,win);
    const rows=[...doc.querySelectorAll('[data-intro-row]')];check(rows.length===3,`${language} rows ${rows.length}`);
+   check(doc.querySelector('h1').textContent===ONBOARDING_COPY[language].intro&&!doc.querySelector('[data-onboarding-intro] p'));
+   const [first,second,third]=rows.map(row=>row.getBoundingClientRect());
+   check(Math.abs(first.height-second.height)<1&&Math.abs(first.height-third.height)<1);
+   check(Math.abs((second.top-first.bottom)-(third.top-second.bottom))<1);
    rows.forEach((row,i)=>{const spans=row.querySelectorAll('span.block');check(spans[0]?.textContent===expect[language][i]&&spans[1]?.textContent.trim().length>0,`${language} row ${i}`);});
    check(!doc.querySelector('.shinka-onboarding img'),'no content bitmap duplicates the page backdrop');
    check(!doc.querySelector('.shinka-onboarding-art-space'),'intro omits the empty square');
    check(rows.every(row=>row.querySelectorAll('svg').length===1),'three introduction row icons retained');
    check(doc.documentElement.scrollWidth<=width+1,`${language} ${width} overflow`);
-   const begin=[...doc.querySelectorAll('button')].find(b=>b.textContent.trim()===(language==='en'?'Begin':'Başla'));check(begin,'begin');
+   const begin=button(doc,ONBOARDING_COPY[language].begin);check(begin,'begin');
+   const cta=begin.getBoundingClientRect();
+   check(cta.height>=52&&cta.top>=third.bottom&&cta.bottom<=win.innerHeight&&win.scrollY===0&&!begin.disabled);
    begin.click();await new Promise(r=>win.setTimeout(r,50));check(doc.querySelector('#age-declaration')&&!doc.querySelector('#display_name'),`${language} ON-02 sign-in reached`);check(!doc.querySelector('[data-onboarding-intro]'),'intro left');
-  },{language},context);
- }],
+   },{language,probeHeight:500},context);
+   }],
  ['U18','Onboarding headings keep unframed announcement focus with localized progress and safe Back',async(context={})=>{
   const states=['UNAUTHENTICATED_INTRO','UNAUTHENTICATED_SIGN_IN','AUTHENTICATED_NAME_REQUIRED','AUTHENTICATED_PROFILE_REQUIRED','AUTHENTICATED_CYCLE_STEP'];
   for(const language of ['en','tr'])for(const [i,state] of states.entries())await onboardingProbe(state,360,async(doc,win)=>{

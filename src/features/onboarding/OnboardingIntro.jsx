@@ -1,5 +1,6 @@
 import { Flower2, Moon, Sun } from "lucide-react";
 import ShinkaButton from "@/components/shinka/ShinkaButton";
+import "./onboardingIntro.css";
 
 // ON-01 body: three introduction rows shown together on first render (no carousel).
 const ROWS = [
@@ -10,14 +11,13 @@ const ROWS = [
 
 export default function OnboardingIntro({ t, onBegin }) {
   return (
-    <div className="space-y-2" data-onboarding-intro>
-      <p className="text-center text-shinka-body text-shinka-taupe">{t("introBody")}</p>
-      <ul className="space-y-3" style={{ marginBlockEnd: 12 }}>
+    <div data-onboarding-intro>
+      <ul className="shinka-intro-list">
         {ROWS.map(({ icon: Icon, title, text }) => (
           <li
             key={title}
             data-intro-row={title}
-            className="flex items-center gap-2 rounded-2xl border border-shinka-line px-2 py-1"
+            className="flex items-center gap-2 rounded-2xl border border-shinka-line px-2"
             style={{ backgroundColor: "rgb(var(--shinka-white) / .8)" }}
           >
             <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-shinka-blush">

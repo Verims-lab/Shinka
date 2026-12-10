@@ -1,0 +1,28 @@
+/* ON-01 only: spend the room below the existing logo on the cards, never on clipped text. */
+.shinka-intro-viewport {
+  --intro-room: calc(var(--shinka-onboarding-viewport-height, 100dvh) - var(--shinka-brand-space, max(24px, var(--safe-top))) - max(24px, var(--safe-bottom)));
+  --intro-card-gap: clamp(6px, calc((var(--intro-room) - 316px) / 9), 12px);
+  block-size: max(0px, var(--intro-room));
+  min-block-size: min-content;
+}
+.shinka-intro-top-space {
+  flex: 1 1 0px;
+  max-block-size: clamp(0px, calc((var(--intro-room) - 365px) / 3), 48px);
+}
+.shinka-intro-heading {
+  margin-block-end: clamp(6px, calc((var(--intro-room) - 300px) / 8), 16px);
+}
+.shinka-intro-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: var(--intro-card-gap);
+  margin-block-end: var(--intro-card-gap);
+}
+.shinka-intro-list > li {
+  /* A one-line card grows from about 55px to 68px when there is room. */
+  padding-block: clamp(4px, calc((var(--intro-room) - 315px) / 12), 9px);
+}
+.shinka-intro-list [data-intro-description] {
+  margin-block-start: clamp(2px, calc((var(--intro-room) - 330px) / 25), 3px);
+}

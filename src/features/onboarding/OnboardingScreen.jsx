@@ -30,13 +30,6 @@ const SCREENS = {
   INACTIVE_ACCOUNT: { title: "inactive" },
 };
 
-const ONBOARDING_VIEWPORT_HEIGHT = "calc(var(--shinka-onboarding-viewport-height, 100dvh) - max(24px, var(--safe-top)) - max(24px, var(--safe-bottom)))";
-// Scale ON-01 spacing inside the safe content area, above the 52px CTA.
-const INTRO_USABLE_HEIGHT = `max(0px, calc(${ONBOARDING_VIEWPORT_HEIGHT} - 52px))`;
-const INTRO_LAYOUT = {
-  height: "calc(var(--shinka-onboarding-viewport-height, 100dvh) - var(--shinka-brand-space, max(24px, var(--safe-top))) - max(24px, var(--safe-bottom)))",
-  minHeight: "min-content",
-};
 const CENTERED_CONTENT = "mx-auto max-w-md";
 const CYCLE_WRITE_PART = {
   ONBOARDING_CYCLE_GRANT:'grant', ONBOARDING_CYCLE_EVENT:'event', ONBOARDING_CYCLE_SETTINGS:'settings', ONBOARDING_CYCLE_PERIOD:'period',
@@ -336,8 +329,7 @@ export default function OnboardingScreen({
         </header>
       )}
       <main
-        className={`${CENTERED_CONTENT} ${intro ? "flex flex-col" : "space-y-3"}`}
-        style={intro ? INTRO_LAYOUT : undefined}
+        className={`${CENTERED_CONTENT} ${intro ? "shinka-intro-viewport flex flex-col" : "space-y-3"}`}
         data-onboarding-step={intro ? step : undefined}
         data-onboarding-state={state}
         data-shinka-build={BUILD_MARKER}
@@ -349,13 +341,8 @@ export default function OnboardingScreen({
               {t('systemError')}
             </div>
           )}
-          {intro && (
-            <div aria-hidden="true" style={{ flexGrow: 1, maxHeight: `calc(${INTRO_USABLE_HEIGHT} / 10)` }} />
-          )}
-          <div
-            className={airy ? "space-y-2 text-center" : ""}
-            style={intro ? { marginBlockEnd: `calc(${INTRO_USABLE_HEIGHT} / 40)` } : undefined}
-          >
+          {intro && <div aria-hidden="true" className="shinka-intro-top-space" />}
+          <div className={intro ? "shinka-intro-heading space-y-2 text-center" : airy ? "space-y-2 text-center" : ""}>
             <h1
               ref={title}
               tabIndex={-1}
