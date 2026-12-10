@@ -1,3 +1,21 @@
+/* Reserve the measured dock and inset; the fallback also covers first paint. */
+[data-you-root] > .shinka-nav-safe-area {
+  min-height: var(--shinka-nav-height, calc(4rem + var(--shinka-nav-inset)));
+}
+[data-you-root] > .shinka-nav-safe-area > .shinka-nav-dock > .shinka-product-nav {
+  background-color: rgb(var(--shinka-white));
+}
+/* Paint the safe-area margins too without changing the dock's measured bounds. */
+[data-you-root] .shinka-nav-dock::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-inline: calc(0px - var(--safe-left)) calc(0px - var(--safe-right));
+  inset-block: 0 calc(0px - max(0px, var(--shinka-nav-inset) - var(--shinka-viewport-occlusion, 0px)));
+  background-color: rgb(var(--shinka-white));
+  pointer-events: none;
+}
+
 /* Leave room to scroll to the end if the keyboard overlays the layout viewport.
    Resizing hosts already supply this space; other pages keep their own dock. */
 [data-you-root][data-you-keyboard] { --shinka-nav-height: 0px !important; }

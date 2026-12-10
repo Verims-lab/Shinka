@@ -54,15 +54,26 @@ export const YOU_UI_TESTS=[
  ['YU04','TR/EN 320px 200% real form labels, min touch, approved legal links and no fake notification actions',async()=>probe(async(root,host)=>{
    for(const language of ['tr','en']) {
      const f=youFixture();root.render(createElement(You,{key:language,language,request:f.request,placeRequest:places}));await until(()=>host.querySelector('[data-you-root]')?.lang===language&&button(host,language==='tr'?'Profili düzenle':'Edit profile'));
+     const labels=[...host.querySelectorAll('[data-you-profile-summary] dt')].map(el=>el.textContent);
+     const expected=language==='tr'?['İsim','Doğum tarihi','Doğum saati','Doğum yeri','Güneş burcu']:['Name','Date of birth','Birth time','Birthplace','Sun sign'];
+     check(labels.join('|')===expected.join('|'));
      button(host,language==='tr'?'Profili düzenle':'Edit profile').click();await until(()=>host.querySelector('[data-you-profile-form]'));
+     check(host.querySelector('label[for="display_name"]').textContent.includes(language==='tr'?'(isteğe bağlı)':'(optional)'));
      const legal=[...host.querySelectorAll('a[href^="https:"]')];
      check(legal.length===2&&legal[0].getAttribute('href')===`${PRIVACY_URL}?lang=${language}`&&legal[1].getAttribute('href')===`${TERMS_URL}?lang=${language}`);
      const iso=f.tables.UserProfile[0].birth_date, [year,month,day]=iso.split('-');
      check(host.querySelector('#birth_date').value===iso);
      check(host.querySelector('#you-edit-birth-date').textContent===(language==='tr'?`${day}.${month}.${year}`:new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'UTC'}).format(new Date(iso))));
-     const withdraw=host.querySelector('a[href^="/account-privacy?intent=withdraw"]');
-     const deleteLink=host.querySelector('a[href^="/account-privacy?intent=delete"]');
-     check(withdraw.parentElement!==deleteLink.parentElement&&deleteLink.getBoundingClientRect().top-withdraw.getBoundingClientRect().bottom>=16);
+     const toggle=/** @type {HTMLButtonElement} */(host.querySelector('[data-you-consent-toggle]'));
+     const panel=document.getElementById(toggle.getAttribute('aria-controls'));
+     const withdrawLink=()=>panel.querySelector(`a[href="/account-privacy?intent=withdraw&lang=${language}"]`);
+     const status=panel.parentElement.querySelector('[data-you-consent]').textContent, calls=f.state.calls.length;
+     check(toggle.getAttribute('aria-expanded')==='false'&&panel.hidden&&!withdrawLink());
+     toggle.click();await until(()=>toggle.getAttribute('aria-expanded')==='true');
+     const withdraw=withdrawLink(), deleteLink=host.querySelector('a[href^="/account-privacy?intent=delete"]');
+     check(!panel.hidden&&!!panel.querySelector('p')?.textContent&&withdraw.parentElement!==deleteLink.parentElement&&deleteLink.getBoundingClientRect().top-withdraw.getBoundingClientRect().bottom>=16);
+     toggle.click();await until(()=>panel.hidden);
+     check(!withdrawLink()&&panel.parentElement.querySelector('[data-you-consent]').textContent===status&&f.state.calls.length===calls);
      check(legal.every(link=>link.getAttribute('target')==='_blank'&&link.getAttribute('rel')?.includes('noopener')));
      check(legal[1].textContent===(language==='tr'?'Kullanım Koşulları':'Terms of Service'));
      check(!host.textContent.includes('yayımlanmadı')&&!host.textContent.includes('not been published'));
@@ -82,8 +93,9 @@ export const YOU_UI_TESTS=[
    const submit=()=>host.querySelector('[data-you-preferences-form]').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
    submit();await until(()=>saved===1&&host.querySelector('[data-you-preferences-status]')?.textContent==='Preferences saved.');
    check(f.tables.UserPreferences[0].language_code==='en'&&!host.querySelector('[data-you-profile-status]').textContent);
-   submit();await until(()=>saved===2&&!host.querySelector('[data-you-preferences-form] button[type="submit"]').matches(':disabled'));
-   check(!host.querySelector('[data-you-preferences-status]').textContent&&!host.querySelector('[data-you-profile-status]').textContent);
+   const calls=f.state.calls.length;
+   submit();await until(()=>!host.querySelector('[data-you-preferences-status]').textContent);
+   check(saved===1&&f.state.calls.length===calls&&!host.querySelector('[data-you-profile-status]').textContent);
    render(true);await until(()=>host.querySelector('a[href="/internal"]'));render(false);await until(()=>!host.querySelector('a[href="/internal"]'));
  })],
 ];

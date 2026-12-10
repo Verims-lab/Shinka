@@ -15,7 +15,7 @@
 
 ## You · Mobile presentation follow-up
 
-Compact profile header, card-local verified save notices, a localized civil birth date with native date input, separated privacy actions and locale-specific links to the existing public legal documents. Only You suspends its fixed dock for a reduced mobile editor viewport; the shared navigation and scroll owner are unchanged. [Scope and pending device acceptance](reports/SHINKA_YOU_MOBILE_UX.md).
+You uses an unframed heading, paired read-only profile fields with optional labels only in the editor, and a dark-plum Edit profile button. Health Data Consent status is always visible; the disclosure only reveals the existing explanation and withdrawal route. Saving unchanged profile or preference values sends no request and shows no success notice. The You dock and its safe-area gutter are opaque, with measured space and additional bottom clearance; the existing keyboard hiding behavior, shared navigation and scroll owner are unchanged. [Scope and pending device acceptance](reports/SHINKA_YOU_MOBILE_UX.md).
 
 ## 120 — You notification visibility and saves
 

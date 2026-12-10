@@ -34,10 +34,10 @@ export default function You({ language = 'en', request = undefined, placeRequest
   return <div ref={root} lang={language} data-you-root className="relative shinka-viewport shinka-safe-shell text-shinka-ink font-body flex flex-col">
     <header className="mx-auto grid w-full max-w-xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-5 pt-3">
       <YouLink to={`/?lang=${language}`} aria-label={copy('back')} className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-shinka-control bg-shinka-white text-shinka-plum hover:bg-shinka-lavender"><ArrowLeft className="h-5 w-5" aria-hidden="true"/></YouLink>
-      <h1 ref={heading} tabIndex={-1} className="break-words font-heading text-shinka-h2 font-medium focus:outline-none" data-you-heading>{copy('title')}</h1>
+      <h1 ref={heading} tabIndex={-1} className="shinka-unframed-title break-words font-heading text-shinka-h2 font-medium" data-you-heading>{copy('title')}</h1>
       {renderProfileAccess && <ProfileLogoSlot>{renderProfileAccess(language)}</ProfileLogoSlot>}
     </header>
-    <main className="mx-auto w-full max-w-xl flex-1 space-y-5 px-5 pt-4 pb-8">
+    <main className="mx-auto w-full max-w-xl flex-1 space-y-5 px-5 pt-4 pb-12">
       {state.loading && <p role="status">{copy('loading')}</p>}
       {value && <>
         <YouProfileCard state={state} language={language} copy={copy} placeRequest={placeRequest} blocked={blocked} waiting={waiting} editButton={editButton}/>

@@ -66,7 +66,15 @@ export function createYouController(request, onSaved = (_value, _section = undef
     preference: (key, value) => { if (['language_code', 'theme_code'].includes(key) && !state.busy && state.preferences && !state.error?.unknown) emit({ preferences: { ...state.preferences, [key]: value }, error: null, result: null, intent: null }); },
     cancel: () => { if (!state.busy && !state.error?.unknown) emit({ editing: false, draft: null, error: null, result: null, intent: null }); },
     saveProfile,
-    savePreferences: () => state.preferences && send({ section: 'preferences', payload: { language_code: state.preferences.language_code, timezone: deviceTimezone(), theme_code: state.preferences.theme_code === 'dark' ? 'dark' : 'light', revision: state.preferences.revision } }),
+    savePreferences: () => {
+      const { preferences, value, busy, error, result } = state;
+      if (disposed || busy || error?.unknown || !preferences || !value) return;
+      if (!visiblePreferencesChanged(preferences, value.preferences)) {
+        if (result === 'preferences') emit({ result: null });
+        return;
+      }
+      return send({ section: 'preferences', payload: { language_code: preferences.language_code, timezone: deviceTimezone(), theme_code: preferences.theme_code === 'dark' ? 'dark' : 'light', revision: preferences.revision } });
+    },
     retry: () => state.intent && send(state.intent), check: () => state.intent && send(state.intent, true),
     invalidate: () => { generation++; emit({ value: null, draft: null, preferences: null, intent: null, busy: false, loading: false, editing: false, error: { code: 'AUTH_REQUIRED' }, result: null }); },
     dispose: () => { generation++; state = { ...state, value: null, draft: null, preferences: null, intent: null }; disposed = true; listeners.clear(); },

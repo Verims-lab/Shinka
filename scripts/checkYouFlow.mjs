@@ -8,13 +8,29 @@ export async function checkYouFlow(page, origin, directory) {
   const results=[];
   // WebKit's macOS default skips non-text controls with Tab; Option+Tab visits all controls.
   const controlTab=page.context().browser().browserType().name()==='webkit'?'Alt+Tab':'Tab';
-  for(const width of [320,360,390,430,844]) for(const language of ['tr','en']) {
+  for(const width of [320,360,390,430,844]) for(const language of ['tr','en']) for(const theme of width===844?['light']:['light','dark']) {
     await page.setViewportSize({width,height:width===844?390:900});
-    await page.goto(`${origin}/you?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&language=${language}`);
+    const session=theme==='dark'?'admin':'user';
+    await page.goto(`${origin}/you?appFixture=1&themeFixture=1&theme=${theme}&sdkSession=${session}&onboardingState=ACTIVE_EXISTING_USER&language=${language}`);
     await page.waitForSelector('[data-you-consent]');
+    await page.waitForFunction(expected=>getComputedStyle(document.documentElement).colorScheme===expected,theme);
     assert.equal(await page.locator('[data-you-root]').getAttribute('lang'),language);
-    assert.equal(await page.locator('a[href="/internal"]').count(),0);
+    assert.equal(await page.locator('a[href="/internal"]').count(),theme==='dark'?1:0);
     assert.equal(await page.locator('nav a:visible').count(),3);
+    await page.locator('[data-you-heading]').focus();
+    assert.equal(await page.locator('[data-you-heading]').evaluate(el=>getComputedStyle(el).outlineStyle),'none');
+    const summary=await page.locator('[data-you-profile-summary]').evaluate(el=>[...el.children].map(field=>{const box=field.getBoundingClientRect();return [box.x,box.y];}));
+    assert.equal(summary.length,5);assert.equal(summary[0][1],summary[1][1]);assert.equal(summary[2][1],summary[3][1]);
+    assert.equal(summary[0][0],summary[4][0]);assert(summary[0][0]<summary[1][0]&&summary[4][1]>summary[2][1]);
+    const toggle=page.locator('[data-you-consent-toggle]'), consent=page.locator('[data-you-consent]');
+    const status=await consent.textContent();
+    const withdrawal=page.locator(`a[href="/account-privacy?intent=withdraw&lang=${language}"]`);
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await withdrawal.count(),0);
+    const actionCount=await page.evaluate(()=>window.__sdkLabCalls.length);
+    await toggle.press('Space');await withdrawal.waitFor();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    await toggle.press('Enter');await withdrawal.waitFor({state:'detached'});
+    assert.equal(await consent.textContent(),status);assert.equal(await page.evaluate(()=>window.__sdkLabCalls.length),actionCount);
+    if(width!==844)await page.evaluate(()=>document.documentElement.style.setProperty('--safe-bottom','34px'));
     for(const [label,href] of [[language==='tr'?'Gizlilik Politikası':'Privacy Policy',PRIVACY_URL],[language==='tr'?'Kullanım Koşulları':'Terms of Service',TERMS_URL]]) {
       const link=page.getByRole('link',{name:label,exact:true});
       assert.equal(await link.getAttribute('href'),`${href}?lang=${language}`);
@@ -36,6 +52,9 @@ export async function checkYouFlow(page, origin, directory) {
     await page.locator('[data-you-profile-form] button[type="submit"]').click();
     await page.locator('[data-you-profile-form]').waitFor({state:'detached'});
     assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='you'&&c.action==='saveProfile').length),0);
+    await page.locator('[data-you-preferences-form] button[type="submit"]').click();
+    assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='you'&&c.action==='savePreferences').length),0);
+    assert.equal(await page.locator('[data-you-preferences-status]').textContent(),'');
     await page.getByRole('button',{name:language==='tr'?'Profili düzenle':'Edit profile',exact:true}).click();
     await page.waitForSelector('[data-you-profile-form]');
 
@@ -54,10 +73,19 @@ export async function checkYouFlow(page, origin, directory) {
       });
       await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
       await page.waitForFunction(()=>Math.abs(scrollY-(document.documentElement.scrollHeight-document.documentElement.clientHeight))<=1);
-      const bounds=await page.evaluate(()=>({content:document.querySelector('[data-you-root] main').getBoundingClientRect().bottom,bar:document.querySelector('[data-you-root] .shinka-product-nav').getBoundingClientRect().top}));
-      assert(bounds.content<=bounds.bar+1,`final You controls overlap the fixed navigation (${width}px ${language} ${scale}x): ${JSON.stringify(bounds)}`);
-      if(directory)await page.screenshot({path:path.join(directory,`you-${width}-${language}-${scale}x.png`),fullPage:true});
-      results.push({scenario:`you-${width}-${language}-${scale}x`,passed:true,geometry,controlTab,scope:'LOCAL_BROWSER_SYNTHETIC'});
+      const bounds=await page.evaluate(()=>{
+        const nav=document.querySelector('[data-you-root] .shinka-product-nav'), dock=nav.parentElement;
+        const lastLink=document.querySelector('[data-you-root] a[href^="/account-privacy?intent=delete"]');
+        return {lastAction:lastLink.getBoundingClientRect().bottom,bar:nav.getBoundingClientRect().top,
+          inset:document.documentElement.clientHeight-dock.getBoundingClientRect().bottom,
+          paint:getComputedStyle(nav).backgroundColor,safePaint:getComputedStyle(dock,'::before').backgroundColor};
+      });
+      assert(bounds.lastAction+32<=bounds.bar+1,`final You action overlaps the dock (${width}px ${language} ${theme} ${scale}x): ${JSON.stringify(bounds)}`);
+      assert.equal(bounds.paint,theme==='dark'?'rgb(43, 29, 38)':'rgb(255, 255, 255)');
+      assert.equal(bounds.safePaint,bounds.paint);
+      if(width!==844)assert(bounds.inset>=33);
+      if(directory)await page.screenshot({path:path.join(directory,`you-${width}-${language}-${theme}-${scale}x.png`),fullPage:true});
+      results.push({scenario:`you-${width}-${language}-${theme}-${scale}x`,passed:true,geometry,controlTab,scope:'LOCAL_BROWSER_SYNTHETIC'});
     }
     assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='dailyMessage').length),0);
     assert(await page.evaluate(()=>window.__youLab.state.calls.every(c=>c.method==='filter')));

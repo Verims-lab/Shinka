@@ -1,0 +1,6 @@
+/* This action keeps the original dark brand plum and white in both themes. */
+.you-edit-profile {
+  background-color: rgb(var(--shinka-brand-plum-deep));
+  color: rgb(var(--shinka-brand-white));
+}
+.you-edit-profile:not(:disabled):hover { background-color: rgb(var(--shinka-brand-plum)); }
