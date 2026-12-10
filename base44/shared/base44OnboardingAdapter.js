@@ -52,7 +52,11 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     if(!saved?.id||(expectedId && saved.id!==expectedId)||!identical(entity,saved,expected))fail('ONBOARDING_READBACK_CONFLICT');
     return saved;
   };
-  const verify=async(entity,expected,expectedId=null)=>confirmed(entity,await read(entity),expected,expectedId);
+  const verify=async(entity,expected)=>confirmed(entity,await read(entity),expected);
+  // Cycle proof uses the business timestamps, owner and native row ID. Platform
+  // creation/update metadata is not part of the immutable consent evidence.
+  const readCycle=entity=>read(entity,{},['id',...FIELDS[entity]]);
+  const verifyCycle=async(entity,expected,expectedId=null)=>confirmed(entity,await readCycle(entity),expected,expectedId);
   let cyclePhase = 'ONBOARDING_CYCLE_PRECHECK';
   const unconfirmed = error => {
     if (error instanceof InternalError) throw error;
@@ -139,24 +143,24 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     }
   };
   const saveCycle=createOnboardingCyclePersistence({
-    owner,now,consentVersion,gate:cycleGate,read,record,verify,writeCycleRow,confirmCaller,
+    owner,now,consentVersion,gate:cycleGate,read:readCycle,record,verify:verifyCycle,writeCycleRow,confirmCaller,
     identical,fields:FIELDS,healthAllowed,trace:phase=>{cyclePhase=phase;trace(phase);},
   });
   const inspectCycle=async(expected=null)=>{
-    const consent=await read('user_health_consent');
+    const consent=await readCycle('user_health_consent');
     if(expected && consent?.consent_status==='WITHDRAWN')fail('CONSENT_REGRANT_WORKFLOW_REQUIRED');
     if(!consent||consent.consent_status==='WITHDRAWN')return {complete:false,verification:'MISSING'};
     const grant=validatedOnboardingGrant(consent,consentVersion);
     await healthAllowed();
-    const period=await read('user_period_record');
+    const period=await readCycle('user_period_record');
     if(!expected&&!period)return {complete:false,verification:'PARTIAL'};
-    const event=await read('user_health_consent_event');
+    const event=await readCycle('user_health_consent_event');
     if(!expected&&!event)return {complete:false,verification:'PARTIAL'};
     if(event)confirmed('user_health_consent_event',event,onboardingGrantEvent(grant));
     if(period)record('user_period_record',{period_start_date:period.period_start_date});
-    const settings=await read('user_cycle_settings');
+    const settings=await readCycle('user_cycle_settings');
     if(settings)record('user_cycle_settings',{period_duration_days:settings.period_duration_days,initial_cycle_length_days:settings.initial_cycle_length_days});
-    await healthAllowed(()=>verify('user_health_consent',grant,consent.id));
+    await healthAllowed(()=>verifyCycle('user_health_consent',grant,consent.id));
     const complete=!!period&&!!event;
     if (!expected) return {complete,verification:complete?'VERIFIED':'PARTIAL'};
     const expectsSettings=expected.period_duration_days!=null || expected.initial_cycle_length_days!=null;

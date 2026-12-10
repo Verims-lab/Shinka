@@ -1,5 +1,7 @@
 # Base44 Project
 
+Buildmarker-123 / HC-122.0 closes the narrow lunar labels and Foundation regressions and measures the completed Cycle fast path. [123 changes and checks](docs/shinka/reports/SHINKA_FOUNDATION_CYCLE_123.md).
+
 Buildmarker-122 / HC-121.0 reduces the reads required to finish onboarding Cycle and verify an uncertain save. [Matched SDK measurements, regressions and release order](docs/shinka/reports/SHINKA_ONBOARDING_CYCLE_READS_122.md).
 
 Buildmarker-121 / HC-120.0 aligns the anonymous Welcome heading and first declaration with the introduction spacing, separates providers from the declarations and left-aligns Privacy. [Welcome layout and verification](docs/shinka/reports/SHINKA_ONBOARDING_WELCOME_LAYOUT_121.md).

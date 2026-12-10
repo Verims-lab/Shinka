@@ -4,7 +4,9 @@ import { FIRST_CONTENT_SOURCE } from '../base44/shared/firstContentSource.js';
 export async function checkProductNavigation(page, origin) {
   await page.bringToFront();
   const originalViewport = page.viewportSize();
-  await page.setViewportSize({width:390,height:664});
+  // The compact Pattern layout fits a tall phone. Use a short viewport so
+  // the return trip must restore an actual nonzero scroll offset.
+  await page.setViewportSize({width:390,height:360});
   const pair = FIRST_CONTENT_SOURCE.pairs[0];
   await page.addInitScript(pair => { window.__dailyFixture = { state: 'ACTIVE_EXISTING_USER', persisted: true, profile: { display_name: 'Synthetic navigation' }, daily: { id: 'navigation-day', shinka_date: '2026-10-20', message_tr_snapshot: pair[2], suggestion_tr_snapshot: pair[3], message_en_snapshot: pair[4], suggestion_en_snapshot: pair[5] } }; }, pair);
   await page.goto(`${origin}/?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&language=tr`);
@@ -21,7 +23,12 @@ export async function checkProductNavigation(page, origin) {
   for(const [index,to] of ['pattern','calendar','pattern','home'].entries()){
     await page.locator(`nav a:visible[href^="${to==='home'?'/':'/'+to}?lang="]`).first().click();
     await page.locator(ready[to]).waitFor();
-    if(index===0){await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await page.waitForFunction(()=>scrollY>0);savedPatternScroll=await page.evaluate(()=>scrollY);}
+    if(index===0){
+      const maximum=await page.evaluate(()=>document.documentElement.scrollHeight-document.documentElement.clientHeight);
+      assert(maximum>0,'Pattern scroll restoration needs a scrollable viewport');
+      await page.evaluate(maximum=>scrollTo(0,maximum),maximum);
+      await page.waitForFunction(()=>scrollY>0);savedPatternScroll=await page.evaluate(()=>scrollY);
+    }
     if(index===2){const restored=await page.evaluate(()=>scrollY);assert(Math.abs(restored-savedPatternScroll)<1,`retained product tab scroll changed: ${savedPatternScroll} -> ${restored}`);}
   }
   for (const to of ['calendar','pattern','you','home','pattern','calendar','home','you']) {

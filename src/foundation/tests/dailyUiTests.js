@@ -101,11 +101,12 @@ export const DAILY_UI_TESTS = [
  ['DU04', 'Reconciled daily success shows no technical notice; same ID, TR/EN content, no extra request', async () => renderProbe(async (root, host) => {
   let requests = 0; const request = async () => { requests++; throw new Error('UNEXPECTED_REQUEST'); };
   const result = { persisted: true, state: 'ACTIVE_EXISTING_USER', notice: 'DAILY_DUPLICATE_RECONCILED', daily: { id: 'earlier', message_tr_snapshot: 'TR mesaj', suggestion_tr_snapshot: 'TR öneri', message_en_snapshot: 'EN message', suggestion_en_snapshot: 'EN suggestion' } };
-  const technical = ['Different versions were saved', 'farklı içerikler kaydedilmiş'];
+  const technical = ['DAILY_DUPLICATE_RECONCILED','Different versions were saved', 'farklı içerikler kaydedilmiş'];
   for (const language of ['en', 'tr']) {
     root.render(createElement(Home, { language, initialDaily: result, request })); await eventually(() => host.querySelector('[data-daily-message]')?.textContent === (language === 'tr' ? 'TR mesaj' : 'EN message'));
     check(host.querySelector('[data-daily-id]').getAttribute('data-daily-id') === 'earlier');
     check(host.querySelector('[data-daily-message]').textContent === (language === 'tr' ? 'TR mesaj' : 'EN message'));
+    check(host.querySelector('[data-daily-suggestion]').textContent === (language === 'tr' ? 'TR öneri' : 'EN suggestion'));
     const cards=host.querySelectorAll('[data-home-card]');check(cards.length===2,'two separate Home surfaces');
     for(const el of cards){const css=getComputedStyle(el);check(css.backgroundColor.endsWith(', 0.8)')&&css.borderRadius==='20px'&&parseFloat(css.borderTopWidth)===0&&css.boxShadow==='none','soft Home surface');}
     for(const el of host.querySelectorAll('[data-home-card] section')){const css=getComputedStyle(el);check(css.backgroundColor==='rgba(0, 0, 0, 0)'&&parseFloat(css.borderTopWidth)===0&&css.boxShadow==='none','shared plain card remains unchanged');}
@@ -113,8 +114,13 @@ export const DAILY_UI_TESTS = [
   }
   check(requests === 0 && result.notice === 'DAILY_DUPLICATE_RECONCILED');
   const failure = async () => { throw Object.assign(new Error(), { code: 'NETWORK' }); };
+  // A failed refresh keeps a previously verified pair; an empty mount has none.
   root.render(createElement(Home, { language: 'en', request: failure }));
+  await eventually(() => host.querySelector('[data-home-root][data-error-code="NETWORK"]'));
+  check(host.querySelector('[data-daily-state="ready"] [data-daily-id]')?.getAttribute('data-daily-id')==='earlier' &&
+    host.querySelector('[data-daily-message]')?.textContent==='EN message','a transient refresh replaced the verified card');
+  root.render(createElement(Home, { key:'fresh',language:'en',request:failure }));
   await eventually(() => host.querySelector('[data-daily-state="empty"]'));
-  check(host.querySelector('[data-daily-state="empty"]').textContent.trim().length > 0);
+  check(!host.querySelector('[data-daily-id]') && host.querySelector('[data-daily-state="empty"] main p[role="status"]')?.textContent==='No Shinka to show right now');
  })],
 ];

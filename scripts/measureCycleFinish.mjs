@@ -85,7 +85,7 @@ try {
     const budgets = {
       'first-with-settings':[86,4,1], 'no-optional-settings':[71,3,1], 'partial-grant-event':[59,2,1],
       'complete-replay':[29,0,1], '429-before-write':[27,0,2], '429-final-readback':[106,4,2],
-      'all-fields-empty':[10,0,1], 'complete-with-daily':[10,0,1], '429-before-write-explicit-retry':[129,4,4],
+      'all-fields-empty':[10,0,1], 'complete-with-daily':[9,0,1], '429-before-write-explicit-retry':[129,4,4],
       'lost-success-response':[112,4,2], 'timeout-then-late-save':[128,4,3],
     };
     for (const sample of samples) {

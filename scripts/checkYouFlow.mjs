@@ -58,6 +58,12 @@ export async function checkYouFlow(page, origin, directory) {
     await page.getByRole('button',{name:language==='tr'?'Profili düzenle':'Edit profile',exact:true}).click();
     await page.waitForSelector('[data-you-profile-form]');
 
+    // Reopening the editor focuses its first field in an effect. Complete
+    // that transition before testing the keyboard user's final account action.
+    await page.waitForFunction(()=>document.activeElement?.id==='display_name');
+    const finalAction=page.locator('[data-you-root] a[href^="/account-privacy?intent=delete"]');
+    await finalAction.focus();
+    assert(await finalAction.evaluate(link=>link===document.activeElement));
     for(const scale of [1,2]) {
       if(scale===2)await page.evaluate(()=>{const sizes=[...document.querySelectorAll('[data-you-root] h1,[data-you-root] h2,[data-you-root] p,[data-you-root] dt,[data-you-root] dd,[data-you-root] button,[data-you-root] a,[data-you-root] span,[data-you-root] label,[data-you-root] input,[data-you-root] select,[data-you-root] legend')].map(el=>({el,size:parseFloat(getComputedStyle(el).fontSize)}));for(const {el,size} of sizes)el.style.fontSize=`${size*2}px`;});
       const geometry=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,controls:[...document.querySelectorAll('[data-you-root] button,[data-you-root] a,[data-you-root] select,[data-you-root] input:not([type="checkbox"])')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};})}));
@@ -72,14 +78,16 @@ export async function checkYouFlow(page, origin, directory) {
         return Math.abs(space.getBoundingClientRect().height-needed)<=1;
       });
       await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
-      await page.waitForFunction(()=>Math.abs(scrollY-(document.documentElement.scrollHeight-document.documentElement.clientHeight))<=1);
-      const bounds=await page.evaluate(()=>{
+      const sample=await page.waitForFunction(()=>{
+        const maximum=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+        if(Math.abs(scrollY-maximum)>1)return null;
         const nav=document.querySelector('[data-you-root] .shinka-product-nav'), dock=nav.parentElement;
         const lastLink=document.querySelector('[data-you-root] a[href^="/account-privacy?intent=delete"]');
-        return {lastAction:lastLink.getBoundingClientRect().bottom,bar:nav.getBoundingClientRect().top,
+        return {scrollY,maximum,lastAction:lastLink.getBoundingClientRect().bottom,bar:nav.getBoundingClientRect().top,
           inset:document.documentElement.clientHeight-dock.getBoundingClientRect().bottom,
           paint:getComputedStyle(nav).backgroundColor,safePaint:getComputedStyle(dock,'::before').backgroundColor};
       });
+      const bounds=await sample.jsonValue();await sample.dispose();
       assert(bounds.lastAction+32<=bounds.bar+1,`final You action overlaps the dock (${width}px ${language} ${theme} ${scale}x): ${JSON.stringify(bounds)}`);
       assert.equal(bounds.paint,theme==='dark'?'rgb(43, 29, 38)':'rgb(255, 255, 255)');
       assert.equal(bounds.safePaint,bounds.paint);

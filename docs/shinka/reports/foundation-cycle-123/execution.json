@@ -1,0 +1,491 @@
+{
+  "scope": "LOCAL_SYNTHETIC",
+  "date_istanbul": "2026-12-11",
+  "build": "Buildmarker-123",
+  "health": "HC-122.0",
+  "refs": {
+    "initial_Test_and_origin_Test": "ce670498d8864ef55344f8d70ae71b287e5fb096",
+    "fetched_main": "9fc94b62cead7bda99797ecbabcd4acee9586d69",
+    "integration": "Fast-forward one merge commit, identical tree"
+  },
+  "foundation": {
+    "chromium": {
+      "command": "FOUNDATION_BROWSER=chromium npm run test:foundation",
+      "exit": 0,
+      "browser": {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "physicalDevice": false
+      },
+      "canonical": {
+        "total": 929,
+        "passed": 929,
+        "failed": 0,
+        "targeted": {
+          "NU03": "PASS",
+          "PU03": "PASS",
+          "SS09": "PASS",
+          "DU07": "PASS",
+          "DU11": "PASS",
+          "DU04": "PASS",
+          "P35": "PASS",
+          "P36": "PASS",
+          "P37": "PASS",
+          "NA35": "PASS",
+          "NA36": "PASS",
+          "OV07": "PASS",
+          "OV08": "PASS",
+          "OV14": "PASS"
+        }
+      },
+      "stock_groups": {
+        "productNavigation": {
+          "passed": true,
+          "scope": "LOCAL_REAL_APP_SYNTHETIC_SDK",
+          "fixedNavigationDuringRouteMotion": true,
+          "retainedPatternScroll": true,
+          "hydrationPerProductSession": 1,
+          "noBackendPrefetch": true,
+          "backForwardReload": true,
+          "rapidNavigationLateResponse": true,
+          "privacyAndAccountSwitchInvalidate": true,
+          "logoutBackConcealsData": true,
+          "realBfcache": {
+            "status": "NOT_RUN",
+            "persistedPageShowObserved": false,
+            "syntheticEvent": false,
+            "reason": "This browser/automation run reloaded the document; no cached restoration was observed"
+          }
+        },
+        "patternFlow": 47,
+        "youFlow": 43,
+        "dailyFlow": 5,
+        "reopenNavigation": 2627,
+        "appTheme": 89,
+        "calendarFlow": 18,
+        "privacyFlow": 38,
+        "productionRouting": 5,
+        "previewProbes": 4
+      },
+      "health_evidence": {
+        "health": {
+          "PASS": 63
+        },
+        "onboardingHealth": {
+          "PASS": 23
+        },
+        "dailyHealth": {
+          "PASS": 9
+        },
+        "calendarHealth": {
+          "PASS": 6
+        },
+        "adminTestHealth": {
+          "PASS": 3
+        }
+      },
+      "page_errors": [],
+      "reproductions": {
+        "home": {
+          "before": {
+            "NU03": "FAIL",
+            "DU07": "FAIL",
+            "DU11": "FAIL",
+            "DU04": "FAIL"
+          },
+          "after": {
+            "NU03": "PASS",
+            "DU07": "PASS",
+            "DU11": "PASS",
+            "DU04": "PASS"
+          },
+          "home": {
+            "scope": "LOCAL_REAL_APP_SYNTHETIC_SDK",
+            "scenarios": 80,
+            "passed": true
+          },
+          "dailyFlow": [
+            {
+              "scenario": "on06-retry-home-locale-360-tr",
+              "passed": true
+            },
+            {
+              "scenario": "on06-retry-home-locale-360-en",
+              "passed": true
+            },
+            {
+              "scenario": "on06-retry-home-locale-1280-tr",
+              "passed": true
+            },
+            {
+              "scenario": "on06-retry-home-locale-1280-en",
+              "passed": true
+            },
+            {
+              "scenario": "completed-user-failure-remains-home",
+              "passed": true
+            }
+          ],
+          "pageErrors": []
+        },
+        "pattern": {
+          "source": "9fc94b6",
+          "mode": "local real-App with synthetic SDK, system fallback fonts",
+          "before": {
+            "width": 320,
+            "language": "tr",
+            "lines": [
+              2,
+              3,
+              1,
+              3
+            ],
+            "slot_width_px": 60.890625,
+            "PU03": "FAIL",
+            "patternFlow": "FAIL"
+          },
+          "after": {
+            "PU01_to_PU09": "9/9 PASS",
+            "patternFlow_pass": 47,
+            "page_errors": [],
+            "slot_width_px": 64.5,
+            "lines": [
+              2,
+              2,
+              1,
+              2
+            ],
+            "normal_320_tr_clearance": {
+              "bottom": 465.9375,
+              "navTop": 833,
+              "scrollY": 0,
+              "scrollHeight": 900
+            },
+            "enlarged_320_tr_clearance": {
+              "bottom": 727.078125,
+              "navTop": 779,
+              "scrollY": 127,
+              "scrollHeight": 1027
+            },
+            "all_40_matrix_label_bounds": true
+          }
+        },
+        "signin_before": "SS09:DOM_WAIT:FIXTURE_DOM_TIMEOUT",
+        "signin_after": "ok",
+        "product_navigation_before": "page.waitForFunction: Timeout 30000ms exceeded.",
+        "android_before": {
+          "total": 269
+        },
+        "android_after": {
+          "ok": true,
+          "result": {
+            "total": 270
+          },
+          "errors": []
+        }
+      }
+    },
+    "webkit": {
+      "command": "FOUNDATION_BROWSER=webkit npm run test:foundation",
+      "exit": 0,
+      "browser": {
+        "engine": "webkit",
+        "version": "27.2",
+        "physicalDevice": false
+      },
+      "canonical": {
+        "total": 929,
+        "passed": 929,
+        "failed": 0,
+        "targeted": {
+          "NU03": "PASS",
+          "PU03": "PASS",
+          "SS09": "PASS",
+          "DU07": "PASS",
+          "DU11": "PASS",
+          "DU04": "PASS",
+          "P35": "PASS",
+          "P36": "PASS",
+          "P37": "PASS",
+          "NA35": "PASS",
+          "NA36": "PASS",
+          "OV07": "PASS",
+          "OV08": "PASS",
+          "OV14": "PASS"
+        }
+      },
+      "stock_groups": {
+        "productNavigation": {
+          "passed": true,
+          "scope": "LOCAL_REAL_APP_SYNTHETIC_SDK",
+          "fixedNavigationDuringRouteMotion": true,
+          "retainedPatternScroll": true,
+          "hydrationPerProductSession": 1,
+          "noBackendPrefetch": true,
+          "backForwardReload": true,
+          "rapidNavigationLateResponse": true,
+          "privacyAndAccountSwitchInvalidate": true,
+          "logoutBackConcealsData": true,
+          "realBfcache": {
+            "status": "NOT_RUN",
+            "persistedPageShowObserved": false,
+            "syntheticEvent": false,
+            "reason": "This browser/automation run reloaded the document; no cached restoration was observed"
+          }
+        },
+        "patternFlow": 47,
+        "youFlow": 43,
+        "dailyFlow": 5,
+        "reopenNavigation": 2627,
+        "appTheme": 89,
+        "calendarFlow": 18,
+        "privacyFlow": 38,
+        "productionRouting": 5,
+        "previewProbes": 4
+      },
+      "health_evidence": {
+        "health": {
+          "PASS": 63
+        },
+        "onboardingHealth": {
+          "PASS": 23
+        },
+        "dailyHealth": {
+          "PASS": 9
+        },
+        "calendarHealth": {
+          "PASS": 6
+        },
+        "adminTestHealth": {
+          "PASS": 3
+        }
+      },
+      "page_errors": [],
+      "reproductions": {
+        "home": {
+          "before": {
+            "NU03": "FAIL",
+            "DU07": "FAIL",
+            "DU11": "FAIL",
+            "DU04": "FAIL"
+          },
+          "after": {
+            "NU03": "PASS",
+            "DU07": "PASS",
+            "DU11": "PASS",
+            "DU04": "PASS"
+          },
+          "home": {
+            "scope": "LOCAL_REAL_APP_SYNTHETIC_SDK",
+            "scenarios": 80,
+            "passed": true
+          },
+          "dailyFlow": [
+            {
+              "scenario": "on06-retry-home-locale-360-tr",
+              "passed": true
+            },
+            {
+              "scenario": "on06-retry-home-locale-360-en",
+              "passed": true
+            },
+            {
+              "scenario": "on06-retry-home-locale-1280-tr",
+              "passed": true
+            },
+            {
+              "scenario": "on06-retry-home-locale-1280-en",
+              "passed": true
+            },
+            {
+              "scenario": "completed-user-failure-remains-home",
+              "passed": true
+            }
+          ],
+          "pageErrors": []
+        },
+        "pattern": {
+          "source": "9fc94b6",
+          "mode": "local real-App with synthetic SDK, system fallback fonts",
+          "before": {
+            "width": 320,
+            "language": "tr",
+            "lines": [
+              2,
+              3,
+              1,
+              3
+            ],
+            "slot_width_px": 60.890625,
+            "PU03": "FAIL",
+            "patternFlow": "FAIL"
+          },
+          "after": {
+            "PU01_to_PU09": "9/9 PASS",
+            "patternFlow_pass": 47,
+            "page_errors": [],
+            "slot_width_px": 64.5,
+            "lines": [
+              2,
+              2,
+              1,
+              2
+            ],
+            "normal_320_tr_clearance": {
+              "bottom": 465.9375,
+              "navTop": 833,
+              "scrollY": 0,
+              "scrollHeight": 900
+            },
+            "enlarged_320_tr_clearance": {
+              "bottom": 727.078125,
+              "navTop": 779,
+              "scrollY": 127,
+              "scrollHeight": 1027
+            },
+            "all_40_matrix_label_bounds": true
+          }
+        },
+        "signin_before": "SS09:DOM_WAIT:FIXTURE_DOM_TIMEOUT",
+        "signin_after": "ok",
+        "product_navigation_before": "page.waitForFunction: Timeout 30000ms exceeded.",
+        "android_before": {
+          "total": 269
+        },
+        "android_after": {
+          "ok": true,
+          "result": {
+            "total": 270
+          },
+          "errors": []
+        }
+      }
+    }
+  },
+  "first_complete_attempt": {
+    "chromium": {
+      "exit": 0,
+      "canonical": "929/929",
+      "page_errors": []
+    },
+    "webkit": {
+      "exit": 1,
+      "canonical": "929/929",
+      "stop": "checkYouFlow, 320 px TR light 1x",
+      "last_action_bottom": 1585.765625,
+      "menu_top": 799,
+      "safe_inset": 34,
+      "controlled_counterexample": {
+        "engine": "webkit",
+        "focused": "display_name",
+        "scroll_y": 262,
+        "maximum_scroll_y": 856,
+        "last_action_bottom": 1323.765625,
+        "menu_top": 799,
+        "new_test_negative": {
+          "scroll_y": 804,
+          "maximum_scroll_y": 804,
+          "last_action_bottom": 900,
+          "menu_top": 799,
+          "actual": "rejected real overlap"
+        },
+        "note": "Deliberate scroll interleaving between the old two measurements reproduces the same assertion. The exact historical scroll event was not captured."
+      }
+    }
+  },
+  "quality": {
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "production_build": "PASS",
+    "repo_health": {
+      "checks": 20,
+      "passed": 20
+    },
+    "build_history": "PASS, 119–123",
+    "npm_ls_all": "PASS",
+    "npm_security_deps": "PASS, zero vulnerabilities",
+    "performance": {
+      "command": "node scripts/measureMaintenance.mjs <local-output>",
+      "routes": 9,
+      "cold_browser_samples": 27,
+      "initial_js": {
+        "raw": 467050,
+        "gzip": 157258
+      },
+      "css": {
+        "raw": 66047,
+        "gzip": 14556
+      },
+      "budgets_bytes": {
+        "initialRaw": 500000,
+        "initialGzip": 165000,
+        "cssRaw": 90000,
+        "cssGzip": 16000
+      },
+      "cycle_count": 0,
+      "lazy_retry": true,
+      "page_errors": 0,
+      "field_vitals": "NOT_MEASURED"
+    }
+  },
+  "health_changes": {
+    "added": 0,
+    "updated": [
+      "H07-011",
+      "H07-013",
+      "H12-025",
+      "H13-012",
+      "H13-017",
+      "H14-004"
+    ],
+    "removed": 0
+  },
+  "cycle_safety_examples": [
+    {
+      "variant": "terminal",
+      "status": "ACTIVE_EXISTING_USER",
+      "daily": 1,
+      "grant": 0,
+      "event": 0,
+      "period": 0,
+      "settings": 0,
+      "writes": 0
+    },
+    {
+      "variant": "after-grant",
+      "status": "ONBOARDING_ALREADY_SAVED",
+      "daily": 2,
+      "grant": 1,
+      "event": 0,
+      "period": 0,
+      "settings": 0,
+      "writes": 0
+    },
+    {
+      "variant": "missing",
+      "status": "MISSING",
+      "daily": 1,
+      "grant": 1,
+      "event": 0,
+      "period": 0,
+      "settings": 0,
+      "writes": 0
+    },
+    {
+      "variant": "replace-event-during-inventory",
+      "status": "ONBOARDING_READBACK_CONFLICT",
+      "daily": 1,
+      "grant": 1,
+      "event": 2,
+      "period": 1,
+      "settings": 1,
+      "writes": 0
+    }
+  ],
+  "cycle_source_hash": "87c49f5f4b9acc6a5605d1be55e4247f20a52c697f8130b60de650cc40b94294",
+  "limits": [
+    "Physical Android and real BFCache NOT_RUN",
+    "Historical Android assertion recorded two errors without their messages; the exact historical cause is unknown",
+    "No hosted measurements or platform mutations"
+  ]
+}

@@ -229,4 +229,23 @@ export const CONSENT_PERSISTENCE_TESTS = [
       check(!g.rows.user_cycle_settings.length,'conflicting intent wrote while a final proof was pending');
     }finally{follower.release();await follower.result;}
   }],
+  ['P37','Finish checks the daily marker before loading preferences and again before protected Cycle inventory',async()=>{
+    const daily={id:'existing-daily',user_id:'ownerA',shinka_date:'2026-10-20',timezone:'Europe/Istanbul',
+      category_id:'category',message_pair_id:'pair',generated_at:NOW};
+    for (const existing of [true,false]) {
+      const f=await ready();
+      if (existing) f.rows.user_daily_message.push(daily);
+      else {
+        // A different worker can finish onboarding after the public route check.
+        const jobs=f.client.asServiceRole.entities.HealthDataDeletionJob,filter=jobs.filter;
+        jobs.filter=async(...args)=>{const result=await filter(...args);f.rows.user_daily_message.push(daily);return result;};
+      }
+      f.calls.length=0;
+      await rejects(()=>call(f),'ONBOARDING_ALREADY_SAVED');
+      const count=entity=>f.calls.filter(c=>c.entity===entity&&c.method==='filter').length;
+      check(count('user_daily_message')===(existing?1:2) && count('user_preferences')===(existing?0:1));
+      check(['user_health_consent','user_health_consent_event','user_cycle_settings','user_period_record'].every(e=>count(e)===0));
+      check(writes(f).length===0);
+    }
+  }],
 ];

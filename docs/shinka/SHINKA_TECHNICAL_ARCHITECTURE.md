@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-122
+**Current BuildMarker:** Buildmarker-123
 **Last Updated:** 2026-12-11
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,10 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 123 — Closed Cycle submissions
+
+A signed-in Cycle submission with an explicit grant and start date checks the durable daily marker before reading preferences. Open submissions keep the later in-gate check immediately before health inventory. Cycle storage proofs project the native ID and every domain field, including consent business timestamps. [123 evidence](reports/SHINKA_FOUNDATION_CYCLE_123.md).
 
 ## 122 — Cycle save and response boundaries
 

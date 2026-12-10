@@ -2,12 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-122
+**Current BuildMarker:** Buildmarker-123
 **Last Updated:** 2026-12-11
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-121.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-122.0. Repository, synthetic and external evidence have separate results.
+
+## 123 — Foundation and Cycle acceptance
+
+H07-011 runs P37 for early and concurrent daily completion. H07-013 and H14-004 cover stale notification links, verified Home content and transient failures. H12-025 checks the current Terms and provider handoff. H13-012 and H13-017 cover scroll restoration, browser Back and narrow lunar labels. H05-009 continues the approved content policy for 123. [Execution and read counts](reports/SHINKA_FOUNDATION_CYCLE_123.md).
+
+H13-018 retains its existing mapping to `checkYouFlow`. The browser test now measures the scroll endpoint and the final focused action in the same frame, with the existing 32 px clearance requirement.
 
 ## 122 — Cycle read budgets and recovery
 

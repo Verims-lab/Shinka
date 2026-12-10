@@ -44,13 +44,22 @@ async function probe(run,context={}) {
 /** @type {import('./testTypes').FoundationTest[]} */
 export const NOTIFICATION_UI_TESTS=[
  ['NU03','Old notification Home URL cannot choose old content; session ending removes the snapshot',async(context={})=>probe(async(root,host,until)=>{
-  const old=location.href,f=notificationFixture();let requests=0;
+  const old=location.href,f=notificationFixture(),calls=[];
+  f.tables.UserDailyMessage.push({...f.daily,id:'old',shinka_date:'2020-01-01'});
+  const originalRows=structuredClone(f.tables.UserDailyMessage);
   try{
    history.replaceState(history.state,'','/?date=2020-01-01&daily_message_id=old');
-   const request=async(...args)=>{check(args.length===1&&JSON.stringify(Object.keys(args[0]).sort())===JSON.stringify(['signal','timeoutMs'])&&args[0].signal instanceof AbortSignal&&args[0].timeoutMs>0&&args[0].timeoutMs<=20000,'only cancellation/deadline options; no URL-selected date or content');requests++;return f.today();};
+   const request=async(...args)=>{calls.push(args);return f.today();};
    root.render(createElement(Home,{language:'en',request}));await until(()=>host.querySelector('[data-daily-id]'));
-   check(requests===1&&f.tables.UserDailyMessage.length===1&&f.tables.UserDailyMessage[0].shinka_date==='2026-10-20');
+   check(calls.length===1 && calls[0].length===1);
+   const [options]=calls[0];
+   check(JSON.stringify(Object.keys(options).sort())===JSON.stringify(['readExisting','signal','timeoutMs']) &&
+     options.readExisting===false && options.signal instanceof AbortSignal && options.timeoutMs>0 && options.timeoutMs<=20000,
+     'the first Home request must select today with a bounded deadline and no URL-selected date or record');
+   check(host.querySelector('[data-daily-id]').dataset.dailyId===f.daily.id && f.daily.shinka_date==='2026-10-20' &&
+     JSON.stringify(f.tables.UserDailyMessage)===JSON.stringify(originalRows),'old notification selected or changed a daily assignment');
    window.dispatchEvent(new Event('shinka-session-ended'));await until(()=>!host.querySelector('[data-daily-id]'));
+   check(calls.length===1,'session teardown dispatched another daily request');
   }finally{history.replaceState(history.state,'',old);}
  },context)],
  ['NU01','TR/EN hidden notification UI stays absent during an uncertain preferences save',async(context={})=>probe(async(root,host,until)=>{
