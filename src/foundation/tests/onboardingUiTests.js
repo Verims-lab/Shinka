@@ -291,7 +291,9 @@ export const ONBOARDING_UI_TESTS=[
  }],
  ['U16','ON-01 keeps the bilingual title and equal-height cards without the paragraph; Begin fits short portrait and opens ON-02',async(context={})=>{
    const expect={en:['Your cycle','The Moon','Your birth chart'],tr:['Döngün','Ay','Doğum haritan']};
+   const chartDescription={en:'See your reflection in the stars',tr:'Gökyüzündeki yansımanı gör'};
    for(const language of ['en','tr'])for(const width of [320,360,390,430])await onboardingProbe('UNAUTHENTICATED_INTRO',width,async(doc,win)=>{
+   check(doc.querySelector('[data-intro-row="birthChart"] [data-intro-description]')?.textContent===chartDescription[language]);
    unframedTitle(doc,win);
    const rows=[...doc.querySelectorAll('[data-intro-row]')];check(rows.length===3,`${language} rows ${rows.length}`);
    check(doc.querySelector('h1').textContent===ONBOARDING_COPY[language].intro&&!doc.querySelector('[data-onboarding-intro] p'));

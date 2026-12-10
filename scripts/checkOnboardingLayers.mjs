@@ -79,6 +79,9 @@ async function checkIntroLayout(page, scale) {
   if (scale === 1 && result.width < result.height) {
     assert(result.scrollY === 0 && result.scrollHeight <= result.height + 1, 'intro fits at first paint');
     assert(result.ctaTop > third.bottom && result.ctaBottom <= result.viewportBottom - result.bottomPadding + 1 && result.receivesInput, 'Begin is unobstructed inside the initial safe viewport');
+    const extraCtaGap = (result.ctaTop - third.bottom) - (third.top - second.bottom);
+    assert(extraCtaGap >= -.5 && extraCtaGap <= 16.5, 'only the gap below the cards grows');
+    if (result.usableHeight >= 425) closeTo(extraCtaGap, 16, 'extra space before Begin');
     assert(result.rows.every(row => row.titleFont === 20 && Math.abs(row.descriptionFont - 13.6) < .1), 'card type is unchanged');
     if (result.usableHeight >= 425 && result.rows.every(row => row.lines === 1)) closeTo(first.height, 68, 'roomy one-line card height');
   }
