@@ -5,8 +5,9 @@ import ShinkaButton from '@/components/shinka/ShinkaButton';
 import { beginProviderAuth } from '@/services/authService';
 import { safeReturnTo } from '@/lib/authReturnTo';
 import { termsCopy } from '@/foundation/i18n/termsCopy';
-import { termsRequest, validateProviderDeclarations } from '@/services/termsService';
+import { PRIVACY_URL, termsRequest, validateProviderDeclarations } from '@/services/termsService';
 import LegalDeclarations from './LegalDeclarations';
+import LegalSentence from './LegalSentence';
 export default function SignIn({language='en',authenticate=beginProviderAuth,onBusy=(_busy)=>{},loadPolicy=(signal)=>termsRequest('policy',{},undefined,15000,{signal}),onAuthenticated=undefined,legalLinks=undefined}) {
   const [checked,setChecked]=useState(false),[terms,setTerms]=useState(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[version,setVersion]=useState(null),[policyError,setPolicyError]=useState(''),[policyBusy,setPolicyBusy]=useState(false);
@@ -50,12 +51,17 @@ export default function SignIn({language='en',authenticate=beginProviderAuth,onB
     // still owns its redirect; only an injected adapter supplies local success.
     if(mounted.current&&authenticated)onAuthenticated?.();
   };
-  return <div className="shinka-sign-in space-y-4" data-auth-shell>
-    <LegalDeclarations language={language} age={checked} terms={terms} busy={busy}
+  return <div className="shinka-welcome-form" data-auth-shell>
+    <LegalDeclarations welcome language={language} age={checked} terms={terms} busy={busy}
       links={legalLinks} onAge={value=>{setChecked(value);setError('');}} onTerms={value=>{setTerms(value);setError('');}} />
     {policyError&&<div><p role="alert" data-policy-error={policyError}>{t(policyError)}</p><ShinkaButton variant="secondary" className="w-full" data-policy-check disabled={policyBusy||busy} onClick={refreshPolicy}>{t(policyBusy?'termsChecking':'termsCheck')}</ShinkaButton></div>}
-    <ShinkaButton className="w-full" disabled={providerDisabled} onClick={()=>signIn('apple')} data-provider="apple"><Apple aria-hidden="true" className="h-5 w-5"/>{t('apple')}</ShinkaButton>
-    <ShinkaButton className="w-full" disabled={providerDisabled} onClick={()=>signIn('google')} data-provider="google"><GoogleIcon className="h-5 w-5"/>{t('google')}</ShinkaButton>
+    <div className="shinka-welcome-providers">
+      <ShinkaButton className="w-full" disabled={providerDisabled} onClick={()=>signIn('apple')} data-provider="apple"><Apple aria-hidden="true" className="h-5 w-5"/>{t('apple')}</ShinkaButton>
+      <ShinkaButton className="w-full" disabled={providerDisabled} onClick={()=>signIn('google')} data-provider="google"><GoogleIcon className="h-5 w-5"/>{t('google')}</ShinkaButton>
+    </div>
     {error&&!['AGE_DECLARATION_REQUIRED','TERMS_CONFIRMATION_REQUIRED'].includes(error)&&<p role="alert" data-error-code={error}>{t(error)==='COPY_KEY_MISSING'?t('TERMS_STATE_UNAVAILABLE'):t(error)}</p>}
+    <p className="shinka-privacy-information text-center text-shinka-caption text-shinka-taupe">
+      <LegalSentence language={language} textKey="privacyInformation" phraseKey="privacyLink" url={legalLinks?.privacy ?? PRIVACY_URL} />
+    </p>
   </div>;
 }

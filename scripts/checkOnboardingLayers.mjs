@@ -95,13 +95,14 @@ async function checkIntroLayout(page, scale) {
 export async function checkSignInLayout(page, scale = 1) {
   const result = await page.evaluate(() => {
     const panel = document.querySelector('[data-auth-shell]');
-    const age = panel?.querySelector('#age-declaration');
-    if (!(age instanceof HTMLInputElement) || age.type !== 'checkbox' || !age.labels.length) return null;
+    const age = panel?.querySelector('#age-declaration'), terms = panel?.querySelector('#terms-declaration');
+    if (!(age instanceof HTMLInputElement) || !(terms instanceof HTMLInputElement) || !age.labels.length || !terms.labels.length) return null;
     const main = panel.closest('main');
     const viewport = window.visualViewport;
     const providers = [...panel.querySelectorAll('[data-provider]')];
     const shell = getComputedStyle(panel.closest('.shinka-safe-content'));
-    const controls = [age.labels[0], ...providers].map(element => {
+    const privacy = panel.querySelector('.shinka-privacy-information');
+    const controls = [age.labels[0], terms.labels[0], ...providers, privacy.querySelector('a')].map(element => {
       const rect = element.getBoundingClientRect();
       const css = getComputedStyle(element);
       const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -117,8 +118,11 @@ export async function checkSignInLayout(page, scale = 1) {
       step: panel.closest('.shinka-onboarding')?.querySelector('p[data-onboarding-step]')?.dataset.onboardingStep,
       buildMarker: main?.dataset.shinkaBuild ?? null,
       providers: providers.map(element => element.dataset.provider),
-      enabled: !age.disabled && providers.every(element => element instanceof HTMLButtonElement && !element.disabled),
-      checked: age.checked, controls, scrollY,
+      unchecked: !age.checked && !terms.checked,
+      actionableDeclarations: !age.disabled && !terms.disabled,
+      providersDisabled: providers.every(element => element instanceof HTMLButtonElement && element.disabled),
+      policyFailed: !!panel.querySelector('[data-policy-error]'),
+      controls, scrollY, privacyBottom: privacy.getBoundingClientRect().bottom,
       width: viewport?.width ?? innerWidth, height: viewport?.height ?? innerHeight,
       viewportLeft: viewport?.offsetLeft ?? 0, viewportTop: viewport?.offsetTop ?? 0,
       scrollHeight: document.documentElement.scrollHeight,
@@ -130,14 +134,16 @@ export async function checkSignInLayout(page, scale = 1) {
   assert.equal(result.state, 'UNAUTHENTICATED_SIGN_IN');
   assert.equal(result.step, '2');
   assert.deepEqual(result.providers, ['apple', 'google']);
-  assert(result.enabled && !result.checked, 'age confirmation starts unchecked with accessible provider actions');
-  assert(result.controls.every(control => control.visible && control.height >= 44), 'visible controls retain their touch targets');
+  assert(result.unchecked && result.actionableDeclarations && result.providersDisabled, 'both declarations start unchecked and providers remain disabled');
+  assert(result.controls.every(control => control.visible && control.height >= 44), 'visible controls and Privacy link retain their touch targets');
   assert(!result.artworkSpacer, 'the shared logo clearance replaces the empty ON-02 artwork slot');
-  const last = result.controls.at(-1);
-  assert(last.bottom + result.scrollY + result.paddingBottom <= result.scrollHeight + 1, 'Google remains reachable above the bottom safe padding');
+  assert(result.privacyBottom + result.scrollY + result.paddingBottom <= result.scrollHeight + 1, 'Privacy remains reachable above the bottom safe padding');
   if (scale === 1 && result.width < result.height) {
     const { viewportTop, viewportLeft, width, height } = result;
     assert.equal(result.scrollY, 0, 'Welcome opens at the top of the document');
+    if (!result.policyFailed && height >= 500 && width >= 320 && (result.paddingBottom <= 24 || height >= 568)) {
+      assert(result.privacyBottom <= viewportTop + height - result.paddingBottom + 1, 'Privacy and the controls above it fit before the bottom safe area');
+    }
     for (const control of result.controls) {
       assert(control.top >= viewportTop + result.paddingTop - 1 &&
         control.bottom + result.scrollY <= result.scrollHeight - result.paddingBottom + 1 &&
@@ -270,7 +276,7 @@ export async function checkOnboardingLayers(browser, origin, directory) {
     };
     try {
       let introPaint;
-      for(const step of height===shortHeight?[1]:[1,2,3,4,5,'preparation']) {
+      for(const step of height===shortHeight?[1,2]:[1,2,3,4,5,'preparation']) {
         await resetText();await visit(step);
         const checkLayout = step === 1 ? checkIntroLayout : step === 2 ? checkSignInLayout : null;
         const layout = checkLayout ? await checkLayout(page, scale) : null;

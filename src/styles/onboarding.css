@@ -14,6 +14,24 @@ h1.shinka-unframed-title:focus,
 .shinka-datetime { box-sizing: border-box; -webkit-appearance: none; appearance: none; min-width: 0; min-height: 44px; line-height: 1.5; }
 .shinka-datetime::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
 .shinka-datetime::-webkit-calendar-picker-indicator { position: absolute; right: 4px; bottom: 4px; width: 44px; height: 44px; opacity: 0; cursor: pointer; }
-/* ON-02 only: the heading block is unchanged. Padding cannot collapse into
-   its margin and adds exactly five dynamic viewport units to declarations. */
+/* Keep the existing spacing on the separate signed-in terms gate. */
 .shinka-sign-in { padding-top: 5dvh; }
+
+/* ON-02: keep the title away from the main star to its right, then give
+   available height to the controls rather than to decorative spacing. */
+.shinka-welcome-layout {
+  --welcome-gap: clamp(6px, calc((var(--shinka-onboarding-viewport-height, 100dvh) - 410px) / 16), 12px);
+}
+.shinka-welcome-layout, .shinka-welcome-form, .shinka-welcome-providers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--welcome-gap);
+}
+.shinka-welcome-layout h1 { text-align: start; }
+.shinka-welcome-form { row-gap: calc(var(--welcome-gap) + 2px); }
+.shinka-welcome-form .shinka-declaration-copy { font-size: 1em; line-height: 1.35; }
+.shinka-welcome-form :is(.shinka-declaration-copy, .shinka-privacy-information, .shinka-legal-link) { overflow-wrap: anywhere; }
+.shinka-welcome-form .shinka-legal-link { max-inline-size: 100%; }
+.shinka-onboarding-welcome > .shinka-safe-content {
+  padding-bottom: max(var(--safe-bottom), clamp(12px, calc((var(--shinka-onboarding-viewport-height, 100dvh) - 450px) / 6), 24px));
+}

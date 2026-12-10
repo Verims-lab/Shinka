@@ -22,7 +22,7 @@ import { useReadCooldown } from '@/hooks/useReadCooldown';
 // ON-05 → ON-04 preserves form values for an explicit profile correction.
 const SCREENS = {
   UNAUTHENTICATED_INTRO: { step: 1, title: "intro" },
-  UNAUTHENTICATED_SIGN_IN: { step: 2, title: "signIn", subtitle: "signInSubtitle", back: "UNAUTHENTICATED_INTRO" },
+  UNAUTHENTICATED_SIGN_IN: { step: 2, title: "signIn", back: "UNAUTHENTICATED_INTRO" },
   AUTHENTICATED_NAME_REQUIRED: { step: 3, title: "nameTitle", subtitle: "nameSubtitle" },
   AUTHENTICATED_PROFILE_REQUIRED: { step: 4, title: "aboutTitle", subtitle: "aboutSubtitle" },
   AUTHENTICATED_CYCLE_STEP: { step: 5, title: "cycle", subtitle: "cycleSubtitle", back: "AUTHENTICATED_PROFILE_REQUIRED" },
@@ -315,7 +315,7 @@ export default function OnboardingScreen({
       : t(error.code)
     : null;
   return (
-    <PageContainer className={numbered ? "shinka-onboarding shinka-onboarding-numbered" : "shinka-onboarding"} surface="section">
+    <PageContainer className={`shinka-onboarding${numbered ? " shinka-onboarding-numbered" : ""}${anonymousSignIn ? " shinka-onboarding-welcome" : ""}`} surface="section">
       {numbered && (
         <header className="shinka-progress-slot" lang={language}>
           <div className="flex items-center gap-1" data-onboarding-progress>
@@ -329,7 +329,7 @@ export default function OnboardingScreen({
         </header>
       )}
       <main
-        className={`${CENTERED_CONTENT} ${intro ? "shinka-intro-viewport flex flex-col" : "space-y-3"}`}
+        className={`${CENTERED_CONTENT} ${intro ? "shinka-intro-viewport flex flex-col" : anonymousSignIn ? "shinka-welcome-layout" : "space-y-3"}`}
         data-onboarding-step={intro ? step : undefined}
         data-onboarding-state={state}
         data-shinka-build={BUILD_MARKER}
