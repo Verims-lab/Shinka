@@ -2,16 +2,6 @@
 export default [
 
   {
-    "build_marker": "Buildmarker-121",
-    "package_name": "Mobile Welcome layout",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-10T17:25:10.806Z",
-    "health_catalog_version": "HC-120.0",
-    "short_summary": "Match the introduction's responsive heading spacing on anonymous Welcome, separate the declarations and provider group, and left-align the existing privacy caption.",
-    "full_health_status": "NOT_RUN",
-    "notes": "See reports/SHINKA_ONBOARDING_WELCOME_LAYOUT_121.md for the local browser matrix, baseline comparison and hosted/device acceptance limits. Active packages 117–121."
-  },
-  {
     "build_marker": "Buildmarker-122",
     "package_name": "Onboarding Cycle save and recovery reads",
     "package_type": "PERFORMANCE",
@@ -50,5 +40,15 @@ export default [
     "short_summary": "Preserve Welcome declarations through authenticated Terms verification, clarify health consent, display GeoNames regional context and reuse the birth time picker in You.",
     "full_health_status": "NOT_RUN",
     "notes": "See SHINKA_UI_UX_STANDARDS.md for behavior, evidence and pending provider/browser/device acceptance. Active packages 121–125."
+  },
+  {
+    "build_marker": "Buildmarker-126",
+    "package_name": "Google sign-in and durable Welcome confirmation",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-17T17:18:00.000Z",
+    "health_catalog_version": "HC-122.0",
+    "short_summary": "Lock the active provider attempt and carry an expiring server-issued Welcome receipt through the verified provider return.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See SHINKA_UI_UX_STANDARDS.md. Android provider, browser matrix and new legal acceptance on hosted data remain NOT_RUN. Active packages 122–126."
   }
 ];

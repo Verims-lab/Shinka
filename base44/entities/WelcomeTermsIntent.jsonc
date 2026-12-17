@@ -1,0 +1,35 @@
+{
+  "name": "WelcomeTermsIntent",
+  "type": "object",
+  "description": "Short-lived OAuth declaration handoff. Server only. Stores a digest, approved version and expiring claim; not a login session or a legal acceptance record.",
+  "properties": {
+    "receipt_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "binding": {
+      "type": "string",
+      "pattern": "^(OPEN|CANCELLED|[a-f0-9]{64})$"
+    }
+  },
+  "required": [
+    "receipt_hash",
+    "version",
+    "expires_at",
+    "binding"
+  ],
+  "rls": {
+    "create": false,
+    "read": false,
+    "update": false,
+    "delete": false
+  }
+}

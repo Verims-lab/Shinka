@@ -77,6 +77,7 @@ export async function checkTermsAcceptance(browser,origin,directory){
         const count=await page.evaluate(()=>window.__authFixture.providerCalls.length);
         const button=page.locator(`[data-provider=${provider}]`);
         if(age&&terms){
+          await button.waitFor();await page.locator(`[data-provider=${provider}]:enabled`).waitFor();
           await button.press('Enter');await page.locator('[data-error-code=AUTH_PROVIDER_FAILED]').waitFor();
         }else{
           assert(await button.isDisabled());await button.scrollIntoViewIfNeeded();
@@ -94,7 +95,7 @@ export async function checkTermsAcceptance(browser,origin,directory){
       await page.waitForFunction(()=>window.__authFixture.providerCalls.length===1);
       await page.evaluate(async()=>{const callback=new URL(window.__authFixture.providerCalls[0].returnTo,location.origin);callback.searchParams.set('appFixture','1');history.pushState(history.state,'',callback);window.dispatchEvent(new PopStateEvent('popstate'));window.__authFixture.setSession('user');await window.__appAuth.checkAppState();});
       await page.locator('#display_name').waitFor();assert.equal(await page.evaluate(()=>window.__authFixture.termsEvents.length),1);assert.equal(new URL(page.url()).searchParams.has('terms_intent'),false);
-      assert.equal(await page.evaluate(()=>sessionStorage.getItem('shinka.terms-intent.v1')),null);
+      assert.equal(await page.evaluate(()=>sessionStorage.getItem('shinka.provider-attempt.v2')),null);
       await open();assert.deepEqual(await privateCalls(),[]);assert(!await page.locator('#age-declaration').isChecked()&&!await page.locator('#terms-declaration').isChecked());
       await confirm();await page.locator('[data-terms-accept]').click();await page.locator('#display_name').waitFor();
       const initial=await page.evaluate(()=>structuredClone(window.__authFixture.termsEvents));assert.equal(initial.length,1);

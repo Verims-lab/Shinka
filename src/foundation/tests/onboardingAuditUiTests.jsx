@@ -115,7 +115,7 @@ export const ONBOARDING_AUDIT_UI_TESTS=[
  }],
  ['OU07','SignIn requires both declarations, coalesces double taps, handles cancel/failure and protects Back during pending OAuth',async(context={})=>{
   const gate=deferred();let calls=0,mode='pending';
-  const authenticate=(provider,url,age,_auth,declarations)=>beginProviderAuth(provider,url,age,{loginWithProvider:async()=>{calls++;if(mode==='pending')return gate.promise;if(mode==='cancel')throw {code:'popup_closed_by_user'};throw new Error('private fixture error');}},declarations);
+  const authenticate=(provider,url,age,_auth,declarations)=>beginProviderAuth(provider,url,age,{loginWithProvider:async()=>{calls++;if(mode==='pending')return gate.promise;if(mode==='cancel')throw {code:'popup_closed_by_user'};throw new Error('private fixture error');}},{...declarations,prepared:{receipt:crypto.randomUUID(),expiresAt:new Date(Date.now()+600000).toISOString()}});
   await auditScreen('UNAUTHENTICATED_SIGN_IN',async(f,host,wait,turn)=>{
    const providers=()=>[...host.querySelectorAll('button[data-provider]')];
    const blocked=()=>{check(providers().length===2&&providers().every(button=>button.disabled),'provider enabled without both declarations');providers().forEach(button=>{button.click();button.dispatchEvent(new MouseEvent('click',{bubbles:true}));});check(calls===0,'provider called without both declarations');};
@@ -125,7 +125,7 @@ export const ONBOARDING_AUDIT_UI_TESTS=[
    check(host.querySelector('#age-declaration').checked&&host.querySelector('#terms-declaration').checked,'both declarations checked before provider');
    const google=host.querySelector('[data-provider=google]');google.click();google.click();
    await wait(()=>host.querySelector('button[data-onboarding-back]').disabled);check(calls===1&&host.querySelector('#age-declaration').disabled,'pending double auth/back');
-   gate.resolve(undefined);await wait(()=>!google.disabled);mode='cancel';google.click();await turn();await wait(()=>!google.disabled);check(!host.querySelector('[data-error-code]'),'cancel became error');
+   gate.resolve(Promise.reject({code:'popup_closed_by_user'}));await wait(()=>!google.disabled);mode='cancel';google.click();await turn();await wait(()=>!google.disabled);check(!host.querySelector('[data-error-code]'),'cancel became error');
    mode='error';google.click();await wait(()=>host.querySelector('[data-error-code=AUTH_PROVIDER_FAILED]'));check(!host.textContent.includes('private fixture'),'raw auth error');
   },context,{props:{authenticate}});
  }],

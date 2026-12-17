@@ -1,6 +1,6 @@
 import RouteMotion from "@/features/mobile/RouteMotion";
 import { NavigationGeometryProvider } from '@/features/mobile/NavigationGeometryContext';
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import RouteBoundary from "@/components/RouteBoundary";
 import { Toaster } from "@/components/ui/toaster";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -8,7 +8,6 @@ import { queryClientInstance } from "@/lib/query-client";
 import {
   BrowserRouter as Router,
   matchPath,
-  Navigate,
   Route,
   Routes,
   useLocation,
@@ -35,7 +34,8 @@ const AuthShellProbe = lazy(() => import("@/foundation/probes/AuthShellProbe"));
 import { isAuthProbePath } from "@/foundation/probes/authProbeRoute";
 import LoginRedirect from "@/components/LoginRedirect";
 import { currentTerms } from '@/foundation/termsPolicy';
-import { bindTermsIntent, finishTermsIntent, termsCallbackDestination } from '@/services/termsIntent';
+import { launchedProviderReturn, providerReturn } from '@/services/termsIntent';
+const ProviderReturn = lazy(() => import('@/features/onboarding/ProviderReturn'));
 const TermsGate = lazy(() => import('@/features/onboarding/TermsGate'));
 const NavigationDiagnostics = lazy(() => import('@/foundation/probes/NavigationDiagnostics'));
 
@@ -51,15 +51,8 @@ function ProductBackdrop() {
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated, user } = useAuth();
-  const { pathname, search } = useLocation();
-  const callbackDestination = termsCallbackDestination(pathname, search);
-  useEffect(() => {
-    if (callbackDestination || isLoadingAuth || isLoadingPublicSettings || authError || !isAuthenticated || !user?.id) return;
-    if (currentTerms(user.terms)) finishTermsIntent(user.id);
-    else if (['/account-privacy', '/delete-account'].includes(pathname)) bindTermsIntent(user.id);
-  }, [callbackDestination, isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated, user, pathname, search]);
-
-  if (callbackDestination) return <Navigate to={callbackDestination} replace />;
+  const { pathname, search, state } = useLocation();
+  const callback = providerReturn(pathname, search) ?? (isAuthenticated && !state?.termsRecovery ? launchedProviderReturn(pathname) : null);
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
@@ -75,9 +68,12 @@ const AuthenticatedApp = () => {
     }
   }
 
+  // Finish the verified provider return before resolving any onboarding route.
+  if (callback) return <RouteBoundary><ProviderReturn key={`${callback.receipt}:${user?.id}`} {...callback} /></RouteBoundary>;
+
   // Owner privacy/erasure remains reachable independently of legal admission.
-  if (isAuthenticated && !currentTerms(user?.terms) && !['/account-privacy','/delete-account'].includes(window.location.pathname)) {
-    return <RouteBoundary><TermsGate key={`${user.id}:${user.terms?.version}:${user.terms?.state}`} /></RouteBoundary>;
+  if (isAuthenticated && !currentTerms(user?.terms) && !['/account-privacy','/delete-account'].includes(pathname)) {
+    return <RouteBoundary><TermsGate key={`${user.id}:${user.terms?.version}:${user.terms?.state}`} recovery={state?.termsRecovery} /></RouteBoundary>;
   }
 
   return (

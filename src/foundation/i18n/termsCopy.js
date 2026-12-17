@@ -4,6 +4,7 @@ import { onboardingCopy } from './onboardingCopy.js';
 export const TERMS_COPY=Object.freeze({
  en:Object.freeze({
   termsChecking:'Checking acceptance…',termsFinishing:'We’re verifying the confirmations you gave on the Welcome screen.',termsReauthenticate:'Check sign-in',
+  welcomePreparing:'Preparing sign-in…',welcomePrepareRetry:'Prepare sign-in again',providerPending:'Sign-in is in progress. Return here after completing it.',providerCancel:'Cancel sign-in',providerBack:'Back to sign-in',providerReturnWaiting:'Sign-in is not confirmed yet. Check its status before trying again.',termsRecovery:'We couldn’t verify the confirmation from Welcome. Please confirm here to continue.',
   AUTH_REQUIRED:'Your sign-in has expired. Check sign-in to continue with Apple or Google.',TERMS_FORBIDDEN:'Access could not be confirmed. Check your account status or sign in again.',ACCOUNT_DELETION_IN_PROGRESS:'Your account has a pending privacy request. Open Account & Privacy to check it.',
   TERMS_RATE_LIMITED:'Too many checks. Please wait a moment and try again.',TERMS_TEMPORARILY_UNAVAILABLE:'The service is temporarily unavailable. Please try again.',TERMS_TIMEOUT:'The check took too long. Please check again.',TERMS_INVALID_RESPONSE:'We could not verify the response. Please check again.',TERMS_SESSION_UNCONFIRMED:'Your acceptance is saved, but app access has not been confirmed yet. Please check again.',
 
@@ -13,6 +14,7 @@ export const TERMS_COPY=Object.freeze({
  }),
  tr:Object.freeze({
   termsChecking:'Kabul kontrol ediliyor…',termsFinishing:'Hoş geldin ekranında verdiğin onayları doğruluyoruz.',termsReauthenticate:'Giriş durumunu kontrol et',
+  welcomePreparing:'Giriş hazırlanıyor…',welcomePrepareRetry:'Girişi yeniden hazırla',providerPending:'Giriş işlemi sürüyor. Tamamladıktan sonra buraya dön.',providerCancel:'Girişi iptal et',providerBack:'Giriş ekranına dön',providerReturnWaiting:'Giriş henüz doğrulanmadı. Tekrar denemeden önce durumunu kontrol et.',termsRecovery:'Hoş geldin ekranındaki onayını doğrulayamadık. Devam etmek için burada onayla.',
   AUTH_REQUIRED:'Oturumunun süresi doldu. Apple veya Google ile devam etmek için giriş durumunu kontrol et.',TERMS_FORBIDDEN:'Erişimin doğrulanamadı. Hesap durumunu kontrol et veya yeniden giriş yap.',ACCOUNT_DELETION_IN_PROGRESS:'Hesabında bekleyen bir gizlilik isteği var. Kontrol etmek için Hesap ve Gizlilik ekranını aç.',
   TERMS_RATE_LIMITED:'Çok sık kontrol yapıldı. Biraz bekleyip tekrar dene.',TERMS_TEMPORARILY_UNAVAILABLE:'Hizmete geçici olarak ulaşılamıyor. Lütfen tekrar dene.',TERMS_TIMEOUT:'Kontrol beklenenden uzun sürdü. Lütfen tekrar kontrol et.',TERMS_INVALID_RESPONSE:'Yanıt doğrulanamadı. Lütfen tekrar kontrol et.',TERMS_SESSION_UNCONFIRMED:'Kabulün kaydedildi ancak uygulamaya erişimin henüz doğrulanmadı. Lütfen tekrar kontrol et.',
 

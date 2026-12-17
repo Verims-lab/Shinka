@@ -5,7 +5,7 @@ import { termsPolicy, termsOperation, handleTermsRequest, withTermsAdmission, TE
 import { withUserLifecycle } from '../../../base44/shared/userLifecycle.js';
 import { ACCOUNT_CLEANUP, HEALTH_CLEANUP } from '../../../base44/shared/privacyPolicy.js';
 import { termsRequest, currentTerms, validateAuthDeclarations, validateProviderDeclarations } from '@/services/termsService';
-import { prepareTermsIntent, bindTermsIntent, markTermsIntentAttempted, getTermsIntent, finishTermsIntent, clearTermsIntent, termsCallbackDestination } from '@/services/termsIntent';
+import { clearProviderAttempt, hasProviderReturnProof, markProviderReturn, providerReturn } from '@/services/termsIntent';
 import { beginProviderAuth } from '@/services/authService';
 import { TERMS_COPY } from '../i18n/termsCopy';
 import { loadStaticEvidence } from '../inspection/sourceScanner';
@@ -14,8 +14,23 @@ const body=()=>({action:'accept',version:VERSION,confirmed:true,age_confirmed:tr
 function fixture(){
   const f=nativeFixture();let version=VERSION;
   const deps={readVersion:()=>version,now:f.now};
-  const client=owner=>withUserLifecycle(f.raw(owner));
-  return {...f,version:value=>{version=value;},run:(input,owner='ownerA')=>termsOperation(client(owner),input,deps),
+  const staged=[];
+  const client=owner=>{
+    const raw=f.raw(owner);
+    const store={
+      count:async query=>staged.filter(row=>row.expires_at>query.expires_at.$gt).length,
+      create:async record=>{const row={id:crypto.randomUUID(),...record};staged.push(row);return {...row};},
+      filter:async query=>staged.filter(row=>row.receipt_hash===query.receipt_hash&&row.expires_at>query.expires_at.$gt).map(row=>({...row})),
+      updateMany:async(query,update)=>{
+        const row=staged.find(value=>value.id===query.id&&value.binding===query.binding&&value.receipt_hash===query.receipt_hash&&value.expires_at>query.expires_at.$gt);
+        if(row)Object.assign(row,update.$set);
+        return {success:true,updated:row?1:0,has_more:false};
+      },
+    };
+    const entities=new Proxy(raw.asServiceRole.entities,{get:(target,name)=>name==='WelcomeTermsIntent'?store:Reflect.get(target,name)});
+    return withUserLifecycle({...raw,asServiceRole:{entities}});
+  };
+  return {...f,staged,version:value=>{version=value;},run:(input,owner='ownerA')=>termsOperation(client(owner),input,deps),
     http:(input,owner='ownerA')=>handleTermsRequest(new Request('https://fixture.invalid/terms',{method:'POST',body:JSON.stringify(input)}),()=>client(owner),deps),
     guarded:owner=>withTermsAdmission(client(owner),deps.readVersion)};
 }
@@ -34,12 +49,18 @@ export const TERMS_TESTS=[
  ['TA01','Both declarations and a current policy are required before either provider',async()=>{
   const calls=[];const auth={loginWithProvider:async(provider,destination)=>{calls.push({provider,destination});}};
   for(const provider of ['apple','google'])for(const age of [false,true])for(const terms of [false,true]){
-    const legal={termsConfirmed:terms,version:VERSION};
+    const prepared={receipt:crypto.randomUUID(),expiresAt:new Date(Date.now()+600000).toISOString()};
+    const legal={termsConfirmed:terms,version:VERSION,prepared};
     const result=await beginProviderAuth(provider,'/login',age,auth,legal);
-    check(result.ok===(age&&terms),`${provider}:${age}:${terms}`);
-    if(result.ok)check(new URL(calls.at(-1).destination,location.origin).searchParams.has('terms_intent'));
+    check(Boolean(result.pending)===(age&&terms),`${provider}:${age}:${terms}`);
+    if(result.pending){
+      const url=new URL(calls.at(-1).destination,location.origin);
+      check(providerReturn(url.pathname,url.search)?.receipt===prepared.receipt);
+      check((await beginProviderAuth(provider,'/login',true,auth,legal)).pending,'another tap must not dispatch');
+      clearProviderAttempt(prepared.receipt);
+    }
   }
-  check(calls.length===2);clearTermsIntent();
+  check(calls.length===2);
   check(validateProviderDeclarations(true)==='TERMS_CONFIRMATION_REQUIRED');
   check(validateProviderDeclarations(false)==='AGE_DECLARATION_REQUIRED');
   check(validateProviderDeclarations(true,{termsConfirmed:true})==='TERMS_CONFIGURATION_REQUIRED');
@@ -138,23 +159,40 @@ export const TERMS_TESTS=[
   check(ACCOUNT_CLEANUP.includes('UserTermsAcceptance')&&!HEALTH_CLEANUP.includes('UserTermsAcceptance'));
   check((await loadStaticEvidence()).domain.termsPolicy);
  }],
- ['TA13','OAuth declaration is nonce-bound, tied to the first verified owner, retained for recovery and cleared after verification',()=>{
-  const original=location.href;
-  try{
-    const path=new URL(prepareTermsIntent(VERSION,'/login'),location.origin);
-    check(termsCallbackDestination(path.pathname,'')===`/login?terms_intent=${path.searchParams.get('terms_intent')}`);
-    check(termsCallbackDestination(path.pathname,'?terms_intent=wrong')==='/login?terms_intent=invalid');
-    history.replaceState(history.state,'',path.pathname);
-    const pending=bindTermsIntent('ownerA');
-    check(pending?.version===VERSION&&pending?.owner==='ownerA'&&pending.age&&pending.confirmed);
-    check(getTermsIntent('ownerB')===null&&markTermsIntentAttempted('ownerA',pending.nonce));
-    check(getTermsIntent('ownerA')?.attempted===true);
-    finishTermsIntent('ownerA');check(getTermsIntent('ownerA')===null&&!new URL(location.href).searchParams.has('terms_intent'));
-    prepareTermsIntent(VERSION,'/login');history.replaceState(history.state,'','/login?terms_intent=wrong');check(bindTermsIntent('ownerA')===null);
-    const next=prepareTermsIntent(VERSION,'/login'),saved=JSON.parse(sessionStorage.getItem('shinka.terms-intent.v1'));
-    sessionStorage.setItem('shinka.terms-intent.v1',JSON.stringify({...saved,createdAt:Date.now()-600001}));history.replaceState(history.state,'',next);check(bindTermsIntent('ownerA')===null);
-  }finally{clearTermsIntent();history.replaceState(history.state,'',original);}
- }],
+ ['TA13','Durable Welcome proof survives an isolated callback without trusting URL-only visits, and binds to one verified account',async()=>{
+   const f=fixture(),stage={action:'stageWelcome',version:VERSION,confirmed:true,age_confirmed:true};
+   await rejects(()=>f.run({...stage,age_confirmed:false},null),'TERMS_CONFIRMATION_REQUIRED');
+   const {receipt}=await f.run(stage,null);
+   check(f.staged[0].receipt_hash!==receipt&&f.tables.UserTermsAcceptance.length===0);
+   check(providerReturn(`/auth-return/${receipt}`,'')?.receipt===receipt);
+   check(providerReturn(`/auth-return/${receipt}`,'?terms_intent=wrong')?.receipt===null);
+   const original=history.state;
+   try {
+     check(!hasProviderReturnProof(receipt),'bare pasted receipt is not a provider return');
+     markProviderReturn(receipt); // Models the SDK-delivered callback, with no source tab storage.
+     check(hasProviderReturnProof(receipt));
+   } finally { history.replaceState(original,'',location.href); }
+   const complete={action:'completeWelcome',receipt,expected_owner:'ownerA'};
+   await rejects(()=>f.run(complete,null),'AUTH_REQUIRED');
+   check(f.tables.UserTermsAcceptance.length===0);
+   const accepted=await f.run(complete,'ownerA');
+   check(currentTerms(accepted)&&accepted.acceptance.acceptedAt===f.now().toISOString());
+   check(f.tables.UserTermsAcceptance[0].user_id==='ownerA'&&f.tables.UserTermsAcceptance[0].terms_version===VERSION);
+   await rejects(()=>f.run({...complete,expected_owner:'ownerB'},'ownerB'),'TERMS_INTENT_UNAVAILABLE');
+   check((await f.run(complete,'ownerA')).acceptance.id===accepted.acceptance.id&&f.tables.UserTermsAcceptance.length===1);
+   const race=fixture(),shared=await race.run(stage,null);
+   const results=await Promise.allSettled(['ownerA','ownerB'].map(owner=>race.run({...complete,receipt:shared.receipt,expected_owner:owner},owner)));
+   check(results.filter(result=>result.status==='fulfilled').length===1&&race.tables.UserTermsAcceptance.length===1);
+   for(const kind of ['cancelled','expired','invalid','version']){
+     const g=fixture(),pending=await g.run(stage,null);
+     if(kind==='cancelled')await g.run({action:'cancelWelcome',receipt:pending.receipt},null);
+     if(kind==='expired')g.state.time=new Date(Date.parse(pending.expiresAt)+1).toISOString();
+     if(kind==='version')g.version('test-terms-v2');
+     await rejects(()=>g.run({...complete,receipt:kind==='invalid'?crypto.randomUUID():pending.receipt}),kind==='version'?'TERMS_VERSION_CHANGED':'TERMS_INTENT_UNAVAILABLE');
+     await rejects(()=>g.guarded('ownerA').auth.me(),'TERMS_REQUIRED');
+     check(g.tables.UserTermsAcceptance.length===0);
+   }
+  }],
  ['TA15','Terms transport distinguishes config, auth, rate limit, service, timeout and malformed responses',async()=>{
   for(const [status,code] of [[401,'AUTH_REQUIRED'],[403,'TERMS_FORBIDDEN'],[429,'TERMS_RATE_LIMITED'],[503,'TERMS_TEMPORARILY_UNAVAILABLE']]){
    let calls=0;const client={functions:{invoke:async()=>{calls++;throw {response:{status,data:{message:'PRIVATE_DO_NOT_EXPOSE'}}};}}};

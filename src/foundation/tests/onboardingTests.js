@@ -22,16 +22,17 @@ import { SUN_SIGN_RESOLVER } from '../../../base44/shared/onboardingDependencies
 import { ONBOARDING_COPY, ONBOARDING_COPY_STATUS } from '../i18n/onboardingCopy';
 import { APPROVED_COPY } from '../uiuxTables';
 import { beginProviderAuth } from '@/services/authService';
+import { clearProviderAttempt } from '@/services/termsIntent';
 import { normalizeDomainRead } from '../../../base44/shared/domainValidation.js';
 const TODAY='2026-10-19',ID='synthetic-action-0001';
 const profileBody={action:'saveProfile',action_id:ID,birth_date:'1990-01-01',birth_time:null,display_name:' Fixture ',birthplace_geonames_id:null};
 const cycleBody={action:'saveCycle',action_id:ID,period_start_date:'2026-10-01',period_duration_days:null,initial_cycle_length_days:null,health_consent:true};
 const run=(fixture,body)=>onboardingOperation(fixture.client,body,fixture.dependencies);
-const legalFixture={termsConfirmed:true,version:'test-terms-v1'};
+const legalFixture={termsConfirmed:true,version:'test-terms-v1',prepared:{receipt:crypto.randomUUID(),expiresAt:new Date(Date.now()+86400000).toISOString()}};
 /** @type {import('./testTypes').FoundationTest[]} */
 export const AUTH_TESTS=[
  ['A01','Unchecked/missing declaration never reaches either provider',async()=>{let calls=0;const auth={loginWithProvider:async()=>{calls++;}};for(const provider of ['apple','google'])for(const checked of [false,undefined,null])check((await beginProviderAuth(provider,'/',checked,auth)).code==='AGE_DECLARATION_REQUIRED');check(calls===0);}],
- ['A02','Checked age and Terms permit exactly Apple and Google',async()=>{const calls=[];const auth={loginWithProvider:async p=>{calls.push(p);}};for(const p of ['apple','google'])check((await beginProviderAuth(p,'/',true,auth,legalFixture)).ok);check(!(await beginProviderAuth('microsoft','/',true,auth,legalFixture)).ok&&calls.join()==='apple,google');}],
+ ['A02','Checked age and Terms permit exactly Apple and Google',async()=>{const calls=[];const auth={loginWithProvider:async p=>{calls.push(p);}};for(const p of ['apple','google']){check((await beginProviderAuth(p,'/',true,auth,legalFixture)).pending);clearProviderAttempt(legalFixture.prepared.receipt);}check(!(await beginProviderAuth('microsoft','/',true,auth,legalFixture)).ok&&calls.join()==='apple,google');}],
  ['A03','Cancel maps silently; provider payload never crosses boundary',async()=>{for(const code of ['access_denied','popup_closed_by_user'])check((await beginProviderAuth('apple','/',true,{loginWithProvider:async()=>{throw {code,token:'private'};}},legalFixture)).code==='AUTH_CANCELLED');const result=await beginProviderAuth('google','/',true,{loginWithProvider:async()=>{throw {message:'private',token:'private'};}},legalFixture);check(result.code==='AUTH_PROVIDER_FAILED'&&!JSON.stringify(result).includes('private'));}],
  ['A04','Callback retries and concurrent profile requests create one singleton',async()=>{const f=onboardingFixture();await Promise.all(Array.from({length:10},()=>run(f,profileBody)));await run(f,profileBody);check(f.data.user_profile.length===1&&f.data.user_profile[0].user_id==='ownerA');}],
  ['A05','Preferences initialize once with canonical defaults',async()=>{const f=onboardingFixture({preferences:false});const body={action:'initialize',action_id:ID,language_code:'tr',timezone:'Europe/Istanbul'};await Promise.all(Array.from({length:8},()=>run(f,body)));const prefs=f.data.user_preferences;check(prefs.length===1&&prefs[0].notifications_enabled===false&&prefs[0].notification_time==='06:00'&&prefs[0].language_code==='tr');}],
