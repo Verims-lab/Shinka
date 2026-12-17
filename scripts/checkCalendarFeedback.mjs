@@ -69,7 +69,7 @@ export async function checkCalendarFeedback(browser, origin, directory) {
         assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-10-19');
         await page.locator('[data-calendar-add]').click();
         const success=page.locator('[data-calendar-feedback=success]');await success.waitFor();
-        assert.equal(await success.textContent(),language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved');
+        assert.equal(await success.textContent(),language==='tr'?'Kaydedildi':'Saved');
         assert.equal(await success.getAttribute('role'),'status');
         const count=(await calls()).length;
         await page.clock.fastForward(3999);assert(await success.isVisible());

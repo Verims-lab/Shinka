@@ -39,7 +39,7 @@ const CYCLE_UNCERTAIN = new Set([
   'ONBOARDING_BUSY','TIMEOUT','NETWORK','NETWORK_UNAVAILABLE','RATE_LIMITED','SERVICE_UNAVAILABLE','SESSION_UNAVAILABLE',
 ]);
 
-/** @param {{state:string,initialLanguage?:string,today?:string,profile?:any,request?:Function,dailyRequest?:(options?:any)=>Promise<any>,onState?:Function,authenticated?:boolean,onRestricted?:Function,onSignOut?:Function|null,authenticate?:typeof beginProviderAuth,legalPolicy?:()=>Promise<any>,dependencies?:string[],backTarget?:string|null,onAuthenticated?:Function,legalLinks?:{terms:string,privacy:string}}} props */
+/** @param {{state:string,initialLanguage?:string,today?:string,profile?:any,request?:Function,dailyRequest?:(options?:any)=>Promise<any>,onState?:Function,authenticated?:boolean,onRestricted?:Function,authenticate?:typeof beginProviderAuth,legalPolicy?:()=>Promise<any>,dependencies?:string[],backTarget?:string|null,onAuthenticated?:Function,legalLinks?:{terms:string,privacy:string}}} props */
 export default function OnboardingScreen({
   state,
   initialLanguage = undefined,
@@ -53,7 +53,6 @@ export default function OnboardingScreen({
   authenticate = beginProviderAuth,
   legalPolicy = undefined,
   dependencies = [],
-  onSignOut = null,
   backTarget = undefined,
   onAuthenticated = undefined,
   legalLinks = undefined,
@@ -365,9 +364,6 @@ export default function OnboardingScreen({
               {error && !error.field && (
                 <p role="alert" data-onboarding-error={error.code} data-error-stage={error.diagnostic?.stage}
                   data-http-status={error.diagnostic?.httpStatus} data-request-id={error.diagnostic?.requestId}>{waiting ? t('retryWait') : message}</p>
-              )}
-              {authenticated && onSignOut && state !== "INACTIVE_ACCOUNT" && (
-                <ShinkaButton variant="secondary" className="w-full" disabled={busy} onClick={() => onSignOut()}>{t("signOut")}</ShinkaButton>
               )}
             </div>
           </ShinkaCard>

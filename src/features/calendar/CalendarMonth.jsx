@@ -8,7 +8,7 @@ import { FIRST_CALENDAR_MONTH, LAST_CALENDAR_MONTH, moveMonth } from './calendar
 export function formatCalendarDate(date, language, options = { day: 'numeric', month: 'long', year: 'numeric' }) {
   return new Intl.DateTimeFormat(language === 'tr' ? 'tr-TR' : 'en-GB', { ...options, timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
 }
-export default function CalendarMonth({ month, value, selected, onSelect, onMonth, loading = false, language, editing = null }) {
+export default function CalendarMonth({ month, value, selected, onSelect, onMonth, loading = false, language, editing = null, showDraftHint = true }) {
   const root = useRef(null), copy = key => calendarCopy(key, language);
   const first = new Date(`${month}-01T12:00:00Z`);
   const offset = (first.getUTCDay() + 6) % 7;
@@ -40,8 +40,8 @@ export default function CalendarMonth({ month, value, selected, onSelect, onMont
       {Array.from({ length: cells.length / 7 }, (_, week) => <div role="row" key={week} className="grid grid-cols-7">
         {cells.slice(week * 7, week * 7 + 7).map((day, index) => <div role="gridcell" key={day || `empty-${index}`} aria-selected={!!day && selected === day} className="flex justify-center">
           {day && (value ? <button type="button" data-calendar-date={day} data-start={starts.has(day)} data-draft={editing && day === selected && day !== editing.date ? 'edit' : editing?.date === day ? 'from' : undefined} data-period={recorded.has(day)} data-predicted={predicted.has(day)}
-            aria-describedby={selected === day ? `calendar-selected-status${editing ? ' calendar-move-hint' : ''}` : undefined}
-            aria-label={[formatCalendarDate(day, language), starts.has(day) ? copy('start') : recorded.has(day) ? copy('recordedInterval') : predicted.has(day) ? copy('predictedInterval') : '', day === value.today ? copy('today') : '', selected === day ? copy('selected') : '', editing && day === selected && day !== editing.date ? copy('notSaved') : '', editing?.date === day ? copy('moveFrom') : ''].filter(Boolean).join(', ')}
+            aria-describedby={selected === day ? `calendar-selected-status${editing && showDraftHint ? ' calendar-move-hint' : ''}` : undefined}
+            aria-label={[formatCalendarDate(day, language), starts.has(day) ? copy('start') : recorded.has(day) ? copy('recordedInterval') : predicted.has(day) ? copy('predictedInterval') : '', day === value.today ? copy('today') : '', selected === day ? copy('selected') : '', showDraftHint && editing && day === selected && day !== editing.date ? copy('notSaved') : '', showDraftHint && editing?.date === day ? copy('moveFrom') : ''].filter(Boolean).join(', ')}
             aria-current={day === value.today ? 'date' : undefined}
             onClick={() => onSelect(day)}
             className={`shinka-calendar-day text-shinka-body rounded-full text-shinka-ink focus-visible:outline-2 focus-visible:outline-shinka-plum ${recorded.has(day) ? 'bg-shinka-blush' : predicted.has(day) ? 'bg-shinka-lavender' : ''} ${selected === day ? 'ring-2 ring-inset ring-shinka-plum' : ''}`}>

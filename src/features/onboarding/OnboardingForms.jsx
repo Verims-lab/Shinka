@@ -81,7 +81,7 @@ export function ProfileForm({
         required
         max={today || undefined}
       />
-      <BirthTimeField value={form.birth_time} onChange={value => update("birth_time", value)} error={error} disabled={busy} t={t} />
+      <BirthTimeField value={form.birth_time} onChange={value => update("birth_time", value)} error={error} disabled={busy} language={language} t={t} />
       <BirthplaceCombobox
         language={language}
         request={request}

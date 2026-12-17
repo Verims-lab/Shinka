@@ -1,15 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
-  {
-    "build_marker": "Buildmarker-119",
-    "package_name": "Four-phase lunar window",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-09T09:05:00.000Z",
-    "health_catalog_version": "HC-118.0",
-    "short_summary": "Show the current Moon phase and three future astronomical transitions in a horizontal Pattern card, without changing the Pattern read contract.",
-    "full_health_status": "NOT_RUN",
-    "notes": "SHINKA_LUNAR_WINDOW_119.md distinguishes executed projection checks and static geometry from pending browser/Preview checks. No Publish. Active packages 115–119."
-  },
+
   {
     "build_marker": "Buildmarker-120",
     "package_name": "You save performance and notification visibility",
@@ -49,5 +40,15 @@ export default [
     "short_summary": "Align browser regressions with verified product behavior, fit narrow Pattern labels and close completed Cycle submissions before loading preferences.",
     "full_health_status": "NOT_RUN",
     "notes": "Local SDK and two-engine evidence in reports/SHINKA_FOUNDATION_CYCLE_123.md. Active packages 119–123."
+  },
+  {
+    "build_marker": "Buildmarker-124",
+    "package_name": "Shinka UX fixes package 1",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-17T08:30:00.000Z",
+    "health_catalog_version": "HC-122.0",
+    "short_summary": "Simplify Calendar add and move messages, remove onboarding sign-out buttons and make onboarding birth time picker-only.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See SHINKA_UI_UX_STANDARDS.md for scope and pending runtime/device checks. Active packages 120–124."
   }
 ];

@@ -34,7 +34,9 @@ export async function checkMobile(browser, origin, directory) {
       );
       await selectBirthplace(page, "Fixture", "123");
       await page.locator("#birth_date").fill("1990-01-01");
-      await page.locator("#birth_time").fill("08:30");
+      await page.locator("#birth_time").click();
+      await page.locator('[name=hour]').selectOption('08');await page.locator('[name=minute]').selectOption('30');
+      await page.locator('[data-time-set]').click();await page.locator('[data-time-dialog]').waitFor({state:'detached'});
       await page.locator("button[type=submit]").scrollIntoViewIfNeeded();
       const layout = await page.evaluate(() => ({
         width: innerWidth,

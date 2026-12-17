@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-123
-**Last Updated:** 2026-12-10
+**Current BuildMarker:** Buildmarker-124
+**Last Updated:** 2026-12-17
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
 **Scope:** Tokens, primitives, navigation, screens, states, accessibility, localization.
@@ -12,6 +12,14 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 124 — Calendar entry feedback and onboarding controls
+
+Calendar add/move shows one localized outcome: `Kaydınız tamamlanıyor…` / `Your entry is being saved…`; `Kaydedildi` / `Saved` after verified readback only; or `Kayıt doğrulanamadı. Tekrar deneyin.` / `We couldn't confirm your entry. Please try again.` An uncertain local intent retains the existing read-only background check. An explicit retry first checks the original intent and uses only its guarded continuation; a rejected write reuses the normal save controls or requires a fresh read when necessary. No Calendar deletion, database, admission or health-consent rule changes.
+
+Name, Personal Details, Cycle and First Shinka have no Sign out control, superseding only that part of 071. You sign-out and the separate legal gate are unchanged. Onboarding birth time is an optional full-frame button with a clock icon. It opens the existing non-editable hour/minute choice dialog with Set, Cancel and Clear; only Set or Clear changes the committed value. The separate You time input remains unchanged.
+
+Evidence: STATIC source and flow review only. Existing Foundation/CLI cases were updated for the new controls and copy. Browser execution, Full Health and physical Android acceptance are NOT_RUN; no production verification is implied.
 
 ## 123 — Narrow lunar timeline
 

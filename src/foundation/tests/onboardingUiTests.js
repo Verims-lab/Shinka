@@ -58,6 +58,16 @@ function unframedTitle(doc,win){
   check(css.outlineStyle==='none'&&parseFloat(css.borderTopWidth)===0&&css.boxShadow==='none','focused onboarding title has no frame');
 }
 const button=(doc,text)=>Array.from(doc.querySelectorAll('button')).find(b=>b.textContent===text);
+export async function selectFixtureBirthTime(doc, value, context = {}) {
+  const trigger = doc.querySelector('#birth_time');
+  trigger.click();
+  await waitForFixture(() => doc.querySelector('[data-time-dialog][open]'), doc.body, context);
+  const [hour, minute] = value.split(':');
+  doc.querySelector('[data-time-dialog] [name=hour]').value = hour;
+  doc.querySelector('[data-time-dialog] [name=minute]').value = minute;
+  doc.querySelector('[data-time-set]').click();
+  await waitForFixture(() => !doc.querySelector('[data-time-dialog]'), doc.body, context);
+}
 // Real UI -> service -> HTTP handler -> provider adapter -> production persistence;
 // only the SDK transport and outbound provider HTTP response are synthetic.
 async function geoNamesUiFixture(fetcher=placeFetch){
@@ -104,8 +114,11 @@ export const ONBOARDING_UI_TESTS=[
    const c=ONBOARDING_COPY[language],f=onboardingFixture();let searches=0;
    const requestOverride=async(action,payload={})=>{if(action==='searchPlaces'){searches++;throw Object.assign(new Error(),{code});}return onboardingOperation(f.client,{action,...payload},f.dependencies);};
    await onboardingProbe('AUTHENTICATED_PROFILE_REQUIRED',390,async(doc,win)=>{
-    for(const id of ['birth_time','birthplace']){const el=doc.getElementById(id);el.focus();const css=win.getComputedStyle(el),frame=win.getComputedStyle(el.closest('.shinka-framed-field'));check(css.outlineStyle==='none'&&css.boxShadow==='none'&&parseFloat(css.borderTopWidth)===0&&parseFloat(frame.outlineWidth)>=2,'one outer keyboard focus');}
-    input(doc,'birth_time','23:59');input(doc,'birth_date','1990-01-01');typePlace(doc,'Kan');
+    const time=doc.getElementById('birth_time'),place=doc.getElementById('birthplace');
+    time.focus();check(time.tagName==='BUTTON'&&parseFloat(win.getComputedStyle(time).outlineWidth)>=2,'focused time trigger');
+    place.focus();const css=win.getComputedStyle(place),frame=win.getComputedStyle(place.closest('.shinka-framed-field'));
+    check(css.outlineStyle==='none'&&css.boxShadow==='none'&&parseFloat(css.borderTopWidth)===0&&parseFloat(frame.outlineWidth)>=2,'one outer keyboard focus');
+    await selectFixtureBirthTime(doc,'23:59',context);input(doc,'birth_date','1990-01-01');typePlace(doc,'Kan');
     await waitForFixture(()=>doc.querySelector('[data-place-retry]'),doc.body,context);
     check(doc.querySelector('[data-place-status]').textContent.includes(code==='GEONAMES_UNAVAILABLE'?c.placeError:c[code]));
     doc.querySelector('[data-place-retry]').click();await waitForFixture(()=>searches===2,doc.body,context);check(doc.querySelector('#birthplace').value==='Kan');
@@ -137,6 +150,7 @@ export const ONBOARDING_UI_TESTS=[
   const probe=(...args)=>onboardingProbe(args[0],args[1],args[2],args[3],context), pause=()=>testDelay(50,context.signal);
   for(const language of ['en','tr'])for(const width of [360,430])for(const step of ['UNAUTHENTICATED_INTRO','AUTHENTICATED_NAME_REQUIRED','UNAUTHENTICATED_SIGN_IN','AUTHENTICATED_PROFILE_REQUIRED','AUTHENTICATED_CYCLE_STEP','FIRST_SHINKA_DEPENDENCY'])await probe(step,width,async(doc,win)=>{
     check(doc.documentElement.scrollWidth<=width+1,`${step} overflow ${width}`);check(findUnlabeledControls(doc.querySelector('main')).length===0,`${step} labels`);
+    check(!button(doc,ONBOARDING_COPY[language].signOut),`${step} has no onboarding sign-out`);
     for(const el of doc.querySelectorAll('button'))check(el.getBoundingClientRect().height>=44,'touch target');
     for(const el of doc.querySelectorAll('input:not([type=checkbox])')){check(parseFloat(win.getComputedStyle(el).fontSize)>=16,`${step} ${el.id} input font ${win.getComputedStyle(el).fontSize}`);el.focus();el.scrollIntoView({block:'center'});check(doc.activeElement===el,'focus');}
   },{language});}],
@@ -261,8 +275,8 @@ export const ONBOARDING_UI_TESTS=[
     await pause();
     for(const el of doc.querySelectorAll('label,p,button'))el.style.fontSize=`${parseFloat(win.getComputedStyle(el).fontSize)*2}px`;
     check(doc.documentElement.scrollWidth<=width+1,`enlarged text overflow ${width}`);
-    input(doc,'birth_date','1990-01-01');input(doc,'birth_time','08:30');await pause();
-    for(const el of [...doc.querySelectorAll('input:not([type=checkbox]),button[type=submit]')]){
+    input(doc,'birth_date','1990-01-01');await selectFixtureBirthTime(doc,'08:30',context);await pause();
+    for(const el of [...doc.querySelectorAll('input:not([type=checkbox]),#birth_time,button[type=submit]')]){
       el.focus();el.scrollIntoView({block:'center'});await pause();
       const rect=el.getBoundingClientRect();check(doc.activeElement===el&&rect.bottom>0&&rect.top<height,`unreachable ${el.id}`);
     }
@@ -340,7 +354,7 @@ export const ONBOARDING_UI_TESTS=[
    check(doc.querySelector('[data-onboarding-step]')?.textContent===c.stepOf.replace('{n}','4'),`${language} step`);
    check(!doc.body.textContent.includes('Account & Privacy')&&!doc.body.textContent.includes('Hesap ve Gizlilik'),'no privacy link on ON-04');
    check(doc.querySelector('#birthplace[role=combobox]')&&!doc.querySelector('#place-countries')&&!doc.querySelector('[role=listbox]'),'single combobox, popup closed');
-   for(const id of ['birth_date','birth_time']){const el=doc.querySelector(`#${id}`),box=el.closest('.shinka-framed-field').getBoundingClientRect(),r=el.getBoundingClientRect();check(r.right<=box.right+0.5&&r.left>=box.left-0.5,`${id} inside frame ${width}`);check(doc.querySelector(`label[for=${id}]`),`${id} label`);}
+   for(const id of ['birth_date','birth_time']){const el=doc.querySelector(`#${id}`),box=el.closest('.shinka-framed-field').getBoundingClientRect(),r=el.getBoundingClientRect();check(r.right<=box.right+0.5&&r.left>=box.left-0.5,`${id} inside frame ${width}`);check(id==='birth_time' ? el.getAttribute('aria-labelledby')==='birth-time-label' && doc.getElementById('birth-time-label')?.textContent.includes(c.birth_time) : doc.querySelector(`label[for=${id}]`),`${id} label`);}
    check(doc.documentElement.scrollWidth<=width+1,`${language} ${width} overflow`);
    doc.querySelector('#birthplace').focus();await pause();check(!doc.querySelector('[role=listbox]'),'focus alone makes no request or popup');
   },{language},context);

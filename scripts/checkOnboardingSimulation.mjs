@@ -149,10 +149,7 @@ export async function checkOnboardingSimulation(browser, origin, directory) {
       await next().click(); await state(PROFILE);
       assert.equal(await page.locator('#birth_date').inputValue(), '');
       assert.equal(await page.locator('#birthplace').inputValue(), '');
-      await page.getByRole('button', { name: language === 'tr' ? 'Çıkış yap' : 'Sign out', exact: true }).click();
-      await state(SIGN_IN);
-      assert(!(await page.locator('#age-declaration').isChecked()));
-      assert(!(await page.locator('#terms-declaration').isChecked()));
+      assert.equal(await page.getByRole('button', { name: language === 'tr' ? 'Çıkış yap' : 'Sign out', exact: true }).count(), 0);
       await page.locator('[data-simulation-exit]').click(); await page.locator('[data-test-tools]').waitFor();
       const after = await snapshot(page);
       assert.equal(after.user, before.user, 'real authenticated identity is unchanged');

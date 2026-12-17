@@ -75,8 +75,9 @@ async function checkDeleteRefresh(page, language) {
 async function checkRecoveryCooldown(page, url, language) {
   await page.goto(url);
   const cooling = page.locator('[data-calendar-cooldown]');
+  const entryNotice = page.locator('[data-calendar-feedback=failed]');
   const notice = page.locator('[data-calendar-feedback=limited]');
-  await notice.waitFor();
+  await entryNotice.waitFor();
   const start = await page.evaluate(() => Date.now());
   await page.clock.install({ time: new Date(start) });
   await page.clock.pauseAt(new Date(start + 1000));
@@ -102,10 +103,10 @@ async function checkRecoveryCooldown(page, url, language) {
   const initial = (await calls()).length;
   await refreshCalendar(page);
   await cooldown(initial, 'read');
-  assert.equal(await notice.count(), 1);
+  assert.equal(await entryNotice.count(), 1);
   await completeSyntheticReceipt(page);
   await refreshCalendar(page);
-  await page.getByText(language === 'tr' ? 'Regl başlangıcı kaydedildi' : 'Period start saved', { exact: true }).waitFor();
+  await page.getByText(language === 'tr' ? 'Kaydedildi' : 'Saved', { exact: true }).waitFor();
   assert((await calls()).every(action => action === 'read'));
 
   await page.locator('[data-calendar-date="2026-11-11"]').click();
@@ -174,7 +175,7 @@ export async function checkCalendarRecovery(browser, origin, directory) {
         assert.equal(await page.locator('[data-calendar-day-status]').isVisible(),false);assert.equal(await page.locator('[data-calendar-day-status]').textContent(),'');
         assert.equal(await page.locator('[data-calendar-add],[data-calendar-move],[data-calendar-delete]').count(),0);
         const receipt=await page.evaluate(()=>structuredClone(window.__nativeCalendarLab.tables.UserCalendarAction.find(r=>r.status==='PENDING')));
-        const notice=page.locator('[data-calendar-feedback=limited]');
+        const notice=page.locator('[data-calendar-feedback=failed]');
         await assertNormalCalendar(page);
         await refreshCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
         await refreshCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
@@ -194,7 +195,7 @@ export async function checkCalendarRecovery(browser, origin, directory) {
         const callsBeforeRefresh=await page.evaluate(()=>window.__authFixture.calls.filter(c=>c.name==='calendar').length);
         await completeSyntheticReceipt(page);
         await refreshCalendar(page);
-        await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).waitFor();
+        await page.getByText(language==='tr'?'Kaydedildi':'Saved',{exact:true}).waitFor();
         assert.deepEqual(await page.evaluate(n=>window.__authFixture.calls.filter(c=>c.name==='calendar').slice(n).map(c=>c.action),callsBeforeRefresh),['read']);
         assert.equal(await writes(),0);assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-11-15');assert.equal(await day('2026-11-11').getAttribute('data-start'),'true');
         assert.equal(await notice.count(),0);await day('2026-11-27').click();await page.locator('[data-calendar-add]').click();await page.locator('[data-calendar-move]').waitFor();assert.equal(await writes(),1);

@@ -7,7 +7,7 @@ import { auditProfile } from './onboardingAuditTests';
 import { check } from './dataModelTests';
 import { auditScreen } from './onboardingAuditUiTests';
 import { closureFixture } from './onboardingClosureFixture';
-import { onboardingProbe } from './onboardingUiTests';
+import { onboardingProbe, selectFixtureBirthTime } from './onboardingUiTests';
 import { waitForFixture } from './domWait';
 import { testEventTurn, withTestClock } from './testClock';
 import { BIRTHPLACE_FIELDS } from '../../../base44/shared/onboardingValidation.js';
@@ -204,7 +204,7 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
  })],
  ['OV01','Onboarding has no language toggle; actual locale preference input rerenders without losing typed values',async(context={})=>{
   await auditScreen('AUTHENTICATED_PROFILE_REQUIRED',async(f,host,wait,turn)=>{
-   check(!button(host,'TR')&&!button(host,'EN'),'manual language control');input(host,'birth_date','1980-02-01');input(host,'birth_time','07:30');await turn();
+   check(!button(host,'TR')&&!button(host,'EN'),'manual language control');input(host,'birth_date','1980-02-01');await selectFixtureBirthTime(host.ownerDocument,'07:30',context);await turn();
    f.locale('tr');await wait(()=>host.querySelector('main[lang=tr]'));
    check(host.querySelector('#birth_date').value==='1980-02-01'&&host.querySelector('#birth_time').value==='07:30');
    f.locale('en');await wait(()=>host.querySelector('main[lang=en]'));check(!button(host,'TR')&&!button(host,'EN'));
@@ -230,7 +230,7 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
   context.cleanup?.(()=>resolve());
   const dailyRequest=async()=>{dailyCalls++;const result=await backend.daily();if(dailyCalls===1){started=true;await gate;}return result;};
   await auditScreen('AUTHENTICATED_PROFILE_REQUIRED',async(f,host,wait,turn)=>{
-   input(host,'birth_date','1990-01-01');input(host,'birth_time','23:59');await turn();
+   input(host,'birth_date','1990-01-01');await selectFixtureBirthTime(host.ownerDocument,'23:59',context);await turn();
    check(host.querySelector('[data-onboarding-back]:disabled')&&!host.querySelector('#display_name,[data-provider]')&&f.calls.length===0,'saved profile must start at ON-04');
    button(host,'Continue').click();await wait(()=>host.querySelector('#period_start_date'));button(host,'Skip for now').click();while(!started)await turn();
    check(state(host)==='FIRST_SHINKA_DEPENDENCY'&&!host.querySelector('[data-onboarding-back],[data-provider]'),'preparation must stay pending');
@@ -238,11 +238,20 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
    check(auth===0&&dailyCalls===1&&backend.rows.user_daily_message.length===1,'verified daily must advance once');
   },context,{profile:{display_name:null},request:backend.request,props:{authenticate:async()=>{auth++;},dailyRequest}});
  }],
- ['OV04','Time keyboard and icon share HH:mm; invalid/incomplete values rejected, cancel preserves, Set and Clear are explicit',async(context={})=>{
+ ['OV04','Picker-only birth time has bounded HH:mm options; cancel preserves, Set and Clear are explicit',async(context={})=>{
   await auditScreen('AUTHENTICATED_PROFILE_REQUIRED',async(f,host,wait,turn)=>{
-   input(host,'birth_date','1990-01-01');await turn();check(host.querySelector('#birth_time').type==='text','native-only input');
-   for(const value of ['24:00','12:60','12:','1']){input(host,'birth_time',value);await turn();button(host,'Continue').click();await wait(()=>host.querySelector('#birth_time-error'));check(f.calls.length===0,'invalid time reached backend');}
-   input(host,'birth_time','23:59');await turn();host.ownerDocument.querySelector('[data-time-open]').click();await wait(()=>host.ownerDocument.querySelector('[data-time-dialog]'));
+   input(host,'birth_date','1990-01-01');await turn();
+   const doc=host.ownerDocument, trigger=host.querySelector('#birth_time');
+   check(trigger.tagName==='BUTTON'&&trigger.getAttribute('aria-haspopup')==='dialog','no editable time input');
+   trigger.querySelector('svg').dispatchEvent(new doc.defaultView.MouseEvent('click',{bubbles:true}));
+   await wait(()=>doc.querySelector('[data-time-dialog][open]'));
+   check(!doc.querySelector('[data-time-dialog] input,[data-time-dialog] textarea,[data-time-dialog] [contenteditable]'));
+   for(const [name,n] of [['hour',24],['minute',60]]){
+     const options=[...doc.querySelector(`[data-time-dialog] [name=${name}]`).options];
+     check(options.length===n+1&&options.slice(1).every((option,index)=>option.value===String(index).padStart(2,'0')));
+   }
+   doc.querySelector('[data-time-cancel]').click();await wait(()=>!doc.querySelector('[data-time-dialog]'));
+   await selectFixtureBirthTime(host.ownerDocument,'23:59',context);await turn();host.ownerDocument.querySelector('[data-time-open]').click();await wait(()=>host.ownerDocument.querySelector('[data-time-dialog]'));
    host.ownerDocument.querySelector('[name=hour]').value='00';host.ownerDocument.querySelector('[data-time-cancel]').click();await wait(()=>!host.ownerDocument.querySelector('[data-time-dialog]'));check(host.querySelector('#birth_time').value==='23:59','cancel overwrote');
    host.ownerDocument.querySelector('[data-time-open]').click();await wait(()=>host.ownerDocument.querySelector('[data-time-dialog]'));host.ownerDocument.querySelector('[name=hour]').value='00';host.ownerDocument.querySelector('[name=minute]').value='00';host.ownerDocument.querySelector('[data-time-set]').click();await wait(()=>!host.ownerDocument.querySelector('[data-time-dialog]'));check(host.querySelector('#birth_time').value==='00:00');
    host.ownerDocument.querySelector('[data-time-open]').click();await wait(()=>host.ownerDocument.querySelector('[data-time-dialog]'));host.ownerDocument.querySelector('[data-time-clear]').click();await wait(()=>!host.ownerDocument.querySelector('[data-time-dialog]'));check(host.querySelector('#birth_time').value==='');

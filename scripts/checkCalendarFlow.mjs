@@ -108,14 +108,15 @@ export async function checkCalendarContinuity(page, origin) {
     // Read-only tab return coalesces during an in-flight edit.
     await page.locator('[data-calendar-root] [data-refresh-control][aria-busy=false]').waitFor({state:'attached'});
     await page.evaluate(()=>window.__authFixture.releaseOperation('calendar.edit'));
-    await page.locator('[data-calendar-feedback=limited]').waitFor();
+    const unconfirmed=page.locator('[data-calendar-feedback=failed]');await unconfirmed.waitFor();
+    assert.equal(await unconfirmed.textContent(),language==='tr'?'Kayıt doğrulanamadı. Tekrar deneyin.':"We couldn't confirm your entry. Please try again.");
     await assertNormalCalendar(page);assert.equal(await page.locator('[data-calendar-feedback]').count(),1);assert.equal(await page.locator('[data-calendar-date][data-draft]').count(),0);
     assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-09-01');
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);
-    assert.equal(await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).count(),0);
+    assert.equal(await page.getByText(language==='tr'?'Kaydedildi':'Saved',{exact:true}).count(),0);
     await page.evaluate(()=>window.__calendarLab.fault(null));
     await refreshCalendar(page);
-    await page.getByText(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved',{exact:true}).waitFor();
+    await page.getByText(language==='tr'?'Kaydedildi':'Saved',{exact:true}).waitFor();
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);assert.equal(await writes(),1);
     await page.locator('[data-calendar-delete]').click();await page.locator('dialog[open]').waitFor();
     const before=page.url();await page.goBack();await page.locator('dialog').waitFor({state:'detached'});

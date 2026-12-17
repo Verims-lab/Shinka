@@ -58,7 +58,7 @@ export const ADDITIONAL_FIX_UI_TESTS=[
     check(!control('[data-calendar-move]').disabled&&!control('[data-calendar-delete]').disabled,'future actual row cannot be repaired');
     control('[data-calendar-move]').click();await testEventTurn(context.signal);
     control(`button[aria-label="${language==='tr'?'Önceki ay':'Previous month'}"]`).click();await wait(()=>control('button[data-calendar-date="2026-10-20"]'));control('button[data-calendar-date="2026-10-20"]').click();await testEventTurn(context.signal);check(!control('[data-calendar-save]').disabled,'valid correction blocked');
-    control('[data-calendar-save]').click();await wait(()=>host.textContent.includes(language==='tr'?'Regl başlangıcı kaydedildi':'Period start saved'));
+    control('[data-calendar-save]').click();await wait(()=>host.textContent.includes(language==='tr'?'Kaydedildi':'Saved'));
     check(writes===1&&f.tables.UserPeriodRecord.find(r=>r.id==='legacy-future').period_start_date==='2026-10-20','wrong correction');
    } finally {dispose();}
   }

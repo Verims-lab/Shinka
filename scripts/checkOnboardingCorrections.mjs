@@ -30,13 +30,15 @@ export async function checkOnboardingCorrections(browser, origin, directory) {
     try {
       await page.goto(`${origin}/?appFixture=1&sdkSession=user&language=${language}&onboardingVisual=1&placeScenario=retry`);
       await page.locator('#birth_time').waitFor();await prepare();
-      for(const id of ['birth_time','birthplace']){
-        await page.locator('#'+id).focus();const style=await page.locator('#'+id).evaluate(el=>{const s=getComputedStyle(el),f=getComputedStyle(el.closest('.shinka-framed-field'));return {inner:s.outlineStyle,shadow:s.boxShadow,border:parseFloat(s.borderTopWidth),outer:f.outlineStyle,label:el.labels.length};});
-        assert.deepEqual(style,{inner:'none',shadow:'none',border:0,outer:'solid',label:1});await fits();await capture(id);
-      }
-      await page.locator('#birth_time').fill('23:59');await page.locator('[data-time-open]').click();await page.locator('[name=hour]').selectOption('01');await page.locator('[data-time-cancel]').click();assert.equal(await page.locator('#birth_time').inputValue(),'23:59');
-      await page.locator('[data-time-open]').click();await page.locator('[name=hour]').selectOption('00');await page.locator('[name=minute]').selectOption('30');await page.locator('[data-time-set]').click();assert.equal(await page.locator('#birth_time').inputValue(),'00:30');
-      await page.locator('[data-time-open]').click();await page.locator('[data-time-clear]').click();assert.equal(await page.locator('#birth_time').inputValue(),'');
+      const time=page.locator('#birth_time'), closed=()=>page.locator('[data-time-dialog]').waitFor({state:'detached'});
+      const readTime=()=>time.evaluate(el=>el.value);
+      await time.focus();assert(await time.evaluate(el=>el.tagName==='BUTTON'&&parseFloat(getComputedStyle(el).outlineWidth)>=2));await fits();await capture('birth_time');
+      await page.locator('#birthplace').focus();const style=await page.locator('#birthplace').evaluate(el=>{const s=getComputedStyle(el),f=getComputedStyle(el.closest('.shinka-framed-field'));return {inner:s.outlineStyle,shadow:s.boxShadow,border:parseFloat(s.borderTopWidth),outer:f.outlineStyle,label:el.labels.length};});
+      assert.deepEqual(style,{inner:'none',shadow:'none',border:0,outer:'solid',label:1});await fits();await capture('birthplace');
+      await time.locator('svg').click();await page.locator('[name=hour]').selectOption('23');await page.locator('[name=minute]').selectOption('59');await page.locator('[data-time-set]').click();await closed();
+      await time.click();await page.locator('[name=hour]').selectOption('01');await page.locator('[data-time-cancel]').click();await closed();assert.equal(await readTime(),'23:59');
+      await page.locator('[data-time-open]').click();await page.locator('[name=hour]').selectOption('00');await page.locator('[name=minute]').selectOption('30');await page.locator('[data-time-set]').click();await closed();assert.equal(await readTime(),'00:30');
+      await page.locator('[data-time-open]').click();await page.locator('[data-time-clear]').click();await closed();assert.equal(await readTime(),'');
       await page.locator('#birthplace').fill('Ka');assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.action==='searchPlaces').length),0);
       await page.locator('#birthplace').fill('Kan');await page.locator('[data-place-retry]').waitFor();assert((await page.locator('[data-place-status]').innerText()).includes(copy.GEONAMES_QUOTA_NOT_READY));await capture('place-setup');
       await page.locator('[data-place-retry]').click();await page.locator('[data-place-option]').first().waitFor();await page.locator('#birthplace').press('ArrowDown');await page.locator('#birthplace').press('Enter');assert.equal(await page.locator('[data-place-popup]').count(),0);
@@ -48,7 +50,7 @@ export async function checkOnboardingCorrections(browser, origin, directory) {
       assert.equal(await page.locator('#birth_date').getAttribute('aria-invalid'),'true');assert.equal(await page.locator('#birth_date').getAttribute('aria-describedby'),'birth_date-error');await scaleText();await fits();await capture('underage');
       await page.setViewportSize({width,height:360});await page.locator('#birth_date').fill('1990-01-01');await page.locator('#birth_date-error').waitFor({state:'detached'});await fits();await page.setViewportSize({width,height});
       await page.locator('form button[type=submit]').click();await page.locator('[data-onboarding-step="5"]').waitFor();assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.action==='saveProfile').length),1);
-      await page.locator('[data-onboarding-back]').click();await page.locator('#birth_date').waitFor();assert.equal(await page.locator('#birth_date').inputValue(),'1990-01-01');assert.equal(await page.locator('#birth_time').inputValue(),'');
+      await page.locator('[data-onboarding-back]').click();await page.locator('#birth_date').waitFor();assert.equal(await page.locator('#birth_date').inputValue(),'1990-01-01');assert.equal(await readTime(),'');
       await page.goto(`${origin}/?appFixture=1&sdkSession=user&language=${language}&onboardingState=FIRST_SHINKA_DEPENDENCY&holdDaily=1&dailyScenario=retry`);
       await page.locator('[data-daily-state=loading]').waitFor();await prepare();await plain('main > section');await fits();await capture('preparing');
       await page.evaluate(()=>window.__authFixture.releaseOperation('dailyMessage'));await page.locator('[data-daily-state=notReady]').waitFor();await plain('main > section');await capture('preparation');

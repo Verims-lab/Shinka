@@ -108,7 +108,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
       if (value.pendingReview) {
         set({ ...displayed(value, adopt), error: 'CALENDAR_STATE_CHANGED', outcome: 'unknown', success: null, canContinue: false, pendingOperation: operationView(retry, status) });
       } else {
-        retry = null; set({ ...displayed(value, adopt), error: 'CALENDAR_STATE_CHANGED', outcome: 'rejected', success: null, pendingOperation: null, canContinue: false, confirmDelete: false, editing: null, moving: false });
+        retry = null; set({ ...displayed(value, adopt), action: expected, error: 'CALENDAR_STATE_CHANGED', outcome: 'rejected', success: null, pendingOperation: null, canContinue: false, confirmDelete: false, editing: null, moving: false });
       }
       return true;
     }

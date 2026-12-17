@@ -22,8 +22,15 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
   const saving = state.outcome === 'pending';
   const restricted = !!state.pendingOperation || state.outcome === 'unknown' || state.serverPending;
   const deleteDate = state.confirmDelete && (!restricted || saving) ? state.editing?.date : null;
+  const entryOperation = ['add', 'edit'].includes(state.pendingOperation?.operation ?? state.action);
+  const entryFeedback = state.success === 'saved' ? 'success' : !entryOperation ? null
+    : saving || state.checking ? 'pending'
+    : restricted || (state.outcome === 'rejected' && (state.error || state.refreshError)) ? 'failed' : null;
+  const requiresFreshView = state.viewStale || ['CALENDAR_STATE_CHANGED', 'CALENDAR_ACTION_CONFLICT', 'WRITE_CONFLICT', 'ACTION_CONFLICT', 'PERIOD_NOT_FOUND', 'CALENDAR_DATA_CONFLICT'].includes(state.error);
+  // An uncertain save can only use the existing check/continue path for its original intent.
+  const retryEntry = entryFeedback === 'failed' && (restricted ? controller.continueIntent : requiresFreshView ? () => controller.refresh() : null);
   const validationError = /^PERIOD_(DATE_|START_FUTURE|DUPLICATE|CONFLICT)/.test(state.error || '');
-  const notice = deleteDate ? null : saving ? 'saving' : restricted ? 'limited' : state.error ? 'error'
+  const notice = deleteDate || entryFeedback ? null : saving ? 'saving' : restricted ? 'limited' : state.error ? 'error'
     : state.viewStale ? null : value?.calculationError ? 'calculation' : value?.calculationNotice ? 'estimate'
     : value && !value.writable && !state.loading ? 'unavailable' : null;
   const accessDenied = isCalendarPrivacyError(state.error);
@@ -42,17 +49,24 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
     <main aria-describedby={notice === 'limited' ? 'calendar-view-notice' : undefined} className="flex-1 w-full max-w-xl mx-auto px-5 py-8 space-y-6">
       <h1 className="font-heading text-shinka-h1">{copy('title')}</h1>
       <RefreshControl language={language} refresh={controller.refresh} loading={state.loading} disabled={!active || state.busy || state.waitingToCheck || !!deleteDate}/>
-      {(missingView || viewFailed) && !notice && <p role="status" data-calendar-view={viewFailed ? 'failed' : 'loading'}>
+      {(missingView || viewFailed) && !notice && !entryFeedback && <p role="status" data-calendar-view={viewFailed ? 'failed' : 'loading'}>
         {copy(viewFailed ? readStatus : 'loading')}
       </p>}
-      {retryView && notice !== 'saving' && <ShinkaButton variant="secondary" data-calendar-reload
+      {retryView && notice !== 'saving' && !entryFeedback && <ShinkaButton variant="secondary" data-calendar-reload
         disabled={state.loading || state.waitingToCheck || state.offline || state.busy} onClick={() => controller.refresh()}>
         {copy('reloadCalendar')}
       </ShinkaButton>}
       {!accessDenied && <CalendarMonth month={month} value={value} selected={value ? state.selected : ''}
-        editing={value && state.moving && !restricted ? state.editing : null} loading={!value && state.loading}
+        editing={value && state.moving && !restricted ? state.editing : null} showDraftHint={!entryFeedback} loading={!value && state.loading}
         language={language} onSelect={controller.chooseDay} onMonth={controller.browseMonth}/>}
-      {value && <CalendarDayDetails state={state} language={language}/>}
+        {value && <CalendarDayDetails state={state} language={language} entryFeedback={entryFeedback} separateRetry={!!retryEntry}/>}
+        {entryFeedback && <div className="space-y-3">
+        <p role={entryFeedback === 'failed' ? 'alert' : 'status'} data-calendar-feedback={entryFeedback} className={entryFeedback === 'success' ? 'text-shinka-caption' : undefined}>
+          {copy(entryFeedback === 'pending' ? 'entrySaving' : entryFeedback === 'success' ? 'saved' : 'entryUnconfirmed')}
+        </p>
+        {retryEntry && <ShinkaButton variant="secondary" data-calendar-retry-entry
+          disabled={state.busy || state.loading || state.waitingToCheck || state.offline} onClick={retryEntry}>{copy('retryEntry')}</ShinkaButton>}
+        </div>}
       {notice === 'saving' && <p role="status" data-calendar-feedback="pending">{copy('saving')}</p>}
       {notice === 'error' && <div role="alert" data-calendar-error={state.error} className="space-y-3">
         <p>{copy(validationError && state.error === 'PERIOD_CONFLICT' ? 'spacing' : calendarErrorKey(state.error, state.action))}</p>
@@ -61,7 +75,7 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
       {notice === 'unavailable' && <p role="status" data-calendar-blocked>{copy('unavailable')}</p>}
       {notice === 'calculation' && <p role="alert">{copy(value.calculationError === 'CALENDAR_FUTURE_RECORD' ? 'futureRecord' : 'calculation')}</p>}
       {notice === 'estimate' && <p role="status" data-calendar-estimate-unavailable>{copy('estimateUnavailable')}</p>}
-      {state.success && !notice && !deleteDate && <p role="status" data-calendar-feedback="success" className="text-shinka-caption">{copy(state.success)}</p>}
+      {state.success && !entryFeedback && !notice && !deleteDate && <p role="status" data-calendar-feedback="success" className="text-shinka-caption">{copy(state.success)}</p>}
 
     </main>
     {deleteDate && <CalendarDeleteDialog date={deleteDate} busy={state.busy} refreshing={state.loading} disabled={state.busy || state.loading || state.waitingToCheck || state.viewStale}

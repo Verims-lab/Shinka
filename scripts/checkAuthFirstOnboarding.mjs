@@ -87,7 +87,7 @@ export async function checkAuthFirstOnboarding(browser, origin) {
    await page.waitForURL(url=>url.pathname==='/');
    await state(nameStep);
    assert(await back.isDisabled(),'no earlier authenticated step before name');
-   assert(await page.getByRole('button',{name:language==='tr'?'Çıkış yap':'Sign out',exact:true}).isVisible());
+   assert.equal(await page.getByRole('button',{name:language==='tr'?'Çıkış yap':'Sign out',exact:true}).count(),0);
    await doubleText(page);
    const name=page.getByRole('textbox',{name:language==='tr'?'Adın':'Name',exact:true});
    await name.fill('Shinka Ada');await next().click();await state(profileStep);

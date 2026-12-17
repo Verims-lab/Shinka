@@ -42,7 +42,6 @@ function SimulationRun({ language, exit, restart, initialStep }) {
   };
   const leave = () => { simulation?.dispose(); exit(); };
   const repeat = () => { simulation?.dispose(); restart(); };
-  const signOut = () => { simulation?.dispose(); restart(SIMULATION_STEPS[1]); };
   return <PageContainer className="shinka-onboarding-test-page" surface="section" data-onboarding-test lang={language}
     style={/** @type {import('react').CSSProperties} */ ({ '--shinka-onboarding-viewport-height': `calc(100dvh - ${toolbarHeight}px)` })}>
     <header ref={toolbar} className="shinka-onboarding-test-toolbar">
@@ -78,7 +77,7 @@ function SimulationRun({ language, exit, restart, initialStep }) {
           authenticated={index >= 2} today={simulation.today}
           request={simulation.request} dailyRequest={simulation.dailyRequest}
           authenticate={simulation.authenticate} legalPolicy={simulation.policy} legalLinks={LEGAL_LINKS}
-          onAuthenticated={() => move(SIMULATION_STEPS[2])} onState={move} onSignOut={signOut}
+          onAuthenticated={() => move(SIMULATION_STEPS[2])} onState={move}
           backTarget={index > 0 ? SIMULATION_STEPS[index - 1] : null} />}
         </div>
         </div>

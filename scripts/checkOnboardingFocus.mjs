@@ -67,9 +67,10 @@ export async function checkOnboardingFocus(browser, origin, directory) {
         await page.waitForFunction(() => document.activeElement === document.querySelector('main h1'));
         const nameHeading = await measureTitle();
         await keyboardRing('#display_name');
-        await page.getByRole('button', {
-          name: language === 'tr' ? 'Çıkış yap' : 'Sign out', exact: true,
-        }).click();
+        const signOut = () => page.getByRole('button', { name: language === 'tr' ? 'Çıkış yap' : 'Sign out', exact: true });
+        assert.equal(await signOut().count(), 0, 'onboarding has no sign-out action');
+        await page.goto(`${origin}/you?appFixture=1&sdkSession=user&language=${language}&onboardingState=ACTIVE_EXISTING_USER`);
+        await signOut().click();
         await page.locator('[data-onboarding-state=UNAUTHENTICATED_SIGN_IN]').waitFor();
         await page.waitForFunction(() => document.activeElement === document.querySelector('main h1'));
         assert.equal(await page.getByRole('heading', {
