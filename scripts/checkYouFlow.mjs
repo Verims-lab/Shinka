@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { PRIVACY_URL, TERMS_URL } from '../src/foundation/termsPolicy.js';
+import { privacyCopy } from '../src/foundation/i18n/privacyCopy.js';
 import { pickPreference } from './preferencePicker.mjs';
 export async function checkYouFlow(page, origin, directory) {
   if(directory)await mkdir(directory,{recursive:true});
@@ -96,6 +97,17 @@ export async function checkYouFlow(page, origin, directory) {
     }
     assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='dailyMessage').length),0);
     assert(await page.evaluate(()=>window.__youLab.state.calls.every(c=>c.method==='filter')));
+    if(granted && width===390 && theme==='light'){
+      await withdrawal.click();
+      const dialog=page.getByRole('dialog',{name:privacyCopy('withdrawTitle',language)});
+      await dialog.waitFor();
+      assert.equal(await page.getByRole('button',{name:privacyCopy('delete',language),exact:true}).count(),0);
+      const writes=()=>page.evaluate(()=>window.__sdkLabCalls.filter(call=>call.name==='accountPrivacy'&&['begin','resume'].includes(call.action)).length);
+      assert.equal(await writes(),0);
+      await dialog.getByRole('button',{name:privacyCopy('cancel',language),exact:true}).click();
+      await dialog.waitFor({state:'detached'});
+      assert.equal(await writes(),0);
+    }
   }
   await page.goto(`${origin}/you?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&language=en`);
   await page.waitForSelector('[data-you-consent]');

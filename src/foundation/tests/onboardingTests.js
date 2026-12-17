@@ -163,6 +163,7 @@ export const ONBOARDING_TESTS=[
   const search=await run(f,{action:'searchPlaces',query:'  Fixture   City  ',language_code:'tr'});
   const {place_kind,place_path,birthplace_region_name,...five}=search.places[0];
   check(search.places.length===1&&JSON.stringify(five)===JSON.stringify(normalizeGeoNamesPlace(fixturePlace))&&place_kind==='PLACE');
+  check(Array.isArray(place_path)&&(birthplace_region_name??null)===(fixturePlace.adminName1??null));
   check(!JSON.stringify(search).includes(fixtureUsername)&&f.data.user_profile.length===0);
   check(requests[0].searchParams.get('q')==='Fixture City'&&requests[0].searchParams.get('lang')==='tr'&&requests[0].searchParams.getAll('featureClass').join()==='A,P');
   await run(f,{...profileBody,birthplace_geonames_id:123});

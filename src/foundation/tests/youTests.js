@@ -111,13 +111,18 @@ export const YOU_TESTS = [
    check([...s.profile.display_name].length===50&&s.profile.birth_time==='00:00');
    check(writes(f).length===1);
  }],
- ['YT04','Changed place re-resolves; saved place preserved; explicit clear removes all five together',async()=>{
+ ['YT04','Changed place re-resolves; saved place preserved; explicit clear removes place and region together',async()=>{
+   const previous=youFixture(), {birthplace_region_name:region,...withoutRegion}=previous.place;
+   Object.assign(previous.tables.UserProfile[0],withoutRegion);
+   const enriched=await previous.request('read');
+   check(enriched.profile.birthplace_region_name===region&&enriched.profile.birthplace_geonames_id===123&&writes(previous).length===0);
+   check(previous.tables.UserProfile[0].birthplace_region_name==null);
    const f=youFixture(),v=await f.request('read');
    const s=await f.request('saveProfile',profileIntent(v,{birthplace_geonames_id:123}));
    check(f.resolves===1&&BIRTHPLACE_FIELDS.every(k=>s.profile[k]===f.place[k]));
    const p=await f.request('saveProfile',profileIntent(s,{display_name:'Another'}));check(f.resolves===1&&p.profile.birthplace_name===f.place.birthplace_name);
    const cleared=await f.request('saveProfile',profileIntent(p,{birthplace_geonames_id:null}));
-   check(BIRTHPLACE_FIELDS.every(k=>cleared.profile[k]===null)&&writes(f).length===3);
+   check(BIRTHPLACE_FIELDS.every(k=>cleared.profile[k]===null)&&cleared.profile.birthplace_region_name===null&&s.profile.birthplace_region_name===region&&writes(f).length===3);
  }],
  ['YT05','Language/notification persistent readback, fixed 06:00, IANA fallback; protected history unchanged',async()=>{
    const f=youFixture(),v=await f.request('read'),before=unchanged(f),profile=JSON.stringify(f.tables.UserProfile);

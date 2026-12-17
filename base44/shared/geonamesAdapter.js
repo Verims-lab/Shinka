@@ -9,6 +9,7 @@ export const placeNameMatches=(name,query,language='en')=>matchKey(name,language
 const placeKind=raw=>raw.fcl==='P'?'PLACE':/^PCL/.test(raw.fcode??'')?'COUNTRY':'REGION';
 const text=value=>typeof value==='string'&&value.trim()&&value.length<=200?value.trim():null;
 const placeRegion = raw => raw.fcode === 'ADM1' || placeKind(raw) === 'COUNTRY' ? null : text(raw.adminName1);
+const population = raw => Number.isSafeInteger(raw.population) && raw.population > 0 ? raw.population : 0;
 // Country — Region before the name, only levels that exist; never repeated or invented.
 export function placePath(raw,name){
   const parts=[];
@@ -104,12 +105,15 @@ export function createGeoNamesAdapter({username,fetcher=fetch,timeoutMs=8000,tim
         const place=normalize(raw,httpStatus);
         if(!['A','P'].includes(raw.fcl)||seen.has(place.birthplace_geonames_id)||!placeNameMatches(place.birthplace_name,q,lang))continue;
         seen.add(place.birthplace_geonames_id);
-        const region = placeRegion(raw);
-        places.push({...place,...(region ? {birthplace_region_name:region} : {}),place_kind:placeKind(raw),place_path:placePath(raw,place.birthplace_name)});
+        const region = placeRegion(raw), kind = placeKind(raw);
+        // Exact settlement names precede a same-named state or county; within
+        // each group use the provider's population when present.
+        const exactSettlement = kind === 'PLACE' && matchKey(place.birthplace_name,lang) === matchKey(q,lang);
+        places.push({ exactSettlement, rank:population(raw), place:{...place,...(region ? {birthplace_region_name:region} : {}),place_kind:kind,place_path:placePath(raw,place.birthplace_name)} });
       }
       const more=data.geonames.length>0&&startRow+data.geonames.length<total;
       // One provider page per explicit request; never a background sweep of all pages.
-      return {places,page,next_page:more&&page+1<maxPages?page+1:null,limited:more&&page+1>=maxPages};
+      return {places:places.sort((a,b)=>Number(b.exactSettlement)-Number(a.exactSettlement)||b.rank-a.rank).map(row=>row.place),page,next_page:more&&page+1<maxPages?page+1:null,limited:more&&page+1>=maxPages};
     },
     resolve:async(id)=>{
       if(!Number.isSafeInteger(id)||id<=0)throw new OnboardingError('BIRTHPLACE_SELECTION_REQUIRED','birthplace');

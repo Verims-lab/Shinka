@@ -60,16 +60,18 @@ export const BIRTHPLACE_SELECTION_TESTS=[
   check(by(9001).place_path.join()==='United States'&&by(9001).place_kind==='REGION'&&by(9004).place_path.join()==='Guinea');
   check(by(9010).place_kind==='COUNTRY'&&by(9010).place_path.length===0&&places.filter(p=>p.birthplace_geonames_id===9002).length===1);
   check(places.filter(p=>p.birthplace_name==='Kansas').length===2,'same-name records stay distinct');
-  const states = ['New York','Kentucky'].map((adminName1, index)=>({ ...KAN_CANDIDATES[1],name:'New York',id:undefined,adminName1,geonameId:99001+index,lat:index?36.6:40.7,lng:index?-88.1:-74,population:index?0:8400000 }));
+  const states = ['New York','Kentucky'].map((adminName1, index)=>({ ...KAN_CANDIDATES[1],name:'New York',adminName1,geonameId:99001+index,lat:index?36.6:40.7,lng:index?-88.1:-74,population:index?0:8400000 }));
   const ny=adapter(async url=>{
     if(url.pathname==='/searchJSON'){
       check(url.searchParams.get('orderby')==='population');
-      return Response.json({geonames:states,totalResultsCount:2});
+      const state={...states[0],geonameId:99003,fcl:'A',fcode:'ADM1',population:20000000};
+      return Response.json({geonames:[state,states[1],states[0]],totalResultsCount:3});
     }
     return Response.json(states.find(row=>row.geonameId===Number(url.searchParams.get('geonameId'))));
   });
   const cities=(await ny.search('New York','en')).places;
   check(placeLabel(cities[0],'en')==='New York, New York, United States'&&placeLabel(cities[1],'en')==='New York, Kentucky, United States');
+  check(placeLabel(cities[1],'tr')==='New York, Kentucky, ABD');
   const saved=await ny.resolve(cities[1].birthplace_geonames_id);
   check(saved.birthplace_geonames_id===99002&&saved.birthplace_latitude===36.6&&saved.birthplace_longitude===-88.1&&saved.birthplace_region_name==='Kentucky');
  }],

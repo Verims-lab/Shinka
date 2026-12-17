@@ -64,7 +64,7 @@ export default function TermsGate() {
       if(status.state==='REQUIRED'){
         const pending=bindTermsIntent(user.id);
         setCarried(Boolean(pending));
-        if((pending && pending.version!==status.version) || status.version!==(intent.current?.version||view?.version||status.version)){
+        if((pending && pending.version!==status.version) || (view?.version!==undefined && status.version!==(intent.current?.version??view.version))){
           clearCachedTermsPolicy();resetDeclaration();setError('TERMS_VERSION_CHANGED');
         } else if(pending){
           const payload={version:pending.version,confirmed:pending.confirmed,age_confirmed:pending.age,intent_id:pending.nonce};
@@ -124,7 +124,7 @@ export default function TermsGate() {
     <main className="mx-auto max-w-md space-y-3" data-terms-gate data-shinka-build={BUILD_MARKER} lang={language} aria-busy={busy}>
       <div className="space-y-2 text-center"><h1 className="font-heading text-shinka-h1 text-shinka-plum-deep">{t('signIn')}</h1><p className="text-shinka-taupe">{t('signInSubtitle')}</p></div>
       <div className="shinka-sign-in space-y-4">
-        <p role={carried ? 'status' : undefined}>{t(carried ? 'termsFinishing' : 'termsNeeded')}</p>
+        <p role={carried || view?.state==='CURRENT' ? 'status' : undefined}>{t(carried ? 'termsFinishing' : view?.state==='CURRENT' ? 'termsChecking' : 'termsNeeded')}</p>
         {!carried && !unknown && view?.state!=='CURRENT' && <LegalDeclarations ref={ageInput} language={language} age={age} terms={terms} busy={busy} error={error} onAge={value=>{setAge(value);clearDeclarationError();}} onTerms={value=>{setTerms(value);clearDeclarationError();}} />}
         {error&&!['AGE_DECLARATION_REQUIRED','TERMS_CONFIRMATION_REQUIRED'].includes(error)&&<p role="alert" data-terms-error={error}>{t(error)==='COPY_KEY_MISSING'?t('TERMS_STATE_UNAVAILABLE'):t(error)}</p>}
         {!carried&&!unknown&&view?.state==='REQUIRED'&&<ShinkaButton className="w-full" data-terms-accept disabled={busy||waiting} onClick={accept}>{t('termsContinue')}</ShinkaButton>}

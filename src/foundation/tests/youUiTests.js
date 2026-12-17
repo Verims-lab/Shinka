@@ -89,8 +89,12 @@ export const YOU_UI_TESTS=[
        if(scale===2){const sizes=[...host.querySelectorAll('h1,h2,p,dt,dd,button,a,span,label,input,select,legend')].map(el=>({el,size:parseFloat(getComputedStyle(el).fontSize)}));for(const {el,size} of sizes)el.style.fontSize=`${size*2}px`;}
        check(host.scrollWidth<=321,'you horizontal overflow');
        check([...host.querySelectorAll('button,a,select,input:not([type="checkbox"])')].every(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44;}),'you touch geometry');
-     }
-   }
+       }
+       Object.assign(f.tables.UserHealthConsent[0],{consent_status:'WITHDRAWN',withdrawn_at:f.now().toISOString()});
+       root.render(createElement(You,{key:`${language}-withdrawn`,language,request:f.request,placeRequest:places}));
+       await until(()=>host.querySelector('[data-you-consent]')?.textContent===(language==='tr'?'Onam verilmedi':'Consent not granted'));
+       check(!host.querySelector('[data-you-withdraw]'));
+       }
  })],
  ['YU05','Admin link only current verified prop; unsaved preferences never switch locale and reopen persisted state',async()=>probe(async(root,host)=>{
    const f=youFixture();let saved=0;const render=isAdmin=>root.render(createElement(You,{language:'en',request:f.request,placeRequest:places,isAdmin,onSaved:()=>{saved++;}}));

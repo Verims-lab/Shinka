@@ -5,7 +5,7 @@ import { termsPolicy, termsOperation, handleTermsRequest, withTermsAdmission, TE
 import { withUserLifecycle } from '../../../base44/shared/userLifecycle.js';
 import { ACCOUNT_CLEANUP, HEALTH_CLEANUP } from '../../../base44/shared/privacyPolicy.js';
 import { termsRequest, currentTerms, validateAuthDeclarations, validateProviderDeclarations } from '@/services/termsService';
-import { prepareTermsIntent, bindTermsIntent, markTermsIntentAttempted, getTermsIntent, finishTermsIntent, clearTermsIntent } from '@/services/termsIntent';
+import { prepareTermsIntent, bindTermsIntent, markTermsIntentAttempted, getTermsIntent, finishTermsIntent, clearTermsIntent, termsCallbackDestination } from '@/services/termsIntent';
 import { beginProviderAuth } from '@/services/authService';
 import { TERMS_COPY } from '../i18n/termsCopy';
 import { loadStaticEvidence } from '../inspection/sourceScanner';
@@ -141,7 +141,10 @@ export const TERMS_TESTS=[
  ['TA13','OAuth declaration is nonce-bound, tied to the first verified owner, retained for recovery and cleared after verification',()=>{
   const original=location.href;
   try{
-    const path=prepareTermsIntent(VERSION,'/login');history.replaceState(history.state,'',path);
+    const path=new URL(prepareTermsIntent(VERSION,'/login'),location.origin);
+    check(termsCallbackDestination(path.pathname,'')===`/login?terms_intent=${path.searchParams.get('terms_intent')}`);
+    check(termsCallbackDestination(path.pathname,'?terms_intent=wrong')==='/login?terms_intent=invalid');
+    history.replaceState(history.state,'',path.pathname);
     const pending=bindTermsIntent('ownerA');
     check(pending?.version===VERSION&&pending?.owner==='ownerA'&&pending.age&&pending.confirmed);
     check(getTermsIntent('ownerB')===null&&markTermsIntentAttempted('ownerA',pending.nonce));

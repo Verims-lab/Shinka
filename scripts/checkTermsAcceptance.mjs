@@ -92,7 +92,7 @@ export async function checkTermsAcceptance(browser,origin,directory){
       await page.goto(`${origin}/login?appFixture=1&sdkSession=anonymous&termsFixture=1&authFirst=new&language=${language}`);await page.locator('[data-auth-shell]').waitFor();
       await page.evaluate(()=>window.__authFixture.providerMode('redirect'));await confirm();await page.locator('[data-provider=google]').click();
       await page.waitForFunction(()=>window.__authFixture.providerCalls.length===1);
-      await page.evaluate(async()=>{const callback=new URL(window.__authFixture.providerCalls[0].returnTo,location.origin);callback.searchParams.set('appFixture','1');history.pushState(history.state,'',callback);window.__authFixture.setSession('user');await window.__appAuth.checkAppState();});
+      await page.evaluate(async()=>{const callback=new URL(window.__authFixture.providerCalls[0].returnTo,location.origin);callback.searchParams.set('appFixture','1');history.pushState(history.state,'',callback);window.dispatchEvent(new PopStateEvent('popstate'));window.__authFixture.setSession('user');await window.__appAuth.checkAppState();});
       await page.locator('#display_name').waitFor();assert.equal(await page.evaluate(()=>window.__authFixture.termsEvents.length),1);assert.equal(new URL(page.url()).searchParams.has('terms_intent'),false);
       assert.equal(await page.evaluate(()=>sessionStorage.getItem('shinka.terms-intent.v1')),null);
       await open();assert.deepEqual(await privateCalls(),[]);assert(!await page.locator('#age-declaration').isChecked()&&!await page.locator('#terms-declaration').isChecked());

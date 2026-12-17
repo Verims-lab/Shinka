@@ -8,6 +8,7 @@ import { queryClientInstance } from "@/lib/query-client";
 import {
   BrowserRouter as Router,
   matchPath,
+  Navigate,
   Route,
   Routes,
   useLocation,
@@ -34,7 +35,7 @@ const AuthShellProbe = lazy(() => import("@/foundation/probes/AuthShellProbe"));
 import { isAuthProbePath } from "@/foundation/probes/authProbeRoute";
 import LoginRedirect from "@/components/LoginRedirect";
 import { currentTerms } from '@/foundation/termsPolicy';
-import { bindTermsIntent, finishTermsIntent } from '@/services/termsIntent';
+import { bindTermsIntent, finishTermsIntent, termsCallbackDestination } from '@/services/termsIntent';
 const TermsGate = lazy(() => import('@/features/onboarding/TermsGate'));
 const NavigationDiagnostics = lazy(() => import('@/foundation/probes/NavigationDiagnostics'));
 
@@ -51,11 +52,14 @@ function ProductBackdrop() {
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated, user } = useAuth();
   const { pathname, search } = useLocation();
+  const callbackDestination = termsCallbackDestination(pathname, search);
   useEffect(() => {
-    if (isLoadingAuth || isLoadingPublicSettings || authError || !isAuthenticated || !user?.id) return;
+    if (callbackDestination || isLoadingAuth || isLoadingPublicSettings || authError || !isAuthenticated || !user?.id) return;
     if (currentTerms(user.terms)) finishTermsIntent(user.id);
     else if (['/account-privacy', '/delete-account'].includes(pathname)) bindTermsIntent(user.id);
-  }, [isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated, user, pathname, search]);
+  }, [callbackDestination, isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated, user, pathname, search]);
+
+  if (callbackDestination) return <Navigate to={callbackDestination} replace />;
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (

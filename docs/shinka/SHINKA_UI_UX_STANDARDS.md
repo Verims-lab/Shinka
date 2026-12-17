@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-124
+**Current BuildMarker:** Buildmarker-125
 **Last Updated:** 2026-12-17
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -12,6 +12,22 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+
+## 125 — Welcome declarations, health consent and profile fields
+
+Both Welcome declarations are still required for Apple or Google. The one approved, server-configured version is used; public document metadata is briefly cached per tab, and Welcome no longer rereads it on focus. The default return carries the same random attempt identifier in its path and query. The draft is short-lived, tab-local, and bound to the verified account before any automatic acceptance. Await server-backed status before routing onward. Missing or mismatched declarations require explicit confirmation; temporarily unavailable reads preserve a matching draft, and an uncertain write is checked before any explicit same-intent retry. Verified acceptance clears the draft. The account's current legal record and server UTC timestamp remain the only admission evidence. A later approved version still requires new acceptance.
+
+You shows the verified health consent as `Onam verildi` / `Consent granted` or `Onam verilmedi` / `Consent not granted`. Only an active grant exposes `Onamı geri çek` / `Withdraw consent`; opening or cancelling the existing confirmation does not change data. The withdrawal path does not offer account deletion. The You editor uses the existing non-editable optional birth-time picker; it retains the surrounding field layout. Package 124 Calendar and the signed-in onboarding Sign out removal are unchanged.
+
+Personal Details and You display city, administrative area and localized country where supplied. GeoNames orders candidate pages by population. Within a received page, exact settlement names come first, then reported population, without extra search requests. The saved optional region is provider-derived from the selected ID; client text and coordinates cannot replace provider values. Older profiles get read-only regional context when their saved ID resolves, otherwise the last confirmed city and country remain visible. No bulk migration, astrology, health or access-rule change.
+
+| Scope | Changed files (names relative to the app) | Evidence |
+|---|---|---|
+| Welcome / Terms | `src/App.jsx`, `SignIn.jsx`, `TermsGate.jsx`, `authService.js`, `termsIntent.js`, `termsService.js`, `termsCopy.js`, `base44/shared/termsAcceptance.js` | Backend status returned CURRENT and a stored UTC timestamp. A mismatched-owner acceptance probe returned AUTH_REQUIRED. Live provider return and a new acceptance were not run. |
+| Health consent / time picker | `YouConsentDisclosure.jsx`, `YouProfileCard.jsx`, `youCopy.js`, `AccountPrivacy.jsx`, `PrivacyActions.jsx`, `ProfileEditor.jsx`, `BirthTimeField.jsx` | Backend You read returned granted consent and the saved profile. Browser confirmation, cancel, keyboard and touch were not run. |
+| Birthplace | `BirthplaceCombobox.jsx`, `BirthplaceResults.jsx`, `placeLabel.js`, `UserProfile.jsonc`, `geonamesAdapter.js`, `profileInput.js`, `domainSchemas.js`, `domainSourceReceipt.js`, `domainValidation.js`, `youOperation.js`, `youRepository.js` | Backend GeoNames search returned distinct place and region identities. Existing New York, Kentucky returned with its saved GeoNames ID and coordinates. Browser selection and new place writes were not run. |
+| Regressions | `termsTests.js`, `birthplaceSelectionTests.js`, `geonamesDiagnosticTests.js`, `onboardingAuditUiTests.jsx`, `onboardingTests.js`, `onboardingUiTests.js`, `youFixture.js`, `youTests.js`, `youUiTests.js`, `checkTermsAcceptance.mjs`, `checkTermsRecovery.mjs`, `checkUnifiedAuthentication.mjs`, `checkYouFlow.mjs`, `checkPrivacyFlow.mjs`, `fakeBase44.js` | TR/EN synthetic scenarios updated, NOT_RUN. Calendar, existing onboarding forms and the shared picker dialog from 124 retain their logic; no broad Health run. |
+| Build receipt | `buildMarker.js`, `buildLedgerData.js`, `SHINKA_BUILD_HISTORY.md`, this standard | Static source/diff review only. No physical-device or browser acceptance. |
 
 ## 124 — Calendar entry feedback and onboarding controls
 

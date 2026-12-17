@@ -2,16 +2,6 @@
 export default [
 
   {
-    "build_marker": "Buildmarker-120",
-    "package_name": "You save performance and notification visibility",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-09T14:57:34.577Z",
-    "health_catalog_version": "HC-119.0",
-    "short_summary": "Hide the notification section in You, avoid unchanged saves and reduce repeated SDK reads around verified profile and preference updates.",
-    "full_health_status": "NOT_RUN",
-    "notes": "See reports/SHINKA_YOU_SAVES_120.md for matched SDK timings, retained guards and verified test outcomes. Hosted acceptance remains open. Active packages 116–120."
-  },
-  {
     "build_marker": "Buildmarker-121",
     "package_name": "Mobile Welcome layout",
     "package_type": "TARGETED_FIX",
@@ -50,5 +40,15 @@ export default [
     "short_summary": "Simplify Calendar add and move messages, remove onboarding sign-out buttons and make onboarding birth time picker-only.",
     "full_health_status": "NOT_RUN",
     "notes": "See SHINKA_UI_UX_STANDARDS.md for scope and pending runtime/device checks. Active packages 120–124."
+  },
+  {
+    "build_marker": "Buildmarker-125",
+    "package_name": "Shinka UX fixes package 2",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-17T09:18:00.000Z",
+    "health_catalog_version": "HC-122.0",
+    "short_summary": "Preserve Welcome declarations through authenticated Terms verification, clarify health consent, display GeoNames regional context and reuse the birth time picker in You.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See SHINKA_UI_UX_STANDARDS.md for behavior, evidence and pending provider/browser/device acceptance. Active packages 121–125."
   }
 ];

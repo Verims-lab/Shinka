@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 export async function checkUnifiedAuthentication(browser, origin) {
   const results = [];
   const scenarios = [
-    { name: 'new', progress: 'new', carryTermsIntent: true, step: 'AUTHENTICATED_NAME_REQUIRED' },
+    { name: 'new', progress: 'new', carryTermsIntent: true, pathOnly: true, step: 'AUTHENTICATED_NAME_REQUIRED' },
     { name: 'new-with-temporary-terms-read-failure', progress: 'new', carryTermsIntent: true, unavailable: true, step: 'AUTHENTICATED_NAME_REQUIRED' },
     { name: 'incomplete-name', progress: 'new', current: true, step: 'AUTHENTICATED_NAME_REQUIRED' },
     { name: 'incomplete-profile', progress: 'partial', current: true, step: 'AUTHENTICATED_PROFILE_REQUIRED' },
@@ -50,11 +50,11 @@ export async function checkUnifiedAuthentication(browser, origin) {
             const fixture = window.__authFixture;
             const callback = new URL(fixture.providerCalls[0].returnTo, location.origin);
             const url = new URL(location.href);
-            url.pathname = callback.pathname;
+            url.pathname = scenario.carryTermsIntent ? callback.pathname : '/login';
             url.searchParams.delete('terms_intent');
             // An admitted provider request always has both confirmations. The
             // other scenarios exercise a return without that matching intent.
-            if (scenario.carryTermsIntent && callback.searchParams.has('terms_intent')) {
+            if (scenario.carryTermsIntent && !scenario.pathOnly && callback.searchParams.has('terms_intent')) {
               url.searchParams.set('terms_intent', callback.searchParams.get('terms_intent'));
             }
             history.pushState(history.state, '', url);

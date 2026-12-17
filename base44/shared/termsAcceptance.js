@@ -80,7 +80,7 @@ export function withTermsAdmission(client, readVersion) {
 }
 export async function termsOperation(client, body, { readVersion, now = () => new Date() }) {
   const operations = { policy: ['action'], status: ['action'], accept: ['action', 'version', 'confirmed', 'age_confirmed', 'intent_id', 'expected_owner'] };
-  const fields = Object.hasOwn(operations, body.action) ? operations[body.action] : null;
+  const fields = typeof body.action === 'string' && Object.hasOwn(operations, body.action) ? operations[body.action] : null;
   if (!fields || Object.keys(body).some(key => !fields.includes(key))) fail('INVALID_REQUEST', 400);
   const policy = termsPolicy(readVersion());
   if (body.action === 'policy') return policy; // Public document metadata only; no user lookup.

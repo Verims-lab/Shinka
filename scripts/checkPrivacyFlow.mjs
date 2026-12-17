@@ -103,8 +103,8 @@ export async function checkPrivacyFlow(page, origin, directory) {
     const returnTo = '/account-privacy?lang=en';
     await page.goto(`${origin}/login?appFixture=1&termsFixture=1&returnTo=${encodeURIComponent(returnTo)}`);
     await page.locator('#age-declaration').check();
-    await page.waitForFunction(() => globalThis.__sdkLabCalls.some(call => call.name === 'termsAcceptance' && call.action === 'policy'));
     await page.locator('#terms-declaration').check();
+    await page.locator(`[data-provider="${provider}"]:not(:disabled)`).waitFor();
     await page.evaluate(() => window.__authFixture.providerMode('redirect'));
     await page.locator(`[data-provider="${provider}"]`).click();
     await page.waitForFunction(provider => globalThis.__authFixture.providerCalls.some(call => call.provider === provider), provider);

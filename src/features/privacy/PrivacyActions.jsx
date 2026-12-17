@@ -40,8 +40,10 @@ export default function PrivacyActions({ language = 'en', request = privacyActio
     {!deletionRestricted && !working && authenticated && !platform && <>
       <ShinkaButton variant="secondary" disabled={state.busy || !value?.canWithdraw} onClick={() => controller.select('WITHDRAW_HEALTH')}>{copy('withdraw')}</ShinkaButton>
       {value && !value.canWithdraw && <p className="text-shinka-caption">{copy('noConsent')}</p>}
-      <ShinkaButton variant="secondary" disabled={state.busy || value?.accountProtected || !value} onClick={() => controller.select('DELETE_ACCOUNT')}>{copy('delete')}</ShinkaButton>
-      {value?.accountProtected && <p>{copy('protected')}</p>}
+      {intent !== 'WITHDRAW_HEALTH' && <>
+        <ShinkaButton variant="secondary" disabled={state.busy || value?.accountProtected || !value} onClick={() => controller.select('DELETE_ACCOUNT')}>{copy('delete')}</ShinkaButton>
+        {value?.accountProtected && <p>{copy('protected')}</p>}
+      </>}
     </>}
     {state.selected && <PrivacyDialog kind={state.selected} language={language} busy={state.busy} onCancel={controller.cancel} onConfirm={controller.confirm}/>}
   </div>;
