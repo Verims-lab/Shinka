@@ -161,7 +161,7 @@ export const ONBOARDING_TESTS=[
   const adapter=createGeoNamesAdapter({username:fixtureUsername,fetcher:async url=>{requests.push(url);return Response.json(url.pathname==='/searchJSON'?{geonames:[{...fixturePlace,username:fixtureUsername,extra:'discard'}]}:{...fixturePlace,username:fixtureUsername});}});
   const f=onboardingFixture();f.dependencies.geoNames=adapter;
   const search=await run(f,{action:'searchPlaces',query:'  Fixture   City  ',language_code:'tr'});
-  const {place_kind,place_path,...five}=search.places[0];
+  const {place_kind,place_path,birthplace_region_name,...five}=search.places[0];
   check(search.places.length===1&&JSON.stringify(five)===JSON.stringify(normalizeGeoNamesPlace(fixturePlace))&&place_kind==='PLACE');
   check(!JSON.stringify(search).includes(fixtureUsername)&&f.data.user_profile.length===0);
   check(requests[0].searchParams.get('q')==='Fixture City'&&requests[0].searchParams.get('lang')==='tr'&&requests[0].searchParams.getAll('featureClass').join()==='A,P');

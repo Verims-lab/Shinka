@@ -35,28 +35,21 @@ export async function termsRequest(action, payload = {}, client = base44, timeou
   } finally { clearTimeout(timer);signal?.removeEventListener('abort',abort); }
 }
 
-// One-use, short-lived declaration intent, never an acceptance record or an
-// identity lookup. Must match this OAuth callback's nonce before consumption.
-const KEY = 'shinka.terms-intent.v1';
-export function clearTermsIntent() { try { sessionStorage.removeItem(KEY); } catch { /* no browser authority */ } }
-export function prepareTermsIntent(version, destination) {
-  const nonce = crypto.randomUUID();
-  try { sessionStorage.setItem(KEY, JSON.stringify({ nonce, version, createdAt: Date.now() })); }
-  catch { throw error('TERMS_INTENT_UNAVAILABLE'); }
-  const url = new URL(destination, window.location.origin);
-  url.searchParams.set('terms_intent', nonce);
-  return url.pathname + url.search;
-}
-export function takeTermsIntent() {
+// Cache only public, fixed document metadata. Account acceptance is never cached here.
+const POLICY_KEY = 'shinka.terms-policy.v1';
+export function clearCachedTermsPolicy() { try { sessionStorage.removeItem(POLICY_KEY); } catch { /* Storage is optional for metadata. */ } }
+export async function loadTermsPolicy(signal) {
   try {
-    const url = new URL(window.location.href), nonce = url.searchParams.get('terms_intent');
-    const value = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-    clearTermsIntent();
-    url.searchParams.delete('terms_intent');
-    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
-    return nonce && value?.nonce === nonce && validTermsVersion(value.version) && Number.isFinite(value.createdAt) && Date.now() >= value.createdAt && Date.now() - value.createdAt <= 10 * 60 * 1000 ? value : null;
-  } catch { clearTermsIntent(); return null; }
+    const cached = JSON.parse(sessionStorage.getItem(POLICY_KEY) || 'null');
+    if (validTermsVersion(cached?.version) && cached.until > Date.now()) return { state: 'READY', version: cached.version, termsUrl: TERMS_URL, privacyUrl: PRIVACY_URL };
+  } catch { /* Read authoritative metadata when the cache is unavailable. */ }
+  const policy = await termsRequest('policy', {}, undefined, 15000, { signal });
+  if (policy.state === 'READY') {
+    try { sessionStorage.setItem(POLICY_KEY, JSON.stringify({ version: policy.version, until: Date.now() + 10 * 60 * 1000 })); } catch { /* Metadata remains usable without caching. */ }
+  }
+  return policy;
 }
+
 export function validateAuthDeclarations(ageConfirmed, { termsConfirmed = false, version = null } = {}) {
   if (ageConfirmed !== true) return 'AGE_DECLARATION_REQUIRED';
   if (termsConfirmed !== true) return 'TERMS_CONFIRMATION_REQUIRED';

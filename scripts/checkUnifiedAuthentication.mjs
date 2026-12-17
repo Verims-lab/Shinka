@@ -5,6 +5,7 @@ export async function checkUnifiedAuthentication(browser, origin) {
   const results = [];
   const scenarios = [
     { name: 'new', progress: 'new', carryTermsIntent: true, step: 'AUTHENTICATED_NAME_REQUIRED' },
+    { name: 'new-with-temporary-terms-read-failure', progress: 'new', carryTermsIntent: true, unavailable: true, step: 'AUTHENTICATED_NAME_REQUIRED' },
     { name: 'incomplete-name', progress: 'new', current: true, step: 'AUTHENTICATED_NAME_REQUIRED' },
     { name: 'incomplete-profile', progress: 'partial', current: true, step: 'AUTHENTICATED_PROFILE_REQUIRED' },
     { name: 'incomplete-cycle', progress: 'cycle', current: true, step: 'AUTHENTICATED_CYCLE_STEP' },
@@ -64,6 +65,14 @@ export async function checkUnifiedAuthentication(browser, origin) {
             if (scenario.unavailable) fixture.termsReadFailure(true);
             return window.__appAuth.checkAppState();
           }, scenario);
+
+          if (scenario.unavailable && scenario.carryTermsIntent) {
+            await page.locator('[data-terms-error=TERMS_STATE_UNAVAILABLE]').waitFor();
+            assert.equal(await page.locator('#age-declaration,#terms-declaration').count(),0);
+            assert.equal(await page.evaluate(() => window.__authFixture.termsEvents.length),0);
+            await page.evaluate(() => window.__authFixture.termsReadFailure(false));
+            await page.locator('[data-terms-check]').click();
+          }
 
           if (scenario.gate) {
             await page.locator('[data-terms-gate]').waitFor();

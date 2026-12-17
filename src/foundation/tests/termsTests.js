@@ -4,7 +4,8 @@ import { check, rejects } from './dataModelTests';
 import { termsPolicy, termsOperation, handleTermsRequest, withTermsAdmission, TERMS_URL } from '../../../base44/shared/termsAcceptance.js';
 import { withUserLifecycle } from '../../../base44/shared/userLifecycle.js';
 import { ACCOUNT_CLEANUP, HEALTH_CLEANUP } from '../../../base44/shared/privacyPolicy.js';
-import { termsRequest, currentTerms, validateAuthDeclarations, validateProviderDeclarations, prepareTermsIntent, takeTermsIntent, clearTermsIntent } from '@/services/termsService';
+import { termsRequest, currentTerms, validateAuthDeclarations, validateProviderDeclarations } from '@/services/termsService';
+import { prepareTermsIntent, bindTermsIntent, markTermsIntentAttempted, getTermsIntent, finishTermsIntent, clearTermsIntent } from '@/services/termsIntent';
 import { beginProviderAuth } from '@/services/authService';
 import { TERMS_COPY } from '../i18n/termsCopy';
 import { loadStaticEvidence } from '../inspection/sourceScanner';
@@ -53,7 +54,10 @@ export const TERMS_TESTS=[
   await rejects(()=>f.run({action:'status'},null),'AUTH_REQUIRED');
  }],
  ['TA03','Owner/version/server UTC time and append-only event verified after persistence',async()=>{
-  const f=fixture(),result=await f.run(body()),row=f.tables.UserTermsAcceptance[0];
+  const f=fixture();
+  await rejects(()=>f.run({...body(),expected_owner:'ownerB'}),'AUTH_REQUIRED');
+  check(f.tables.UserTermsAcceptance.length===0);
+  const result=await f.run({...body(),expected_owner:'ownerA'}),row=f.tables.UserTermsAcceptance[0];
   check(currentTerms(result)&&row.user_id==='ownerA'&&row.terms_version===VERSION&&row.accepted_at===f.now().toISOString()&&row.status==='ACCEPTED'&&row.document_url===TERMS_URL);
   check(f.state.calls.filter(call=>call.name==='UserTermsAcceptance'&&call.method==='create').length===1);
   check((await f.run({action:'status'},'ownerB')).state==='REQUIRED');
@@ -134,14 +138,18 @@ export const TERMS_TESTS=[
   check(ACCOUNT_CLEANUP.includes('UserTermsAcceptance')&&!HEALTH_CLEANUP.includes('UserTermsAcceptance'));
   check((await loadStaticEvidence()).domain.termsPolicy);
  }],
- ['TA13','OAuth declaration intent is nonce-bound, one-use and expires without becoming authority',()=>{
+ ['TA13','OAuth declaration is nonce-bound, tied to the first verified owner, retained for recovery and cleared after verification',()=>{
   const original=location.href;
   try{
     const path=prepareTermsIntent(VERSION,'/login');history.replaceState(history.state,'',path);
-    check(takeTermsIntent()?.version===VERSION&&takeTermsIntent()===null);
-    prepareTermsIntent(VERSION,'/login');history.replaceState(history.state,'','/login?terms_intent=wrong');check(takeTermsIntent()===null);
+    const pending=bindTermsIntent('ownerA');
+    check(pending?.version===VERSION&&pending?.owner==='ownerA'&&pending.age&&pending.confirmed);
+    check(getTermsIntent('ownerB')===null&&markTermsIntentAttempted('ownerA',pending.nonce));
+    check(getTermsIntent('ownerA')?.attempted===true);
+    finishTermsIntent('ownerA');check(getTermsIntent('ownerA')===null&&!new URL(location.href).searchParams.has('terms_intent'));
+    prepareTermsIntent(VERSION,'/login');history.replaceState(history.state,'','/login?terms_intent=wrong');check(bindTermsIntent('ownerA')===null);
     const next=prepareTermsIntent(VERSION,'/login'),saved=JSON.parse(sessionStorage.getItem('shinka.terms-intent.v1'));
-    sessionStorage.setItem('shinka.terms-intent.v1',JSON.stringify({...saved,createdAt:Date.now()-600001}));history.replaceState(history.state,'',next);check(takeTermsIntent()===null);
+    sessionStorage.setItem('shinka.terms-intent.v1',JSON.stringify({...saved,createdAt:Date.now()-600001}));history.replaceState(history.state,'',next);check(bindTermsIntent('ownerA')===null);
   }finally{clearTermsIntent();history.replaceState(history.state,'',original);}
  }],
  ['TA15','Terms transport distinguishes config, auth, rate limit, service, timeout and malformed responses',async()=>{

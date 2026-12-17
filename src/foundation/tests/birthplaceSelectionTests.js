@@ -4,6 +4,7 @@ import { check, rejects } from './dataModelTests';
 import { createGeoNamesAdapter, placeNameMatches } from '../../../base44/shared/geonamesAdapter.js';
 import { handleOnboardingRequest } from '../../../base44/shared/onboardingOperations.js';
 import { createBirthplaceSearch } from '@/features/profile/birthplaceSearch';
+import { placeLabel } from '@/features/profile/placeLabel';
 import { sdkOnboardingFixture } from './base44OnboardingFixture';
 import { placeFetch, placeFetchFor, KAN_CANDIDATES, KAN_EXPECTED, KAN_REJECTED, fixtureCountry, fixtureStream } from './geonamesSearchFixture';
 
@@ -59,6 +60,18 @@ export const BIRTHPLACE_SELECTION_TESTS=[
   check(by(9001).place_path.join()==='United States'&&by(9001).place_kind==='REGION'&&by(9004).place_path.join()==='Guinea');
   check(by(9010).place_kind==='COUNTRY'&&by(9010).place_path.length===0&&places.filter(p=>p.birthplace_geonames_id===9002).length===1);
   check(places.filter(p=>p.birthplace_name==='Kansas').length===2,'same-name records stay distinct');
+  const states = ['New York','Kentucky'].map((adminName1, index)=>({ ...KAN_CANDIDATES[1],name:'New York',id:undefined,adminName1,geonameId:99001+index,lat:index?36.6:40.7,lng:index?-88.1:-74,population:index?0:8400000 }));
+  const ny=adapter(async url=>{
+    if(url.pathname==='/searchJSON'){
+      check(url.searchParams.get('orderby')==='population');
+      return Response.json({geonames:states,totalResultsCount:2});
+    }
+    return Response.json(states.find(row=>row.geonameId===Number(url.searchParams.get('geonameId'))));
+  });
+  const cities=(await ny.search('New York','en')).places;
+  check(placeLabel(cities[0],'en')==='New York, New York, United States'&&placeLabel(cities[1],'en')==='New York, Kentucky, United States');
+  const saved=await ny.resolve(cities[1].birthplace_geonames_id);
+  check(saved.birthplace_geonames_id===99002&&saved.birthplace_latitude===36.6&&saved.birthplace_longitude===-88.1&&saved.birthplace_region_name==='Kentucky');
  }],
  ['BS07','Provider request: q + isNameRequired, repeated featureClass A/P, bounded rows, manual redirect, no name_startsWith',async()=>{
   const seen=[];await adapter(async(url,options)=>{seen.push({url,options});return placeFetch(url);}).search('Kan','tr',2);

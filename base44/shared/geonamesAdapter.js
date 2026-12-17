@@ -8,6 +8,7 @@ const matchKey=(value,language)=>value.normalize('NFC').toLocaleLowerCase(langua
 export const placeNameMatches=(name,query,language='en')=>matchKey(name,language).includes(matchKey(query.trim(),language));
 const placeKind=raw=>raw.fcl==='P'?'PLACE':/^PCL/.test(raw.fcode??'')?'COUNTRY':'REGION';
 const text=value=>typeof value==='string'&&value.trim()&&value.length<=200?value.trim():null;
+const placeRegion = raw => raw.fcode === 'ADM1' || placeKind(raw) === 'COUNTRY' ? null : text(raw.adminName1);
 // Country — Region before the name, only levels that exist; never repeated or invented.
 export function placePath(raw,name){
   const parts=[];
@@ -95,7 +96,7 @@ export function createGeoNamesAdapter({username,fetcher=fetch,timeoutMs=8000,tim
       const q=sanitizePlaceQuery(query),lang=language==='tr'?'tr':'en',{pageSize,maxPages}=PLACE_SEARCH_LIMITS;
       if(!Number.isSafeInteger(page)||page<0||page>=maxPages)throw new OnboardingError('INVALID_REQUEST',null,400);
       const startRow=page*pageSize;
-      const {data,httpStatus}=await request('searchJSON',{q,isNameRequired:'true',featureClass:['A','P'],maxRows:pageSize,startRow,lang,style:'FULL'},{maxBytes:1048576});
+      const {data,httpStatus}=await request('searchJSON',{q,isNameRequired:'true',featureClass:['A','P'],maxRows:pageSize,startRow,lang,style:'FULL',orderby:'population'},{maxBytes:1048576});
       if(!Array.isArray(data.geonames)||data.geonames.length>pageSize)throw new GeoNamesError('GEONAMES_INVALID_RESPONSE',httpStatus,null,'RESPONSE_VALIDATION');
       const total=Number.isSafeInteger(data.totalResultsCount)&&data.totalResultsCount>=0?data.totalResultsCount:startRow+data.geonames.length;
       const seen=new Set(),places=[];
@@ -103,7 +104,8 @@ export function createGeoNamesAdapter({username,fetcher=fetch,timeoutMs=8000,tim
         const place=normalize(raw,httpStatus);
         if(!['A','P'].includes(raw.fcl)||seen.has(place.birthplace_geonames_id)||!placeNameMatches(place.birthplace_name,q,lang))continue;
         seen.add(place.birthplace_geonames_id);
-        places.push({...place,place_kind:placeKind(raw),place_path:placePath(raw,place.birthplace_name)});
+        const region = placeRegion(raw);
+        places.push({...place,...(region ? {birthplace_region_name:region} : {}),place_kind:placeKind(raw),place_path:placePath(raw,place.birthplace_name)});
       }
       const more=data.geonames.length>0&&startRow+data.geonames.length<total;
       // One provider page per explicit request; never a background sweep of all pages.
@@ -115,7 +117,8 @@ export function createGeoNamesAdapter({username,fetcher=fetch,timeoutMs=8000,tim
       if(!['A','P'].includes(data.fcl))throw new GeoNamesError('GEONAMES_INVALID_RESPONSE',httpStatus,null,'RESPONSE_VALIDATION');
       const place=normalize(data,httpStatus);
       if(place.birthplace_geonames_id!==id)throw new GeoNamesError('GEONAMES_INVALID_RESPONSE',httpStatus,null,'RESPONSE_VALIDATION');
-      return place;
+      const region=placeRegion(data);
+      return region ? {...place,birthplace_region_name:region} : place;
     },
   };
 }

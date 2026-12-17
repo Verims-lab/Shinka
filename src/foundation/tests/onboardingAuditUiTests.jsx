@@ -97,7 +97,7 @@ export const ONBOARDING_AUDIT_UI_TESTS=[
    const more=host.querySelector('[data-place-more]');more.focus();await turn();check(document.activeElement===more&&more.isConnected,'blur removed keyboard action');key(more,'Escape');await turn();check(box.getAttribute('aria-expanded')==='false'&&document.activeElement===box,'action Escape reopened popup');key(box,'ArrowDown');await turn();host.querySelector('[data-place-more]').click();
    await wait(()=>host.querySelectorAll('[data-place-option]').length>0);box.focus();key(box,'ArrowDown');await turn();
    const active=box.getAttribute('aria-activedescendant');check(active&&host.querySelector(`#${active}`)?.getAttribute('aria-selected')==='true','active descendant');
-   key(box,'Enter');await turn();check(box.value==='United States — Kansas'&&box.getAttribute('aria-expanded')==='false','keyboard pick');
+   key(box,'Enter');await turn();check(box.value==='Kansas, United States'&&box.getAttribute('aria-expanded')==='false','keyboard pick');
    type(host,'birthplace','Kanpur');await wait(()=>host.querySelector('[data-place-more]'));key(box,'Escape');await turn();check(box.getAttribute('aria-expanded')==='false','escape');
    check(f.calls.every(c=>c.action==='searchPlaces'),'navigation saved profile');
   },context,{request:(_action,payload)=>geo.search(payload.query,payload.language_code,payload.page)});

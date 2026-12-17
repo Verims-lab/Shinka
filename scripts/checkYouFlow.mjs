@@ -22,14 +22,13 @@ export async function checkYouFlow(page, origin, directory) {
     const summary=await page.locator('[data-you-profile-summary]').evaluate(el=>[...el.children].map(field=>{const box=field.getBoundingClientRect();return [box.x,box.y];}));
     assert.equal(summary.length,5);assert.equal(summary[0][1],summary[1][1]);assert.equal(summary[2][1],summary[3][1]);
     assert.equal(summary[0][0],summary[4][0]);assert(summary[0][0]<summary[1][0]&&summary[4][1]>summary[2][1]);
-    const toggle=page.locator('[data-you-consent-toggle]'), consent=page.locator('[data-you-consent]');
-    const status=await consent.textContent();
+    const consent=page.locator('[data-you-consent]');
     const withdrawal=page.locator(`a[href="/account-privacy?intent=withdraw&lang=${language}"]`);
-    assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await withdrawal.count(),0);
-    const actionCount=await page.evaluate(()=>window.__sdkLabCalls.length);
-    await toggle.press('Space');await withdrawal.waitFor();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-    await toggle.press('Enter');await withdrawal.waitFor({state:'detached'});
-    assert.equal(await consent.textContent(),status);assert.equal(await page.evaluate(()=>window.__sdkLabCalls.length),actionCount);
+    assert.equal(await page.locator('[data-you-consent-toggle],[role=switch]').count(),0);
+    const granted=(await consent.textContent())===(language==='tr'?'Onam verildi':'Consent granted');
+    assert.equal(await withdrawal.count(),granted?1:0);
+    if(granted)assert.equal(await withdrawal.textContent(),language==='tr'?'Onamı geri çek':'Withdraw consent');
+    else assert.equal(await consent.textContent(),language==='tr'?'Onam verilmedi':'Consent not granted');
     if(width!==844)await page.evaluate(()=>document.documentElement.style.setProperty('--safe-bottom','34px'));
     for(const [label,href] of [[language==='tr'?'Gizlilik Politikası':'Privacy Policy',PRIVACY_URL],[language==='tr'?'Kullanım Koşulları':'Terms of Service',TERMS_URL]]) {
       const link=page.getByRole('link',{name:label,exact:true});

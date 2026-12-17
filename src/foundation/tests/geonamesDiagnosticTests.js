@@ -42,7 +42,7 @@ export const GEONAMES_DIAGNOSTIC_TESTS=[
     return Response.json({geonames:[{...fixturePlace,name:'İstanbul City',username:'discard-provider-field'}]});
   }});
   const response=await post(sdkOnboardingFixture(),adapter);
-  check(response.status===200&&JSON.stringify(await response.json())===JSON.stringify({places:[{...normalizeGeoNamesPlace({...fixturePlace,name:'İstanbul City'}),place_kind:'PLACE',place_path:['Türkiye','Fixture Region']}],page:0,next_page:null,limited:false}));
+  check(response.status===200&&JSON.stringify(await response.json())===JSON.stringify({places:[{...normalizeGeoNamesPlace({...fixturePlace,name:'İstanbul City'}),birthplace_region_name:'Fixture Region',place_kind:'PLACE',place_path:['Türkiye','Fixture Region']}],page:0,next_page:null,limited:false}));
  }],
  ['G02','Network failure and request/body timeout have distinct safe classes and bounded abort',withTestClock(async(clock,context)=>{
   const network=createGeoNamesAdapter({username:'fixture',fetcher:async()=>{throw new Error('private URL and username');}});

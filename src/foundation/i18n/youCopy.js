@@ -12,7 +12,7 @@ export const YOU_COPY = Object.freeze({
     check:'Check saved result', retry:'Retry the same save', conflict:'These values changed elsewhere. Reopen the saved values and review your draft',
     reopen:'Reopen saved values', language:'Language', appearance:'Appearance', themeLight:'Light', themeDark:'Dark',
     preferencesSaved:'Preferences saved.', preferencesDraft:'Unsaved changes. Tap Save to apply.', privacy:'Privacy Policy', terms:'Terms of Service',
-    consent:'Health Data Consent', consentDetails:'Health Data Consent details', GRANTED:'Consent granted', WITHDRAWN:'Consent withdrawn', NOT_GIVEN:'Consent not given', signOut:'Sign Out', back:'Back to Shinka',
+    consent:'Health Data Consent', withdrawConsent:'Withdraw consent', GRANTED:'Consent granted', NOT_GIVEN:'Consent not granted', signOut:'Sign Out', back:'Back to Shinka',
     ARIES:'Aries',TAURUS:'Taurus',GEMINI:'Gemini',CANCER:'Cancer',LEO:'Leo',VIRGO:'Virgo',LIBRA:'Libra',SCORPIO:'Scorpio',SAGITTARIUS:'Sagittarius',CAPRICORN:'Capricorn',AQUARIUS:'Aquarius',PISCES:'Pisces',
   },
   tr: {
@@ -24,8 +24,8 @@ export const YOU_COPY = Object.freeze({
     check:'Kayıt sonucunu kontrol et',retry:'Aynı kaydı yeniden dene',conflict:'Bu değerler başka bir yerde değişti. Kayıtlı değerleri yeniden açıp taslağını gözden geçir',
     reopen:'Kayıtlı değerleri yeniden aç',language:'Dil',appearance:'Görünüm',themeLight:'Açık',themeDark:'Koyu',
     preferencesSaved:'Tercihler kaydedildi.',preferencesDraft:'Kaydedilmemiş değişiklik var. Uygulamak için Kaydet’e dokun.',
-    privacy:'Gizlilik Politikası',terms:'Kullanım Koşulları',consent:'Sağlık Verisi Onamı',consentDetails:'Sağlık Verisi Onamı ayrıntıları',
-    GRANTED:'Onam verildi',WITHDRAWN:'Onam geri çekildi',NOT_GIVEN:'Onam verilmedi',signOut:'Çıkış yap',back:'Shinka’ya dön',
+    privacy:'Gizlilik Politikası',terms:'Kullanım Koşulları',consent:'Sağlık Verisi Onamı',withdrawConsent:'Onamı geri çek',
+    GRANTED:'Onam verildi',NOT_GIVEN:'Onam verilmedi',signOut:'Çıkış yap',back:'Shinka’ya dön',
     ARIES:'Koç',TAURUS:'Boğa',GEMINI:'İkizler',CANCER:'Yengeç',LEO:'Aslan',VIRGO:'Başak',LIBRA:'Terazi',SCORPIO:'Akrep',SAGITTARIUS:'Yay',CAPRICORN:'Oğlak',AQUARIUS:'Kova',PISCES:'Balık',
   },
 });

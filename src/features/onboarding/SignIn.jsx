@@ -5,13 +5,13 @@ import ShinkaButton from '@/components/shinka/ShinkaButton';
 import { beginProviderAuth } from '@/services/authService';
 import { safeReturnTo } from '@/lib/authReturnTo';
 import { termsCopy } from '@/foundation/i18n/termsCopy';
-import { PRIVACY_URL, termsRequest, validateProviderDeclarations } from '@/services/termsService';
+import { PRIVACY_URL, loadTermsPolicy, validateProviderDeclarations } from '@/services/termsService';
 import LegalDeclarations from './LegalDeclarations';
 import LegalSentence from './LegalSentence';
-export default function SignIn({language='en',authenticate=beginProviderAuth,onBusy=(_busy)=>{},loadPolicy=(signal)=>termsRequest('policy',{},undefined,15000,{signal}),onAuthenticated=undefined,legalLinks=undefined}) {
+export default function SignIn({language='en',authenticate=beginProviderAuth,onBusy=(_busy)=>{},loadPolicy=loadTermsPolicy,onAuthenticated=undefined,legalLinks=undefined}) {
   const [checked,setChecked]=useState(false),[terms,setTerms]=useState(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[version,setVersion]=useState(null),[policyError,setPolicyError]=useState(''),[policyBusy,setPolicyBusy]=useState(false);
-  const lock=useRef(false),mounted=useRef(false),policyLock=useRef(false),policyVersion=useRef(null),policyRefresh=useRef(null),policyRequest=useRef(null),t=key=>termsCopy(key,language);
+  const lock=useRef(false),mounted=useRef(false),policyLock=useRef(false),policyVersion=useRef(null),policyRequest=useRef(null),t=key=>termsCopy(key,language);
   const refreshPolicy=async()=>{
     if(policyLock.current||lock.current)return;
     policyLock.current=true;setPolicyBusy(true);
@@ -24,12 +24,9 @@ export default function SignIn({language='en',authenticate=beginProviderAuth,onB
     }catch(failure){if(mounted.current){setVersion(null);setPolicyError(failure.code||'TERMS_STATE_UNAVAILABLE');}}
     finally{policyLock.current=false;if(mounted.current)setPolicyBusy(false);}
   };
-  policyRefresh.current=refreshPolicy;
   useEffect(()=>{
     mounted.current=true;void refreshPolicy();
-    const refresh=()=>{if(document.visibilityState==='visible')void policyRefresh.current();};
-    window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
-    return()=>{mounted.current=false;policyRequest.current?.abort();window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+    return()=>{mounted.current=false;policyRequest.current?.abort();};
   },[]);
   const declarations={termsConfirmed:terms,version};
   const invalid=validateProviderDeclarations(checked,declarations);

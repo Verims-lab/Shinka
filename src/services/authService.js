@@ -1,7 +1,8 @@
 import { base44 } from "@/api/base44Client";
 import { APPROVED_AUTH_METHODS } from "@/foundation/authPolicy";
 import { AUTH_ERROR_CODES, safeAuthError } from "@/foundation/authErrors";
-import { validateProviderDeclarations, prepareTermsIntent, clearTermsIntent } from './termsService';
+import { validateProviderDeclarations } from './termsService';
+import { prepareTermsIntent, clearTermsIntent } from './termsIntent';
 
 /** @param {string} provider @param {string} returnTo @param {boolean} ageConfirmed @param {Pick<typeof base44.auth, 'loginWithProvider'>} [auth] @param {{termsConfirmed?:boolean,version?:string}} [declarations] */
 export async function beginProviderAuth(provider, returnTo, ageConfirmed, auth = base44.auth, declarations = {}) {
@@ -16,6 +17,6 @@ export async function beginProviderAuth(provider, returnTo, ageConfirmed, auth =
     return { ok: true, code: null };
   } catch (error) {
     clearTermsIntent();
-    return { ok: false, code: safeAuthError(error) };
+    return { ok: false, code: error?.code === 'TERMS_INTENT_UNAVAILABLE' ? error.code : safeAuthError(error) };
   }
 }

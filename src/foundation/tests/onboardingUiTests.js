@@ -207,7 +207,7 @@ export const ONBOARDING_UI_TESTS=[
     const box=doc.querySelector('#birthplace');
     check(box.getAttribute('role')==='combobox'&&!doc.querySelector('#place-countries')&&doc.querySelector('label[for=birthplace]'));
     input(doc,'birth_date','1990-01-01');typePlace(doc,'Kan');await pickPlace(doc,9001,context);await pause();
-    check(box.value==='United States — Kansas'&&calls.filter(c=>c.action==='searchPlaces').length===1&&f.rows.user_profile.length===0,'pick does not save');
+    check(box.value==='Kansas, United States'&&calls.filter(c=>c.action==='searchPlaces').length===1&&f.rows.user_profile.length===0,'pick does not save');
     typePlace(doc,'United States — Kansa');await pause();button(doc,'Continue').click();await pause();
     check(doc.querySelector('#birthplace-error')&&f.rows.user_profile.length===0,'edited text cannot keep old ID');
     typePlace(doc,'Kansas');await pickPlace(doc,9001,context);await pause();

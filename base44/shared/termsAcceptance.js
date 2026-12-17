@@ -79,21 +79,23 @@ export function withTermsAdmission(client, readVersion) {
   return wrapped;
 }
 export async function termsOperation(client, body, { readVersion, now = () => new Date() }) {
-  const fields = { policy: ['action'], status: ['action'], accept: ['action', 'version', 'confirmed', 'age_confirmed', 'intent_id'] }[body.action];
+  const operations = { policy: ['action'], status: ['action'], accept: ['action', 'version', 'confirmed', 'age_confirmed', 'intent_id', 'expected_owner'] };
+  const fields = Object.hasOwn(operations, body.action) ? operations[body.action] : null;
   if (!fields || Object.keys(body).some(key => !fields.includes(key))) fail('INVALID_REQUEST', 400);
   const policy = termsPolicy(readVersion());
   if (body.action === 'policy') return policy; // Public document metadata only; no user lookup.
   const principal = await requireAuthenticatedUser(client);
   if (body.action === 'status') return readTermsStatus(client, principal, policy);
+  // The expected owner guards delayed callback/retry requests. It never chooses the write target.
+  if (body.expected_owner !== undefined && body.expected_owner !== principal.id) fail('AUTH_REQUIRED', 401);
   if (body.confirmed !== true || body.age_confirmed !== true || !intentValid(body.intent_id)) fail('TERMS_CONFIRMATION_REQUIRED', 400);
   if (policy.state !== 'READY') fail('TERMS_CONFIGURATION_REQUIRED');
   if (body.version !== policy.version) fail('TERMS_VERSION_CHANGED', 409);
   const existing = await readTermsStatus(client, principal, policy);
   if (existing.state === 'CURRENT') return existing; // Never update the first valid timestamp.
-  // Fresh identity/lifecycle and current policy immediately before append.
+  // The configured version is fixed for this request. The next request reads any new publication.
   const fresh = await requireAuthenticatedUser(client);
   if (fresh.id !== principal.id) fail('AUTH_REQUIRED', 401);
-  if (termsPolicy(readVersion()).version !== policy.version) fail('TERMS_VERSION_CHANGED', 409);
   const acceptedAt = now().toISOString();
   try {
     await client.asServiceRole.entities.UserTermsAcceptance.create({ user_id: principal.id, terms_version: policy.version, accepted_at: acceptedAt, status: 'ACCEPTED', document_url: TERMS_URL, intent_id: body.intent_id });
@@ -102,7 +104,6 @@ export async function termsOperation(client, body, { readVersion, now = () => ne
   // unknown; the next explicit status check is read-only, never auto-replayed.
   const admitted = await requireAuthenticatedUser(client);
   if (admitted.id !== principal.id) fail('AUTH_REQUIRED', 401);
-  if (termsPolicy(readVersion()).version !== policy.version) fail('TERMS_VERSION_CHANGED', 409);
   let verified;
   try { verified = await readTermsStatus(client, principal, policy); }
   catch { fail('TERMS_WRITE_UNCONFIRMED'); }

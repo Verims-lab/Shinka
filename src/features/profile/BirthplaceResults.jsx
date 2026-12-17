@@ -1,12 +1,13 @@
 import { Loader2 } from "lucide-react";
-
-export const placeLabel = (p) =>
-  p.place_path ? [...p.place_path, p.birthplace_name].join(" — ") : [p.birthplace_name, p.birthplace_country_code].filter(Boolean).join(" — ");
+import { placeLabel } from './placeLabel';
 
 // Popup content: listbox options plus separate, live-announced status/actions.
 // Buttons keep input focus (mousedown prevented) so mobile keyboards stay open.
-export default function BirthplaceResults({ t, search, active, onPick, onMore, onRetry }) {
+export default function BirthplaceResults({ t, language, search, active, onPick, onMore, onRetry }) {
   const { status, results, next_page, limited, loadingMore, error } = search;
+  const labels = results.map(place => placeLabel(place, language));
+  const labelCounts = new Map();
+  for (const label of labels) labelCounts.set(label, (labelCounts.get(label) ?? 0) + 1);
   const keep = (event) => event.preventDefault();
   const action = (label, fn, attr) => (
     <button type="button" onMouseDown={keep} onClick={fn} className="min-h-11 rounded-shinka-md px-3 font-medium text-shinka-plum underline-offset-4 hover:underline" {...{ [attr]: true }}>{label}</button>
@@ -23,7 +24,7 @@ export default function BirthplaceResults({ t, search, active, onPick, onMore, o
             <li key={p.birthplace_geonames_id} id={`birthplace-option-${p.birthplace_geonames_id}`} role="option" aria-selected={i === active}
               data-place-option={p.birthplace_geonames_id} onMouseDown={keep} onClick={() => onPick(p)}
               className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-shinka-sm px-3 py-2 text-shinka-ink ${i === active ? "bg-shinka-blush" : ""}`}>
-              <span className="min-w-0 flex-1 break-words">{placeLabel(p)}</span>
+              <span className="min-w-0 flex-1 break-words">{labels[i]}{labelCounts.get(labels[i]) > 1 ? ` (${p.birthplace_geonames_id})` : ''}</span>
               {p.place_kind && <span className="shrink-0 text-shinka-caption text-shinka-taupe">{t(`placeKind${p.place_kind}`)}</span>}
             </li>
           ))}

@@ -37,12 +37,26 @@ export async function youOperation(client, body, { now = () => new Date(), geoNa
   if (!Array.isArray(daily) || daily.length !== 1) fail('PROFILE_COMPLETION_REQUIRED');
   verifiedDailyRecord(daily[0], owner);
   const project = async (row, fields) => ({ ...pickFields(row, fields), revision: await youRevision(row, fields) });
+  const projectProfile = async row => {
+    const projected = await project(row, profileFields);
+    if (!projected.birthplace_region_name && projected.birthplace_geonames_id && geoNames) {
+      // Older profiles lack administrative context. Resolve only the verified saved ID;
+      // display enrichment cannot update the profile or change its revision.
+      try {
+        const resolved = await geoNames.resolve(projected.birthplace_geonames_id);
+        if (resolved.birthplace_geonames_id === projected.birthplace_geonames_id && resolved.birthplace_country_code === projected.birthplace_country_code) {
+          projected.birthplace_region_name = resolved.birthplace_region_name ?? null;
+        }
+      } catch { /* The confirmed city and country remain available during provider failure. */ }
+    }
+    return projected;
+  };
   let result;
   if (readOnly) {
     result = { preferences: await project(preferences, preferenceFields) };
     if (body.action === 'read') {
       const consent = await repository.read('user_health_consent');
-      result = { ...result, profile: await project(profile, profileFields), today, consent: { status: consent?.consent_status ?? 'NOT_GIVEN' } };
+      result = { ...result, profile: await projectProfile(profile), today, consent: { status: consent?.consent_status ?? 'NOT_GIVEN' } };
     }
   } else {
     const isProfile = body.action.endsWith('Profile'), entity = isProfile ? 'user_profile' : 'user_preferences';
@@ -61,13 +75,13 @@ export async function youOperation(client, body, { now = () => new Date(), geoNa
         ...(body.notifications_enabled === undefined ? {} : { notifications_enabled: body.notifications_enabled, notification_time: '06:00' }),
       };
     }
-    if (sameFields(before, desired)) result = { state: 'VERIFIED', [isProfile ? 'profile' : 'preferences']: await project(before, fields) };
+    if (sameFields(before, desired)) result = { state: 'VERIFIED', [isProfile ? 'profile' : 'preferences']: isProfile ? await projectProfile(before) : await project(before, fields) };
     else {
       if (await youRevision(before, fields) !== body.revision) fail('YOU_EDIT_CONFLICT');
       if (body.action.startsWith('verify')) result = { state: 'UNCONFIRMED' };
       else {
         const saved = await repository.update(entity, before, desired, stage);
-        result = { state: 'VERIFIED', [isProfile ? 'profile' : 'preferences']: await project(saved, fields) };
+        result = { state: 'VERIFIED', [isProfile ? 'profile' : 'preferences']: isProfile ? await projectProfile(saved) : await project(saved, fields) };
       }
     }
   }

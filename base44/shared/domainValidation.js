@@ -23,9 +23,9 @@ export function validateDomainRecord(entity, input) {
   }
   if(result.timezone) {try {new Intl.DateTimeFormat('en',{timeZone:result.timezone});} catch {invalid();}}
   if(entity==='user_profile') {
-    const birthplace=Object.keys(spec.properties).filter(k=>k.startsWith('birthplace_'));
+    const birthplace=Object.keys(spec.properties).filter(k=>k.startsWith('birthplace_') && k!=='birthplace_region_name');
     const present=birthplace.filter(k=>result[k]!==undefined).length;
-    if(present!==0 && present!==birthplace.length) invalid();
+    if((present!==0 && present!==birthplace.length) || (!present && result.birthplace_region_name!==undefined)) invalid();
   }
   if(entity==='user_health_consent' && !result[result.consent_status==='GRANTED'?'granted_at':'withdrawn_at']) invalid();
   if(entity==='cycle_phase_lookup' && result.cycle_day>result.cycle_length_days) invalid();

@@ -64,20 +64,26 @@ export const YOU_UI_TESTS=[
      const iso=f.tables.UserProfile[0].birth_date, [year,month,day]=iso.split('-');
      check(host.querySelector('#birth_date').value===iso);
      check(host.querySelector('#you-edit-birth-date').textContent===(language==='tr'?`${day}.${month}.${year}`:new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'UTC'}).format(new Date(iso))));
-     const toggle=/** @type {HTMLButtonElement} */(host.querySelector('[data-you-consent-toggle]'));
-     const panel=document.getElementById(toggle.getAttribute('aria-controls'));
-     const withdrawLink=()=>panel.querySelector(`a[href="/account-privacy?intent=withdraw&lang=${language}"]`);
-     const status=panel.parentElement.querySelector('[data-you-consent]').textContent, calls=f.state.calls.length;
-     check(toggle.getAttribute('aria-expanded')==='false'&&panel.hidden&&!withdrawLink());
-     toggle.click();await until(()=>toggle.getAttribute('aria-expanded')==='true');
-     const withdraw=withdrawLink(), deleteLink=host.querySelector('a[href^="/account-privacy?intent=delete"]');
-     check(!panel.hidden&&!!panel.querySelector('p')?.textContent&&withdraw.parentElement!==deleteLink.parentElement&&deleteLink.getBoundingClientRect().top-withdraw.getBoundingClientRect().bottom>=16);
-     toggle.click();await until(()=>panel.hidden);
-     check(!withdrawLink()&&panel.parentElement.querySelector('[data-you-consent]').textContent===status&&f.state.calls.length===calls);
+     const withdraw=host.querySelector('[data-you-withdraw]'), deleteLink=host.querySelector('a[href^="/account-privacy?intent=delete"]');
+     check(host.querySelector('[data-you-consent]')?.textContent===(language==='tr'?'Onam verildi':'Consent granted'));
+     check(withdraw?.textContent===(language==='tr'?'Onamı geri çek':'Withdraw consent')&&withdraw?.getAttribute('href')===`/account-privacy?intent=withdraw&lang=${language}`);
+     check(withdraw.parentElement!==deleteLink.parentElement&&deleteLink.getBoundingClientRect().top-withdraw.getBoundingClientRect().bottom>=16);
+     check(!host.querySelector('[role=switch],[data-you-consent-toggle]'));
+     const picker=host.querySelector('#birth_time');
+     check(picker.tagName==='BUTTON'&&picker.getAttribute('aria-haspopup')==='dialog');
+     picker.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));await until(()=>document.querySelector('[data-time-dialog][open]'));
+     check(!document.querySelector('[data-time-dialog] input,[data-time-dialog] textarea'));
+     document.querySelector('[data-time-dialog] [name=hour]').value='23';document.querySelector('[data-time-dialog] [name=minute]').value='59';
+     document.querySelector('[data-time-set]').click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='23:59');
+     picker.click();await until(()=>document.querySelector('[data-time-dialog][open]'));
+     check(document.querySelector('[data-time-dialog] [name=hour]').value==='23');
+     document.querySelector('[data-time-cancel]').click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='23:59');
+     picker.click();await until(()=>document.querySelector('[data-time-dialog][open]'));
+     document.querySelector('[data-time-clear]').click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='');
      check(legal.every(link=>link.getAttribute('target')==='_blank'&&link.getAttribute('rel')?.includes('noopener')));
      check(legal[1].textContent===(language==='tr'?'Kullanım Koşulları':'Terms of Service'));
      check(!host.textContent.includes('yayımlanmadı')&&!host.textContent.includes('not been published'));
-     check(host.querySelectorAll('input[type="checkbox"]').length===0&&host.querySelectorAll('input[type="time"]').length===1);
+     check(host.querySelectorAll('input[type="checkbox"]').length===0&&host.querySelectorAll('input[type="time"]').length===0);
      check([...host.querySelectorAll('input,select')].every(el=>el.closest('label')||host.querySelector(`label[for="${el.id}"]`)));
      for(const scale of [1,2]) {
        if(scale===2){const sizes=[...host.querySelectorAll('h1,h2,p,dt,dd,button,a,span,label,input,select,legend')].map(el=>({el,size:parseFloat(getComputedStyle(el).fontSize)}));for(const {el,size} of sizes)el.style.fontSize=`${size*2}px`;}

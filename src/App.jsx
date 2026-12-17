@@ -1,6 +1,6 @@
 import RouteMotion from "@/features/mobile/RouteMotion";
 import { NavigationGeometryProvider } from '@/features/mobile/NavigationGeometryContext';
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import RouteBoundary from "@/components/RouteBoundary";
 import { Toaster } from "@/components/ui/toaster";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -34,6 +34,7 @@ const AuthShellProbe = lazy(() => import("@/foundation/probes/AuthShellProbe"));
 import { isAuthProbePath } from "@/foundation/probes/authProbeRoute";
 import LoginRedirect from "@/components/LoginRedirect";
 import { currentTerms } from '@/foundation/termsPolicy';
+import { bindTermsIntent, finishTermsIntent } from '@/services/termsIntent';
 const TermsGate = lazy(() => import('@/features/onboarding/TermsGate'));
 const NavigationDiagnostics = lazy(() => import('@/foundation/probes/NavigationDiagnostics'));
 
@@ -49,6 +50,12 @@ function ProductBackdrop() {
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated, user } = useAuth();
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    if (isLoadingAuth || isLoadingPublicSettings || authError || !isAuthenticated || !user?.id) return;
+    if (currentTerms(user.terms)) finishTermsIntent(user.id);
+    else if (['/account-privacy', '/delete-account'].includes(pathname)) bindTermsIntent(user.id);
+  }, [isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated, user, pathname, search]);
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (

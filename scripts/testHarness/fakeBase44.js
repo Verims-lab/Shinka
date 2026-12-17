@@ -58,7 +58,7 @@ const providerCalls = [];
 let logoutCalls = 0;
 let providerMode='error';
 // Explicitly synthetic legal configuration; never a product/legal version.
-let termsVersion = 'test-terms-v1';
+let termsVersion = params.has('termsVersionMissing') ? null : 'test-terms-v1';
 const termsEvents = [];
 let termsReadFailure = false, termsWriteFailure = null, termsSessionOverride = null;
 let sessionUnavailable = false;
