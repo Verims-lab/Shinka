@@ -67,7 +67,7 @@ export async function readCalendarActionEvidence(client, owner, actionId) {
   return { receipt: named[0], pending: rows.filter(row => row.status === 'PENDING') };
 }
 
-export async function calendarActionStatus(client, body, state, { receipt, pending }) {
+export async function calendarActionStatus(client, body, state, { receipt, pending }, observePendingPeriod = (_operation) => {}) {
   const result = { action_id: body.action_id, status: 'ABSENT' };
   if (!receipt) return result;
   if (receipt.base_revision !== body.revision || !['add','edit','delete'].includes(receipt.operation)) return { ...result, status: 'CONFLICT' };
@@ -79,5 +79,8 @@ export async function calendarActionStatus(client, body, state, { receipt, pendi
   const resumable = receipt.status === 'PENDING' && pending.length === 1 && pending[0].id === receipt.id &&
     (receipt.base_revision === revision || verifiedResult || partialGrant) &&
     await calendarHistoryMatches(client.asServiceRole.entities.UserCalendarAction, receipt, state);
+  // Use the existing matched result and immutable receipt proof. Never infer a
+  // committed write from a pending receipt or an incomplete consent grant.
+  if (resumable && verifiedResult) observePendingPeriod(receipt.operation);
   return { ...intent, status: confirmed ? 'APPLIED' : resumable ? 'PENDING' : 'CONFLICT' };
 }
