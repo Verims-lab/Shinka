@@ -29,20 +29,21 @@ export function useCalendar(request = calendarInvoke, active = true, owner = nul
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [controller, visible]);
-  const actionId = state.outcome === 'unknown' && state.pendingOperation?.status === 'UNCONFIRMED'
-    ? state.pendingOperation.action_id : undefined;
-  const lastChecked = useRef('');
+  // One read per uncertain submission, including an explicit retry that lost
+  // its own reply. Failed reads do not create a new pendingOperation object.
+  const uncertain = state.outcome === 'unknown' && state.pendingOperation?.status === 'UNCONFIRMED'
+    ? state.pendingOperation : null;
+  const lastChecked = useRef(null);
   useEffect(() => {
-    if (!active || !actionId || lastChecked.current === actionId || state.waitingToCheck) return;
-    // One prompt read per intent, paced after Retry-After. Subsequent reads use
-    // the ordinary tab, reconnect, focus and pull triggers.
+    if (!uncertain) { lastChecked.current = null; return; }
+    if (!active || lastChecked.current === uncertain || state.waitingToCheck || state.offline) return;
     const timer = setTimeout(() => {
       const current = controller.getSnapshot();
-      if (!visible() || current.waitingToCheck || current.outcome !== 'unknown' || current.pendingOperation?.action_id !== actionId) return;
-      lastChecked.current = actionId;
+      if (!visible() || current.waitingToCheck || current.outcome !== 'unknown' || current.pendingOperation !== uncertain) return;
+      lastChecked.current = uncertain;
       void controller.refresh({ background: true });
     }, 2000);
     return () => clearTimeout(timer);
-  }, [active, actionId, controller, state.waitingToCheck, visible]);
+  }, [active, uncertain, controller, state.waitingToCheck, state.offline, visible]);
   return { ...state, controller };
 }

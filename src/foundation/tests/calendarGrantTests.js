@@ -33,10 +33,33 @@ function fixture() {
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_GRANT_TESTS = [
+ ['CG09','Bounded owner discovery includes the exact ID even outside the base revision and rejects reused or duplicate IDs before writes',async()=>{
+   for(const action of ['add','edit'])for(const mode of ['cancelled','duplicate','applied']){
+     const f=nativeFixture();
+     if(action==='edit')await f.change('add',{date:'2026-10-01'});
+     const body={action,date:'2026-10-03',action_id:crypto.randomUUID(),revision:(await f.cal()).revision,
+       ...(action==='edit'?{period_id:f.tables.UserPeriodRecord[0].id}:{})};
+     const from=f.state.calls.length;
+     const saved=await f.cal(body);
+     const calls=f.state.calls.slice(from);
+     const firstWrite=calls.findIndex(c=>c.method!=='filter');
+     const discovery=calls.slice(0,firstWrite).filter(c=>c.name==='UserCalendarAction');
+     check(firstWrite>0&&discovery.length===1&&discovery[0].args[0].user_id==='ownerA');
+     check(discovery[0].args[0].$or.some(q=>q.action_id===body.action_id));
+     check(!discovery[0].args[4].includes('desired_date')&&!discovery[0].args[4].includes('grant_at'));
+     const journal=f.tables.UserCalendarAction,receipt=journal.at(-1);
+     if(mode==='cancelled'){receipt.status='CANCELLED';receipt.base_revision='c'.repeat(64);}
+     if(mode==='duplicate')journal.push({...receipt,id:'duplicate',status:'CANCELLED',base_revision:'d'.repeat(64)});
+     const next=f.state.calls.length;
+     if(mode==='applied')check((await f.cal(body)).revision===saved.revision);
+     else await rejects(()=>f.cal(body),mode==='cancelled'?'CALENDAR_STATE_CHANGED':'CALENDAR_ACTION_CONFLICT');
+     check(f.state.calls.slice(next).every(call=>call.method==='filter'),'reused ID wrote again');
+   }
+ }],
  ['CG01','Initial Calendar grant keeps fresh admission and independent readback within the physical read ceiling',async()=>{
    const b=fixture(),intent=await b.start(),before=b.counts();
    const result=await b.run({action:'add',date:'2026-10-01',health_consent:true,...intent}),after=b.counts();
-   check(after.auth-before.auth+after.reads-before.reads<=129,'first grant physical read ceiling');
+   check(after.auth-before.auth+after.reads-before.reads<=128,'first grant physical read ceiling');
    check(after.auth-before.auth===12,'entry, final response and both sides of five writes need fresh auth');
    check(after.writes-before.writes===5&&result.mutationConfirmed&&b.f.tables.UserCalendarAction[0].status==='APPLIED');
    check(b.f.tables.UserHealthConsentEvent.length===1&&b.f.tables.UserPeriodRecord.length===1);

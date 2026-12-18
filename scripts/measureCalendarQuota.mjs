@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
@@ -49,6 +50,11 @@ try {
       console.log('RC33 session/hydrate',name,app.pendingMove.totalWireAttempts,app.newPeriod.totalWireAttempts);
     }
     results[name] = await exercise(runtime,createClient,name === '098');
+    if (name === 'current') for (const operation of ['add', 'edit']) {
+      const { auth, entityReads, writes } = results[name].phases[operation];
+      assert.ok(auth + entityReads <= 103, operation + ' physical SDK read budget exceeded');
+      assert.equal(writes, 3, operation + ' must write one receipt, one period and one completion');
+    }
     console.log(name, Object.fromEntries(Object.entries(results[name].phases).map(([op,v])=>[op,[v.auth,v.entityReads,v.writes]])),
       results[name].shared.statuses);
   }

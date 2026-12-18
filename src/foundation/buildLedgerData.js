@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-123",
-    "package_name": "Foundation closure and Cycle read verification",
-    "package_type": "STABILIZATION",
-    "created_at": "2026-12-10T21:52:25.728Z",
-    "health_catalog_version": "HC-122.0",
-    "short_summary": "Align browser regressions with verified product behavior, fit narrow Pattern labels and close completed Cycle submissions before loading preferences.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local SDK and two-engine evidence in reports/SHINKA_FOUNDATION_CYCLE_123.md. Active packages 119–123."
-  },
-  {
     "build_marker": "Buildmarker-124",
     "package_name": "Shinka UX fixes package 1",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Measure Calendar add and move without extra reads or writes. Verify the current approved First Shinka references without importing content.",
     "full_health_status": "NOT_RUN",
     "notes": "See reports/SHINKA_CALENDAR_TELEMETRY_CONTENT_127.md for synthetic SDK-shaped measurements and live reference evidence. Android and Full Health remain NOT_RUN. Active packages 123–127."
+  },
+  {
+    "build_marker": "Buildmarker-128",
+    "package_name": "Calendar confirmed saves and bounded receipt lookup",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-18T11:28:11.370Z",
+    "health_catalog_version": "HC-123.0",
+    "short_summary": "Show the confirmed start immediately after adding or moving it. Reuse the returned month, verify uncertain explicit retries without repeating writes, and combine receipt discovery for new entries.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local synthetic evidence and outstanding gates in reports/SHINKA_CALENDAR_SAVES_128.md. No hosted data access or publication. Active packages 124–128."
   }
 ];

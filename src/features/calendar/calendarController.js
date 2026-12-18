@@ -85,10 +85,16 @@ export function createCalendarController(request, now = () => Date.now(), timers
   const confirm = (value, operation, adopt = false) => {
     const show = value.view !== 'RECEIPT_STATUS' && (adopt || !state.month || value.month === state.month);
     retry = null; explicitCheck = null;
+    // The server already returned the independently verified month. A queued
+    // return to that month must not overwrite it or leave the grid loading.
+    if (show) {
+      cancelBrowse();
+      startedAt = verifiedAt = now();
+    }
     set({ ...displayed(value, adopt), refreshError: null, readDiagnostic: null, error: null, outcome: 'confirmed', pendingOperation: null,
       selected: state.selected && state.selected.slice(0, 7) === (show ? value.month : state.month) ? state.selected : '',
       moving: false, canContinue: false, editing: null, confirmDelete: false, consent: false,
-      success: operation === 'delete' ? 'deleted' : 'saved', viewStale: !show, ...(!show ? { loading: true } : {}) });
+      success: operation === 'delete' ? 'deleted' : 'saved', viewStale: !show, loading: !show });
     // Never replace an inspected month with the original operation's projection.
     // Refresh that month by read; no repeat mutation or local data projection.
     if (!show) refreshInspection();
@@ -124,7 +130,8 @@ export function createCalendarController(request, now = () => Date.now(), timers
     if (background && browseDueAt !== null) { flushBrowse(); return Promise.resolve(); }
     // Check and writes already read the current server state. A focus/poll
     // event during either request must not start another snapshot.
-    if (background && (mutationPending || (month === state.month && now() - startedAt < 1000))) return Promise.resolve();
+    if (mutationPending && (background || month === state.month)) return Promise.resolve();
+    if (background && month === state.month && now() - startedAt < 1000) return Promise.resolve();
     const passive = background && (tabReturn || reuseFresh);
     if (passive && now() < passiveRetryAt) return Promise.resolve();
     const currentView = state.value;

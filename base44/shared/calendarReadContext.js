@@ -4,7 +4,7 @@ import { InternalError } from './internalAuthorization.js';
 import { calendarNativeFailure } from './productReadDiagnostics.js';
 import { createCalendarMutationTrace } from './calendarMutationTrace.js';
 
-export const CALENDAR_BACKEND_VERSION = 'calendar-readback/116';
+export const CALENDAR_BACKEND_VERSION = 'calendar-readback/128';
 const entities = new Set(['AUTH', 'User', 'UserProfile', 'UserPreferences', 'UserPrivacyRequest', 'UserTermsAcceptance', 'AdminTestOperation', 'UserHealthConsent', 'UserHealthConsentEvent', 'HealthDataDeletionJob', 'UserPeriodRecord', 'UserCycleSettings', 'UserCyclePrediction', 'UserCyclePhaseDay', 'UserCalendarAction']);
 const methods = new Set(['filter', 'create', 'update', 'updateMany', 'delete', 'deleteMany']);
 function sleepForRetry(ms, signal) {

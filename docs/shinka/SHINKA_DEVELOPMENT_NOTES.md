@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-123
-**Last Updated:** 2026-12-11
+**Current BuildMarker:** Buildmarker-128
+**Last Updated:** 2026-12-18
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 128 — Calendar save reliability
+
+The merged source included the latest Base44 Calendar changes. Local failures covered an extra queued read, hidden selected-date status during the success message and acceptance of a contradictory edit projection. The fix retains read-only inspection of other months and verification of the original receipt after uncertain responses. See [the test report](reports/SHINKA_CALENDAR_SAVES_128.md) for measurements and open release checks.
 
 ## 123 — Cycle and Foundation closure
 

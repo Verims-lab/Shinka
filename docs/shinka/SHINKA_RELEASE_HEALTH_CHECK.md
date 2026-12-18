@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-123
-**Last Updated:** 2026-12-11
+**Current BuildMarker:** Buildmarker-128
+**Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-122.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-123.0. Repository, synthetic and external evidence have separate results.
+
+## 128 — Calendar save gate
+
+HC-123.0 retains case IDs. H08-007 requires RC37–RC39 for queued month returns, lost responses under 429/503 and conflicting edit projections. H08-004 requires CG09 for cancelled, duplicated and already applied action IDs. Run CG01 and the local SDK loopback budgets for first grant (128 reads, five writes) and normal add/edit (103 reads, three writes). H13-015 requires CU13, CU18 and both browser flows with old/new marker checks and one unchanged period ID. Keep the same action under explicit retry and prove one period write. Hosted acceptance remains separate.
 
 ## 123 — Foundation and Cycle acceptance
 
