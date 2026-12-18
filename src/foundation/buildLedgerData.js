@@ -1,16 +1,5 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
-
-  {
-    "build_marker": "Buildmarker-122",
-    "package_name": "Onboarding Cycle save and recovery reads",
-    "package_type": "PERFORMANCE",
-    "created_at": "2026-12-10T21:02:43.058Z",
-    "health_catalog_version": "HC-121.0",
-    "short_summary": "Reduce same-owner Cycle save and recovery reads while preserving fresh write admission, consent and durable readback.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Matched synthetic SDK counts, recovery scenarios, browser execution and release order are recorded in reports/SHINKA_ONBOARDING_CYCLE_READS_122.md. Hosted and physical acceptance remain open. Active packages 118–122."
-  },
   {
     "build_marker": "Buildmarker-123",
     "package_name": "Foundation closure and Cycle read verification",
@@ -50,5 +39,15 @@ export default [
     "short_summary": "Lock the active provider attempt and carry an expiring server-issued Welcome receipt through the verified provider return.",
     "full_health_status": "NOT_RUN",
     "notes": "See SHINKA_UI_UX_STANDARDS.md. Android provider, browser matrix and new legal acceptance on hosted data remain NOT_RUN. Active packages 122–126."
+  },
+  {
+    "build_marker": "Buildmarker-127",
+    "package_name": "Calendar mutation diagnostics and First Shinka readiness",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-18T10:16:00.000Z",
+    "health_catalog_version": "HC-122.0",
+    "short_summary": "Measure Calendar add and move without extra reads or writes. Verify the current approved First Shinka references without importing content.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See reports/SHINKA_CALENDAR_TELEMETRY_CONTENT_127.md for synthetic SDK-shaped measurements and live reference evidence. Android and Full Health remain NOT_RUN. Active packages 123–127."
   }
 ];
