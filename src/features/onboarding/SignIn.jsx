@@ -5,13 +5,17 @@ import ShinkaButton from '@/components/shinka/ShinkaButton';
 import { beginProviderAuth } from '@/services/authService';
 import { safeReturnTo } from '@/lib/authReturnTo';
 import { termsCopy } from '@/foundation/i18n/termsCopy';
-import { PRIVACY_URL, termsRequest, validateProviderDeclarations } from '@/services/termsService';
+import { PRIVACY_URL, clearCachedTermsPolicy, loadTermsPolicy, termsRequest, validateProviderDeclarations } from '@/services/termsService';
+import { clearProviderAttempt, providerAttempt } from '@/services/termsIntent';
+import useWelcomeIntent from './useWelcomeIntent';
 import LegalDeclarations from './LegalDeclarations';
 import LegalSentence from './LegalSentence';
-export default function SignIn({language='en',authenticate=beginProviderAuth,onBusy=(_busy)=>{},loadPolicy=(signal)=>termsRequest('policy',{},undefined,15000,{signal}),onAuthenticated=undefined,legalLinks=undefined}) {
+export default function SignIn({language='en',authenticate=beginProviderAuth,onBusy=(_busy)=>{},loadPolicy=loadTermsPolicy,onAuthenticated=undefined,legalLinks=undefined}) {
   const [checked,setChecked]=useState(false),[terms,setTerms]=useState(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[version,setVersion]=useState(null),[policyError,setPolicyError]=useState(''),[policyBusy,setPolicyBusy]=useState(false);
-  const lock=useRef(false),mounted=useRef(false),policyLock=useRef(false),policyVersion=useRef(null),policyRefresh=useRef(null),policyRequest=useRef(null),t=key=>termsCopy(key,language);
+  const realProvider=authenticate===beginProviderAuth;
+  const [pending,setPending]=useState(()=>realProvider ? providerAttempt() : null);
+  const lock=useRef(false),mounted=useRef(false),policyLock=useRef(false),policyVersion=useRef(null),policyRequest=useRef(null),t=key=>termsCopy(key,language);
   const refreshPolicy=async()=>{
     if(policyLock.current||lock.current)return;
     policyLock.current=true;setPolicyBusy(true);
@@ -24,25 +28,35 @@ export default function SignIn({language='en',authenticate=beginProviderAuth,onB
     }catch(failure){if(mounted.current){setVersion(null);setPolicyError(failure.code||'TERMS_STATE_UNAVAILABLE');}}
     finally{policyLock.current=false;if(mounted.current)setPolicyBusy(false);}
   };
-  policyRefresh.current=refreshPolicy;
   useEffect(()=>{
     mounted.current=true;void refreshPolicy();
-    const refresh=()=>{if(document.visibilityState==='visible')void policyRefresh.current();};
-    window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
-    return()=>{mounted.current=false;policyRequest.current?.abort();window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+    return()=>{mounted.current=false;policyRequest.current?.abort();};
   },[]);
   const declarations={termsConfirmed:terms,version};
   const invalid=validateProviderDeclarations(checked,declarations);
-  const providerDisabled=busy||policyBusy||!!policyError||!!invalid;
+  const handoff=useWelcomeIntent(version,realProvider&&!invalid&&!pending&&!policyBusy&&!policyError);
+  const providerDisabled=busy||!!pending||policyBusy||!!policyError||!!invalid||(realProvider&&!handoff.prepared);
+  const cancel=async()=>{
+    if(lock.current||!pending)return;
+    lock.current=true;setBusy(true);setError('');
+    try{await termsRequest('cancelWelcome',{receipt:pending.receipt});}
+    catch(failure){if(failure.code!=='TERMS_INTENT_UNAVAILABLE'){
+      if(mounted.current)setError(failure.code);
+      return;
+    }}finally{lock.current=false;if(mounted.current)setBusy(false);}
+    clearProviderAttempt(pending.receipt);
+    if(mounted.current)setPending(null);
+  };
   const signIn=async provider=>{
     if(lock.current||policyLock.current||providerDisabled)return;
     lock.current=true;setBusy(true);onBusy(true);setError('');
     const destination=safeReturnTo();
     let authenticated=false;
     try {
-      const result=await authenticate(provider,destination==='/'?'/login':destination,checked,undefined,declarations);
+      const result=await authenticate(provider,destination==='/'?'/login':destination,checked,undefined,{...declarations,prepared:handoff.prepared});
       authenticated=result.ok===true;
-      if(mounted.current&&!result.ok&&result.code!=='AUTH_CANCELLED'){
+      if(mounted.current&&result.pending)setPending(providerAttempt());
+      else if(mounted.current&&!result.ok&&result.code!=='AUTH_CANCELLED'){
         setError(result.code?.startsWith('TERMS_')?result.code:'AUTH_PROVIDER_FAILED');
       }
     } catch { if(mounted.current)setError('AUTH_PROVIDER_FAILED'); }
@@ -52,13 +66,19 @@ export default function SignIn({language='en',authenticate=beginProviderAuth,onB
     if(mounted.current&&authenticated)onAuthenticated?.();
   };
   return <div className="shinka-welcome-form" data-auth-shell>
-    <LegalDeclarations welcome language={language} age={checked} terms={terms} busy={busy}
+    <LegalDeclarations welcome language={language} age={checked} terms={terms} busy={busy||!!pending}
       links={legalLinks} onAge={value=>{setChecked(value);setError('');}} onTerms={value=>{setTerms(value);setError('');}} />
     {policyError&&<div><p role="alert" data-policy-error={policyError}>{t(policyError)}</p><ShinkaButton variant="secondary" className="w-full" data-policy-check disabled={policyBusy||busy} onClick={refreshPolicy}>{t(policyBusy?'termsChecking':'termsCheck')}</ShinkaButton></div>}
     <div className="shinka-welcome-providers">
       <ShinkaButton className="w-full" disabled={providerDisabled} onClick={()=>signIn('apple')} data-provider="apple"><Apple aria-hidden="true" className="h-5 w-5"/>{t('apple')}</ShinkaButton>
       <ShinkaButton className="w-full" disabled={providerDisabled} onClick={()=>signIn('google')} data-provider="google"><GoogleIcon className="h-5 w-5"/>{t('google')}</ShinkaButton>
     </div>
+    {realProvider&&!invalid&&!pending&&!handoff.prepared&&!handoff.error&&!policyError&&<p role="status">{t('welcomePreparing')}</p>}
+    {handoff.error&&!pending&&<div><p role="alert">{t(handoff.error)}</p><ShinkaButton variant="secondary" onClick={()=>{
+      if(handoff.error==='TERMS_VERSION_CHANGED'){clearCachedTermsPolicy();void refreshPolicy();}
+      else handoff.retry();
+    }}>{t('welcomePrepareRetry')}</ShinkaButton></div>}
+    {pending&&<div><p role="status">{t('providerPending')}</p><ShinkaButton variant="secondary" disabled={busy} onClick={()=>window.location.reload()}>{t('termsReauthenticate')}</ShinkaButton><ShinkaButton variant="ghost" disabled={busy} onClick={cancel}>{t('providerCancel')}</ShinkaButton></div>}
     {error&&!['AGE_DECLARATION_REQUIRED','TERMS_CONFIRMATION_REQUIRED'].includes(error)&&<p role="alert" data-error-code={error}>{t(error)==='COPY_KEY_MISSING'?t('TERMS_STATE_UNAVAILABLE'):t(error)}</p>}
     <p className="shinka-privacy-information text-left text-shinka-caption text-shinka-taupe">
       <LegalSentence language={language} textKey="privacyInformation" phraseKey="privacyLink" url={legalLinks?.privacy ?? PRIVACY_URL} />

@@ -3,6 +3,7 @@ import { calendarOperation } from '../../base44/shared/calendarOperation.js';
 import { TERMS_URL } from '../../base44/shared/termsAcceptance.js';
 import { normalizeDomainRead } from '../../base44/shared/domainValidation.js';
 import { withUserLifecycle } from '../../base44/shared/userLifecycle.js';
+import { clearProviderAttempt, markProviderReturn, providerReturn } from '@/services/termsIntent';
 
 let authFirstLab;
 async function loadAuthFirstLab() {
@@ -58,8 +59,12 @@ const providerCalls = [];
 let logoutCalls = 0;
 let providerMode='error';
 // Explicitly synthetic legal configuration; never a product/legal version.
-let termsVersion = 'test-terms-v1';
+let termsVersion = params.has('termsVersionMissing') ? null : 'test-terms-v1';
 const termsEvents = [];
+const welcomeReceipts = new Map();
+const supplied = globalThis.__welcomeFixtureReceipt;
+if(supplied)welcomeReceipts.set(supplied,{version:termsVersion,expiresAt:new Date(Date.now()+600000).toISOString()});
+if(supplied && params.has('fixtureOAuthReturned') && providerReturn(location.pathname,location.search)?.receipt===supplied)markProviderReturn(supplied);
 let termsReadFailure = false, termsWriteFailure = null, termsSessionOverride = null;
 let sessionUnavailable = false;
 const termsStatus = () => {
@@ -126,6 +131,7 @@ export const authFixture = {
   sessionUnavailable(value) { sessionUnavailable = value; },
   providerMode(value){providerMode=value;},
   termsEvents,
+  clearProviderAttempt,
   termsSession(value){termsSessionOverride=value;},
   termsVersion(value){termsVersion=value;},
   termsReadFailure(value){termsReadFailure=value;},
@@ -187,9 +193,22 @@ export const base44 = {
     }
     if(name==='termsAcceptance'){
       if(body.action==='policy')return {data:{state:termsVersion?'READY':'CONFIGURATION_REQUIRED',version:termsVersion,termsUrl:'https://shinkadaily.com/terms/',privacyUrl:'https://shinkadaily.com/privacy/'}};
-      await base44.auth.me();
-      if(body.action==='accept'){
-        if(body.version!==termsVersion)throw {code:'TERMS_VERSION_CHANGED'};
+      if(body.action==='stageWelcome'){
+        if(body.confirmed!==true||body.age_confirmed!==true||body.version!==termsVersion)throw {code:'TERMS_CONFIRMATION_REQUIRED'};
+        const receipt=crypto.randomUUID(),expiresAt=new Date(Date.now()+600000).toISOString();
+        welcomeReceipts.set(receipt,{version:termsVersion,expiresAt});return {data:{state:'STAGED',receipt,expiresAt}};
+      }
+      if(body.action==='cancelWelcome'){welcomeReceipts.delete(body.receipt);return {data:{state:'CLOSED'}};}
+      const owner=await base44.auth.me();
+      if(body.action==='completeWelcome'){
+        const staged=welcomeReceipts.get(body.receipt);
+        if(body.expected_owner!==owner.id)throw {status:401};
+        if(!staged||staged.owner && staged.owner!==owner.id||Date.parse(staged.expiresAt)<=Date.now())throw {code:'TERMS_INTENT_UNAVAILABLE'};
+        if(staged.version!==termsVersion)throw {code:'TERMS_VERSION_CHANGED'};
+        staged.owner=owner.id;
+      }
+      if(['accept','completeWelcome'].includes(body.action)){
+        if(body.action==='accept'&&body.version!==termsVersion)throw {code:'TERMS_VERSION_CHANGED'};
         if(termsWriteFailure==='before')throw new Error('SYNTHETIC_TERMS_WRITE_FAILED');
         if(termsStatus().state!=='CURRENT')termsEvents.push({id:crypto.randomUUID(),owner:session,version:termsVersion,acceptedAt:new Date().toISOString(),intent_id:body.intent_id});
         if(termsWriteFailure==='after')throw new Error('SYNTHETIC_TERMS_ACK_LOST');

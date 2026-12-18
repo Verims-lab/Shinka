@@ -45,7 +45,15 @@ export async function calendarRequest(action, payload = {}, client = base44, tim
   let timezone = null;
   try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* backend fallback */ }
   const response = await productTransport(() => client.functions.invoke('calendar', { ...payload, action, timezone }),
-    { ...options, readOnly: action === 'read', accepts: code => SAFE_CODES.has(code), fallback: 'CALENDAR_OPERATION_FAILED', stage: action === 'read' ? 'CALENDAR_READ' : 'CALENDAR_WRITE', timers });
+    { ...options, readOnly: action === 'read', accepts: code => SAFE_CODES.has(code), fallback: 'CALENDAR_OPERATION_FAILED', stage: action === 'read' ? 'CALENDAR_READ' : 'CALENDAR_WRITE', timers })
+    .catch(error => {
+      const d = error?.diagnostic;
+      // A local timeout is not a server cancellation or evidence of no write.
+      if (['add', 'edit'].includes(action) && d?.code === 'TIMEOUT' && d.httpStatus === null) {
+        console.info('SHINKA_CALENDAR_CLIENT_TIMEOUT', { operation: action, durationMs: d.durationMs, verification: 'UNKNOWN' });
+      }
+      throw error;
+    });
   try {
     const value = response?.data;
     if (value?.view === 'RECEIPT_STATUS') {

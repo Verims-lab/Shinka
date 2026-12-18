@@ -18,5 +18,7 @@ export async function prepareProfileInput(body, { today, geoNames, sunSign = SUN
       birthplace = await geoNames.resolve(body.birthplace_geonames_id);
     }
   }
-  return { display_name, birth_date, birth_time, ...birthplace, sun_sign_code };
+  const birthplace_region_name = preservedPlace && preservedPlace.birthplace_geonames_id === body.birthplace_geonames_id
+    ? preservedPlace.birthplace_region_name ?? null : birthplace.birthplace_region_name ?? null;
+  return { display_name, birth_date, birth_time, ...birthplace, birthplace_region_name, sun_sign_code };
 }

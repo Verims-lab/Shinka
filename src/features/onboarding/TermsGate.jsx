@@ -6,12 +6,13 @@ import ShinkaButton from '@/components/shinka/ShinkaButton';
 import { resolveLanguage } from '@/foundation/i18n/strings';
 import { termsCopy } from '@/foundation/i18n/termsCopy';
 import { BUILD_MARKER } from '@/foundation/buildMarker';
-import { termsRequest, currentTerms, takeTermsIntent, validateAuthDeclarations } from '@/services/termsService';
+import { termsRequest, currentTerms, clearCachedTermsPolicy, validateAuthDeclarations } from '@/services/termsService';
+import { clearProviderAttempt } from '@/services/termsIntent';
 import LegalDeclarations from './LegalDeclarations';
 
 // Authentication is established; no personal product/admin route is mounted
 // until current legal acceptance is verified by applicationSession as well.
-export default function TermsGate() {
+export default function TermsGate({ recovery = undefined }) {
   const { user, checkAppState, checkUserAuth, logout } = useAuth();
   const {hold,blocked,waiting}=useReadCooldown(user?.id);
   const manualCheck=useRef(false);
@@ -30,28 +31,37 @@ export default function TermsGate() {
     request.current?.abort();request.current=new AbortController();
     return termsRequest(action,payload,undefined,15000,{signal:request.current.signal});
   };
+  const resetDeclaration = () => {
+    setTerms(false);setAge(false);setUnknown(false);intent.current=null;
+  };
   const save=async payload=>{
-    if(!mounted.current||lock.current||blocked())return;lock.current=true;setBusy(true);setError('');setCanRetry(false);
+    if(!mounted.current||lock.current||blocked())return;
+    lock.current=true;setBusy(true);setError('');setCanRetry(false);
     intent.current=payload;
-    try { const status=await read('accept',payload);if(!mounted.current)return;setView(status);setUnknown(false);await success(); }
-    catch(failure){if(mounted.current){if(failure.retryAfterMs>0)manualCheck.current=true;hold(failure.retryAfterMs);setError(failure.unknown?'TERMS_WRITE_UNCONFIRMED':failure.code);setUnknown(failure.unknown);setView(previous=>({...previous,state:'UNAVAILABLE'}));if(failure.code==='TERMS_VERSION_CHANGED'){setTerms(false);setAge(false);intent.current=null;setView({state:'UNAVAILABLE'});}}}
+    try { const status=await read('accept',{...payload,expected_owner:user.id});if(!mounted.current)return;setView(status);setUnknown(false);await success(); }
+    catch(failure){if(mounted.current){
+      if(failure.retryAfterMs>0)manualCheck.current=true;
+      hold(failure.retryAfterMs);setError(failure.unknown?'TERMS_WRITE_UNCONFIRMED':failure.code);setUnknown(failure.unknown);
+      setView(previous=>({...previous,state:'UNAVAILABLE'}));
+      if(failure.code==='TERMS_VERSION_CHANGED'){clearCachedTermsPolicy();resetDeclaration();setView({state:'UNAVAILABLE'});}
+    }}
     finally{lock.current=false;if(mounted.current)setBusy(false);}
   };
-  const check=async pending=>{
+  const check=async ({ initial = null } = {})=>{
     if(!mounted.current||lock.current||blocked())return;lock.current=true;setBusy(true);setError('');setCanRetry(false);
-    let automatic=null;
     try {
-      const status=await read('status');
+      const status=initial ?? await read('status');
       if(!mounted.current)return;
       setView(status);
       if(currentTerms(status)){await success();return;}
       if(status.state==='CONFIGURATION_REQUIRED')setError('TERMS_CONFIGURATION_REQUIRED');
-      if(pending&&status.state==='REQUIRED'&&pending.version===status.version)automatic={version:pending.version,confirmed:true,age_confirmed:true,intent_id:pending.nonce};
-      if(status.state==='REQUIRED'&&status.version!==(intent.current?.version||view?.version)){intent.current=null;setUnknown(false);setAge(false);setTerms(false);setError('TERMS_VERSION_CHANGED');}
-      else if(unknown&&status.state==='REQUIRED')setCanRetry(true);
+      if(status.state==='REQUIRED'){
+        if(view?.version!==undefined && status.version!==(intent.current?.version??view.version)){
+          clearCachedTermsPolicy();resetDeclaration();setError('TERMS_VERSION_CHANGED');
+        } else if(unknown && intent.current) setCanRetry(true);
+      }
     }catch(failure){if(mounted.current){if(failure.retryAfterMs>0)manualCheck.current=true;hold(failure.retryAfterMs);setView(previous=>({...previous,state:'UNAVAILABLE'}));setError(failure.code);}}
     finally{lock.current=false;if(mounted.current)setBusy(false);}
-    if(automatic&&mounted.current)await save(automatic);
   };
   // A session can be authenticated while its Terms lookup is unavailable.
   // Preserve that admission boundary and the provider's wait before any status read.
@@ -67,15 +77,18 @@ export default function TermsGate() {
     mounted.current=true;
     if(!started.current){
       started.current=true;
-      const callbackIntent=takeTermsIntent();
-      if(!manualCheck.current)void check(callbackIntent);
+      if(!manualCheck.current){
+        const status=user.terms;
+        const initial=['REQUIRED','CONFIGURATION_REQUIRED'].includes(status?.state)?status:null;
+        void check({initial});
+      }
     }
     const seal=()=>{mounted.current=false;request.current?.abort();};
     // External document return is read-only. Coalesce focus/visibility bursts;
     // it never supplies the OAuth declaration intent or retries an acceptance.
     const refresh=()=>{
       if(document.visibilityState!=='visible'||lock.current||manualCheck.current||Date.now()-lastReturn.current<1000)return;
-      lastReturn.current=Date.now();void checkLatest.current?.(null);
+      lastReturn.current=Date.now();void checkLatest.current?.();
     };
     window.addEventListener('focus',refresh);
     window.addEventListener('pageshow',refresh);
@@ -97,13 +110,13 @@ export default function TermsGate() {
     <main className="mx-auto max-w-md space-y-3" data-terms-gate data-shinka-build={BUILD_MARKER} lang={language} aria-busy={busy}>
       <div className="space-y-2 text-center"><h1 className="font-heading text-shinka-h1 text-shinka-plum-deep">{t('signIn')}</h1><p className="text-shinka-taupe">{t('signInSubtitle')}</p></div>
       <div className="shinka-sign-in space-y-4">
-        <p>{t('termsNeeded')}</p>
-        <LegalDeclarations ref={ageInput} language={language} age={age} terms={terms} busy={busy||unknown} error={error} onAge={value=>{setAge(value);clearDeclarationError();}} onTerms={value=>{setTerms(value);clearDeclarationError();}} />
+        <p role={view?.state==='CURRENT' ? 'status' : undefined}>{t(view?.state==='CURRENT' ? 'termsChecking' : recovery==='TERMS_VERSION_CHANGED' ? recovery : recovery ? 'termsRecovery' : 'termsNeeded')}</p>
+        {!unknown && view?.state!=='CURRENT' && <LegalDeclarations ref={ageInput} language={language} age={age} terms={terms} busy={busy} error={error} onAge={value=>{setAge(value);clearDeclarationError();}} onTerms={value=>{setTerms(value);clearDeclarationError();}} />}
         {error&&!['AGE_DECLARATION_REQUIRED','TERMS_CONFIRMATION_REQUIRED'].includes(error)&&<p role="alert" data-terms-error={error}>{t(error)==='COPY_KEY_MISSING'?t('TERMS_STATE_UNAVAILABLE'):t(error)}</p>}
         {!unknown&&view?.state==='REQUIRED'&&<ShinkaButton className="w-full" data-terms-accept disabled={busy||waiting} onClick={accept}>{t('termsContinue')}</ShinkaButton>}
-        <ShinkaButton variant="secondary" className="w-full" data-terms-check disabled={busy||waiting} onClick={()=>{manualCheck.current=false;return error==='AUTH_REQUIRED'?checkAppState():check(null);}}>{t(busy?'termsChecking':error==='AUTH_REQUIRED'?'termsReauthenticate':'termsCheck')}</ShinkaButton>
+        <ShinkaButton variant="secondary" className="w-full" data-terms-check disabled={busy||waiting} onClick={()=>{manualCheck.current=false;return error==='AUTH_REQUIRED'?checkAppState():check();}}>{t(busy?'termsChecking':error==='AUTH_REQUIRED'?'termsReauthenticate':'termsCheck')}</ShinkaButton>
         {unknown&&canRetry&&<ShinkaButton className="w-full" data-terms-retry disabled={busy||waiting} onClick={()=>save(intent.current)}>{t('termsContinueSame')}</ShinkaButton>}
-        <ShinkaButton variant="ghost" className="w-full" disabled={busy} onClick={()=>logout()}>{t('signOut')}</ShinkaButton>
+        <ShinkaButton variant="ghost" className="w-full" disabled={busy} onClick={()=>{clearProviderAttempt();return logout();}}>{t('signOut')}</ShinkaButton>
       </div>
     </main>
   </PageContainer>;

@@ -2,6 +2,7 @@ import { InternalError, requireAuthenticatedUser, assertAuthenticatedPrincipal }
 import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 import { retryAfterMs } from './healthReadRetry.js';
 import { readBoundedJson } from './boundedJson.js';
+import { bindWelcomeTerms, cancelWelcomeTerms, issueWelcomeTerms, validTermsIntentId as intentValid } from './welcomeTermsIntent.js';
 
 export const TERMS_URL = 'https://shinkadaily.com/terms/';
 export const PRIVACY_URL = 'https://shinkadaily.com/privacy/';
@@ -21,7 +22,7 @@ function readBackoff(error) {
   return [429,503].includes(error?.diagnostic?.httpStatus) && Number.isFinite(hint) && hint >= 0 ? hint : null;
 }
 const versionValid = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(value);
-const intentValid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
+const acceptedIntentValid = value => typeof value === 'string' && intentValid(value.toLowerCase());
 const acceptanceFields = ['id','user_id','terms_version','status','document_url','intent_id','accepted_at'];
 
 // No default legal version. The owner must configure the identifier for the
@@ -47,7 +48,7 @@ export async function readTermsStatus(client, principal, policy) {
     failure.retryAfterMs ??= error?.retryAfterMs ?? retryAfterMs(error);
     throw failure;
   }
-  if (!Array.isArray(rows) || rows.length > 100 || rows.some(row => !row?.id || row.user_id !== principal.id || row.terms_version !== policy.version || row.status !== 'ACCEPTED' || row.document_url !== TERMS_URL || !intentValid(row.intent_id) || typeof row.accepted_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T.*Z$/.test(row.accepted_at) || !Number.isFinite(Date.parse(row.accepted_at)))) {
+  if (!Array.isArray(rows) || rows.length > 100 || rows.some(row => !row?.id || row.user_id !== principal.id || row.terms_version !== policy.version || row.status !== 'ACCEPTED' || row.document_url !== TERMS_URL || !acceptedIntentValid(row.intent_id) || typeof row.accepted_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T.*Z$/.test(row.accepted_at) || !Number.isFinite(Date.parse(row.accepted_at)))) {
     const failure=new InternalError('TERMS_STATE_UNAVAILABLE',503);
     failure.diagnostic=healthReadDiagnostic({code:'INVALID_RESPONSE'},{stage:'TERMS_READ',durationMs:Date.now()-started});
     throw failure;
@@ -78,31 +79,43 @@ export function withTermsAdmission(client, readVersion) {
   } } });
   return wrapped;
 }
-export async function termsOperation(client, body, { readVersion, now = () => new Date() }) {
-  const fields = { policy: ['action'], status: ['action'], accept: ['action', 'version', 'confirmed', 'age_confirmed', 'intent_id'] }[body.action];
+export async function termsOperation(client, body, { readVersion, now = () => new Date(), defer = undefined }) {
+  const operations = {
+    policy: ['action'], status: ['action'],
+    stageWelcome: ['action', 'version', 'confirmed', 'age_confirmed'],
+    cancelWelcome: ['action', 'receipt'], completeWelcome: ['action', 'receipt', 'expected_owner'],
+    accept: ['action', 'version', 'confirmed', 'age_confirmed', 'intent_id', 'expected_owner'],
+  };
+  const fields = typeof body.action === 'string' && Object.hasOwn(operations, body.action) ? operations[body.action] : null;
   if (!fields || Object.keys(body).some(key => !fields.includes(key))) fail('INVALID_REQUEST', 400);
+  if (body.action === 'cancelWelcome') return cancelWelcomeTerms(client, body.receipt, now);
   const policy = termsPolicy(readVersion());
-  if (body.action === 'policy') return policy; // Public document metadata only; no user lookup.
+  if (body.action === 'policy') return policy;
+  if (body.action === 'stageWelcome') return issueWelcomeTerms(client, body, policy, now, defer);
   const principal = await requireAuthenticatedUser(client);
   if (body.action === 'status') return readTermsStatus(client, principal, policy);
-  if (body.confirmed !== true || body.age_confirmed !== true || !intentValid(body.intent_id)) fail('TERMS_CONFIRMATION_REQUIRED', 400);
-  if (policy.state !== 'READY') fail('TERMS_CONFIGURATION_REQUIRED');
-  if (body.version !== policy.version) fail('TERMS_VERSION_CHANGED', 409);
+  const welcome = body.action === 'completeWelcome';
+  // The expected owner guards delayed callback/retry requests. It never chooses the write target.
+  if ((welcome || body.expected_owner !== undefined) && body.expected_owner !== principal.id) fail('AUTH_REQUIRED', 401);
+  if (welcome) await bindWelcomeTerms(client, principal, body.receipt, policy, now);
+  else {
+    if (body.confirmed !== true || body.age_confirmed !== true || !acceptedIntentValid(body.intent_id)) fail('TERMS_CONFIRMATION_REQUIRED', 400);
+    if (policy.state !== 'READY') fail('TERMS_CONFIGURATION_REQUIRED');
+    if (body.version !== policy.version) fail('TERMS_VERSION_CHANGED', 409);
+  }
   const existing = await readTermsStatus(client, principal, policy);
   if (existing.state === 'CURRENT') return existing; // Never update the first valid timestamp.
-  // Fresh identity/lifecycle and current policy immediately before append.
+  // The configured version is fixed for this request. The next request reads any new publication.
   const fresh = await requireAuthenticatedUser(client);
   if (fresh.id !== principal.id) fail('AUTH_REQUIRED', 401);
-  if (termsPolicy(readVersion()).version !== policy.version) fail('TERMS_VERSION_CHANGED', 409);
   const acceptedAt = now().toISOString();
   try {
-    await client.asServiceRole.entities.UserTermsAcceptance.create({ user_id: principal.id, terms_version: policy.version, accepted_at: acceptedAt, status: 'ACCEPTED', document_url: TERMS_URL, intent_id: body.intent_id });
+    await client.asServiceRole.entities.UserTermsAcceptance.create({ user_id: principal.id, terms_version: policy.version, accepted_at: acceptedAt, status: 'ACCEPTED', document_url: TERMS_URL, intent_id: welcome ? crypto.randomUUID() : body.intent_id });
   } catch { fail('TERMS_WRITE_UNCONFIRMED'); }
   // A write acknowledgement alone grants no access. Lost/failed readback is
   // unknown; the next explicit status check is read-only, never auto-replayed.
   const admitted = await requireAuthenticatedUser(client);
   if (admitted.id !== principal.id) fail('AUTH_REQUIRED', 401);
-  if (termsPolicy(readVersion()).version !== policy.version) fail('TERMS_VERSION_CHANGED', 409);
   let verified;
   try { verified = await readTermsStatus(client, principal, policy); }
   catch { fail('TERMS_WRITE_UNCONFIRMED'); }
@@ -113,7 +126,7 @@ export async function handleTermsRequest(req, createClient, dependencies) {
   try {
     if (req.method !== 'POST') fail('METHOD_NOT_ALLOWED', 405);
     const body = await readBoundedJson(req, 1500, fail);
-    return Response.json(await termsOperation(createClient(req), body, dependencies));
+    return Response.json(await termsOperation(createClient(req), body, dependencies), { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     const failure=readFailure(error);
     const delay=readBackoff(error);

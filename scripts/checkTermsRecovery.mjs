@@ -59,8 +59,9 @@ export async function checkTermsRecovery(browser, origin) {
    await page.evaluate(()=>window.__authFixture.releaseOperation('termsAcceptance'));assert.equal(await page.locator('[data-terms-gate],#display_name').count(),0);assert.equal(await writes(),0);
    results.push({language,scenario:'bounded-status-coalescing-late-old-owner-unmount',passed:true});
    await page.clock.resume();
-   await page.goto(`${origin}/login?appFixture=1&sdkSession=anonymous&language=${language}`);await page.locator('[data-auth-shell]').waitFor();
-   await page.evaluate(()=>{window.__authFixture.termsVersion(null);window.dispatchEvent(new Event('focus'));});await page.locator('[data-policy-error=TERMS_CONFIGURATION_REQUIRED]').waitFor();
+   await page.evaluate(()=>sessionStorage.removeItem('shinka.terms-policy.v1'));
+   await page.goto(`${origin}/login?appFixture=1&sdkSession=anonymous&termsVersionMissing=1&language=${language}`);
+   await page.locator('[data-policy-error=TERMS_CONFIGURATION_REQUIRED]').waitFor();
    await confirm();assert.equal(await page.evaluate(()=>window.__authFixture.providerCalls.length),0);
    await page.evaluate(()=>window.__authFixture.termsVersion('test-terms-v2'));await page.locator('[data-policy-check]').click();await page.locator('[data-policy-check]').waitFor({state:'detached'});
    assert(!await page.locator('#terms-declaration').isChecked());assert.equal(await page.evaluate(()=>window.__authFixture.providerCalls.length),0);

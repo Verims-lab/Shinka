@@ -103,8 +103,8 @@ export async function checkPrivacyFlow(page, origin, directory) {
     const returnTo = '/account-privacy?lang=en';
     await page.goto(`${origin}/login?appFixture=1&termsFixture=1&returnTo=${encodeURIComponent(returnTo)}`);
     await page.locator('#age-declaration').check();
-    await page.waitForFunction(() => globalThis.__sdkLabCalls.some(call => call.name === 'termsAcceptance' && call.action === 'policy'));
     await page.locator('#terms-declaration').check();
+    await page.locator(`[data-provider="${provider}"]:not(:disabled)`).waitFor();
     await page.evaluate(() => window.__authFixture.providerMode('redirect'));
     await page.locator(`[data-provider="${provider}"]`).click();
     await page.waitForFunction(provider => globalThis.__authFixture.providerCalls.some(call => call.provider === provider), provider);
@@ -112,10 +112,15 @@ export async function checkPrivacyFlow(page, origin, directory) {
     // Replay the provider return with a native session and the same interrupted
     // request. The real lifecycle wrapper rejects the product session.
     const callback = new URL(await page.evaluate(() => window.__authFixture.providerCalls[0].returnTo), origin);
-    assert.equal(callback.pathname, '/account-privacy');
+    assert(callback.pathname.startsWith('/auth-return/'));
     assert(callback.searchParams.has('terms_intent'));
+    const privacy = new URL(callback.searchParams.get('returnTo'), origin);
+    assert.equal(privacy.pathname, '/account-privacy');
     if (provider === 'apple') callback.pathname = '/login';
-    for (const [key, value] of Object.entries({ appFixture: '1', sdkSession: 'user', termsFixture: '1', privacyReturn: '1', intent: 'delete' })) callback.searchParams.set(key, value);
+    for (const [key, value] of Object.entries({ appFixture: '1', sdkSession: 'user', termsFixture: '1', privacyReturn: '1', intent: 'delete' })) {
+      callback.searchParams.set(key, value);privacy.searchParams.set(key, value);
+    }
+    callback.searchParams.set('returnTo', privacy.pathname + privacy.search);
     await page.goto(callback.href);
     await page.getByText(privacyCopy('inProgress'), { exact: true }).waitFor();
     assert.equal(new URL(page.url()).pathname, '/account-privacy');

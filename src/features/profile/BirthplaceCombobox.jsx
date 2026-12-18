@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { MapPin, X } from "lucide-react";
 import { onboardingCopy } from "@/foundation/i18n/onboardingCopy";
 import { createBirthplaceSearch } from "./birthplaceSearch";
-import BirthplaceResults, { placeLabel } from "./BirthplaceResults";
+import BirthplaceResults from "./BirthplaceResults";
+import { placeLabel } from './placeLabel';
 
 // Single editable combobox (WAI-ARIA APG). Typing/opening/closing never saves;
 // only an explicit pick sets a selection, and editing the text drops the old ID.
@@ -12,7 +13,7 @@ export default function BirthplaceCombobox({ language, request, selection = null
   callback.current = onChange;
   const search = useMemo(() => createBirthplaceSearch({ request, language }), [request]);
   const state = useSyncExternalStore(search.subscribe, search.getSnapshot);
-  const [text, setText] = useState(selection ? placeLabel(selection) : "");
+  const [text, setText] = useState(selection ? placeLabel(selection, language) : "");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const input = useRef(null);
@@ -27,7 +28,7 @@ export default function BirthplaceCombobox({ language, request, selection = null
     search.setQuery(value);
   };
   const pick = (place) => {
-    setText(placeLabel(place));
+    setText(placeLabel(place, language));
     setOpen(false);
     search.cancel();
     report({ selection: place, incomplete: false });
@@ -80,7 +81,7 @@ export default function BirthplaceCombobox({ language, request, selection = null
           <MapPin aria-hidden="true" className="h-5 w-5 shrink-0 text-shinka-taupe" />
         )}
       </div>
-      {showPopup && <BirthplaceResults t={t} search={state} active={active} onPick={pick} onMore={() => void search.more()} onRetry={() => void search.retry()} />}
+      {showPopup && <BirthplaceResults t={t} language={language} search={state} active={active} onPick={pick} onMore={() => void search.more()} onRetry={() => void search.retry()} />}
     </div>
   );
 }

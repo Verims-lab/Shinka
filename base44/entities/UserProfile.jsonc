@@ -31,6 +31,11 @@
       "minLength": 2,
       "maxLength": 2
     },
+    "birthplace_region_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
     "birthplace_latitude": {
       "type": "number",
       "minimum": -90,

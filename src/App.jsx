@@ -34,6 +34,8 @@ const AuthShellProbe = lazy(() => import("@/foundation/probes/AuthShellProbe"));
 import { isAuthProbePath } from "@/foundation/probes/authProbeRoute";
 import LoginRedirect from "@/components/LoginRedirect";
 import { currentTerms } from '@/foundation/termsPolicy';
+import { launchedProviderReturn, providerReturn } from '@/services/termsIntent';
+const ProviderReturn = lazy(() => import('@/features/onboarding/ProviderReturn'));
 const TermsGate = lazy(() => import('@/features/onboarding/TermsGate'));
 const NavigationDiagnostics = lazy(() => import('@/foundation/probes/NavigationDiagnostics'));
 
@@ -49,6 +51,8 @@ function ProductBackdrop() {
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated, user } = useAuth();
+  const { pathname, search, state } = useLocation();
+  const callback = providerReturn(pathname, search) ?? (isAuthenticated && !state?.termsRecovery ? launchedProviderReturn(pathname) : null);
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
@@ -64,9 +68,12 @@ const AuthenticatedApp = () => {
     }
   }
 
+  // Finish the verified provider return before resolving any onboarding route.
+  if (callback) return <RouteBoundary><ProviderReturn key={`${callback.receipt}:${user?.id}`} {...callback} /></RouteBoundary>;
+
   // Owner privacy/erasure remains reachable independently of legal admission.
-  if (isAuthenticated && !currentTerms(user?.terms) && !['/account-privacy','/delete-account'].includes(window.location.pathname)) {
-    return <RouteBoundary><TermsGate key={`${user.id}:${user.terms?.version}:${user.terms?.state}`} /></RouteBoundary>;
+  if (isAuthenticated && !currentTerms(user?.terms) && !['/account-privacy','/delete-account'].includes(pathname)) {
+    return <RouteBoundary><TermsGate key={`${user.id}:${user.terms?.version}:${user.terms?.state}`} recovery={state?.termsRecovery} /></RouteBoundary>;
   }
 
   return (

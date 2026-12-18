@@ -39,17 +39,28 @@ export const CALENDAR_READBACK_TESTS = [
        terminal[0][1].observedFailures.some(failure => failure.entity === 'UserPeriodRecord' && failure.method === 'filter' &&
          failure.httpStatus === 429 && failure.stage === 'CALENDAR_READBACK') && !('observedFailures' in data),
        'terminal server log lost the failed native operation or exposed it in the response');
+     const metrics = logs.filter(([event]) => event === 'SHINKA_CALENDAR_MUTATION_METRICS');
+     const m = metrics[0]?.[1];
+     check(metrics.length === 1 && m.requestId === data.diagnostic.requestId && m.periodWrite === 'ACKNOWLEDGED' &&
+       m.verification === 'NOT_VERIFIED' && m.failedStage === 'CALENDAR_READBACK' && m.sdk429 > 0 &&
+       m.retryAfterMs === 2000 && m.maxSdkRetryAfterMs === 2000 && m.sdk503 === 0 && m.sdkTimeouts === 0,
+       'mutation trace failed to separate durable-period acknowledgement, throttling, and incomplete readback');
+     check(m.stages.reduce((n, row) => n + row.reads, 0) === m.reads && m.stages.reduce((n, row) => n + row.writes, 0) === m.writes &&
+       m.stages.every((row, i) => row.durationMs >= 0 && (i === 0 || row.reads <= m.stages[i - 1].reads)) &&
+       !JSON.stringify(m).includes(body.action_id) && !('stages' in data), 'phase counts, order, or evidence minimization regressed');
      f.state.before = null; f.state.after = null;
      const period = JSON.stringify(f.tables.UserPeriodRecord), consent = JSON.stringify([f.tables.UserHealthConsent, f.tables.UserHealthConsentEvent]);
      const count = f.state.calls.length;
      const controller = createCalendarController(async (action, payload) => {
-       const response = await run(f, { action, ...payload }), value = await response.json();
+       const response = await run(f, { action, ...payload }, logs), value = await response.json();
        if (!response.ok) throw Object.assign(new Error(), { code: value.error_code, status: response.status, retryAfterMs: value.retry_after_ms });
        return value;
      });
      try {
        await controller.load('2026-11'); await controller.retry();
        check(controller.getSnapshot().outcome === 'unknown' && controller.getSnapshot().canContinue && !controller.getSnapshot().success);
+       check(logs.some(([event, d]) => event === 'SHINKA_CALENDAR_MUTATION_METRICS' && d.path === 'STATUS_CHECK' && d.writes === 0 &&
+         d.verification === 'RESULT_OBSERVED_RECEIPT_PENDING'), 'readonly observation did not report matching period and pending receipt');
        check(f.state.calls.slice(count).every(c => c.method === 'filter'), 'status inspection completed a receipt or repeated a write');
        await controller.continueIntent();
        check(controller.getSnapshot().outcome === 'confirmed' && controller.getSnapshot().value.mutationConfirmed && f.tables.UserCalendarAction[0].status === 'APPLIED');

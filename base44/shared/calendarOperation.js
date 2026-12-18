@@ -28,7 +28,7 @@ function validateRequest(body) {
   if (['edit', 'delete'].includes(body.action) && (typeof body.period_id !== 'string' || !body.period_id || body.period_id.length > 200)) fail('PERIOD_NOT_FOUND');
   if (body.health_consent !== undefined && typeof body.health_consent !== 'boolean') fail('INVALID_REQUEST');
 }
-export async function calendarOperation(client, body, { now = () => new Date(), atomic = null, native = false, stage = (_name) => {} } = {}) {
+export async function calendarOperation(client, body, { now = () => new Date(), atomic = null, native = false, stage = (_name) => {}, observePendingPeriod = undefined } = {}) {
   stage('CALENDAR_ADMISSION');
   const principal = await requireAuthenticatedUser(client);
   const owner = resolveAuthenticatedOwner(principal, body);
@@ -94,7 +94,7 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
   }
   let checkedAction = null;
   if (evidence) {
-    if (consent) checkedAction = await calendarActionStatus(client, body, state, evidence);
+    if (consent) checkedAction = await calendarActionStatus(client, body, state, evidence, observePendingPeriod);
     else if (recovery?.action_id === body.action_id && recovery.revision === body.revision) checkedAction = { ...recovery, status: 'PENDING' };
     else checkedAction = { action_id: body.action_id, status: evidence.receipt ? 'CONFLICT' : 'ABSENT' };
   }
@@ -158,13 +158,18 @@ export async function handleCalendarRequest(req, createClient, dependencies = {}
     if (req.method !== 'POST') fail('METHOD_NOT_ALLOWED', 405);
     const body = await readBoundedJson(req, 2000, fail);
     if (body.action !== 'read') stage = 'CALENDAR_WRITE';
-    const value = await calendarOperation(createClient(req, reads), body, { ...dependencies, stage: name => { stage = name; reads.stage(name); } });
-    return Response.json(value, { headers: { 'X-Shinka-Calendar-Version': CALENDAR_BACKEND_VERSION, 'Cache-Control': 'no-store' } });
+    if (dependencies.native) reads.traceAction?.(body.action === 'read' && body.action_id ? 'check' : body.action === 'check' ? null : body.action);
+    const value = await calendarOperation(createClient(req, reads), body, { ...dependencies, observePendingPeriod: reads.observePendingPeriod,
+      stage: name => { stage = name; reads.stage(name); } });
+    const response = Response.json(value, { headers: { 'X-Shinka-Calendar-Version': CALENDAR_BACKEND_VERSION, 'Cache-Control': 'no-store' } });
+    reads.reportMutation?.({ httpStatus: response.status, confirmed: value.mutationConfirmed === true });
+    return response;
   } catch (error) {
     reads.close();
     const response = productFailureResponse(error, 'CALENDAR_OPERATION_FAILED', 500, stage, started, { rateLimited: true, requestId: reads.requestId, retryDelay: reads.retryDelay(), retryScope: 'CALENDAR_BACKEND' });
     const safe = await response.clone().json();
     reads.reportFailure(stage, safe.error_code, safe.diagnostic);
+    reads.reportMutation?.({ httpStatus: response.status, diagnostic: safe.diagnostic, retryAfterMs: safe.retry_after_ms });
     response.headers.set('X-Shinka-Calendar-Version', CALENDAR_BACKEND_VERSION);
     response.headers.set('Cache-Control', 'no-store');
     return response;
