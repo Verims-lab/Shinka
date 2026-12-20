@@ -5,6 +5,80 @@ import { withTestClock, testEventTurn } from './testClock';
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_FEEDBACK_TESTS = [
+ ['RC37','A confirmed add or edit satisfies a queued return to the same month and a tab return without a second read',withTestClock(async clock=>{
+   for(const action of ['add','edit']){
+     const f=nativeFixture(),calls=[];
+     if(action==='edit')await f.change('add',{date:'2026-10-01'});
+     let release=()=>{};
+     const gate=new Promise(resolve=>{release=()=>resolve(undefined);});
+     const c=createCalendarController(async(kind,body)=>{
+       calls.push(kind);
+       if(kind!=='read')await gate;
+       return f.cal({action:kind,...body});
+     },clock.now,clock.timers,()=>true,'ownerA');
+     try{
+       await c.load('2026-10');
+       if(action==='edit'){c.chooseDay('2026-10-01');c.beginMove();}
+       c.chooseDay('2026-10-03');
+       const saving=c.submit(action);
+       c.browseMonth(-1);c.browseMonth(1);
+       await clock.advance(6000);
+       release();await saving;
+       const state=c.getSnapshot();
+       check(!state.loading&&!state.viewStale&&state.success==='saved','confirmed month still loading');
+       check(state.value.starts.length===1&&state.value.starts[0].date==='2026-10-03');
+       check(state.value.starts[0].id===f.tables.UserPeriodRecord[0].id);
+       await clock.advance(1100);await c.refresh({background:true,tabReturn:true});
+       check(calls.join()===('read,'+action),'confirmed projection refetched');
+       await c.refresh();check(calls.length===3,'explicit refresh must remain available');
+     }finally{release();c.dispose();}
+   }
+ })],
+ ['RC38','An uncertain add/edit waits for Retry-After and reconciles a lost reply with the same action and no second period write',withTestClock(async clock=>{
+   for(const action of ['add','edit'])for(const status of [429,503]){
+     const f=nativeFixture(),calls=[];
+     if(action==='edit')await f.change('add',{date:'2026-10-01'});
+     const previousId=f.tables.UserPeriodRecord[0]?.id;
+     const c=createCalendarController(async(kind,body)=>{
+       calls.push({action:kind,...body});
+       const result=await f.cal({action:kind,...body});
+       if(kind!=='read')throw {code:status===429?'RATE_LIMITED':'SERVICE_UNAVAILABLE',retryAfterMs:5000};
+       return result;
+     },clock.now,clock.timers);
+     try{
+       await c.load();
+       if(previousId){c.chooseDay('2026-10-01');c.beginMove();}
+       c.chooseDay('2026-10-03');
+       const from=f.state.calls.length;
+       await Promise.all([c.submit(action),c.submit(action)]);
+       check(c.getSnapshot().outcome==='unknown'&&!c.getSnapshot().success);
+       await clock.advance(4999);await c.refresh();await c.continueIntent();
+       check(calls.length===2,'early IO');
+       await clock.advance(1);await c.refresh();
+       const state=c.getSnapshot();
+       check(calls.length===3&&calls[2].action==='read'&&calls[1].action_id===calls[2].action_id);
+       check(state.success==='saved'&&state.value.starts.length===1&&state.value.starts[0].date==='2026-10-03');
+       check(!previousId||state.value.starts[0].id===previousId);
+       check(f.state.calls.slice(from).filter(x=>x.name==='UserPeriodRecord'&&x.method!=='filter').length===1);
+     }finally{c.dispose();}
+   }
+ })],
+ ['RC39','Ambiguous move projections cannot remove the intent or announce success',async()=>{
+   const f=nativeFixture();await f.change('add',{date:'2026-10-01'});
+   const c=createCalendarController(async(kind,body)=>{
+     const value=await f.cal({action:kind,...body});
+     if(kind==='edit')value.starts.push({...value.starts[0],date:'2026-10-01'});
+     return value;
+   });
+   try{
+     await c.load();c.chooseDay('2026-10-01');c.beginMove();c.chooseDay('2026-10-03');
+     await c.submit('edit');
+     check(!c.getSnapshot().success&&c.getSnapshot().pendingOperation,'duplicate ID accepted');
+     await c.refresh();
+     check(c.getSnapshot().success==='saved'&&c.getSnapshot().value.starts.length===1);
+   }finally{c.dispose();}
+ }],
+
  ['RC34','APPLIED recovery remains confirmed when the inspected month refresh fails; retained data stays locked until a fresh read',withTestClock(async clock=>{
    const f=nativeFixture();f.state.time='2026-12-01T12:00:00Z';
    f.once('before',call=>call.name==='UserPeriodRecord'&&call.method==='create');

@@ -35,10 +35,13 @@ function validAdjacentMonths(value, action, payload) {
 export function assertCalendarMutation(action, payload, value) {
   if (action === 'read') return;
   const fail = () => { throw Object.assign(new Error(), { code: 'CALENDAR_READBACK_CONFLICT' }); };
-  if (value?.mutationConfirmed !== true || value.state === 'RECOVERY_REQUIRED') fail();
+  if (value?.mutationConfirmed !== true || value.state !== 'READY' || value.pendingReview || value.recovery) fail();
   if (action === 'delete' && value.starts?.some(row => row.id === payload.period_id)) fail();
-  if (['add', 'edit'].includes(action) && payload.date?.slice(0, 7) === value.month &&
-    value.starts?.filter(row => row.date === payload.date && (action !== 'edit' || row.id === payload.period_id)).length !== 1) fail();
+  if (['add', 'edit'].includes(action) && payload.date?.slice(0, 7) === value.month) {
+    const matches = value.starts?.filter(row => row.date === payload.date);
+    if (matches?.length !== 1 || !matches[0].id || (action === 'edit' && matches[0].id !== payload.period_id) ||
+        value.starts.filter(row => row.id === matches[0].id).length !== 1) fail();
+  }
 }
 /** @param {string} action @param {any} payload @param {any} client @param {any} timers @param {any} options */
 export async function calendarRequest(action, payload = {}, client = base44, timers = undefined, options = {}) {

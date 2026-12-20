@@ -36,6 +36,11 @@ export async function checkCalendarFlow(page, origin, directory) {
     await page.locator('[data-calendar-date="2026-10-02"]').click();
     await page.locator('[data-calendar-save]').click();
     await page.waitForFunction(id=>window.__calendarLab.rows.user_period_record[0].id===id&&window.__calendarLab.rows.user_period_record[0].period_start_date==='2026-10-02',id);
+    await page.locator('[data-calendar-date="2026-10-02"][data-start="true"]').waitFor();
+    assert.equal(await page.locator('[data-calendar-date="2026-10-01"]').getAttribute('data-start'), 'false');
+    assert.equal(await page.locator('[data-calendar-start-marker]').count(), 1);
+    assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'), '2026-10-02');
+    assert.equal(await page.locator('[data-calendar-day-status]').isVisible(), true);
     await remove.click();
     await page.locator('dialog').getByRole('button',{name:language==='tr'?'Regl başlangıcını sil':'Delete period start',exact:true}).click();
     await page.waitForFunction(()=>window.__calendarLab.rows.user_period_record.length===0);

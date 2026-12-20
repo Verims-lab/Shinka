@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-123
-**Last Updated:** 2026-12-11
+**Current BuildMarker:** Buildmarker-128
+**Last Updated:** 2026-12-18
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
 **Scope:** Whole Shinka project (greenfield). Does not replace the uploaded source files.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 128 — Calendar save confirmation
+
+For adds and moves, show the verified start and actions on the selected date as soon as its month is confirmed. Keep the four-second success notification separate. A timeout, rate limit, unavailable service or contradictory month cannot establish success. Verify the same action before any user-requested continuation. Never replay a write on a timer.
 
 ## 122 — Authority for Cycle completion
 

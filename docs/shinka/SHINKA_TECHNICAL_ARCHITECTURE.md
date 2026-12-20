@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-123
-**Last Updated:** 2026-12-11
+**Current BuildMarker:** Buildmarker-128
+**Last Updated:** 2026-12-18
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
 **Scope:** Client, backend, data, integrations, internal tooling, Health framework.
@@ -12,6 +12,12 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 
+
+## 128 — Calendar save and readback
+
+New add/edit requests include the action ID across revisions in the existing bounded owner query for pending actions and revision peers. Discovery projects only opaque journal evidence. Any existing intent still requires a full exact lookup. Resume, post-create verification, health admission, rival checks and independent readback remain mandatory.
+
+A verified result satisfies a queued browse for that month and refreshes passive-read timing. A different visible month keeps its own inspection and requires a read. Each uncertain submission can schedule one read of its original intent after cooldown. A failed read cannot create a new submission. See [Calendar saves](reports/SHINKA_CALENDAR_SAVES_128.md).
 
 ## 123 — Closed Cycle submissions
 

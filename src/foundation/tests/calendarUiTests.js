@@ -7,7 +7,7 @@ import { calendarFixture } from './calendarFixture';
 import { check } from './dataModelTests';
 import { calendarCopy } from '@/foundation/i18n/calendarCopy';
 const pause = () => new Promise(resolve => setTimeout(resolve, 30));
-async function until(predicate, stage = '') { for(let i=0;i<80;i++){if(predicate())return;await pause();}throw new Error('CALENDAR_UI_TIMEOUT'+(stage?' '+stage:'')); }
+async function until(predicate, stage = '', attempts = 80) { for(let i=0;i<attempts;i++){if(predicate())return;await pause();}throw new Error('CALENDAR_UI_TIMEOUT'+(stage?' '+stage:'')); }
 async function probe(run) {
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;width:360px';document.body.appendChild(host);
   const root=createRoot(host);try{await run(root,host);}finally{root.unmount();host.remove();}
@@ -47,6 +47,40 @@ const ordinary = (host, reloadExpected = false) => {
 };
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_UI_TESTS = [
+ ['CU18','429 after period write then 503 after explicit resume verifies both uncertain responses without replaying a period write',async()=>probe(async(root,host)=>{
+   const f=nativeFixture(),calls=[];
+   f.once('after',call=>call.name==='UserPeriodRecord'&&call.method==='create');
+   const request=async(action,body)=>{
+     calls.push({action,...body});
+     if(action==='add'){
+       try{await f.cal({action,...body});}catch(error){
+         if(error.message!=='SYNTHETIC_LOST_RESPONSE')throw error;
+         throw {code:'RATE_LIMITED',retryAfterMs:100};
+       }
+       throw new Error('expected partial save');
+     }
+     const result=await f.cal({action,...body});
+     if(action==='resume')throw {code:'SERVICE_UNAVAILABLE',retryAfterMs:100};
+     return result;
+   };
+   root.render(createElement(Calendar,{language:'tr',request}));
+   await until(()=>day(host,'2026-10-01'));
+   await choose(host,'2026-10-01');
+   host.querySelector('[data-calendar-add]').click();
+   const ready=()=>host.querySelector('[data-calendar-retry-entry]')?.disabled===false;
+   await until(()=>calls.length>=3&&ready()&&!loading(host),'first readback',180);
+   const receipt=f.tables.UserCalendarAction[0];
+   check(receipt.status==='PENDING'&&!host.querySelector('[data-calendar-feedback=success]'));
+   check(calls.map(x=>x.action).join()==='read,add,read','unexpected automatic write or duplicate read');
+   const button=host.querySelector('[data-calendar-retry-entry]');
+   button.click();button.click();
+   await until(()=>host.querySelector('[data-calendar-feedback=success]'),'second readback',180);
+   check(calls.map(x=>x.action).join()==='read,add,read,read,resume,read');
+   check(calls.slice(1).every(x=>x.action_id===receipt.action_id&&x.revision===receipt.base_revision));
+   check(receipt.status==='APPLIED'&&day(host,'2026-10-01').dataset.start==='true');
+   check(f.tables.UserCalendarAction.length===1&&f.tables.UserPeriodRecord.length===1);
+   check(f.state.calls.filter(x=>x.name==='UserPeriodRecord'&&x.method!=='filter').length===1);
+ })],
  ['CU17','Initial-admission 429 unlocks on a verified read; ambiguous receipt absence does not unlock or rewrite',async()=>probe(async(root,host)=>{
    for(const mode of ['admission','ambiguous','retry']){
      const observed = (stage, condition) => until(condition, mode + ' ' + stage);

@@ -87,7 +87,7 @@ for(const version of process.argv.includes('--baseline-only')?[baseVersion]:[bas
  const runtime=await bundle(root,source,path.join(directory,'build-'+version));report[version]=await exercise(runtime);
  console.log(version,Object.fromEntries(Object.entries(report[version]).map(([mode,r])=>[mode,Object.fromEntries(Object.entries(r.phases).map(([name,p])=>[name,[p.reads,p.writes]]))])));
  if(output)await writeFile(output,JSON.stringify(report,null,2)+'\n');
- const expected = version === baseVersion ? [22, 145, 123] : [18, 129, 110];
+ const expected = version === baseVersion ? [22, 145, 123] : [18, 128, 110];
  const measured = [report[version].normal.phases.open, report[version].normal.phases.save, report[version].partial.phases.continue];
  for (const [i, phase] of measured.entries()) {
   assert.equal(phase.writes, [0, 5, 3][i], 'unexpected physical writes');

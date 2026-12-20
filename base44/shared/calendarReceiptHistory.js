@@ -36,9 +36,17 @@ function revisionAndPending(journal, owner, revision, fields, actionId = null) {
   return journal.filter({ user_id: owner, $or: alternatives }, 'id', 101, 0, fields);
 }
 
-export async function initialCalendarReceipt(journal, owner, revision, intent) {
-  const rows = await revisionAndPending(journal, owner, revision, discoveryFields);
+export async function initialCalendarReceipt(journal, owner, revision, intent, actionId = null) {
+  // A new entry can detect a reused ID (including cancelled or older revisions)
+  // in the same bounded owner query as pending work and base-revision peers.
+  // An existing receipt still needs the exact, full lookup before use.
+  const rows = await revisionAndPending(journal, owner, revision, discoveryFields, actionId);
   if (!Array.isArray(rows) || rows.length > 100 || rows.some(row => row.user_id !== owner)) conflict();
+  if (actionId) {
+    const named = rows.filter(row => row.action_id === actionId);
+    if (named.length > 1 || named.some(row => !row.id || !row.fingerprint)) conflict();
+    if (named.length) return { receipt: named[0], history: [] };
+  }
   const pending = rows.filter(row => row.status === 'PENDING');
   if (pending.length > 1 || pending.some(row => calendarBusinessFingerprint(row.fingerprint) !== intent)) conflict();
   if (pending.length) return { receipt: pending[0], history: [] };

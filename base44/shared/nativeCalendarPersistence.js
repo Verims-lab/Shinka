@@ -20,7 +20,8 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
     if (!Array.isArray(rows) || rows.length > 1 || rows.some(row => row.user_id !== owner || row.action_id !== receiptActionId)) fail('CALENDAR_ACTION_CONFLICT');
     return rows[0] || null;
   };
-  let receipt = await lookup();
+  const entry = body.action === 'add' || body.action === 'edit';
+  let receipt = entry ? null : await lookup();
   if (body.action === 'resume') {
     if (!receipt || !['PENDING','APPLIED'].includes(receipt.status) || body.revision !== receipt.base_revision) fail('CALENDAR_STATE_CHANGED');
     const original = { ...body, action: receipt.operation, date: receipt.desired_date, period_id: receipt.period_id, health_consent: false };
@@ -33,7 +34,7 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
   const digest = await fingerprint(body);
   let observedHistory = [];
   if (!receipt) {
-    const initial = await initialCalendarReceipt(journal, owner, body.revision, digest);
+    const initial = await initialCalendarReceipt(journal, owner, body.revision, digest, entry ? body.action_id : null);
     observedHistory = initial.history;
     if (initial.receipt) {
       receiptActionId = initial.receipt.action_id;

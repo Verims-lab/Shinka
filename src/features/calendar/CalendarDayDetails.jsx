@@ -22,6 +22,7 @@ export default function CalendarDayDetails({ state, language, entryFeedback, sep
     </section> : null;
   }
   const status = day.start ? 'recordedStart' : value.state === 'RECOVERY_REQUIRED' ? null : !unknown && state.moving && day.action ? 'notSaved' : day.recorded ? 'recordedInterval' : day.predicted ? 'predictedInterval' : day.future ? 'futureInfo' : !unknown && needsConsent ? 'consent' : null;
+  const showStatus = status && (!entryFeedback || entryFeedback === 'success');
   const invalid = !!day.error || /^PERIOD_/.test(state.error || '');
   const canAdd = day.action === 'add' && !day.future;
   const retry = entryFeedback === 'failed' && !separateRetry;
@@ -35,7 +36,7 @@ export default function CalendarDayDetails({ state, language, entryFeedback, sep
   });
   return <section data-calendar-selection data-selected-date={day.date} className="space-y-3 border-t border-shinka-line pt-4" aria-labelledby="calendar-selected-date">
     <h3 id="calendar-selected-date" className="font-heading font-medium text-shinka-h4"><time dateTime={day.date}>{formatCalendarDate(day.date, language)}</time>{day.today && <span className="ml-2 font-body text-shinka-caption">{copy('today')}</span>}</h3>
-    <p id="calendar-selected-status" role="status" data-calendar-day-status hidden={!status || !!entryFeedback} className="text-shinka-body">{!entryFeedback && status && copy(status)}</p>
+    <p id="calendar-selected-status" role="status" data-calendar-day-status hidden={!showStatus} className="text-shinka-body">{showStatus && copy(status)}</p>
     {!entryFeedback && day.predicted && !state.moving && <p className="text-shinka-caption">{copy(day.future ? 'predictedFuture' : 'predictionNote')}</p>}
     {!entryFeedback && !unknown && state.moving && state.editing && <p id="calendar-move-hint" className="text-shinka-body">{copy('moveFrom')}: {formatCalendarDate(state.editing.date, language)}. {copy('moveHint')}</p>}
     {!entryFeedback && !unknown && state.moving && day.action && (day.recorded || day.predicted) && <p className="text-shinka-caption">{copy(day.recorded ? 'recordedInterval' : 'predictionNote')}</p>}
