@@ -246,7 +246,7 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
    trigger.querySelector('svg').dispatchEvent(new doc.defaultView.MouseEvent('click',{bubbles:true}));
    await wait(()=>doc.querySelector('[data-time-dialog][open]'));
    check(!doc.querySelector('[data-time-dialog] input,[data-time-dialog] textarea,[data-time-dialog] [contenteditable]'));
-   for(const [name,n] of [['hour',24],['minute',60]]){
+   for(const [name,n] of Object.entries({hour:24,minute:60})){
      const options=[...doc.querySelector(`[data-time-dialog] [name=${name}]`).options];
      check(options.length===n+1&&options.slice(1).every((option,index)=>option.value===String(index).padStart(2,'0')));
    }

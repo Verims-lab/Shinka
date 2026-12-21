@@ -58,7 +58,7 @@ export const DATA_MODEL_TESTS = [
  ['D15','Unsupported atomic primitives fail closed before any write',async()=>{await rejects(()=>createOnce('user_daily_message',dailyFixture(),S.DAILY_MESSAGE,null),'ATOMIC_CAPABILITY_REQUIRED');}],
  ['D16','Conditional mutation detects stale revision and identity changes',async()=>{const store=atomicFixture();const {record}=await createOnce('user_preferences',{user_id:'ownerA',language_code:'tr',timezone:'UTC'},S.PROFILE,store);await mutateConditionally('user_preferences',record,{language_code:'en'},'1',S.PROFILE,store);await rejects(()=>mutateConditionally('user_preferences',record,{language_code:'tr'},'1',S.PROFILE,store),'WRITE_CONFLICT');await rejects(()=>mutateConditionally('user_preferences',record,{user_id:'ownerB'},'2',S.PROFILE,store),'IDENTITY_CHANGE_DENIED');}],
  ['D17','Unsafe readback cannot report idempotent success',async()=>{const store=atomicFixture();store.read=async()=>({id:'fixture1',user_id:'ownerB',shinka_date:'2026-10-19'});await rejects(()=>createOnce('user_daily_message',dailyFixture(),S.DAILY_MESSAGE,store),'ATOMIC_READBACK_CONFLICT');}],
- ['D24','Operational schemas remain closed and separate from the twenty product entities',async()=>{const d=(await loadStaticEvidence()).domain;check(d.geoNamesQuotaPolicy&&d.termsPolicy&&d.internal===8&&d.expected===20&&d.unexpected.length===0);}],
+ ['D24','Operational schemas remain closed and separate from the twenty product entities',async()=>{const d=(await loadStaticEvidence()).domain;check(d.geoNamesQuotaPolicy&&d.termsPolicy&&d.welcomeIntentPolicy&&d.internal===9&&d.expected===20&&d.unexpected.length===0);}],
  ['D22','Repository seed tripwire detects direct and guarded writers outside their approved scope',async()=>{
    check((await loadStaticEvidence()).domain.writeSurface.ok);
    const direct=inspectProductWriteSurface({'/src/injected.js':"client.entities.MessagePair.bulkCreate([{message_tr:'fixture'}]);"});
@@ -66,6 +66,9 @@ export const DATA_MODEL_TESTS = [
    const guarded=inspectProductWriteSurface({'/src/injected.js':"client.shinkaCalendarWrite('MessagePair','create',[row],verify);",
      '/base44/shared/nativeCalendarPersistence.js':"writeCalendarEntity(state,'UserProfile','create',[row]);"});
    check(!guarded.ok && guarded.unexpected.length===2);
+   const welcome='/base44/shared/welcomeTermsIntent.js';
+   check(inspectProductWriteSurface({[welcome]:"client.entities.MessagePair.create({});"}).unexpected.length===1);
+   check(inspectProductWriteSurface({[welcome]:"store.create({});store.create({});"}).changedAllowlistedCounts.includes(welcome));
    const cycle=inspectProductWriteSurface({
      '/src/injected.js':"client.shinkaWriteOnboardingCycle(name,method,args,admit);",
      '/base44/shared/onboardingCyclePersistence.js':"writeCycleRow('user_profile',row,null,S.CYCLE,allowed);",

@@ -36,7 +36,8 @@ export async function youOperation(client, body, { now = () => new Date(), geoNa
   const daily = await store.UserDailyMessage.filter({ user_id: owner }, 'id', 1);
   if (!Array.isArray(daily) || daily.length !== 1) fail('PROFILE_COMPLETION_REQUIRED');
   verifiedDailyRecord(daily[0], owner);
-  const project = async (row, fields) => ({ ...pickFields(row, fields), revision: await youRevision(row, fields) });
+  /** @template {string} K @param {Record<K, unknown>} row @param {readonly K[]} fields @returns {Promise<Record<K, unknown> & {revision: string}>} */
+  const project = async (row, fields) => ({ .../** @type {Record<K, unknown>} */ (pickFields(row, fields)), revision: await youRevision(row, fields) });
   const projectProfile = async row => {
     const projected = await project(row, profileFields);
     if (!projected.birthplace_region_name && projected.birthplace_geonames_id && geoNames) {
