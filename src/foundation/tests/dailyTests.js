@@ -222,7 +222,7 @@ export const DAILY_TESTS = [
   const response = await handleDailyMessageRequest(new Request('https://fixture.invalid', { method: 'POST', body: JSON.stringify(request) }), () => f.client);
   const body=await response.json(),diagnostic=body.diagnostic;
   check(response.status===503&&body.error_code==='DAILY_ATOMIC_CAPABILITY_REQUIRED');
-  check(Object.keys(body).sort().join(',')==='diagnostic,error_code'&&Object.keys(diagnostic).sort().join(',')==='code,durationMs,httpStatus,requestId,stage');
+  check(body.assignment_not_attempted===true&&Object.keys(body).sort().join(',')==='assignment_not_attempted,diagnostic,error_code'&&Object.keys(diagnostic).sort().join(',')==='code,durationMs,httpStatus,requestId,stage');
   check(diagnostic.code==='SERVICE_UNAVAILABLE'&&diagnostic.httpStatus===503&&diagnostic.stage==='DAILY_EXISTING'&&Number.isSafeInteger(diagnostic.durationMs)&&diagnostic.durationMs>=0&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(diagnostic.requestId));
  }],
  ['DM23', 'Staged content Health requires matching original and effective source receipts, complete native crosswalk and exact counts', async () => {
@@ -314,13 +314,27 @@ export const DAILY_TESTS = [
   await rejects(() => dailyMessageOperation(f.client, read, options), 'ACTIVE_ACCOUNT_REQUIRED');
   check(f.calls.every(c=>c.method!=='updateMany') && f.rows.user_daily_message.length===1);
  }],
+ ['DM32','Daily 503 proves absence only before a write and preserves Retry-After across ambiguous outcomes',async()=>{
+  for(const mode of ['pre-write','before-commit','after-commit']){
+   const f=dailyFixture(),store=f.client.asServiceRole.entities.UserDailyMessage,originalFilter=store.filter,originalCreate=store.create;
+   let first=true,creates=0;
+   const unavailable=()=>({response:{status:503,headers:{'retry-after':'2'}}});
+   store.filter=async(...args)=>{if(mode==='pre-write'&&first){first=false;throw unavailable();}return originalFilter(...args);};
+   store.create=async row=>{creates++;if(mode==='before-commit')throw unavailable();const value=await originalCreate(row);if(mode==='after-commit')throw unavailable();return value;};
+   const req=new Request('https://fixture.invalid/dailyMessage',{method:'POST',body:JSON.stringify({action:'today',timezone:'Europe/Istanbul'})});
+   const response=await handleDailyMessageRequest(req,()=>f.client,{...f.dependencies,native:true}),body=await response.json();
+   check(response.status===503&&body.diagnostic.httpStatus===503&&body.retry_after_ms===2000);
+   check((body.assignment_not_attempted===true)===(mode==='pre-write'));
+   check(creates===(mode==='pre-write'?0:1)&&f.rows.user_daily_message.length===(mode==='after-commit'?1:0));
+  }
+ }],
  ['DM31', 'Daily 429 proves a pre-write failure only at the server boundary; ambiguous writes stay read-only', async () => {
-  for (const mode of ['pre-write','before-commit','after-commit']) {
+  for (const mode of ['pre-write','persistence-read','before-commit','after-commit']) {
     const f=dailyFixture(), store=f.client.asServiceRole.entities.UserDailyMessage, calls=[];
     const originalFilter=store.filter, originalCreate=store.create;
-    let limited=true, creates=0;
+    let limited=true, creates=0, filters=0;
     const throttled=()=>Object.assign(new Error('private backend payload'), {response:{status:429,headers:{'retry-after':'3'}}});
-    store.filter=async(...args)=>{if(mode==='pre-write'&&limited){limited=false;throw throttled();}return originalFilter(...args);};
+    store.filter=async(...args)=>{filters++;if((mode==='pre-write' || mode==='persistence-read' && filters===3)&&limited){limited=false;throw throttled();}return originalFilter(...args);};
     store.create=async row=>{creates++;if(mode==='before-commit')throw throttled();const saved=await originalCreate(row);if(mode==='after-commit')throw throttled();return saved;};
     const deps={...f.dependencies,native:true};
     const sdk={functions:{invoke:async(_name,payload)=>{
@@ -334,11 +348,11 @@ export const DAILY_TESTS = [
     const fence=createDailyAssignmentRecovery(), attempt=fence.begin('same-day');
     const error=await dailyMessageRequest(sdk,undefined,attempt).then(()=>{throw new Error('EXPECTED_429');},e=>e);
     check(error.code==='RATE_LIMITED'&&error.retryAfterMs===3000&&!JSON.stringify(error).includes('private backend payload'));
-    check((error.assignmentNotAttempted===true)===(mode==='pre-write')&&fence.release(attempt,error)===(mode==='pre-write'));
-    check(creates===(mode==='pre-write'?0:1));
+    check((error.assignmentNotAttempted===true)===(['pre-write','persistence-read'].includes(mode))&&fence.release(attempt,error)===(['pre-write','persistence-read'].includes(mode)));
+    check(creates===(['pre-write','persistence-read'].includes(mode)?0:1));
     const next=fence.begin('same-day'), result=await dailyMessageRequest(sdk,undefined,next);
     const verified=await dailyMessageRequest(sdk,undefined,fence.begin('same-day'));
-    check(calls.join()=== (mode==='pre-write'?'today,today,existing':'today,existing,existing')&&creates===1,'missing result or duplicate assignment attempt');
+    check(calls.join()=== (['pre-write','persistence-read'].includes(mode)?'today,today,existing':'today,existing,existing')&&creates===1,'missing result or duplicate assignment attempt');
     if(mode==='before-commit')check(result.state==='NO_CURRENT_DAILY'&&verified.state==='NO_CURRENT_DAILY'&&!f.rows.user_daily_message.length);
     else check(result.persisted&&verified.daily.id===result.daily.id&&f.rows.user_daily_message.length===1);
   }

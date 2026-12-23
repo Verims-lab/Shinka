@@ -17,7 +17,7 @@ export function reconcileDailyRows(rows, owner, day) {
   const conflict = !!first && valid.some(row => content(row) !== content(first));
   return { record: first || null, notice: conflict ? 'DAILY_DUPLICATE_RECONCILED' : null };
 }
-export function nativeDailyPersistence(client, owner) {
+export function nativeDailyPersistence(client, owner, { onCreate = () => {} } = {}) {
   const store = client.asServiceRole.entities.UserDailyMessage;
   const read = async dateRange => {
     const rows = [];
@@ -56,6 +56,7 @@ export function nativeDailyPersistence(client, owner) {
       let selected = await this.existing(record.shinka_date);
       if (selected.record) return { ...selected, created: false };
       await client.shinkaAssertWritable?.();
+      onCreate(); // A lost create response has an unknown outcome.
       await store.create(record); // Never replace an existing daily assignment.
       await guard();
       selected = await this.existing(record.shinka_date);

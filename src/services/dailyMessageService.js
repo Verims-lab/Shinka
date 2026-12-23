@@ -38,7 +38,7 @@ export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIME
         const raw = data?.error_code ?? error?.code;
         const diagnostic = healthReadDiagnostic(error,{stage:'DAILY_REQUEST'});
         const status = error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
-        assignmentNotAttempted = !readExisting && data?.assignment_not_attempted === true && [429,503].includes(status) && diagnostic.httpStatus === 429;
+        assignmentNotAttempted = !readExisting && data?.assignment_not_attempted === true && [429,503].includes(status) && [429,503].includes(diagnostic.httpStatus);
         const transport = ['TIMEOUT','RATE_LIMITED','SERVICE_UNAVAILABLE','ACCESS_DENIED'].includes(diagnostic.code);
         const code = raw==='DAILY_OPERATION_FAILED'&&transport ? diagnostic.code
           : SAFE_CODES.has(raw) || isDailyPrivacyError(raw) ? raw : transport ? diagnostic.code

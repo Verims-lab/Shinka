@@ -16,6 +16,39 @@ const button=(host,text)=>[...host.querySelectorAll('button')].find(b=>b.textCon
 const state=host=>host.querySelector('[data-onboarding-state]')?.getAttribute('data-onboarding-state');
 /** @type {import('./testTypes').FoundationTest[]} */
 export const ONBOARDING_CLOSURE_UI_TESTS=[
+ ['OV15','First insight retries only a proven pre-write throttle and reads an ambiguous 429 without duplicate writes',async(context={})=>{
+  for(const mode of ['before','after','ambiguous']){
+   const backend=await closureFixture();await backend.request('saveProfile',auditProfile);await backend.request('skipCycle');
+   const host=document.createElement('div');document.body.append(host);const root=createRoot(host),seen=[],calls=[];
+   let first=true;
+   const request=async options=>{
+    calls.push(options.readExisting===true?'existing':'today');
+    if(first){first=false;if(mode==='after')await dailyMessageRequest(backend.client,undefined,options);
+      throw Object.assign(new Error('synthetic limit'),{code:'RATE_LIMITED',retryAfterMs:0,...(mode==='before'?{assignmentNotAttempted:true}:{})});
+    }
+    return dailyMessageRequest(backend.client,undefined,options);
+   };
+   try{
+    root.render(h(FirstShinka,{language:'en',request,verify:backend.request,onReady:value=>seen.push(value.state)}));
+    if(mode==='after'){
+     await waitForFixture(()=>seen.length===1,host,context);
+     check(calls.join()==='today'&&backend.rows.user_daily_message.length===1,'committed assignment was replayed');
+    }else{
+     await waitForFixture(()=>host.querySelector('[data-error-code=RATE_LIMITED]')&&button(host,'Retry'),host,context);
+     if(mode==='before')await new Promise(resolve=>setTimeout(resolve,2100));
+     button(host,'Retry').click();button(host,'Retry').click();
+     if(mode==='before'){
+      await waitForFixture(()=>seen.length===1,host,context);
+      check(calls.join()==='today,today'&&backend.rows.user_daily_message.length===1,'safe retry failed or duplicated the assignment');
+     }else{
+      await waitForFixture(()=>calls.length===2&&!host.querySelector('[aria-busy=true]'),host,context);
+      check(calls.join()==='today,existing'&&!seen.length&&!backend.rows.user_daily_message.length,'ambiguous write was repeated');
+     }
+    }
+   }finally{root.unmount();host.remove();}
+  }
+ }],
+
  ['OV14','A refused Cycle save leaves the protected screen without sending a recovery request for the old intent',async(context={})=>{
   for(const status of [401,403]){
    const invocations=[],restrictions=[];
@@ -144,7 +177,7 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
      await waitForFixture(()=>host.querySelector('[data-error-code=CONTENT_NOT_READY]'),host,context);
      check(!seen.length&&backend.state.dailyCalls===1&&!backend.rows.user_daily_message.length);
      check(host.querySelector('[data-error-stage=DAILY_SELECTION]')&&!host.textContent.includes('CONTENT_NOT_READY'));
-     backend.state.mode='normal';button(host,'Tekrar dene').click();
+     backend.state.mode='normal';await new Promise(resolve=>setTimeout(resolve,2100));button(host,'Tekrar dene').click();
     }
     await waitForFixture(()=>seen.length,host,context);
     check(seen.join()==='ACTIVE_EXISTING_USER'&&backend.rows.user_daily_message.length===1&&backend.state.dailyCalls===(mode==='lost'?1:2),'first insight repeated automatically or advanced without verified data');
