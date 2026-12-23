@@ -64,7 +64,7 @@ async function checkIntroLayout(page, scale) {
   assert(Math.abs(result.artLeft+result.artWidth/2-(result.clientWidth+result.safeLeft-result.safeRight)/2)<1,'art centers in the safe viewport');
   assert.equal(result.opacity, '1');
   assert.equal(result.filter, 'none');
-  assert.equal(result.wash, 'none');
+  assert.equal(result.wash, '""');
   assert(result.titleTop + result.scrollY >= result.artTop + result.artHeight * artwork.logoBottom / artwork.height + 4, 'title clears the original logo');
   assert.equal(result.rows.length, 3);
   assert(!result.introParagraph && result.scrollWidth <= result.width + 1, 'no intro paragraph or horizontal overflow');
@@ -255,15 +255,16 @@ export async function checkOnboardingLayers(browser, origin, directory) {
         controls:[...main.querySelectorAll('input,button,label')].map(el=>({key:el.id||el.getAttribute('aria-label')||el.textContent.trim(),inCard:card.contains(el),...box(el)}))};
     });
     const verify = value => {
-      assert.equal(value.layers,1);assert.equal(value.images,0);assert.equal(value.bitmaps.length,1,'one bitmap composition across the complete page');
-      assert(value.bitmaps[0].source.includes(`${origin}/assets/shinka-background-`));assert(value.light,'onboarding remains light under dark OS');
+      assert.equal(value.layers,1);assert.equal(value.images,0);assert.equal(value.bitmaps.length,2,'original artwork plus one masked correction');
+      assert(value.bitmaps[0].source.includes(`${origin}/assets/shinka-background-`));
+      assert(value.bitmaps[1].source.includes(`${origin}/assets/shinka-background-star-correction-`));assert(value.light,'onboarding remains light under dark OS');
       assert.equal(value.background.position,'absolute');assert.equal(value.background.y,0);
       assert.equal(value.background.size,'contain');assert.equal(value.background.repeat,'no-repeat');
       assert.equal(value.background.top,value.safeTop);
       assert(Math.abs(value.background.left+value.background.artWidth/2-(value.clientWidth+value.safeLeft-value.safeRight)/2)<1,'art centers in the safe viewport');
       assert.equal(value.background.opacity,'1');
       assert.equal(value.background.filter,'none');
-      assert.equal(value.background.wash,'none');
+      assert.equal(value.background.wash,'""');
       assert.equal(value.background.mask,'none');
       assert(Math.abs(value.background.artWidth*artwork.height/artwork.width-value.background.artHeight)<1,'contained art keeps its aspect ratio');
       assert(value.scrollWidth<=value.width+1,'no horizontal overflow');

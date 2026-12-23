@@ -32,6 +32,34 @@ body { background-color: transparent; }
   background: url("../assets/shinka-background.png") center / contain no-repeat;
 }
 
+/* Restrict the correction image to artwork stars that intersect text on
+   common portrait screens. The original artwork remains visible elsewhere. */
+.shinka-app-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: var(--safe-top) var(--safe-right) auto var(--safe-left);
+  margin-inline: auto;
+  width: min(calc(100% - var(--safe-left) - var(--safe-right)), var(--shinka-art-width));
+  aspect-ratio: 941 / 1672;
+  background: url("../assets/shinka-background-star-correction.png") center / contain no-repeat;
+  -webkit-mask-image:
+    radial-gradient(ellipse 5.6% 3.7% at 66.1% 24.4%, #000 85%, transparent 100%),
+    radial-gradient(ellipse 1.5% 0.85% at 35% 25.72%, #000 75%, transparent 100%),
+    radial-gradient(ellipse 1.6% 0.9% at 57.8% 29.96%, #000 75%, transparent 100%),
+    radial-gradient(ellipse 1.35% 0.8% at 62.38% 32.42%, #000 75%, transparent 100%),
+    radial-gradient(ellipse 1.35% 0.8% at 75.87% 31.46%, #000 75%, transparent 100%),
+    radial-gradient(ellipse 1.6% 0.95% at 23.38% 33.73%, #000 75%, transparent 100%),
+    radial-gradient(ellipse 1.6% 0.95% at 78% 35%, #000 75%, transparent 100%);
+  mask-image:
+    radial-gradient(ellipse 5.6% 3.7% at 66.1% 24.4%, #000 85%, transparent 100%),
+    radial-gradient(ellipse 1.5% 0.85% at 35% 25.72%, #000 75%, transparent 100%),
+    radial-gradient(ellipse 1.6% 0.9% at 57.8% 29.96%, #000 75%, transparent 100%),
+    radial-gradient(ellipse 1.35% 0.8% at 62.38% 32.42%, #000 75%, transparent 100%),
+    radial-gradient(ellipse 1.35% 0.8% at 75.87% 31.46%, #000 75%, transparent 100%),
+    radial-gradient(ellipse 1.6% 0.95% at 23.38% 33.73%, #000 75%, transparent 100%),
+    radial-gradient(ellipse 1.6% 0.95% at 78% 35%, #000 75%, transparent 100%);
+}
+
 .shinka-app-backdrop + .shinka-route-clip { padding-top: var(--shinka-brand-space); }
 .shinka-app-backdrop + .shinka-route-clip .shinka-viewport {
   min-height: calc(100dvh - var(--shinka-brand-space));
