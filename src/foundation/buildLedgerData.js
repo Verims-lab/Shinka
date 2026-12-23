@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-128",
-    "package_name": "Calendar confirmed saves and bounded receipt lookup",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-18T11:28:11.370Z",
-    "health_catalog_version": "HC-123.0",
-    "short_summary": "Show the confirmed start immediately after adding or moving it. Reuse the returned month, verify uncertain explicit retries without repeating writes, and combine receipt discovery for new entries.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local synthetic evidence and outstanding gates in reports/SHINKA_CALENDAR_SAVES_128.md. No hosted data access or publication. Active packages 124–128."
-  },
-  {
     "build_marker": "Buildmarker-129",
     "health_catalog_version": "HC-124.0",
     "package_name": "Welcome Terms inspection and TypeScript corrections",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Remove the small star under the wordmark and keep the birth date focus indicator on its outer frame.",
     "full_health_status": "NOT_RUN",
     "notes": "Local browser and synthetic fixture checks only. Physical device and hosted acceptance remain separate."
+  },
+  {
+    "build_marker": "Buildmarker-133",
+    "health_catalog_version": "HC-128.0",
+    "package_name": "Birth time picker simplification",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-23T12:19:15.203Z",
+    "short_summary": "Use two empty time selections to clear the optional birth time and remove the separate clear control.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Onboarding and profile picker regressions use local synthetic data. Hosted and physical-device tests remain separate."
   }
 ];

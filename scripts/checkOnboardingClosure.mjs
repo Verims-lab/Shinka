@@ -41,12 +41,13 @@ export async function checkOnboardingClosure(browser, origin, directory) {
   await open.click();await page.locator('dialog[open]').waitFor();await page.locator('[name=hour]').selectOption('00');await page.locator('[name=minute]').selectOption('00');await page.locator('[data-time-set]').click();await page.locator('dialog').waitFor({state:'detached'});assert.equal(await readTime(),'00:00');
   assert.equal(new URL(page.url()).pathname,'/onboarding-fixture');results.push({scenario:'picker-only-select-cancel-reopen-history-back-no-submit',passed:true});
   await page.setViewportSize({width:320,height:400});await open.click();await page.locator('dialog[open]').waitFor();await doubleText(page);
-  for(const action of ['set','cancel','clear']){
+  assert.equal(await page.locator('[data-time-clear]').count(),0);
+  for(const action of ['set','cancel']){
    const button=page.locator(`[data-time-${action}]`);await button.scrollIntoViewIfNeeded();
    const r=await button.boundingBox(),d=await page.locator('dialog').boundingBox();assert(r.x>=d.x&&r.x+r.width<=d.x+d.width+1&&r.y>=d.y&&r.y+r.height<=d.y+d.height+1);
   }
   if(directory){await mkdir(directory,{recursive:true});await page.screenshot({path:path.join(directory,'time-picker-tr-320-200percent.png')});}
-  await page.locator('[data-time-clear]').click();await page.locator('dialog').waitFor({state:'detached'});assert.equal(await readTime(),'');
+  await page.locator('[name=hour]').selectOption('');await page.locator('[name=minute]').selectOption('');await page.locator('[data-time-set]').click();await page.locator('dialog').waitFor({state:'detached'});assert.equal(await readTime(),'');
   assert.equal(errors.length,0);results.push({scenario:'time-actions-320-200percent-reduced-height-clear',passed:true});
  } finally {await context.close();}
  return results;

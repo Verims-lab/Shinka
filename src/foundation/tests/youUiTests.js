@@ -79,7 +79,10 @@ export const YOU_UI_TESTS=[
      check(/** @type {HTMLSelectElement} */ (document.querySelector('[data-time-dialog] select[name=hour]')).value==='23');
      /** @type {HTMLButtonElement} */ (document.querySelector('button[data-time-cancel]')).click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='23:59');
      picker.click();await until(()=>document.querySelector('[data-time-dialog][open]'));
-     /** @type {HTMLButtonElement} */ (document.querySelector('button[data-time-clear]')).click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='');
+     check(!document.querySelector('[data-time-clear]'));
+     /** @type {HTMLSelectElement} */ (document.querySelector('[data-time-dialog] select[name=hour]')).value='';
+     /** @type {HTMLSelectElement} */ (document.querySelector('[data-time-dialog] select[name=minute]')).value='';
+     /** @type {HTMLButtonElement} */ (document.querySelector('button[data-time-set]')).click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='');
      check(legal.every(link=>link.getAttribute('target')==='_blank'&&link.getAttribute('rel')?.includes('noopener')));
      check(legal[1].textContent===(language==='tr'?'Kullanım Koşulları':'Terms of Service'));
      check(!host.textContent.includes('yayımlanmadı')&&!host.textContent.includes('not been published'));
