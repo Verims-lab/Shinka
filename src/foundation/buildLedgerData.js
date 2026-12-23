@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-126",
-    "package_name": "Google sign-in and durable Welcome confirmation",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-17T17:18:00.000Z",
-    "health_catalog_version": "HC-122.0",
-    "short_summary": "Lock the active provider attempt and carry an expiring server-issued Welcome receipt through the verified provider return.",
-    "full_health_status": "NOT_RUN",
-    "notes": "See SHINKA_UI_UX_STANDARDS.md. Android provider, browser matrix and new legal acceptance on hosted data remain NOT_RUN. Active packages 122–126."
-  },
-  {
     "build_marker": "Buildmarker-127",
     "package_name": "Calendar mutation diagnostics and First Shinka readiness",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Use an accessible loading indicator during provider and Terms confirmation, with explicit recovery after a timeout or error.",
     "full_health_status": "NOT_RUN",
     "notes": "TR/EN browser checks use local synthetic provider sessions. Live provider and device verification remains pending."
+  },
+  {
+    "build_marker": "Buildmarker-131",
+    "health_catalog_version": "HC-126.0",
+    "package_name": "Background star readability",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-23T10:56:50.976Z",
+    "short_summary": "Remove stars that cross text by applying a narrowly masked correction over the original shared artwork.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local synthetic screenshot and backdrop checks. Physical device and hosted verification remain separate."
   }
 ];

@@ -24,7 +24,7 @@ export const H13_STATIC_CASES = [
     const hard = (await ctx.inspection()).ui.hardcoded;
     return verdict(l.ok && !hard.length, ev(CLASS.STATIC, "i18n/strings.js + Foundation UI sources", { ...l, hardcoded: hard }, { ok: true, hardcoded: [] }, "Localization inspection"));
   }),
-  c("H13-020", "Shared application backdrop", "One contained original PNG at the document top. T82, checkAppBackdrop and checkOnboardingLayers cover centered logo clearance, stable document scrolling, safe areas and untinted artwork in both app themes.", async () => {
+  c("H13-020", "Shared application backdrop", "Original PNG and narrowly masked correction at the document top. T82, checkAppBackdrop and checkOnboardingLayers cover centered logo clearance, stable document scrolling, safe areas and untinted artwork in both app themes.", async () => {
     const probe = document.createElement('div');
     probe.className = 'shinka-app-backdrop';
     probe.hidden = true;
@@ -41,10 +41,11 @@ export const H13_STATIC_CASES = [
         mask: art.maskImage,
         opacity: art.opacity,
         overlay: getComputedStyle(probe, '::after').content,
+        correctionMask: getComputedStyle(probe, '::after').maskImage.includes('radial-gradient'),
         internalLayers: document.querySelectorAll('[data-app-backdrop]').length,
         onboardingImages: document.querySelectorAll('.shinka-onboarding img').length,
       };
-      const expected = { bundledPng: true, position: 'absolute', pointerEvents: 'none', size: 'contain', repeat: 'no-repeat', filter: 'none', mask: 'none', opacity: '1', overlay: 'none', internalLayers: 0, onboardingImages: 0 };
+      const expected = { bundledPng: true, position: 'absolute', pointerEvents: 'none', size: 'contain', repeat: 'no-repeat', filter: 'none', mask: 'none', opacity: '1', overlay: '""', correctionMask: true, internalLayers: 0, onboardingImages: 0 };
       const ok = Object.keys(expected).every(key => actual[key] === expected[key]);
       return verdict(ok, ev(CLASS.SYNTHETIC_RUNTIME, "Computed backdrop CSS and current Health document", actual, expected, "The hidden CSS fixture checks paint rules. Real user routes and decoded asset are covered by the local browser matrix."));
     } finally {

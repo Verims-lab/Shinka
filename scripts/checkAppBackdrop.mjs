@@ -31,6 +31,9 @@ export function readBackdrop(page) {
       ariaHidden: layer.getAttribute('aria-hidden'),
       outsideMotion: !layer.closest('[data-route-motion]'),
       overlay: getComputedStyle(layer, '::after').content,
+      correction: getComputedStyle(layer, '::after').backgroundImage,
+      correctionMask: getComputedStyle(layer, '::after').maskImage,
+      correctionWidth: parseFloat(getComputedStyle(layer, '::after').width),
       filter: art.filter, opacity: art.opacity, mask: art.maskImage,
       top: rect.top, left: rect.left, width: rect.width,
       documentTop: rect.top+scrollY, contentTop, scrollY,
@@ -66,7 +69,10 @@ async function verifyBackdrop(page, origin, expectedTheme) {
   assert.equal(paint.pointerEvents, 'none');
   assert.equal(paint.ariaHidden, 'true');
   assert(paint.outsideMotion && paint.documentTop === 0 && paint.left === 0);
-  assert.equal(paint.overlay, 'none');
+  assert.equal(paint.overlay, '""');
+  assert.match(paint.correction, /shinka-background-star-correction(?:-[\w-]+)?\.png/);
+  assert.equal((paint.correctionMask.match(/radial-gradient/g) || []).length, 7);
+  assert(Math.abs(paint.correctionWidth-paint.artWidth)<1, 'correction must track the original artwork');
   assert.equal(paint.filter, 'none');
   assert.equal(paint.opacity, '1');
   assert.equal(paint.mask, 'none');
