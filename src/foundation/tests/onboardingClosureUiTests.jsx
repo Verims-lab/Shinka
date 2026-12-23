@@ -238,7 +238,7 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
    check(auth===0&&dailyCalls===1&&backend.rows.user_daily_message.length===1,'verified daily must advance once');
   },context,{profile:{display_name:null},request:backend.request,props:{authenticate:async()=>{auth++;},dailyRequest}});
  }],
- ['OV04','Picker-only birth time has bounded HH:mm options; cancel preserves, Set and Clear are explicit',async(context={})=>{
+ ['OV04','Picker-only birth time validates partial selections, preserves Cancel and clears with two empty choices',async(context={})=>{
   await auditScreen('AUTHENTICATED_PROFILE_REQUIRED',async(f,host,wait,turn)=>{
    input(host,'birth_date','1990-01-01');await turn();
    const doc=host.ownerDocument, trigger=host.querySelector('#birth_time');
@@ -254,8 +254,9 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
    await selectFixtureBirthTime(host.ownerDocument,'23:59',context);await turn();host.ownerDocument.querySelector('[data-time-open]').click();await wait(()=>host.ownerDocument.querySelector('[data-time-dialog]'));
    host.ownerDocument.querySelector('[name=hour]').value='00';host.ownerDocument.querySelector('[data-time-cancel]').click();await wait(()=>!host.ownerDocument.querySelector('[data-time-dialog]'));check(host.querySelector('#birth_time').value==='23:59','cancel overwrote');
    host.ownerDocument.querySelector('[data-time-open]').click();await wait(()=>host.ownerDocument.querySelector('[data-time-dialog]'));host.ownerDocument.querySelector('[name=hour]').value='00';host.ownerDocument.querySelector('[name=minute]').value='00';host.ownerDocument.querySelector('[data-time-set]').click();await wait(()=>!host.ownerDocument.querySelector('[data-time-dialog]'));check(host.querySelector('#birth_time').value==='00:00');
-   host.ownerDocument.querySelector('[data-time-open]').click();await wait(()=>host.ownerDocument.querySelector('[data-time-dialog]'));host.ownerDocument.querySelector('[data-time-clear]').click();await wait(()=>!host.ownerDocument.querySelector('[data-time-dialog]'));check(host.querySelector('#birth_time').value==='');
-   host.ownerDocument.querySelector('[data-time-open]').click();await wait(()=>host.ownerDocument.querySelector('[data-time-dialog]'));host.ownerDocument.querySelector('[data-time-set]').click();await wait(()=>host.ownerDocument.querySelector('#time-selection-error'));check(host.querySelector('#birth_time').value==='','empty Set invented midnight');
+   host.ownerDocument.querySelector('[data-time-open]').click();await wait(()=>host.ownerDocument.querySelector('[data-time-dialog]'));check(!host.ownerDocument.querySelector('[data-time-clear]'));host.ownerDocument.querySelector('[name=hour]').value='';host.ownerDocument.querySelector('[name=minute]').value='';host.ownerDocument.querySelector('[data-time-set]').click();await wait(()=>!host.ownerDocument.querySelector('[data-time-dialog]'));check(host.querySelector('#birth_time').value==='');
+   host.ownerDocument.querySelector('[data-time-open]').click();await wait(()=>host.ownerDocument.querySelector('[data-time-dialog]'));host.ownerDocument.querySelector('[name=hour]').value='12';host.ownerDocument.querySelector('[data-time-set]').click();await wait(()=>host.ownerDocument.querySelector('#time-selection-error'));check(host.querySelector('#birth_time').value==='','partial time was accepted');
+   host.ownerDocument.querySelector('[name=hour]').value='';host.ownerDocument.querySelector('[name=minute]').value='30';host.ownerDocument.querySelector('[data-time-set]').click();await turn();check(!!host.ownerDocument.querySelector('#time-selection-error')&&host.querySelector('#birth_time').value==='','minute without hour was accepted');
    host.ownerDocument.querySelector('[data-time-cancel]').click();await wait(()=>!host.ownerDocument.querySelector('[data-time-dialog]'));input(host,'birthplace','Ka');await turn();button(host,'Continue').click();await wait(()=>host.querySelector('#birthplace-error'));
    host.querySelector('[data-place-clear]').click();await turn();button(host,'Continue').click();await wait(()=>state(host)==='AUTHENTICATED_CYCLE_STEP');check(f.backend.rows.user_profile[0].birth_time===null);
   },context);
@@ -264,7 +265,8 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
   for(const language of ['en','tr'])await onboardingProbe('AUTHENTICATED_PROFILE_REQUIRED',320,async(doc,win)=>{
    doc.documentElement.style.fontSize='32px';doc.querySelector('[data-time-open]').click();await waitForFixture(()=>doc.querySelector('dialog[open]'),doc.body,context);
    const dialog=doc.querySelector('dialog'),rect=dialog.getBoundingClientRect();check(rect.left>=0&&rect.right<=321&&dialog.scrollWidth<=dialog.clientWidth+1,'picker overflow');
-   for(const key of ['set','cancel','clear']){const el=dialog.querySelector(`[data-time-${key}]`);el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();check(r.left>=rect.left&&r.right<=rect.right+1&&r.top>=rect.top&&r.bottom<=rect.bottom+1&&r.height>=44,`${key} clipped`);}
+   check(!dialog.querySelector('[data-time-clear]'));
+   for(const key of ['set','cancel']){const el=dialog.querySelector(`[data-time-${key}]`);el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();check(r.left>=rect.left&&r.right<=rect.right+1&&r.top>=rect.top&&r.bottom<=rect.bottom+1&&r.height>=44,`${key} clipped`);}
    dialog.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await waitForFixture(()=>!doc.querySelector('dialog'),doc.body,context);await testEventTurn(context.signal);
    check(doc.querySelector('#birth_time').value===''&&state(doc)==='AUTHENTICATED_PROFILE_REQUIRED','Escape changed form');
    check(doc.activeElement===doc.querySelector('[data-time-open]'),'Escape focus not restored');

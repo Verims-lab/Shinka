@@ -15,6 +15,8 @@ export default function BirthTimePicker({ value, onChange, onClose, language, t 
   const apply = event => {
     event.preventDefault(); event.stopPropagation();
     const data = new FormData(event.currentTarget);
+    const hour = data.get('hour'), minute = data.get('minute');
+    if (hour === '' && minute === '') { onChange(''); dismiss(); return; }
     if (!TIME_PARTS.every(({ name, options }) => options.includes(String(data.get(name))))) { setInvalid(true); return; }
     onChange(`${data.get('hour')}:${data.get('minute')}`); dismiss();
   };
@@ -34,7 +36,6 @@ export default function BirthTimePicker({ value, onChange, onClose, language, t 
       <div className="flex flex-col gap-3">
         <ShinkaButton type="submit" data-time-set>{t('timeSet')}</ShinkaButton>
         <ShinkaButton variant="secondary" onClick={dismiss} data-time-cancel>{t('timeCancel')}</ShinkaButton>
-        <ShinkaButton variant="ghost" onClick={() => { onChange(''); dismiss(); }} data-time-clear>{t('timeClear')}</ShinkaButton>
       </div>
     </form>
   </dialog>;
