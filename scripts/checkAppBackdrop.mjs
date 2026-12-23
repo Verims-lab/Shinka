@@ -71,7 +71,7 @@ async function verifyBackdrop(page, origin, expectedTheme) {
   assert(paint.outsideMotion && paint.documentTop === 0 && paint.left === 0);
   assert.equal(paint.overlay, '""');
   assert.match(paint.correction, /shinka-background-star-correction(?:-[\w-]+)?\.png/);
-  assert.equal((paint.correctionMask.match(/radial-gradient/g) || []).length, 7);
+  assert.equal((paint.correctionMask.match(/radial-gradient/g) || []).length, 8);
   assert(Math.abs(paint.correctionWidth-paint.artWidth)<1, 'correction must track the original artwork');
   assert.equal(paint.filter, 'none');
   assert.equal(paint.opacity, '1');

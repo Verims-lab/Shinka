@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-131
+**Current BuildMarker:** Buildmarker-132
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-126.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-127.0. Repository, synthetic and external evidence have separate results.
+
+## 132 — Date focus and logo-area correction
+
+Onboarding birth date keeps its native date input and outer focus ring with no inner outline or shadow. The masked artwork correction also covers the small star below the wordmark. Check TR/EN, touch, keyboard focus and safe area in the local browser matrix. Physical-device checks are separate.
 
 ## 131 — Artwork readability
 
