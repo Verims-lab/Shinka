@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-129",
-    "health_catalog_version": "HC-124.0",
-    "package_name": "Welcome Terms inspection and TypeScript corrections",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-20T11:33:25.384Z",
-    "short_summary": "Verify the existing server-only Welcome Terms handoff in the schema and writer inventory. Type the existing profile projection and time picker fixtures.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local synthetic validation only. See SHINKA_RELEASE_HEALTH_CHECK.md. No hosted data changes."
-  },
-  {
     "build_marker": "Buildmarker-130",
     "health_catalog_version": "HC-125.0",
     "package_name": "Sign-in loading presentation",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Use two empty time selections to clear the optional birth time and remove the separate clear control.",
     "full_health_status": "NOT_RUN",
     "notes": "Onboarding and profile picker regressions use local synthetic data. Hosted and physical-device tests remain separate."
+  },
+  {
+    "build_marker": "Buildmarker-134",
+    "package_name": "First Shinka safe throttling recovery",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-23T14:19:12.299Z",
+    "health_catalog_version": "HC-129.0",
+    "short_summary": "Permit paced retry only for proven pre-write throttling and verify ambiguous first daily writes read-only.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Production diagnostic observed 429 in DAILY_PERSISTENCE; exact SDK operation and deployed source identity unverified. Synthetic tests and hosted/device acceptance are separate."
   }
 ];

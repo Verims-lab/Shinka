@@ -38,7 +38,7 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
       for (let pass = 0; pass < 2; pass++) {
         requestedContext = readContext();
         const requestedAt = performance.now();
-        attempt = passive ? assignment.begin(requestedContext) : null;
+        attempt = assignment.begin(requestedContext);
         const readExisting = attempt?.readExisting === true;
         const result = await request({readExisting,signal:task.abort.signal,timeoutMs:Math.max(1,PRODUCT_READ_MS-(now()-task.started))});
         if (ticket !== generation.current) return;
@@ -48,7 +48,9 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
           continue;
         }
         if (readExisting && result?.state === 'NO_CURRENT_DAILY' && result.persisted === false && !result.daily) {
-          context.current = requestedContext; setValue(null); return;
+          context.current = requestedContext; setValue(null);
+          if (!passive) setError('DAILY_OPERATION_FAILED');
+          return;
         }
         if (!result?.persisted || !result?.daily?.id || result.state !== 'ACTIVE_EXISTING_USER') throw Object.assign(new Error(), { code: 'DAILY_READBACK_CONFLICT' });
         context.current = requestedContext; profileReadStartedAt.current=requestedAt; setValue(result); return;
@@ -56,9 +58,9 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
       throw Object.assign(new Error(), { code: 'DAILY_CONTEXT_CHANGED' });
     } catch (e) { if (ticket === generation.current) {
       if (isDailyPrivacyError(e.code)) setValue(null);
-      const provenNoAssignment = passive && attempt && !attempt.readExisting && e.assignmentNotAttempted === true;
+      const provenNoAssignment = attempt && !attempt.readExisting && e.assignmentNotAttempted === true;
       retryAt.current = now() + Math.max(e.retryAfterMs ?? 0, provenNoAssignment ? MIN_ASSIGNMENT_BACKOFF_MS : 0);
-      if (provenNoAssignment && assignment.release(attempt, e)) setRecovery({ context: requestedContext, at: retryAt.current });
+      if (provenNoAssignment && assignment.release(attempt, e) && passive) setRecovery({ context: requestedContext, at: retryAt.current });
       setDiagnostic(productFailureEvidence(e));
       if (!passive && e.settlement) setSettlement(e.settlement);
       setError(e.code || 'DAILY_OPERATION_FAILED');

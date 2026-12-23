@@ -25,7 +25,7 @@ const domainFields = entity => Object.keys(DOMAIN_SCHEMAS[entity].properties);
 // for historical executable protocol tests; keyed upsert is never used here.
 // entryPrincipal: minted by this same request's entry immediately before; it is
 // consumed by the first admission only. Every later phase re-verifies auth.me().
-async function normalDailyMessageOperation(client, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, trace = (_stage) => {} } = {}, entryPrincipal = null) {
+async function normalDailyMessageOperation(client, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, trace = (_stage) => {}, assignmentStarted = () => {} } = {}, entryPrincipal = null) {
   const principal = entryPrincipal || await requireAuthenticatedUser(client);
   const owner = resolveAuthenticatedOwner(principal, body);
   let pending = principal;
@@ -37,11 +37,11 @@ async function normalDailyMessageOperation(client, body, { now = () => new Date(
     // Only the explicitly coordinated reset flow may continue through it.
     if (!first && !resetFlow && await readUserLifecycle(client,owner)) fail('ONBOARDING_RESTART_REQUIRED',409);
   };
-  return produceDailyForOwner(client, owner, body, { now, atomic, native, library, random, resetFlow, syncTimezone: native, trace }, admit);
+  return produceDailyForOwner(client, owner, body, { now, atomic, native, library, random, resetFlow, syncTimezone: native, trace, assignmentStarted }, admit);
 }
 // Shared domain engine. Caller must supply fresh owner admission; HTTP users and
 // the scheduler have separate entry authorization. Never accepts a request role.
-export async function produceDailyForOwner(client, owner, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, syncTimezone = false, trace = (_stage) => {} } = {}, admit) {
+export async function produceDailyForOwner(client, owner, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, syncTimezone = false, trace = (_stage) => {}, assignmentStarted = () => {} } = {}, admit) {
   const admitted = await admit();
   const readExisting = body.action === 'existing';
   if ((!readExisting && body.action !== 'today') || Object.keys(body).some(key => !['action', 'timezone'].includes(key))) fail('INVALID_REQUEST', 400);
@@ -74,7 +74,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     await admit();
   }
   const instant = now(), day = serverLocalDate(instant, timezone);
-  const persistence = native ? nativeDailyPersistence(client, owner) : null;
+  const persistence = native ? nativeDailyPersistence(client, owner, { onCreate: assignmentStarted }) : null;
   if (resetFlow && !isOnboardingProfileReady(profile, preferences, day)) fail('PROFILE_COMPLETION_REQUIRED');
   trace('DAILY_EXISTING');
   const reconciled = persistence ? await persistence.existing(day) : null;
@@ -162,13 +162,13 @@ export async function handleDailyMessageRequest(req, createClient, dependencies 
   let stage = 'SESSION_AUTH_LIFECYCLE', action, writeMayHaveStarted = false;
   const trace = value => {
     stage = value;
-    if (value === 'DAILY_PERSISTENCE' || value === 'DAILY_TIMEZONE_WRITE') writeMayHaveStarted = true;
+    if ((value === 'DAILY_PERSISTENCE' && !dependencies.native) || value === 'DAILY_TIMEZONE_WRITE') writeMayHaveStarted = true;
   };
   try {
     if (req.method !== 'POST') fail('METHOD_NOT_ALLOWED', 405);
     const body = await readBoundedJson(req, 2000, fail);
     action = body.action;
-    const result = await dailyMessageOperation(createClient(req), body, { ...dependencies, trace });
+    const result = await dailyMessageOperation(createClient(req), body, { ...dependencies, trace, assignmentStarted: () => { writeMayHaveStarted = true; } });
     return Response.json({ ...result, diagnostic: { requestId, stage: 'DAILY_READBACK', durationMs: Date.now() - started } });
   } catch (error) {
     const diagnostic={...healthReadDiagnostic(error,{stage,durationMs:Date.now()-started}),requestId};
@@ -180,7 +180,7 @@ export async function handleDailyMessageRequest(req, createClient, dependencies 
     console.error('SHINKA_DAILY_FAILURE',JSON.stringify({phase:stage,httpStatus,errorCode,diagnostic}));
     // This is a server-authored fact about this request, not an inference from a
     // rate limit or an empty read. Past any write boundary, fail closed.
-    const notAttempted = action === 'today' && !writeMayHaveStarted && diagnostic.httpStatus === 429 && [429,503].includes(httpStatus);
+    const notAttempted = action === 'today' && !writeMayHaveStarted && [429,503].includes(httpStatus) && [429,503].includes(diagnostic.httpStatus);
     return Response.json({error_code:errorCode,diagnostic,...(hinted?{retry_after_ms:delay}:{}),...(notAttempted?{assignment_not_attempted:true}:{})},
       {status:httpStatus,headers:{'X-Shinka-Request-Id':requestId,...(hinted?{'Retry-After':String(Math.ceil(delay/1000))}:{})}});
   }
