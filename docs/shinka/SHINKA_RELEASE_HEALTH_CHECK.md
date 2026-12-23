@@ -2,14 +2,24 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-128
+**Current BuildMarker:** Buildmarker-130
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-123.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-125.0. Repository, synthetic and external evidence have separate results.
+
+## 130 — Sign-in loading
+
+During provider sign-in and confirmation, present an accessible loading indicator without technical check controls. On error or after 20 seconds of unresolved provider return, offer existing safe recovery actions. Cover TR/EN, duplicate taps, denied access and the original receipt. Local Chromium TR/EN provider and consent scenarios passed with synthetic sessions. The WebKit run did not complete and was interrupted. Hosted provider and physical-device checks remain separate.
+
+## 129 — Welcome Terms handoff
+
+H04 verifies the server-only WelcomeTermsIntent schema alongside eight other operational entities. D22 restricts its single create site and D24 checks its four bounded fields and direct CRUD denial. Keep the twenty product schemas and their write boundaries separate. TA08 requires that a Terms version change during acceptance cannot return success for the previous version.
 
 ## 128 — Calendar save gate
+
+Local Chromium Health H10-003 fails on synthetic GeoNames G14; the same G14 fails on the unmodified origin/main baseline. Hosted Health remains unverified. The local Repo Health, typecheck, lint and build pass. Terms TA08 verifies refusal of a stale-version success.
 
 HC-123.0 retains case IDs. H08-007 requires RC37–RC39 for queued month returns, lost responses under 429/503 and conflicting edit projections. H08-004 requires CG09 for cancelled, duplicated and already applied action IDs. Run CG01 and the local SDK loopback budgets for first grant (128 reads, five writes) and normal add/edit (103 reads, three writes). H13-015 requires CU13, CU18 and both browser flows with old/new marker checks and one unchanged period ID. Keep the same action under explicit retry and prove one period write. Hosted acceptance remains separate.
 

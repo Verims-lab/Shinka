@@ -104,10 +104,16 @@ export async function termsOperation(client, body, { readVersion, now = () => ne
     if (body.version !== policy.version) fail('TERMS_VERSION_CHANGED', 409);
   }
   const existing = await readTermsStatus(client, principal, policy);
-  if (existing.state === 'CURRENT') return existing; // Never update the first valid timestamp.
-  // The configured version is fixed for this request. The next request reads any new publication.
+  const assertCurrentVersion = () => {
+    if (termsPolicy(readVersion()).version !== policy.version) fail('TERMS_VERSION_CHANGED', 409);
+  };
+  if (existing.state === 'CURRENT') {
+    assertCurrentVersion();
+    return existing;
+  }
   const fresh = await requireAuthenticatedUser(client);
   if (fresh.id !== principal.id) fail('AUTH_REQUIRED', 401);
+  assertCurrentVersion();
   const acceptedAt = now().toISOString();
   try {
     await client.asServiceRole.entities.UserTermsAcceptance.create({ user_id: principal.id, terms_version: policy.version, accepted_at: acceptedAt, status: 'ACCEPTED', document_url: TERMS_URL, intent_id: welcome ? crypto.randomUUID() : body.intent_id });
@@ -120,6 +126,7 @@ export async function termsOperation(client, body, { readVersion, now = () => ne
   try { verified = await readTermsStatus(client, principal, policy); }
   catch { fail('TERMS_WRITE_UNCONFIRMED'); }
   if (verified.state !== 'CURRENT') fail('TERMS_WRITE_UNCONFIRMED');
+  assertCurrentVersion();
   return verified;
 }
 export async function handleTermsRequest(req, createClient, dependencies) {

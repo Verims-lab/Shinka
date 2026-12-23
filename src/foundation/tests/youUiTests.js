@@ -73,13 +73,13 @@ export const YOU_UI_TESTS=[
      check(picker.tagName==='BUTTON'&&picker.getAttribute('aria-haspopup')==='dialog');
      picker.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));await until(()=>document.querySelector('[data-time-dialog][open]'));
      check(!document.querySelector('[data-time-dialog] input,[data-time-dialog] textarea'));
-     document.querySelector('[data-time-dialog] [name=hour]').value='23';document.querySelector('[data-time-dialog] [name=minute]').value='59';
-     document.querySelector('[data-time-set]').click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='23:59');
+     /** @type {HTMLSelectElement} */ (document.querySelector('[data-time-dialog] select[name=hour]')).value='23';/** @type {HTMLSelectElement} */ (document.querySelector('[data-time-dialog] select[name=minute]')).value='59';
+     /** @type {HTMLButtonElement} */ (document.querySelector('button[data-time-set]')).click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='23:59');
      picker.click();await until(()=>document.querySelector('[data-time-dialog][open]'));
-     check(document.querySelector('[data-time-dialog] [name=hour]').value==='23');
-     document.querySelector('[data-time-cancel]').click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='23:59');
+     check(/** @type {HTMLSelectElement} */ (document.querySelector('[data-time-dialog] select[name=hour]')).value==='23');
+     /** @type {HTMLButtonElement} */ (document.querySelector('button[data-time-cancel]')).click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='23:59');
      picker.click();await until(()=>document.querySelector('[data-time-dialog][open]'));
-     document.querySelector('[data-time-clear]').click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='');
+     /** @type {HTMLButtonElement} */ (document.querySelector('button[data-time-clear]')).click();await until(()=>!document.querySelector('[data-time-dialog]'));check(picker.value==='');
      check(legal.every(link=>link.getAttribute('target')==='_blank'&&link.getAttribute('rel')?.includes('noopener')));
      check(legal[1].textContent===(language==='tr'?'Kullanım Koşulları':'Terms of Service'));
      check(!host.textContent.includes('yayımlanmadı')&&!host.textContent.includes('not been published'));

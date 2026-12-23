@@ -1,4 +1,5 @@
 import { syntaxNodes } from './sourceRules.js';
+const welcomeTerms = '/base44/shared/welcomeTermsIntent.js';
 const calendarPersistence = '/base44/shared/nativeCalendarPersistence.js';
 const calendarGrant = '/base44/shared/nativeCalendarGrant.js';
 const cyclePersistence = '/base44/shared/onboardingCyclePersistence.js';
@@ -46,8 +47,8 @@ function cycleWriter(file, node, name) {
 // Repository import/seed tripwire. Fixtures are isolated in the canonical test tree;
 // ordinary application/backend/scripts stay in scope. This is not a live row count.
 export function inspectProductWriteSurface(sources) {
-  const allowed={'/base44/shared/termsAcceptance.js':1,'/base44/shared/notificationDelivery.js':1,'/base44/shared/notificationScheduler.js':1,'/base44/shared/privacyOperation.js':1,'/base44/shared/privacyRepository.js':1,'/base44/shared/privacyWithdrawal.js':1,'/base44/shared/nativeDailyPersistence.js':1,[calendarPersistence]:2,[calendarGrant]:3,'/base44/shared/nativeTestJournal.js':2,'/base44/shared/nativeResetStep.js':1,'/base44/shared/domainAudit.js':2,'/base44/shared/healthPersistence.js':1,[onboardingAdapter]:1,[cyclePersistence]:4,'/base44/shared/base44ContentLibrary.js':1,'/base44/shared/moonImport.js':1};
-  const methods={[onboardingAdapter]:['upsert'],[cyclePersistence]:['guarded:user_health_consent.create','guarded:user_health_consent_event.upsert','guarded:user_cycle_settings.create','guarded:user_period_record.upsert'],'/base44/shared/base44ContentLibrary.js':['upsert'],'/base44/shared/moonImport.js':['upsert'],
+  const allowed={[welcomeTerms]:1,'/base44/shared/termsAcceptance.js':1,'/base44/shared/notificationDelivery.js':1,'/base44/shared/notificationScheduler.js':1,'/base44/shared/privacyOperation.js':1,'/base44/shared/privacyRepository.js':1,'/base44/shared/privacyWithdrawal.js':1,'/base44/shared/nativeDailyPersistence.js':1,[calendarPersistence]:2,[calendarGrant]:3,'/base44/shared/nativeTestJournal.js':2,'/base44/shared/nativeResetStep.js':1,'/base44/shared/domainAudit.js':2,'/base44/shared/healthPersistence.js':1,[onboardingAdapter]:1,[cyclePersistence]:4,'/base44/shared/base44ContentLibrary.js':1,'/base44/shared/moonImport.js':1};
+  const methods={[welcomeTerms]:['store.create'],[onboardingAdapter]:['upsert'],[cyclePersistence]:['guarded:user_health_consent.create','guarded:user_health_consent_event.upsert','guarded:user_cycle_settings.create','guarded:user_period_record.upsert'],'/base44/shared/base44ContentLibrary.js':['upsert'],'/base44/shared/moonImport.js':['upsert'],
     [calendarPersistence]:['guarded:UserCalendarAction.create','guarded:UserPeriodRecord.create'],[calendarGrant]:['guarded:UserHealthConsent.create','guarded:UserHealthConsentEvent.create','guarded:UserPeriodRecord.create']};
   const writes=[];
   for(const [file,code] of Object.entries(sources)) {
@@ -56,7 +57,7 @@ export function inspectProductWriteSurface(sources) {
       if(node.type!=='CallExpression') continue;
       const fn=node.callee;
       const name=fn.type==='Identifier'?fn.name:fn.computed?fn.property?.value:fn.property?.name;
-      const operation=fn.type==='MemberExpression' && seedMethods.includes(name) ? name : calendarWriter(file,node,name) || cycleWriter(file,node,name);
+      const operation=fn.type==='MemberExpression' && seedMethods.includes(name) ? (file === welcomeTerms ? (fn.object.name ?? 'other') + '.' + name : name) : calendarWriter(file,node,name) || cycleWriter(file,node,name);
       if(operation) writes.push({file,operation});
     }
   }
