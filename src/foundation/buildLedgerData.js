@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-127",
-    "package_name": "Calendar mutation diagnostics and First Shinka readiness",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-18T10:16:00.000Z",
-    "health_catalog_version": "HC-122.0",
-    "short_summary": "Measure Calendar add and move without extra reads or writes. Verify the current approved First Shinka references without importing content.",
-    "full_health_status": "NOT_RUN",
-    "notes": "See reports/SHINKA_CALENDAR_TELEMETRY_CONTENT_127.md for synthetic SDK-shaped measurements and live reference evidence. Android and Full Health remain NOT_RUN. Active packages 123–127."
-  },
-  {
     "build_marker": "Buildmarker-128",
     "package_name": "Calendar confirmed saves and bounded receipt lookup",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Remove stars that cross text by applying a narrowly masked correction over the original shared artwork.",
     "full_health_status": "NOT_RUN",
     "notes": "Local synthetic screenshot and backdrop checks. Physical device and hosted verification remain separate."
+  },
+  {
+    "build_marker": "Buildmarker-132",
+    "health_catalog_version": "HC-127.0",
+    "package_name": "Onboarding date focus and background correction",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-23T12:01:04.181Z",
+    "short_summary": "Remove the small star under the wordmark and keep the birth date focus indicator on its outer frame.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local browser and synthetic fixture checks only. Physical device and hosted acceptance remain separate."
   }
 ];

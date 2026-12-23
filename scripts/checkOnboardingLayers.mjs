@@ -353,7 +353,21 @@ export async function checkOnboardingLayers(browser, origin, directory) {
         }
         if(step===3 || step===4) {
           const field=page.locator(step===3?'#display_name':'#birth_date');await field.focus();
-          if(step===3)await field.fill('Ada');else await field.fill('1990-01-01');
+          if(step===3)await field.fill('Ada');else {
+            const initial = await field.evaluate(el => ({type:el.getAttribute('type'), before:el.value}));
+            assert.equal(initial.type, 'date');
+            await field.fill('1990-01-01');
+            const focus = await field.evaluate(el => {
+              const input = getComputedStyle(el), frame = getComputedStyle(el.closest('.shinka-framed-field'));
+              return { inputOutline:input.outlineStyle, inputShadow:input.boxShadow,
+                frameOutline:frame.outlineStyle, frameWidth:parseFloat(frame.outlineWidth),
+                border:frame.borderStyle, nativePicker:el.getAttribute('type')==='date', value:el.value };
+            });
+            assert.equal(focus.inputOutline,'none');
+            assert.equal(focus.inputShadow,'none');
+            assert.equal(focus.frameOutline,'solid');
+            assert(focus.frameWidth >= 2 && focus.border==='solid' && focus.nativePicker && focus.value==='1990-01-01');
+          }
           await page.setViewportSize({width,height:Math.min(height,400)});verify(await inspect());
           await field.blur();await page.setViewportSize({width,height});verify(await inspect());
           if(step===4){
