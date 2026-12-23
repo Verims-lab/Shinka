@@ -3,6 +3,7 @@ import { onboardingCopy } from './onboardingCopy.js';
 // Loaded with legal screens so ordinary product startup retains its byte budget.
 export const TERMS_COPY=Object.freeze({
  en:Object.freeze({
+  providerWaitIssue:'Sign-in hasn’t finished yet. You can try again.',
   termsChecking:'Checking acceptance…',termsFinishing:'We’re verifying the confirmations you gave on the Welcome screen.',termsReauthenticate:'Check sign-in',
   welcomePreparing:'Preparing sign-in…',welcomePrepareRetry:'Prepare sign-in again',providerPending:'Sign-in is in progress. Return here after completing it.',providerCancel:'Cancel sign-in',providerBack:'Back to sign-in',providerReturnWaiting:'Sign-in is not confirmed yet. Check its status before trying again.',termsRecovery:'We couldn’t verify the confirmation from Welcome. Please confirm here to continue.',
   AUTH_REQUIRED:'Your sign-in has expired. Check sign-in to continue with Apple or Google.',TERMS_FORBIDDEN:'Access could not be confirmed. Check your account status or sign in again.',ACCOUNT_DELETION_IN_PROGRESS:'Your account has a pending privacy request. Open Account & Privacy to check it.',
@@ -13,6 +14,7 @@ export const TERMS_COPY=Object.freeze({
   TERMS_CONFIRMATION_REQUIRED:'Please accept the Terms of Use',TERMS_CONFIGURATION_REQUIRED:'The Terms of Use are not ready for acceptance yet. Please try again later.',TERMS_STATE_UNAVAILABLE:'Your Terms acceptance could not be verified. Please check again.',TERMS_WRITE_UNCONFIRMED:'Your acceptance has not been confirmed. Check its status before trying again.',TERMS_VERSION_CHANGED:'The Terms of Use have changed. Please review and accept the current version.',TERMS_INTENT_UNAVAILABLE:'Your confirmation could not be carried through sign-in. Please try again.',
  }),
  tr:Object.freeze({
+  providerWaitIssue:'Giriş henüz tamamlanmadı. Tekrar deneyebilirsin.',
   termsChecking:'Kabul kontrol ediliyor…',termsFinishing:'Hoş geldin ekranında verdiğin onayları doğruluyoruz.',termsReauthenticate:'Giriş durumunu kontrol et',
   welcomePreparing:'Giriş hazırlanıyor…',welcomePrepareRetry:'Girişi yeniden hazırla',providerPending:'Giriş işlemi sürüyor. Tamamladıktan sonra buraya dön.',providerCancel:'Girişi iptal et',providerBack:'Giriş ekranına dön',providerReturnWaiting:'Giriş henüz doğrulanmadı. Tekrar denemeden önce durumunu kontrol et.',termsRecovery:'Hoş geldin ekranındaki onayını doğrulayamadık. Devam etmek için burada onayla.',
   AUTH_REQUIRED:'Oturumunun süresi doldu. Apple veya Google ile devam etmek için giriş durumunu kontrol et.',TERMS_FORBIDDEN:'Erişimin doğrulanamadı. Hesap durumunu kontrol et veya yeniden giriş yap.',ACCOUNT_DELETION_IN_PROGRESS:'Hesabında bekleyen bir gizlilik isteği var. Kontrol etmek için Hesap ve Gizlilik ekranını aç.',

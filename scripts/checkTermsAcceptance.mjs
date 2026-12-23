@@ -93,6 +93,10 @@ export async function checkTermsAcceptance(browser,origin,directory){
       await page.goto(`${origin}/login?appFixture=1&sdkSession=anonymous&termsFixture=1&authFirst=new&language=${language}`);await page.locator('[data-auth-shell]').waitFor();
       await page.evaluate(()=>window.__authFixture.providerMode('redirect'));await confirm();await page.locator('[data-provider=google]').click();
       await page.waitForFunction(()=>window.__authFixture.providerCalls.length===1);
+      await page.locator('[data-signin-loading]').waitFor();
+      assert.equal(await page.locator('[data-auth-shell] [data-signin-loading]').getAttribute('aria-label'),language==='tr'?'Yükleniyor':'Loading');
+      assert.equal(await page.getByText(language==='tr'?'Giriş işlemi sürüyor. Tamamladıktan sonra buraya dön.':'Sign-in is in progress. Return here after completing it.').count(),0);
+      assert.equal(await page.getByRole('button',{name:language==='tr'?'Giriş durumunu kontrol et':'Check sign-in'}).count(),0);
       await page.evaluate(async()=>{const callback=new URL(window.__authFixture.providerCalls[0].returnTo,location.origin);callback.searchParams.set('appFixture','1');history.pushState(history.state,'',callback);window.dispatchEvent(new PopStateEvent('popstate'));window.__authFixture.setSession('user');await window.__appAuth.checkAppState();});
       await page.locator('#display_name').waitFor();assert.equal(await page.evaluate(()=>window.__authFixture.termsEvents.length),1);assert.equal(new URL(page.url()).searchParams.has('terms_intent'),false);
       assert.equal(await page.evaluate(()=>sessionStorage.getItem('shinka.provider-attempt.v2')),null);

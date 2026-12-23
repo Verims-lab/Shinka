@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-129
+**Current BuildMarker:** Buildmarker-130
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-124.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-125.0. Repository, synthetic and external evidence have separate results.
+
+## 130 — Sign-in loading
+
+During provider sign-in and confirmation, present an accessible loading indicator without technical check controls. On error or after 20 seconds of unresolved provider return, offer existing safe recovery actions. Cover TR/EN, duplicate taps, denied access and the original receipt. Local Chromium TR/EN provider and consent scenarios passed with synthetic sessions. The WebKit run did not complete and was interrupted. Hosted provider and physical-device checks remain separate.
 
 ## 129 — Welcome Terms handoff
 
