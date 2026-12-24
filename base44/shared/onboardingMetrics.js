@@ -11,10 +11,14 @@ const methods = new Set(['filter','list','get','count','me','create','upsert','u
 const statusOf = error => error?.status ?? error?.response?.status ?? error?.originalError?.response?.status ?? error?.diagnostic?.httpStatus;
 export function onboardingMetricEnabled(request, settings, now = Date.now) {
   try {
-    if(request.headers.get('x-shinka-onboarding-metrics')!=='1')return false;
+    const code=request.headers.get('x-shinka-onboarding-metrics');
+    if(typeof code!=='string'||!/^[a-f0-9]{32}$/.test(code))return false;
     const value=settings.get('SHINKA_ONBOARDING_METRICS');
-    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value))return false;
-    const remaining=Date.parse(value)-now();return Number.isFinite(remaining)&&remaining>0&&remaining<=3600000;
+    if(typeof value!=='string')return false;
+    const parts=value.split('|'),iso=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/;
+    if(parts.length!==3||parts[2]!==code||!iso.test(parts[0])||!iso.test(parts[1]))return false;
+    const start=Date.parse(parts[0]),end=Date.parse(parts[1]),current=now();
+    return Number.isFinite(start)&&Number.isFinite(end)&&start<=current&&current<end&&end-start>0&&end-start<=1800000;
   } catch { return false; }
 }
 export async function withOnboardingMetrics(request, functionName, enabled, run, emit = value => console.info('SHINKA_ONBOARDING_METRICS', JSON.stringify(value))) {
@@ -52,6 +56,6 @@ export async function withOnboardingMetrics(request, functionName, enabled, run,
     return result;
   }
   finally {
-    try { const action=await actionPromise;if(!count.first429&&(responseStatus===429||failureStage))count.first429={entity:'unknown',method:'other'};emit({version:1,function:allowedFunctions.has(functionName)?functionName:'other',action,requests:1,entityReads:count.entityReads,authCalls:count.authCalls,byEntity:count.byEntity,first429:count.first429,failureStage,httpStatus:responseStatus}); } catch { /* Diagnostics cannot change a response. */ }
+    try { const action=await actionPromise;if(!count.first429&&(responseStatus===429||failureStage))count.first429={entity:'unknown',method:'other'};emit({version:2,function:allowedFunctions.has(functionName)?functionName:'other',action,requests:1,entityReads:count.entityReads,authCalls:count.authCalls,byEntity:count.byEntity,first429:count.first429,failureStage,httpStatus:responseStatus}); } catch { /* Diagnostics cannot change a response. */ }
   }
 }

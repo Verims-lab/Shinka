@@ -1,10 +1,10 @@
 import { createClient } from '@base44/sdk';
 import { appParams } from '@/lib/app-params';
+import { onboardingMetricsCode } from './onboardingMetricsOptIn';
 
 const { appId, token, functionsVersion, appBaseUrl } = appParams;
-// Opt-in for a single test tab; never store an account ID or entered data.
-let onboardingMetrics = false;
-try { onboardingMetrics = globalThis.sessionStorage?.getItem('shinka-onboarding-metrics') === '1'; } catch { /* Storage may be unavailable. */ }
+// A local fragment opts in this tab; it is not sent as part of a URL.
+const onboardingMetrics = onboardingMetricsCode();
 
 export const base44 = createClient({
   appId,
@@ -12,5 +12,5 @@ export const base44 = createClient({
   functionsVersion,
   serverUrl: '',
   appBaseUrl,
-  ...(onboardingMetrics ? { headers: { 'X-Shinka-Onboarding-Metrics': '1' } } : {})
+  ...(onboardingMetrics ? { headers: { 'X-Shinka-Onboarding-Metrics': onboardingMetrics } } : {})
 });

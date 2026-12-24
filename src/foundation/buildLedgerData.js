@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-132",
-    "health_catalog_version": "HC-127.0",
-    "package_name": "Onboarding date focus and background correction",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-23T12:01:04.181Z",
-    "short_summary": "Remove the small star under the wordmark and keep the birth date focus indicator on its outer frame.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local browser and synthetic fixture checks only. Physical device and hosted acceptance remain separate."
-  },
-  {
     "build_marker": "Buildmarker-133",
     "health_catalog_version": "HC-128.0",
     "package_name": "Birth time picker simplification",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Opt-in, time-bounded anonymous per-function onboarding SDK and identity counters with safe 429 context.",
     "full_health_status": "NOT_RUN",
     "notes": "Local synthetic tests only. Publish, custom-header forwarding, platform-level 429s and device acceptance remain unverified. The secret expires within one hour and no user identifiers, arguments or request IDs are logged."
+  },
+  {
+    "build_marker": "Buildmarker-137",
+    "package_name": "Console-free mobile onboarding metrics",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-24T18:20:48.914Z",
+    "health_catalog_version": "HC-132.0",
+    "short_summary": "A phone link enables a random test-only measurement code in one tab; a bounded setting ends collection within 30 minutes.",
+    "full_health_status": "NOT_RUN",
+    "notes": "The random code is not an account identifier and is absent from application metric events. Other tabs sharing it or overlapping prior runs may mix. Base44 header forwarding, OAuth return and physical device acceptance remain unverified."
   }
 ];
