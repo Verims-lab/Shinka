@@ -1,3 +1,4 @@
+import { guardedDailyCreate } from './nativeWriteChecks.js';
 import { selectDailyCandidate } from './dailyCandidateSelection.js';
 import { InternalError } from './internalAuthorization.js';
 import { verifiedDailyRecord } from './dailyRecord.js';
@@ -55,9 +56,16 @@ export function nativeDailyPersistence(client, owner, { onCreate = () => {} } = 
       await guard();
       let selected = await this.existing(record.shinka_date);
       if (selected.record) return { ...selected, created: false };
-      await client.shinkaAssertWritable?.();
-      onCreate(); // A lost create response has an unknown outcome.
-      await store.create(record); // Never replace an existing daily assignment.
+      const create = guardedDailyCreate(client);
+      if (create) {
+        // The guarded mutation includes admission; mark uncertainty immediately
+        // before its actual SDK write.
+        await create(record, onCreate);
+      } else {
+        await client.shinkaAssertWritable?.();
+        onCreate();
+        await store.create(record);
+      } // Never replace an existing daily assignment.
       await guard();
       selected = await this.existing(record.shinka_date);
       if (!selected.record) fail('DAILY_READBACK_CONFLICT');

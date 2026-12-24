@@ -3,6 +3,9 @@ import { DOMAIN_SCHEMAS, physicalName } from './domainSchemas.js';
 import { createTestRepository } from './adminTestRepository.js';
 import { assertPrivacyAccess, HEALTH_CLEANUP } from './privacyPolicy.js';
 
+const dailyCreateCapabilities = new WeakMap();
+export const guardedDailyCreate = client => dailyCreateCapabilities.get(client);
+
 const mutations = new Set(['create', 'update', 'updateMany', 'upsert', 'delete', 'deleteMany', 'bulkCreate', 'bulkUpdate', 'importEntities']);
 const productNames = new Set([...Object.keys(DOMAIN_SCHEMAS).map(physicalName), 'UserCalendarAction']);
 const ownedNames = new Set([...Object.entries(DOMAIN_SCHEMAS).filter(([,s]) => s.properties.user_id).map(([name]) => physicalName(name)), 'UserCalendarAction']);
@@ -37,14 +40,7 @@ export function withNativeWriteChecks(client) {
     await assertPrivacyAccess(client, owner, { health });
     return actor;
   };
-  const entities = new Proxy(client.asServiceRole.entities, {
-    get(target, name) {
-      const entity = target[name];
-      if (!productNames.has(name)) return entity;
-      return new Proxy(entity, {
-        get(handler, method) {
-          if (!mutations.has(String(method))) return handler[method];
-          return async (...args) => {
+  const mutate = async (name, handler, method, args, beforeWrite = null) => {
             await check();
             let owners = [];
             const health = HEALTH_CLEANUP.includes(String(name)) || name === 'UserHealthConsent';
@@ -68,6 +64,7 @@ export function withNativeWriteChecks(client) {
                 await check(owner, health);
               }
             }
+            beforeWrite?.();
             const result = await handler[method](...args);
             for (const owner of new Set(owners)) {
               await check(owner, health);
@@ -75,9 +72,20 @@ export function withNativeWriteChecks(client) {
             await check();
             return result;
           };
+  const entities = new Proxy(client.asServiceRole.entities, {
+    get(target, name) {
+      const entity = target[name];
+      if (!productNames.has(name)) return entity;
+      return new Proxy(entity, {
+        get(handler, method) {
+          if (!mutations.has(String(method))) return handler[method];
+          return (...args) => mutate(name, handler, method, args);
         },
       });
     },
   });
-  return { ...client, shinkaNative: true, auth: client.auth, asServiceRole: { ...client.asServiceRole, entities }, shinkaAssertWritable: check };
+  const guarded = { ...client, shinkaNative: true, auth: client.auth, asServiceRole: { ...client.asServiceRole, entities }, shinkaAssertWritable: check };
+  // Only this exact guarded client can use the same checks with a pre-SDK hook.
+  dailyCreateCapabilities.set(guarded, (record, beforeWrite) => mutate('UserDailyMessage', client.asServiceRole.entities.UserDailyMessage, 'create', [record], beforeWrite));
+  return guarded;
 }

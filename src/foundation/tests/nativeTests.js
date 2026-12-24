@@ -3,6 +3,7 @@ import { ONBOARDING_CYCLE_ACCESS_TESTS } from './onboardingCycleAccessTests';
 import { nativeFixture, barrier } from './nativeFixture';
 import { check } from './dataModelTests';
 import { reconcileDailyRows } from '../../../base44/shared/nativeDailyPersistence.js';
+import { guardedDailyCreate } from '../../../base44/shared/nativeWriteChecks.js';
 import { onboardingOperation } from '../../../base44/shared/onboardingOperations.js';
 import { HEALTH_CONSENT_VERSION } from '../../../base44/shared/onboardingDependencies.js';
 const rejects = async (work, code) => { try { await work(); } catch (e) { check(!code || e.code === code, `expected ${code}, got ${e.code}`); return; } throw new Error(`expected ${code || 'failure'}`); };
@@ -11,6 +12,18 @@ const request = async (f, action, extra = {}) => ({ action, action_id: crypto.ra
 /** @type {import('./testTypes').FoundationTest[]} */
 export const NATIVE_TESTS = [
  ...ONBOARDING_CYCLE_ACCESS_TESTS,
+ ['NA138','Daily guarded create proves pre-write 429 and keeps lost write ambiguous',async()=>{
+  const source=nativeFixture();await source.today();const row=structuredClone(source.tables.UserDailyMessage[0]);
+  for(const mode of ['before','after']){
+   const f=nativeFixture(),client=f.client(),create=guardedDailyCreate(client);let attempted=false;
+   check(typeof create==='function'&&!guardedDailyCreate(f.raw()),'capability must be guarded');
+   if(mode==='before')f.state.before=async c=>{if(c.name==='AdminTestOperation'&&c.method==='filter'){f.state.before=null;throw Object.assign(new Error('rate limit'),{status:429});}};
+   else f.once('after',c=>c.name==='UserDailyMessage'&&c.method==='create');
+   await rejects(()=>create(row,()=>{attempted=true;}));
+   check(attempted===(mode==='after')&&f.tables.UserDailyMessage.length===(mode==='after'?1:0),'unsafe write outcome');
+   await f.today();check(f.tables.UserDailyMessage.length===1,'retry duplicated daily record');
+  }
+ }],
  ['NA01','Current native User role and tombstone override cached identity',async()=>{
   const f=nativeFixture(); check((await f.client('adminA').auth.me()).role==='admin'); f.tables.User.find(r=>r.id==='adminA').role='user'; check((await f.client('adminA').auth.me()).role==='user');
   await rejects(()=>f.preview(),'FORBIDDEN_INTERNAL_TOOLING'); await rejects(()=>f.client(null).auth.me(),'AUTH_REQUIRED'); f.tables.User=f.tables.User.filter(r=>r.id!=='ownerA'); await rejects(()=>f.today(),'AUTH_REQUIRED');
