@@ -1,3 +1,5 @@
+> Superseded for current mobile use by [console-free Buildmarker-137](SHINKA_ONBOARDING_PHONE_METRICS_137.md). This historical 136 procedure remains for its original build only.
+
 # Temporary onboarding measurement — Buildmarker-136
 
 This is a temporary, opt-in, request-scoped counter. It records the four onboarding-related functions only: `termsAcceptance`, `applicationSession`, `onboarding`, and `dailyMessage`. The event is `SHINKA_ONBOARDING_METRICS`. The backend only emits when both the test-tab header is present and the server setting `SHINKA_ONBOARDING_METRICS` is a valid UTC expiry no more than one hour ahead. Missing, invalid, inaccessible or expired settings disable the counter. No identifiers, correlation tokens, query arguments, response bodies, entered values or error payloads are recorded. Do not collect or share raw Base44 logs; the summarizer prints only allowlisted aggregates.

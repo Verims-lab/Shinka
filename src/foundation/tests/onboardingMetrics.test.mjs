@@ -1,16 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onboardingMetricEnabled, withOnboardingMetrics } from '../../../base44/shared/onboardingMetrics.js';
-const req = (body,enabled=true) => new Request('https://fixture.invalid',{method:'POST',headers:enabled?{'x-shinka-onboarding-metrics':'1'}:{},body:JSON.stringify(body)});
+const testCode='0123456789abcdef0123456789abcdef';
+const req = (body,enabled=true) => new Request('https://fixture.invalid',{method:'POST',headers:enabled?{'x-shinka-onboarding-metrics':testCode}:{},body:JSON.stringify(body)});
 const failure={response:{status:429,data:{private:'CANARY_PRIVATE'}}};
 const client=()=>({auth:{me:async()=>({id:'CANARY_PRIVATE'})},asServiceRole:{entities:{User:{filter:async()=>[]},UserProfile:{filter:async()=>{throw failure;}},MessagePair:{filter:async()=>[]},WelcomeTermsIntent:{count:async()=>0,create:async()=>({id:'CANARY_PRIVATE'})}}}});
 test('two-factor opt-in; absent header never accesses setting',()=>{
  let reads=0;assert.equal(onboardingMetricEnabled(req({},false),{get:()=>{reads++;return '1';}}),false);assert.equal(reads,0);
  assert.equal(onboardingMetricEnabled(req({}),{get:()=>undefined}),false);assert.equal(onboardingMetricEnabled(req({}),{get:()=>{throw Error();}}),false);const current=()=>Date.parse('2026-10-20T12:00:00Z');
- assert.equal(onboardingMetricEnabled(req({}),{get:()=> '2026-10-20T12:30:00Z'},current),true);
- assert.equal(onboardingMetricEnabled(req({}),{get:()=> '2026-10-20T11:59:00Z'},current),false);
- assert.equal(onboardingMetricEnabled(req({}),{get:()=> '2026-10-20T13:01:00Z'},current),false);
+ assert.equal(onboardingMetricEnabled(req({}),{get:()=> '2026-10-20T12:00:00Z|2026-10-20T12:30:00Z|'+testCode},current),true);
+ assert.equal(onboardingMetricEnabled(req({}),{get:()=> '2026-10-20T11:30:00Z|2026-10-20T11:59:00Z|'+testCode},current),false);
+ assert.equal(onboardingMetricEnabled(req({}),{get:()=> '2026-10-20T12:00:00Z|2026-10-20T12:30:01Z|'+testCode},current),false);
  assert.equal(onboardingMetricEnabled(req({}),{get:()=> '1'},current),false);
+ assert.equal(onboardingMetricEnabled(req({}),{get:()=> '2026-10-20T12:01:00Z|2026-10-20T12:25:00Z|'+testCode},current),false);
+ assert.equal(onboardingMetricEnabled(req({}),{get:()=> '2026-10-20T12:00:00Z|2026-10-20T12:25:00Z|ffffffffffffffffffffffffffffffff'},current),false);
+ assert.equal(onboardingMetricEnabled(new Request('https://fixture.invalid',{headers:{'x-shinka-onboarding-metrics':'1'}}),{get:()=>{throw Error('must not read');}},current),false);
 });
 test('disabled path preserves client and response without logging',async()=>{
  const source=client(),result=new Response('ok',{status:201}),logs=[];
@@ -23,8 +27,8 @@ test('counts reads, auth, first 429 and action without values or identity',async
   const c=wrap(source);await c.auth.me();await c.asServiceRole.entities.User.filter({owner:'CANARY_PRIVATE'});await c.asServiceRole.entities.WelcomeTermsIntent.count({});await c.asServiceRole.entities.WelcomeTermsIntent.create({owner:'CANARY_PRIVATE'});
   await assert.rejects(c.asServiceRole.entities.UserProfile.filter({}),e=>e===failure);return result;
  },v=>logs.push(v));
- assert.equal(actual,result);assert.deepEqual(logs,[{version:1,function:'onboarding',action:'saveProfile',requests:1,entityReads:3,authCalls:1,byEntity:{User:1,WelcomeTermsIntent:1,UserProfile:1},first429:{entity:'UserProfile',method:'filter'},failureStage:null,httpStatus:200}]);
- assert.equal(JSON.stringify(logs).includes('CANARY_PRIVATE'),false);
+ assert.equal(actual,result);assert.deepEqual(logs,[{version:2,function:'onboarding',action:'saveProfile',requests:1,entityReads:3,authCalls:1,byEntity:{User:1,WelcomeTermsIntent:1,UserProfile:1},first429:{entity:'UserProfile',method:'filter'},failureStage:null,httpStatus:200}]);
+ assert.equal(JSON.stringify(logs).includes('CANARY_PRIVATE'),false);assert.equal(JSON.stringify(logs).includes(testCode),false);
 });
 test('unknown action and entity cannot inject data into logs',async()=>{
  const logs=[],source=client();source.asServiceRole.entities.CANARY_PRIVATE={filter:async()=>[]};
