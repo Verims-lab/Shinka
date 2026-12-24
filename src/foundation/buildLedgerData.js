@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-131",
-    "health_catalog_version": "HC-126.0",
-    "package_name": "Background star readability",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-23T10:56:50.976Z",
-    "short_summary": "Remove stars that cross text by applying a narrowly masked correction over the original shared artwork.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local synthetic screenshot and backdrop checks. Physical device and hosted verification remain separate."
-  },
-  {
     "build_marker": "Buildmarker-132",
     "health_catalog_version": "HC-127.0",
     "package_name": "Onboarding date focus and background correction",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Skip redundant hydrate only after server-proven pre-write throttling; retain read-only verification for ambiguous writes.",
     "full_health_status": "NOT_RUN",
     "notes": "Logs near reported test show lifecycle 429 and daily 503; incident request correlation and published frontend version remain unverified. Device and production acceptance pending."
+  },
+  {
+    "build_marker": "Buildmarker-136",
+    "package_name": "Temporary onboarding metrics",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-24T17:45:51.985Z",
+    "health_catalog_version": "HC-131.0",
+    "short_summary": "Opt-in, time-bounded anonymous per-function onboarding SDK and identity counters with safe 429 context.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local synthetic tests only. Publish, custom-header forwarding, platform-level 429s and device acceptance remain unverified. The secret expires within one hour and no user identifiers, arguments or request IDs are logged."
   }
 ];

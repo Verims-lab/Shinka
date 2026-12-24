@@ -1,3 +1,4 @@
+import * as onboardingMetrics from '../base44/shared/onboardingMetrics.js';
 // Actual TS entries and handlers, only platform transport/secrets substituted.
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
@@ -22,6 +23,7 @@ export async function verifyGeoNamesQuotaEntries(root) {
   const raw={auth:{me:async()=>actor},asServiceRole:{entities}};
   const client=()=>withNativeWriteChecks(withUserLifecycle(raw));
   const imports={
+   '../../shared/onboardingMetrics.js':onboardingMetrics,
    '../../shared/nativeClient.ts':{createNativeClient:client},
    '../../shared/nativeYouClient.js':{createYouClient:client},
    'npm:@base44/sdk@0.8.54':{createClientFromRequest:()=>raw},

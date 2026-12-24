@@ -1,3 +1,5 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { onboardingMetricEnabled, withOnboardingMetrics } from '../../shared/onboardingMetrics.js';
 import { healthReadDiagnostic } from '../../shared/healthReadDiagnostics.js';
 import { createNativeClient } from '../../shared/nativeClient.ts';
 import { InternalError, requireAuthenticatedUser } from '../../shared/internalAuthorization.js';
@@ -6,7 +8,10 @@ import { readBoundedJson } from '../../shared/boundedJson.js';
 import { secrets } from 'base44:runtime';
 import { termsPolicy, sessionTermsStatus } from '../../shared/termsAcceptance.js';
 
-export default async function (req) {
+export default function (req) {
+  return withOnboardingMetrics(req,'applicationSession',onboardingMetricEnabled(req,secrets),wrap=>handle(req,wrap));
+}
+async function handle(req,wrap) {
   const requestId=crypto.randomUUID(),started=Date.now();
   let stage='SESSION_AUTH_LIFECYCLE';
   try {
@@ -14,7 +19,7 @@ export default async function (req) {
     const body = await readBoundedJson(req, 1000, (code, status) => { throw new InternalError(code, status); });
     if (Object.keys(body).length) throw new InternalError('INVALID_REQUEST', 400);
     let admittedPrivacy;
-    const client = createNativeClient(req, { terms: false, sessionPrivacy: (owner, rows) => { admittedPrivacy = { owner, rows }; } });
+    const client = createNativeClient(req, { rawClient:wrap(createClientFromRequest(req)), terms: false, sessionPrivacy: (owner, rows) => { admittedPrivacy = { owner, rows }; } });
     const user = await requireAuthenticatedUser(client);
     if (admittedPrivacy?.owner !== user.id) throw new InternalError('PRIVACY_STATE_UNCONFIRMED',503);
     const privacyRevision = await privacyHash(JSON.stringify(admittedPrivacy.rows.map(row => [row.id, row.status])));
