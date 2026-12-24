@@ -1,3 +1,4 @@
+import * as onboardingMetrics from '../base44/shared/onboardingMetrics.js';
 // Execute the actual TS entry with only platform imports replaced. No real secrets,
 // backend calls or production mutations; no entry source is sent to the browser.
 import { readFile } from 'node:fs/promises';
@@ -47,6 +48,7 @@ export async function verifyGeoNamesEntry(root) {
   let active=false,currentValue;
   const createClient=()=>{};
   const imports={
+    '../../shared/onboardingMetrics.js':onboardingMetrics,
     "../../shared/userLifecycle.js":{withUserLifecycle:client=>client},
     '../../shared/nativeClient.ts':{createNativeClient:createClient},
     'base44:runtime':{secrets:{get:key=>{

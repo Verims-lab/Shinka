@@ -1,3 +1,4 @@
+import { onboardingMetricEnabled, withOnboardingMetrics } from '../../shared/onboardingMetrics.js';
 import { createNativeClient } from '../../shared/nativeClient.ts';
 import { secrets } from 'base44:runtime';
 import { handleOnboardingRequest } from '../../shared/onboardingOperations.js';
@@ -10,7 +11,10 @@ const guard = createGeoNamesGuard();
 // The secret is read per request, only after auth, only when a provider call is needed.
 /** @param {Request} req */
 export default function onboarding(req) {
-  const dailyQuota = createDailyQuota(createClientFromRequest(req).asServiceRole.entities.GeoNamesDailyQuota);
-  const geoNamesFor = owner => guard.forOwner(owner, fetcher => createGeoNamesAdapter({ username: secrets.get('GEONAMES_USERNAME'), fetcher }), { dailyQuota });
-  return handleOnboardingRequest(req, request => createNativeClient(request, { onboardingCycle: true }), { geoNamesFor });
+  const enabled=onboardingMetricEnabled(req,secrets);
+  return withOnboardingMetrics(req,'onboarding',enabled,wrap=>{
+    const dailyQuota=createDailyQuota(wrap(createClientFromRequest(req)).asServiceRole.entities.GeoNamesDailyQuota);
+    const geoNamesFor=owner=>guard.forOwner(owner,fetcher=>createGeoNamesAdapter({username:secrets.get('GEONAMES_USERNAME'),fetcher}),{dailyQuota});
+    return handleOnboardingRequest(req,request=>createNativeClient(request,{onboardingCycle:true,rawClient:wrap(createClientFromRequest(request))}),{geoNamesFor});
+  });
 }

@@ -9,8 +9,8 @@ import { onboardingCycleAccess } from './onboardingCycleAccess.js';
 
 // Calendar and normal Cycle writes are self-service. Generic entity methods
 // keep target-scoped checks, including admin-on-behalf-of writes.
-export function createNativeClient(req, { terms = true, calendarReads = null, sessionPrivacy = null, onboardingCycle = false } = {}) {
-  const raw = createClientFromRequest(req);
+export function createNativeClient(req, { terms = true, calendarReads = null, sessionPrivacy = null, onboardingCycle = false, rawClient = null } = {}) {
+  const raw = rawClient || createClientFromRequest(req);
   const readVersion = () => secrets.get('SHINKA_TERMS_VERSION');
   if (calendarReads) return createCalendarClient(raw, calendarReads, readVersion);
   const client = withUserLifecycle(raw, { sessionPrivacy });
