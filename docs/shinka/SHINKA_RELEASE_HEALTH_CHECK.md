@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-134
+**Current BuildMarker:** Buildmarker-135
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-129.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-130.0. Repository, synthetic and external evidence have separate results.
+
+## 135 — First Shinka quota-pressure recovery
+
+OV15 verifies that a server-proven pre-write throttle does not trigger an extra hydrate request and that an explicit retry remains fenced. DM33 covers a lifecycle 503 wrapping a 429 before and after the native create boundary, with owner-scoped read-only verification after ambiguity. Preserve Retry-After, auth, privacy and the content policy. Hosted and device acceptance remain separate.
 
 ## 134 — First Shinka throttling and assignment safety
 

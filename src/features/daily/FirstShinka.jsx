@@ -64,7 +64,9 @@ export default function FirstShinka({ language, onReady, request = undefined, ve
       if (activeCheck.current===task) {activeCheck.current=null;setChecking(false);}
     }
   },[verify,blocked,daily.error,hold]);
-  const needsRead = !!verify && VERIFY_PREPARATION.has(daily.error);
+  // The server has already proved that this attempt did not write. An immediate
+  // hydrate adds admission reads during throttling without resolving ambiguity.
+  const needsRead = !!verify && !daily.assignmentNotAttempted && VERIFY_PREPARATION.has(daily.error);
   const failure = daily.diagnostic || daily.error;
   const afterSettlement=daily.settlement===observedSettlement?daily.settlement:null;
   const settlementPending=!!daily.settlement&&!afterSettlement;
