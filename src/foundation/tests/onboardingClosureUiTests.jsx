@@ -20,26 +20,27 @@ export const ONBOARDING_CLOSURE_UI_TESTS=[
   for(const mode of ['before','after','ambiguous']){
    const backend=await closureFixture();await backend.request('saveProfile',auditProfile);await backend.request('skipCycle');
    const host=document.createElement('div');document.body.append(host);const root=createRoot(host),seen=[],calls=[];
-   let first=true;
+   let first=true, hydrateCalls=0;
+   const verify=async (...args)=>{hydrateCalls++;return backend.request(...args);};
    const request=async options=>{
     calls.push(options.readExisting===true?'existing':'today');
     if(first){first=false;if(mode==='after')await dailyMessageRequest(backend.client,undefined,options);
-      throw Object.assign(new Error('synthetic limit'),{code:'RATE_LIMITED',retryAfterMs:0,...(mode==='before'?{assignmentNotAttempted:true}:{})});
+      throw Object.assign(new Error('synthetic limit'),{code:mode==='before'?'TEST_LIFECYCLE_UNAVAILABLE':'RATE_LIMITED',retryAfterMs:0,...(mode==='before'?{assignmentNotAttempted:true}:{})});
     }
     return dailyMessageRequest(backend.client,undefined,options);
    };
    try{
-    root.render(h(FirstShinka,{language:'en',request,verify:backend.request,onReady:value=>seen.push(value.state)}));
+    root.render(h(FirstShinka,{language:'en',request,verify,onReady:value=>seen.push(value.state)}));
     if(mode==='after'){
      await waitForFixture(()=>seen.length===1,host,context);
      check(calls.join()==='today'&&backend.rows.user_daily_message.length===1,'committed assignment was replayed');
     }else{
-     await waitForFixture(()=>host.querySelector('[data-error-code=RATE_LIMITED]')&&button(host,'Retry'),host,context);
-     if(mode==='before')await new Promise(resolve=>setTimeout(resolve,2100));
+     await waitForFixture(()=>host.querySelector(`[data-error-code=${mode==='before'?'TEST_LIFECYCLE_UNAVAILABLE':'RATE_LIMITED'}]`)&&button(host,'Retry'),host,context);
+     if(mode==='before'){await new Promise(resolve=>setTimeout(resolve,2100));check(hydrateCalls===0,'pre-write throttling caused a redundant hydrate');}
      button(host,'Retry').click();button(host,'Retry').click();
      if(mode==='before'){
       await waitForFixture(()=>seen.length===1,host,context);
-      check(calls.join()==='today,today'&&backend.rows.user_daily_message.length===1,'safe retry failed or duplicated the assignment');
+      check(calls.join()==='today,today'&&backend.rows.user_daily_message.length===1&&hydrateCalls===0,'safe retry failed, hydrated unnecessarily, or duplicated the assignment');
      }else{
       await waitForFixture(()=>calls.length===2&&!host.querySelector('[aria-busy=true]'),host,context);
       check(calls.join()==='today,existing'&&!seen.length&&!backend.rows.user_daily_message.length,'ambiguous write was repeated');

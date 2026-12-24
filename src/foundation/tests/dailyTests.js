@@ -1,3 +1,4 @@
+import { InternalError } from '../../../base44/shared/internalAuthorization.js';
 import { check } from './dataModelTests';
 import { BUILD_MARKER } from '../buildMarker';
 import { nextMarker } from '../buildMarkerRules';
@@ -313,6 +314,18 @@ export const DAILY_TESTS = [
   f.rows.user_profile[0].account_status = 'INACTIVE';
   await rejects(() => dailyMessageOperation(f.client, read, options), 'ACTIVE_ACCOUNT_REQUIRED');
   check(f.calls.every(c=>c.method!=='updateMany') && f.rows.user_daily_message.length===1);
+ }],
+ ['DM33','Daily lifecycle 503 wrapping SDK 429 distinguishes pre-create from post-create outcomes',async()=>{
+  for(const filterNumber of [3,4]){
+   const f=dailyFixture(),store=f.client.asServiceRole.entities.UserDailyMessage,original=store.filter;let reads=0;
+   store.filter=async(...args)=>{if(++reads===filterNumber){const e=Object.assign(new InternalError('TEST_LIFECYCLE_UNAVAILABLE',503),{diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'LIFECYCLE_PRIVACY_READ',durationMs:27},retryAfterMs:3000});throw e;}return original(...args);};
+   const sdk={functions:{invoke:async(_name,payload)=>{const reply=await handleDailyMessageRequest(new Request('https://fixture.invalid/dailyMessage',{method:'POST',body:JSON.stringify({...payload,timezone:'Europe/Istanbul'})}),()=>f.client,{...f.dependencies,native:true});const response={status:reply.status,headers:reply.headers,data:await reply.json()};if(!reply.ok)throw {response};return response;}}};
+   const fence=createDailyAssignmentRecovery(),first=fence.begin('day'),error=await dailyMessageRequest(sdk,undefined,first).then(()=>{throw Error('EXPECTED_FAILURE');},e=>e);
+   check(error.code==='TEST_LIFECYCLE_UNAVAILABLE'&&error.retryAfterMs===3000,'lifecycle throttle not preserved');
+   check((error.assignmentNotAttempted===true)===(filterNumber===3),'unsafe retry evidence');
+   fence.release(first,error);const result=await dailyMessageRequest(sdk,undefined,fence.begin('day'));
+   check(result.persisted&&f.rows.user_daily_message.length===1,'retry created duplicate or did not recover');
+  }
  }],
  ['DM32','Daily 503 proves absence only before a write and preserves Retry-After across ambiguous outcomes',async()=>{
   for(const mode of ['pre-write','before-commit','after-commit']){

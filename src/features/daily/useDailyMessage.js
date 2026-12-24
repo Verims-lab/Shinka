@@ -11,6 +11,7 @@ const localContext = () => {
 export function useDailyMessage(request = dailyMessageInvoke, initial = null, readContext = localContext, active = true, now = Date.now, passive = true) {
   const [value, setValue] = useState(initial), [error, setError] = useState(null), [loading, setLoading] = useState(!initial);
   const [diagnostic, setDiagnostic] = useState(null), [settlement, setSettlement] = useState(null);
+  const [assignmentNotAttempted, setAssignmentNotAttempted] = useState(false);
   const retryAt=useRef(-Infinity), passiveAt=useRef(-Infinity), offline=useRef(false);
   const profileReadStartedAt=useRef(-Infinity);
   const renderContext = readContext();
@@ -30,7 +31,7 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     pending.current?.abort.abort();
     const task={abort:new AbortController(),started:now()};pending.current=task;
     const ticket = ++generation.current;
-    setLoading(true); setError(null); setDiagnostic(null); setSettlement(null);
+    setLoading(true); setError(null); setDiagnostic(null); setSettlement(null); setAssignmentNotAttempted(false);
     if (passive) setRecovery(null);
     let attempt = null, requestedContext;
     try {
@@ -59,6 +60,7 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     } catch (e) { if (ticket === generation.current) {
       if (isDailyPrivacyError(e.code)) setValue(null);
       const provenNoAssignment = attempt && !attempt.readExisting && e.assignmentNotAttempted === true;
+      setAssignmentNotAttempted(!!provenNoAssignment);
       retryAt.current = now() + Math.max(e.retryAfterMs ?? 0, provenNoAssignment ? MIN_ASSIGNMENT_BACKOFF_MS : 0);
       if (provenNoAssignment && assignment.release(attempt, e) && passive) setRecovery({ context: requestedContext, at: retryAt.current });
       setDiagnostic(productFailureEvidence(e));
@@ -89,7 +91,7 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     const observeDay = () => {
       if (visible() && ((dayChanged() && !assignment.hasSeen(readContext())) || expired())) void reload({background:true});
     };
-    const invalidate = () => { generation.current++; pending.current?.abort.abort(); pending.current = null; passiveAt.current=-Infinity;setRecovery(null);setValue(null); setError(null); setDiagnostic(null);setSettlement(null);setLoading(false); };
+    const invalidate = () => { generation.current++; pending.current?.abort.abort(); pending.current = null; passiveAt.current=-Infinity;setRecovery(null);setValue(null); setError(null); setDiagnostic(null);setSettlement(null);setAssignmentNotAttempted(false);setLoading(false); };
     const endSession = () => { ended.current = true; invalidate(); setError('AUTH_REQUIRED'); };
     const privacy = () => { invalidate(); if (passive && visible()) void reload(); };
     const online = () => {offline.current=false;checkDay();};
@@ -100,5 +102,5 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     window.addEventListener('shinka-health-access-changed', privacy); window.addEventListener('shinka-session-ended', endSession);
     return () => { generation.current++; pending.current?.abort.abort(); pending.current = null; window.removeEventListener('online',online);window.removeEventListener('offline',lost); ended.current = true; clearInterval(timer); window.removeEventListener('focus', checkDay); document.removeEventListener('visibilitychange', checkDay); window.removeEventListener('shinka-health-access-changed', privacy); window.removeEventListener('shinka-session-ended', endSession); };
   }, [reload, initial, readContext, visible, now, passive, assignment]);
-  return { value: context.current === renderContext ? value : null, error, loading, reload, diagnostic, settlement, profileReadStartedAt:profileReadStartedAt.current, retryAt:retryAt.current };
+  return { value: context.current === renderContext ? value : null, error, loading, reload, diagnostic, settlement, assignmentNotAttempted, profileReadStartedAt:profileReadStartedAt.current, retryAt:retryAt.current };
 }

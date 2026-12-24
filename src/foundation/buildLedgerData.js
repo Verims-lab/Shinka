@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-130",
-    "health_catalog_version": "HC-125.0",
-    "package_name": "Sign-in loading presentation",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-23T10:31:27.952Z",
-    "short_summary": "Use an accessible loading indicator during provider and Terms confirmation, with explicit recovery after a timeout or error.",
-    "full_health_status": "NOT_RUN",
-    "notes": "TR/EN browser checks use local synthetic provider sessions. Live provider and device verification remains pending."
-  },
-  {
     "build_marker": "Buildmarker-131",
     "health_catalog_version": "HC-126.0",
     "package_name": "Background star readability",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Permit paced retry only for proven pre-write throttling and verify ambiguous first daily writes read-only.",
     "full_health_status": "NOT_RUN",
     "notes": "Production diagnostic observed 429 in DAILY_PERSISTENCE; exact SDK operation and deployed source identity unverified. Synthetic tests and hosted/device acceptance are separate."
+  },
+  {
+    "build_marker": "Buildmarker-135",
+    "package_name": "First Shinka quota pressure",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-24T08:39:43.145Z",
+    "health_catalog_version": "HC-130.0",
+    "short_summary": "Skip redundant hydrate only after server-proven pre-write throttling; retain read-only verification for ambiguous writes.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Logs near reported test show lifecycle 429 and daily 503; incident request correlation and published frontend version remain unverified. Device and production acceptance pending."
   }
 ];
