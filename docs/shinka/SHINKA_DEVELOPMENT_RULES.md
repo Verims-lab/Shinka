@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-138
+**Current BuildMarker:** Buildmarker-139
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 139 — Daily readback retry
+
+Retry only the final read-only confirmation once after a short Retry-After-respecting wait. Recheck current identity, Terms, privacy, lifecycle and consent; re-read the durable winner before returning. Preserve write uncertainty and the existing independent-client duplicate limitation. See [139 report](reports/SHINKA_DAILY_READBACK_RETRY_139.md).
 
 ## 138 — First Shinka admission measurement
 

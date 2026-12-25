@@ -5,6 +5,10 @@ import { check } from './dataModelTests';
 import { reconcileDailyRows } from '../../../base44/shared/nativeDailyPersistence.js';
 import { guardedDailyCreate } from '../../../base44/shared/nativeWriteChecks.js';
 import { onboardingOperation } from '../../../base44/shared/onboardingOperations.js';
+import { handleDailyMessageRequest } from '../../../base44/shared/dailyMessageOperation.js';
+import { withUserLifecycle } from '../../../base44/shared/userLifecycle.js';
+import { withTermsAdmission, TERMS_URL } from '../../../base44/shared/termsAcceptance.js';
+import { withNativeWriteChecks } from '../../../base44/shared/nativeWriteChecks.js';
 import { HEALTH_CONSENT_VERSION } from '../../../base44/shared/onboardingDependencies.js';
 const rejects = async (work, code) => { try { await work(); } catch (e) { check(!code || e.code === code, `expected ${code}, got ${e.code}`); return; } throw new Error(`expected ${code || 'failure'}`); };
 const add = f => f.change('add', { date: '2026-10-01' });
@@ -12,6 +16,26 @@ const request = async (f, action, extra = {}) => ({ action, action_id: crypto.ra
 /** @type {import('./testTypes').FoundationTest[]} */
 export const NATIVE_TESTS = [
  ...ONBOARDING_CYCLE_ACCESS_TESTS,
+ ['NA139','Final daily readback retries only reads and rechecks account and Terms',async()=>{
+  for(const mode of ['429','503','long','deadline','repeat','logout','privacy','terms','reset','consent','competitor','missing']){
+   const f=nativeFixture({granted:mode==='consent'}),version='synthetic-terms',waits=[];let clock=0,created=false,readback=false,failures=0;
+   f.tables.UserTermsAcceptance.push({id:'terms',user_id:'ownerA',terms_version:version,status:'ACCEPTED',document_url:TERMS_URL,intent_id:crypto.randomUUID(),accepted_at:'2026-10-20T10:00:00.000Z'});
+   const client=withNativeWriteChecks(withTermsAdmission(withUserLifecycle(f.raw()),()=>version));
+   f.state.after=async c=>{if(c.name==='UserDailyMessage'&&c.method==='create')created=true;else if(created&&c.name==='UserDailyMessage'&&c.method==='filter')readback=true;};
+   f.state.before=async c=>{if(readback&&c.name==='AdminTestOperation'&&c.method==='filter'&&(!failures||mode==='repeat')){failures++;throw {response:{status:mode==='503'?503:429,headers:{'retry-after':mode==='long'?'3':'1'}}};}};
+   const opts={native:true,now:f.now,library:f.library,random:()=>0,readbackRetry:{now:()=>clock,deadline:mode==='deadline'?500:10000,sleep:async ms=>{waits.push(ms);clock+=ms;if(mode==='logout')f.state.signedOut=true;if(mode==='privacy')f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',request_key:'fixture',kind:'DELETE_ACCOUNT',status:'IN_PROGRESS',requested_at:'2026-10-20T12:00:00.000Z'});if(mode==='terms')f.tables.UserTermsAcceptance=[];if(mode==='reset')seedLegacyReset(f);if(mode==='consent')f.tables.UserHealthConsent[0].consent_status='WITHDRAWN';if(mode==='competitor')f.tables.UserDailyMessage.push({...structuredClone(f.tables.UserDailyMessage[0]),id:'earlier',generated_at:'2026-10-20T11:00:00.000Z'});if(mode==='missing')f.tables.UserDailyMessage=[];}}};
+   const request=new Request('https://fixture.invalid/daily',{method:'POST',body:JSON.stringify({action:'today',timezone:'Europe/Istanbul'})});
+   const response=await handleDailyMessageRequest(request,()=>client,opts),body=await response.json();
+   check(f.tables.UserDailyMessage.length===(mode==='competitor'?2:mode==='missing'?0:1)&&f.state.calls.filter(c=>c.name==='UserDailyMessage'&&c.method==='create').length===1,'retry caused a second daily write');
+   if(['429','503'].includes(mode))check(response.status===200&&waits.length===1&&waits[0]>=1000&&body.persisted,'paced retry did not recover');
+   else if(mode==='competitor')check(response.status===200&&body.daily.id==='earlier','durable winner was not rechecked');
+   else if(mode==='missing')check(response.status===409&&!body.assignment_not_attempted,'missing durable row accepted');
+   else if(mode==='long')check(response.status===503&&waits.length===0&&body.retry_after_ms===3000,'long hint was shortened or lost');
+   else if(mode==='deadline')check(response.status===503&&waits.length===0&&body.retry_after_ms===1000,'request deadline ignored');
+   else if(mode==='repeat')check(response.status===503&&waits.length===1&&failures===2&&!body.assignment_not_attempted,'retry was not bounded');
+   else check(response.status!==200&&waits.length===1&&!body.assignment_not_attempted,'changed authority was ignored');
+  }
+ }],
  ['NA138','Daily guarded create proves pre-write 429 and keeps lost write ambiguous',async()=>{
   const source=nativeFixture();await source.today();const row=structuredClone(source.tables.UserDailyMessage[0]);
   for(const mode of ['before','after']){

@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-138
+**Current BuildMarker:** Buildmarker-139
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-133.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-134.0. Repository, synthetic and external evidence have separate results.
+
+## 139 — Bounded daily readback retry
+
+Require NA139 alongside NA138, DM31–DM33, account deletion and consent checks. Cover short 429/503, long Retry-After, expired request budget, retry exhaustion, changed session/privacy/Terms/consent, missing and competing rows. A retry performs read-only checks and never repeats a write. Hosted and device verification remain NOT_RUN.
 
 ## 138 — First Shinka guarded admission
 
