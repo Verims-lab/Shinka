@@ -16,7 +16,7 @@ export const NATIVE_HEALTH_CASES = [
   makeCase('H12',{runnerType:RUNNER.RUNTIME,classification:CLASS.SYNTHETIC_RUNTIME})('H12-034','Health persistence retry and target lifecycle recovery','Private artifact reuse, immutable history, safe stages, bounded deletion and evidence contract. CL10 complete-runner cancellation stays local under H03-007.',syntheticProbe(CLOSURE017_TESTS)),
   local('H04','H04-018','Native identity, current role and write admission',['NA01','NA07','NA22','NA23']),
   local('H07','H07-015','Native grant continuation preserves consent instant and optional durations',['NA14','NA15','NA24','NA30']),
-  local('H09','H09-006','Native immutable candidate reconciliation and response loss',['NA02','NA03','NA04','NA05','NA06']),
+  local('H09','H09-006','Native immutable candidate reconciliation and response loss',['NA02','NA03','NA04','NA05','NA06','NA138']),
   local('H08','H08-008','Native observation writes, conflict review and resumable receipts',['NA08','NA09','NA10','NA11','NA12','NA13','NA16','NA28','NA29']),
   local('H12','H12-033','Existing legacy progress compatibility and resumable target deletion',['NA18','NA19','NA20','NA21','NA22','NA23','NA25','NA26','NA27','NA34A','NA34B','NA34C']),
   makeCase('H04',{runnerType:RUNNER.BACKEND,classification:CLASS.LIVE_RUNTIME})('H04-019','Connected Base44 continuation prerequisites','Read-only native-continuation/3 with retired reset; exact feature/authority/strategies and five distinct well-formed schema rows. Valid transient rows BLOCKED; malformed/mismatched rows FAIL, including mismatch plus 429. Shared per-run source; SS04/SS10 local matrix, not hosted mutation proof.',ctx=>nativePrerequisite(ctx,'daily')),

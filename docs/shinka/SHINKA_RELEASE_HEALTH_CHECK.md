@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-137
+**Current BuildMarker:** Buildmarker-138
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-132.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-133.0. Repository, synthetic and external evidence have separate results.
+
+## 138 — First Shinka guarded admission
+
+Require NA138 together with NA01–NA07, NA20–NA24 and DM31–DM33. Compare the same local synthetic first-insight fixture against 137. The 1–2, 3–4 and 13–14 lifecycle pairs span current Terms verification and remain separate. Independent parallel clients can still produce duplicate candidates (NA03); hosted and device verification are NOT_RUN.
 
 ## 137 — Console-free mobile measurement
 

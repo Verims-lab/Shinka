@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-133",
-    "health_catalog_version": "HC-128.0",
-    "package_name": "Birth time picker simplification",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-23T12:19:15.203Z",
-    "short_summary": "Use two empty time selections to clear the optional birth time and remove the separate clear control.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Onboarding and profile picker regressions use local synthetic data. Hosted and physical-device tests remain separate."
-  },
-  {
     "build_marker": "Buildmarker-134",
     "package_name": "First Shinka safe throttling recovery",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "A phone link enables a random test-only measurement code in one tab; a bounded setting ends collection within 30 minutes.",
     "full_health_status": "NOT_RUN",
     "notes": "The random code is not an account identifier and is absent from application metric events. Other tabs sharing it or overlapping prior runs may mix. Base44 header forwarding, OAuth return and physical device acceptance remain unverified."
+  },
+  {
+    "build_marker": "Buildmarker-138",
+    "package_name": "First Shinka guarded write admission",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-24T21:22:58.172Z",
+    "health_catalog_version": "HC-133.0",
+    "short_summary": "Remove a duplicated admission immediately before the same guarded daily creation while preserving pre-write and post-write checks.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local synthetic first-insight scenario: 59 to 55 entity reads and 9 to 8 identity calls. Parallel independent clients can still create duplicate candidates; no atomic uniqueness is claimed. Hosted and device verification remain pending."
   }
 ];
