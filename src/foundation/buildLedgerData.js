@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-134",
-    "package_name": "First Shinka safe throttling recovery",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-23T14:19:12.299Z",
-    "health_catalog_version": "HC-129.0",
-    "short_summary": "Permit paced retry only for proven pre-write throttling and verify ambiguous first daily writes read-only.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Production diagnostic observed 429 in DAILY_PERSISTENCE; exact SDK operation and deployed source identity unverified. Synthetic tests and hosted/device acceptance are separate."
-  },
-  {
     "build_marker": "Buildmarker-135",
     "package_name": "First Shinka quota pressure",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Remove a duplicated admission immediately before the same guarded daily creation while preserving pre-write and post-write checks.",
     "full_health_status": "NOT_RUN",
     "notes": "Local synthetic first-insight scenario: 59 to 55 entity reads and 9 to 8 identity calls. Parallel independent clients can still create duplicate candidates; no atomic uniqueness is claimed. Hosted and device verification remain pending."
+  },
+  {
+    "build_marker": "Buildmarker-139",
+    "package_name": "Bounded first daily readback retry",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-24T21:53:44.555Z",
+    "health_catalog_version": "HC-134.0",
+    "short_summary": "Retry only final readback checks once after a short, provider-respecting delay without repeating daily assignment.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local synthetic 429, 503, long delay, account, consent and competing-row checks only. Existing independent-client duplicate risk remains; hosted and device verification are pending."
   }
 ];

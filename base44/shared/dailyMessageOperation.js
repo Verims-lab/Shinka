@@ -1,3 +1,4 @@
+import { retryDailyReadback } from './dailyReadbackRetry.js';
 import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 import { responseRetryDelay } from './healthReadRetry.js';
 import { readUserLifecycle, resetOnboardingStep } from './userLifecycle.js';
@@ -25,7 +26,7 @@ const domainFields = entity => Object.keys(DOMAIN_SCHEMAS[entity].properties);
 // for historical executable protocol tests; keyed upsert is never used here.
 // entryPrincipal: minted by this same request's entry immediately before; it is
 // consumed by the first admission only. Every later phase re-verifies auth.me().
-async function normalDailyMessageOperation(client, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, trace = (_stage) => {}, assignmentStarted = () => {} } = {}, entryPrincipal = null) {
+async function normalDailyMessageOperation(client, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null } = {}, entryPrincipal = null) {
   const principal = entryPrincipal || await requireAuthenticatedUser(client);
   const owner = resolveAuthenticatedOwner(principal, body);
   let pending = principal;
@@ -37,11 +38,11 @@ async function normalDailyMessageOperation(client, body, { now = () => new Date(
     // Only the explicitly coordinated reset flow may continue through it.
     if (!first && !resetFlow && await readUserLifecycle(client,owner)) fail('ONBOARDING_RESTART_REQUIRED',409);
   };
-  return produceDailyForOwner(client, owner, body, { now, atomic, native, library, random, resetFlow, syncTimezone: native, trace, assignmentStarted }, admit);
+  return produceDailyForOwner(client, owner, body, { now, atomic, native, library, random, resetFlow, syncTimezone: native, trace, assignmentStarted, readbackRetry }, admit);
 }
 // Shared domain engine. Caller must supply fresh owner admission; HTTP users and
 // the scheduler have separate entry authorization. Never accepts a request role.
-export async function produceDailyForOwner(client, owner, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, syncTimezone = false, trace = (_stage) => {}, assignmentStarted = () => {} } = {}, admit) {
+export async function produceDailyForOwner(client, owner, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, syncTimezone = false, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null } = {}, admit) {
   const admitted = await admit();
   const readExisting = body.action === 'existing';
   if ((!readExisting && body.action !== 'today') || Object.keys(body).some(key => !['action', 'timezone'].includes(key))) fail('INVALID_REQUEST', 400);
@@ -143,9 +144,24 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     createIfAbsent: request => atomic.createIfAbsent({ ...request, requirements: { ...request.requirements, healthInput: healthGuard } }),
   });
   trace('DAILY_READBACK');
-  const daily = await dailyResponseRecord(client, outcome.record, owner, day, currentTexts);
-  await guard();
-  return { state: 'ACTIVE_EXISTING_USER', persisted: true, created: outcome.created, notice: outcome.notice || null, daily, profile: { display_name: profile.display_name }, timezone };
+  let notice = outcome.notice || null;
+  const confirm = async (retrying) => {
+    let row = outcome.record;
+    if (retrying && persistence) {
+      // Re-admit before re-reading the durable winner after a wait. A competing
+      // assignment may have appeared; never perform a second write.
+      await guard();
+      const latest = await persistence.existing(day);
+      if (!latest.record) fail('DAILY_READBACK_CONFLICT');
+      row = latest.record;
+      notice = latest.notice || notice;
+    }
+    const daily = await dailyResponseRecord(client, row, owner, day, currentTexts);
+    await guard();
+    return daily;
+  };
+  const daily = readbackRetry ? await retryDailyReadback(confirm, readbackRetry) : await confirm(false);
+  return { state: 'ACTIVE_EXISTING_USER', persisted: true, created: outcome.created, notice, daily, profile: { display_name: profile.display_name }, timezone };
 }
 export async function dailyMessageOperation(client, body, dependencies = {}) {
   const principal = await requireAuthenticatedUser(client);
@@ -168,13 +184,14 @@ export async function handleDailyMessageRequest(req, createClient, dependencies 
     if (req.method !== 'POST') fail('METHOD_NOT_ALLOWED', 405);
     const body = await readBoundedJson(req, 2000, fail);
     action = body.action;
-    const result = await dailyMessageOperation(createClient(req), body, { ...dependencies, trace, assignmentStarted: () => { writeMayHaveStarted = true; } });
+    const result = await dailyMessageOperation(createClient(req), body, { ...dependencies, trace, readbackRetry: { deadline: started + 12000, ...dependencies.readbackRetry }, assignmentStarted: () => { writeMayHaveStarted = true; } });
     return Response.json({ ...result, diagnostic: { requestId, stage: 'DAILY_READBACK', durationMs: Date.now() - started } });
   } catch (error) {
     const diagnostic={...healthReadDiagnostic(error,{stage,durationMs:Date.now()-started}),requestId};
     const rawStatus=error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
     const httpStatus=error instanceof InternalError ? error.status : rawStatus===429 ? 429 : rawStatus===503 ? 503 : 500;
-    const delay=[429,503].includes(diagnostic.httpStatus)?error?.retryAfterMs ?? responseRetryDelay(error):null;
+    const hints=[error?.retryAfterMs,responseRetryDelay(error)].filter(value=>Number.isSafeInteger(value)&&value>=0);
+    const delay=[429,503].includes(diagnostic.httpStatus)&&hints.length?Math.max(...hints):null;
     const hinted=Number.isSafeInteger(delay)&&delay>=0;
     const errorCode=error instanceof InternalError?error.code:'DAILY_OPERATION_FAILED';
     console.error('SHINKA_DAILY_FAILURE',JSON.stringify({phase:stage,httpStatus,errorCode,diagnostic}));
