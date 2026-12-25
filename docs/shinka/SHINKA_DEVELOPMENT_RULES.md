@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-139
+**Current BuildMarker:** Buildmarker-140
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 140 — First Shinka temporary fallback
+
+The static pair is not a persisted assignment or onboarding completion receipt. Only an admitted owner with a verified eligible server state may enter the temporary UI. Keep a same-tab pending write fence and only confirm by read after five minutes and any later Retry-After. Preserve privacy restrictions, late-session invalidation and 139. See [140 report](reports/SHINKA_FIRST_FALLBACK_140.md).
 
 ## 139 — Daily readback retry
 

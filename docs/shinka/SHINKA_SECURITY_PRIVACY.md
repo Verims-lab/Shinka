@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-139
+**Current BuildMarker:** Buildmarker-140
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
 **Last Updated:** 2026-12-11
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
 **Purpose:** Separate PRODUCT REQUIREMENT from BASE44 VERIFIED CAPABILITY.
 **Scope:** Auth, ownership, admin, health data, logs, secrets, restore.
 **External Verification Required:** All rows marked UNVERIFIED.
+
+## 140 — Temporary first daily fallback
+
+The authenticated owner and server onboarding state remain mandatory. A tab-session fence stores only opaque account keys, pending state and timing, not health values, message content or legal consent. It is not a completion or authorization claim. Read-only confirmation obeys the five-minute minimum and server cooldown, and a missing durable row never triggers an automatic replacement write. Independent tabs or clients remain outside atomic-uniqueness guarantees. [140 report](reports/SHINKA_FIRST_FALLBACK_140.md).
 
 ## 122 — Cycle self-service writes
 

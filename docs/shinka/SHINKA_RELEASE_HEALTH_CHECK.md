@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-139
+**Current BuildMarker:** Buildmarker-140
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-134.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-135.0. Repository, synthetic and external evidence have separate results.
+
+## 140 — First Shinka fallback
+
+Require OU12, DU12–DU14, OV15, NA139 and the existing owner/session and privacy regressions in both browser engines. Verify both languages, no fake persisted row, five-minute minimum, Retry-After, read-only confirmation, late settlement and same-tab reservation. Retain the independent-client duplicate limitation. Hosted and physical-device acceptance remain NOT_RUN.
 
 ## 139 — Bounded daily readback retry
 
