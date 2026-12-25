@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-135",
-    "package_name": "First Shinka quota pressure",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-24T08:39:43.145Z",
-    "health_catalog_version": "HC-130.0",
-    "short_summary": "Skip redundant hydrate only after server-proven pre-write throttling; retain read-only verification for ambiguous writes.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Logs near reported test show lifecycle 429 and daily 503; incident request correlation and published frontend version remain unverified. Device and production acceptance pending."
-  },
-  {
     "build_marker": "Buildmarker-136",
     "package_name": "Temporary onboarding metrics",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Retry only final readback checks once after a short, provider-respecting delay without repeating daily assignment.",
     "full_health_status": "NOT_RUN",
     "notes": "Local synthetic 429, 503, long delay, account, consent and competing-row checks only. Existing independent-client duplicate risk remains; hosted and device verification are pending."
+  },
+  {
+    "build_marker": "Buildmarker-140",
+    "package_name": "First Shinka temporary fallback",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-25T11:01:41.689Z",
+    "health_catalog_version": "HC-135.0",
+    "short_summary": "Show an unpersisted bilingual fallback during unresolved first daily creation and switch only after five minutes and a verified read.",
+    "full_health_status": "NOT_RUN",
+    "notes": "The same-tab session fence stores opaque owner keys, pending state and timing only; it grants no server access or onboarding completion. Cross-tab atomic uniqueness remains unproven. Local synthetic tests only; hosted and device checks NOT_RUN."
   }
 ];

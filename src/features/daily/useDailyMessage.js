@@ -64,7 +64,7 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
       retryAt.current = now() + Math.max(e.retryAfterMs ?? 0, provenNoAssignment ? MIN_ASSIGNMENT_BACKOFF_MS : 0);
       if (provenNoAssignment && assignment.release(attempt, e) && passive) setRecovery({ context: requestedContext, at: retryAt.current });
       setDiagnostic(productFailureEvidence(e));
-      if (!passive && e.settlement) setSettlement(e.settlement);
+      if (e.settlement) setSettlement(e.settlement);
       setError(e.code || 'DAILY_OPERATION_FAILED');
     } }
     finally { if (ticket === generation.current) { pending.current = null; if (passive) passiveAt.current=now(); setLoading(false); } }

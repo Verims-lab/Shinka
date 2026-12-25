@@ -16,6 +16,7 @@ import { waitForFixture } from './domWait';
 import { createTestClock, testEventTurn } from './testClock';
 import { KAN_CANDIDATES, placeFetchFor } from './geonamesSearchFixture';
 import { createGeoNamesAdapter } from '../../../base44/shared/geonamesAdapter.js';
+import { clearFirstFallback } from '@/features/daily/firstFallbackSession';
 
 const deferred=()=>{let resolve=value=>{check(false,`unused gate ${value}`);};const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
 const type=(host,id,value)=>{const el=host.querySelector(`#${id}`);Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,value);el.dispatchEvent(new Event('input',{bubbles:true}));};
@@ -34,6 +35,23 @@ export async function auditScreen(initial,run,context={},options={}) {
 }
 /** @type {import('./testTypes').FoundationTest[]} */
 export const ONBOARDING_AUDIT_UI_TESTS=[
+ ['OU12','Verified onboarding enters a non-persisted fallback after 429 without repeating the write',async(context={})=>{
+  for(const language of ['tr','en']){
+   const owner='fallback-'+crypto.randomUUID(),backend=await auditBackend(owner);await backend.request('saveProfile',auditProfile);
+   const base=await backend.request('hydrate'),snapshot={...base,state:'FIRST_SHINKA_DEPENDENCY',completionReady:false,preferences:{...base.preferences,language_code:language}};
+   const request=async action=>{check(action==='hydrate');return snapshot;};let attempts=0;
+   const dailyRequest=async options=>{attempts++;check(!options.readExisting,'initial attempt unexpectedly read-only');throw Object.assign(new Error('synthetic 429'),{code:'RATE_LIMITED',retryAfterMs:3000});};
+   const client={app:{getPublicSettings:async()=>({})},auth:{logout:async()=>{}},functions:{invoke:async()=>({data:{id:owner,role:'user',authority:'BASE44_NATIVE_V1'}})}};
+   const host=document.createElement('div');document.body.append(host);const root=createRoot(host);const wait=fn=>waitForFixture(fn,host,context);
+   const render=key=>root.render(h(AuthProvider,{client},h(MemoryRouter,null,h(Onboarding,{key,request,dailyRequest}))));
+   try{
+    clearFirstFallback(owner);render(0);await wait(()=>host.querySelector('[data-daily-state=fallback]'));
+    check(attempts===1&&!host.querySelector('[data-daily-id]')&&!host.textContent.includes('Tekrar dene'),'fallback retried, looked persisted, or showed an error');
+    check(host.querySelector('[data-daily-message]').textContent===(language==='tr'?'Bugün kendine biraz alan açmak iyi gelebilir':'Today, giving yourself a little space may feel good'));
+    render(1);await wait(()=>host.querySelector('[data-daily-state=fallback]'));check(attempts===1,'remount repeated ambiguous write');
+   }finally{root.unmount();host.remove();clearFirstFallback(owner);}
+  }
+ }],
  ['OU01','Intro opens sign-in only; authenticated name Back preserves draft, blank skip does not write',async(context={})=>{
   await auditScreen('UNAUTHENTICATED_INTRO',async(f,host,wait,turn)=>{
    check(host.querySelectorAll('[data-intro-row]').length===3);

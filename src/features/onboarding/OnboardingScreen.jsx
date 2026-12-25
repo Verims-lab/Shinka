@@ -39,7 +39,7 @@ const CYCLE_UNCERTAIN = new Set([
   'ONBOARDING_BUSY','TIMEOUT','NETWORK','NETWORK_UNAVAILABLE','RATE_LIMITED','SERVICE_UNAVAILABLE','SESSION_UNAVAILABLE',
 ]);
 
-/** @param {{state:string,initialLanguage?:string,today?:string,profile?:any,request?:Function,dailyRequest?:(options?:any)=>Promise<any>,onState?:Function,authenticated?:boolean,onRestricted?:Function,authenticate?:typeof beginProviderAuth,legalPolicy?:()=>Promise<any>,dependencies?:string[],backTarget?:string|null,onAuthenticated?:Function,legalLinks?:{terms:string,privacy:string}}} props */
+/** @param {{state:string,owner?:string|null,onFallback?:Function,initialLanguage?:string,today?:string,profile?:any,request?:Function,dailyRequest?:(options?:any)=>Promise<any>,onState?:Function,authenticated?:boolean,onRestricted?:Function,authenticate?:typeof beginProviderAuth,legalPolicy?:()=>Promise<any>,dependencies?:string[],backTarget?:string|null,onAuthenticated?:Function,legalLinks?:{terms:string,privacy:string}}} props */
 export default function OnboardingScreen({
   state,
   initialLanguage = undefined,
@@ -50,6 +50,8 @@ export default function OnboardingScreen({
   dailyRequest = undefined,
   onState = () => {},
   onRestricted = () => {},
+  owner = null,
+  onFallback = undefined,
   authenticate = beginProviderAuth,
   legalPolicy = undefined,
   dependencies = [],
@@ -311,7 +313,7 @@ export default function OnboardingScreen({
       );
     if (state === "FIRST_SHINKA_DEPENDENCY")
       return (
-        <FirstShinka language={language} request={dailyRequest} verify={dailyRequest ? undefined : request} onReady={result => onState(result.state, { ...result, uiLanguage: language })}/>
+        <FirstShinka language={language} owner={owner} onFallback={onFallback} onRestricted={onRestricted} request={dailyRequest} verify={dailyRequest ? undefined : request} onReady={result => onState(result.state, { ...result, uiLanguage: language })}/>
       );
     return null;
   };

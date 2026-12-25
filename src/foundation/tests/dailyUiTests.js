@@ -7,6 +7,7 @@ import { dailyFixture } from './dailyFixture';
 import { dailyMessageOperation } from '../../../base44/shared/dailyMessageOperation.js';
 import { check } from './dataModelTests';
 import { useDailyMessage } from '@/features/daily/useDailyMessage';
+import { reserveFirstDaily, showFirstFallback, holdFirstFallback, getFirstFallback, clearFirstFallback } from '@/features/daily/firstFallbackSession';
 const pause = () => new Promise(resolve => setTimeout(resolve, 30));
 async function eventually(predicate) { for (let i = 0; i < 60; i++) { if (predicate()) return; await pause(); } throw new Error('DAILY_UI_TIMEOUT'); }
 async function renderProbe(run) {
@@ -16,6 +17,44 @@ async function renderProbe(run) {
 /** @type {import('./testTypes').FoundationTest[]} */
 export const DAILY_UI_TESTS = [
  ...REOPEN_DAILY_TESTS,
+ ['DU12','First fallback is temporary, localized and uses only read-only confirmation',async()=>renderProbe(async(root,host)=>{
+  for(const language of ['tr','en']){
+   const seen=[],calls=[];let fail=true;
+   const request=async options=>{calls.push(options.readExisting);if(fail)throw Object.assign(new Error('limited'),{code:'RATE_LIMITED',retryAfterMs:0});return {persisted:true,state:'ACTIVE_EXISTING_USER',daily:{id:'verified',message_tr_snapshot:'gerçek',suggestion_tr_snapshot:'öneri',message_en_snapshot:'real',suggestion_en_snapshot:'suggestion'}};};
+   const render=(shownAt,retryAt=0)=>root.render(createElement(Home,{key:language,language,profile:{display_name:'Fixture'},fallback:{shownAt,retryAt},request,onFallbackVerified:value=>seen.push(value)}));
+   render(Date.now());await eventually(()=>host.querySelector('[data-daily-state=fallback][lang='+language+']')).catch(()=>{throw new Error('FALLBACK_NOT_RENDERED');});
+   check(calls.length===0&&!host.querySelector('[data-daily-id]'),'fallback caused a request or looked persisted');
+   check(host.querySelector('[data-daily-message]').textContent===(language==='tr'?'Bugün kendine biraz alan açmak iyi gelebilir':'Today, giving yourself a little space may feel good'),'fallback message mismatch: '+language);
+   check(host.querySelector('[data-daily-suggestion]').textContent===(language==='tr'?'Gün içinde kısa bir mola ver ve nasıl hissettiğine kulak ver':'Take a short pause during your day and notice how you feel'),'fallback suggestion mismatch: '+language);
+   render(Date.now()-299000);await new Promise(resolve=>setTimeout(resolve,100));check(calls.length===0,'five minute minimum ignored');
+   render(Date.now()-300001,Date.now()+60000);await new Promise(resolve=>setTimeout(resolve,100));check(calls.length===0,'server cooldown ignored');
+   render(Date.now()-300001);await eventually(()=>calls.length===1&&host.querySelector('[data-error-code=RATE_LIMITED]')).catch(()=>{throw new Error('FIRST_CHECK_FAILED calls='+calls.length);});check(calls[0]===true&&!seen.length&&host.querySelector('[data-daily-state=fallback]'),'failed check hid fallback or wrote');
+   fail=false;await new Promise(resolve=>setTimeout(resolve,1050));window.dispatchEvent(new Event('focus'));await eventually(()=>seen.length===1).catch(()=>{throw new Error('SECOND_CHECK_FAILED calls='+calls.length+' html='+host.innerHTML.slice(0,500));});check(calls.every(Boolean)&&seen[0].daily.id==='verified','confirmation was not read-only or verified');
+  }
+ })],
+ ['DU14','Preparation shows a spinner, advances on success, and never bypasses access denial',async()=>renderProbe(async(root,host)=>{
+  const owner='fixture-'+crypto.randomUUID(),events=[];let resolve=(_value)=>{};
+  const pending=new Promise(done=>{resolve=done;});clearFirstFallback(owner);
+  try{
+   root.render(createElement(FirstShinka,{owner,language:'en',request:()=>pending,onReady:()=>events.push('ready'),onFallback:()=>events.push('fallback'),onRestricted:()=>events.push('restricted')}));
+   await eventually(()=>host.textContent.includes('Your Shinka is being prepared')&&host.querySelector('.animate-spin'));
+   resolve({persisted:true,state:'ACTIVE_EXISTING_USER',daily:{id:'verified'}});await eventually(()=>events.includes('ready'));
+   check(!events.includes('fallback')&&reserveFirstDaily(owner),'success retained pending fence');clearFirstFallback(owner);
+   const denied=async()=>{throw Object.assign(new Error(),{code:'AUTH_REQUIRED'});};
+   root.render(createElement(FirstShinka,{key:'denied',owner,language:'tr',request:denied,onReady:()=>events.push('wrong-ready'),onFallback:()=>events.push('wrong-fallback'),onRestricted:()=>events.push('restricted')}));
+   await eventually(()=>events.includes('restricted'));check(!events.includes('wrong-ready')&&!events.includes('wrong-fallback'),'access denial bypassed');
+  }finally{clearFirstFallback(owner);}
+ })],
+ ['DU13','First preparation reserves pending work and falls back on 429 without retrying a write',async()=>renderProbe(async(root,host)=>{
+  const owner='fixture-'+crypto.randomUUID(),events=[];clearFirstFallback(owner);
+  try{
+   check(reserveFirstDaily(owner)&&!reserveFirstDaily(owner),'pending attempt not fenced');
+   const first=showFirstFallback(owner,1000,5000);holdFirstFallback(owner,10000,2000);check(first.shownAt===1000&&showFirstFallback(owner,2000).shownAt===1000&&getFirstFallback(owner).retryAt===12000,'five minute start or retry hold was reset');
+   const request=async()=>{throw Object.assign(new Error('limit'),{code:'RATE_LIMITED'});};
+   root.render(createElement(FirstShinka,{language:'tr',request,onReady:()=>events.push('ready'),onFallback:()=>events.push('fallback')}));
+   await eventually(()=>events.length===1);check(events[0]==='fallback'&&!host.textContent.includes('Tekrar dene'),'technical retry shown');
+  }finally{clearFirstFallback(owner);}
+ })],
  ['DU10','A confirmed or explicitly cleared profile name wins over the retained daily response without changing the assignment',async()=>renderProbe(async(root,host)=>{
   const initialDaily={persisted:true,state:'ACTIVE_EXISTING_USER',profile:{display_name:'Previous name'},daily:{id:'same-assignment',message_en_snapshot:'Original content'}};
   let calls=0;const request=async()=>{calls++;return initialDaily;};

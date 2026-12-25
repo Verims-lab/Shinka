@@ -16,15 +16,16 @@ import { applyAppTheme } from '@/lib/appTheme';
 import { sanitizeHealthDiagnostic } from '../../base44/shared/healthReadDiagnostics.js';
 import ProductTabs from '@/components/shinka/ProductTabs';
 import { createYouReadScope } from '@/features/you/youReadScope';
+import { getFirstFallback, showFirstFallback, holdFirstFallback, clearFirstFallback } from '@/features/daily/firstFallbackSession';
 const You = lazy(() => import('./You'));
 const Pattern = lazy(() => import('./Pattern'));
 const Calendar = lazy(() => import('./Calendar'));
 const OnboardingScreen = lazy(() => import('@/features/onboarding/OnboardingScreen'));
 const needsInitialization = value => value.state !== 'INACTIVE_ACCOUNT' && !validTimezone(value.preferences?.timezone);
-export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATED_INTRO',destination='home',request=onboardingRequest}){
+export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATED_INTRO',destination='home',request=onboardingRequest,dailyRequest=undefined}){
   const {user,isAuthenticated,isAdmin,logout,authError,isLoadingAuth,isLoadingPublicSettings}=useAuth();
   const [snapshot,setSnapshot]=useState(null),[entry,setEntry]=useState(initialEntry),[error,setError]=useState(''),[language]=useState(resolveLanguage);
-  const [admissionEpoch,setAdmissionEpoch]=useState(0),[failure,setFailure]=useState(null);
+  const [admissionEpoch,setAdmissionEpoch]=useState(0),[failure,setFailure]=useState(null),[fallbackEpoch,setFallbackEpoch]=useState(0);
   const { hold,blocked,clear,waiting }=useReadCooldown(user?.id,clock);
   const generation=useRef(0),pending=useRef(null),initialization=useRef(crypto.randomUUID());
   const activeOwner = snapshot?.state === 'ACTIVE_EXISTING_USER' && snapshot.ownerSession === user?.id ? user.id : null;
@@ -41,6 +42,7 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
     };
   }, [youReads]);
   useEffect(()=>{setEntry(initialEntry);},[initialEntry]);
+  useEffect(()=>{const updated=()=>setFallbackEpoch(value=>value+1);window.addEventListener('shinka-first-fallback-updated',updated);return()=>window.removeEventListener('shinka-first-fallback-updated',updated);},[]);
   const load=useCallback(async()=>{
     if(pending.current===generation.current || blocked())return;
     const ticket=++generation.current;pending.current=ticket;setError('');setFailure(null);setSnapshot(null);
@@ -90,7 +92,11 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
     {error?<><p role="alert" data-error-code={failure?.code} data-error-stage={failure?.stage} data-upstream-status={failure?.httpStatus}
       data-http-status={failure?.responseStatus} data-request-id={failure?.requestId} data-error-duration={failure?.durationMs} data-onboarding-error={error}>{onboardingCopy(waiting?'retryWait':'systemError',language)}</p><ShinkaButton disabled={waiting} onClick={load}>{onboardingCopy('retry',language)}</ShinkaButton></>:<p role="status" aria-label="Shinka">…</p>}
   </main></PageContainer>;
-  if(snapshot.state==='ACTIVE_EXISTING_USER') {
+  // Only a freshly admitted owner and eligible server state can enter the
+  // temporary UI; the fallback is never an onboarding completion receipt.
+  const fallback = snapshot.ownerSession===user.id && ['FIRST_SHINKA_DEPENDENCY','ACTIVE_EXISTING_USER'].includes(snapshot.state) ? getFirstFallback(user.id) : null;
+  void fallbackEpoch;
+  if(snapshot.state==='ACTIVE_EXISTING_USER' || fallback) {
     const displayLanguage = snapshot.uiLanguage||snapshot.preferences?.language_code||language;
     const acceptYou = (value, section = undefined) => {
       const verifiedAt = performance.now();
@@ -103,9 +109,12 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
     const access=lang=><ProfileAccess language={lang} productReady/>;
     const tabs=<ProductTabs key={user.id} destination={destination} render={(tab,active)=>tab==='pattern'?<RouteBoundary><Pattern language={displayLanguage} active={active} renderProfileAccess={access}/></RouteBoundary>
       :tab==='calendar'?<RouteBoundary><Calendar language={displayLanguage} active={active} owner={user.id} renderProfileAccess={access}/></RouteBoundary>
-      :<Home language={displayLanguage} active={active} initialDaily={snapshot.daily?snapshot:null} profile={snapshot.profile} profileVerifiedAt={snapshot.profileVerifiedAt} renderProfileAccess={access}/>}/>;
+      :<Home language={displayLanguage} active={active} request={dailyRequest} fallback={fallback} initialDaily={snapshot.daily?snapshot:null} profile={snapshot.profile} profileVerifiedAt={snapshot.profileVerifiedAt} renderProfileAccess={access}
+        onFallbackHold={delay=>holdFirstFallback(user.id,delay)}
+        onFallbackRestricted={code=>{generation.current++;setSnapshot(null);setError(code);}}
+        onFallbackVerified={value=>{clearFirstFallback(user.id);setFallbackEpoch(x=>x+1);setSnapshot(s=>s?.ownerSession===user.id?{...s,...value,profile:{...s.profile,...value.profile},state:'ACTIVE_EXISTING_USER',completionReady:true}:s);}}/>}/>;
     if(destination==='you')return <>{youPage}{tabs}</>;
     return tabs;
   }
-  return <RouteBoundary><OnboardingScreen authenticated onRestricted={code=>{generation.current++;setSnapshot(null);setError(code);}} request={request} key={user.id} state={snapshot.state} initialLanguage={snapshot.preferences?.language_code||language} today={snapshot.today} profile={snapshot.profile} dependencies={snapshot.dependencies||[]} onState={(state,result)=>setSnapshot(s=>s?.ownerSession===user.id?{...s,...result,state}:s)}/></RouteBoundary>;
+  return <RouteBoundary><OnboardingScreen authenticated owner={user.id} onFallback={({retryAt,settlement})=>{const owner=user.id;showFirstFallback(owner,Date.now(),retryAt);setFallbackEpoch(x=>x+1);settlement?.then(delay=>holdFirstFallback(owner,delay));}} onRestricted={code=>{generation.current++;setSnapshot(null);setError(code);}} request={request} dailyRequest={dailyRequest} key={user.id} state={snapshot.state} initialLanguage={snapshot.preferences?.language_code||language} today={snapshot.today} profile={snapshot.profile} dependencies={snapshot.dependencies||[]} onState={(state,result)=>setSnapshot(s=>s?.ownerSession===user.id?{...s,...result,state}:s)}/></RouteBoundary>;
 }

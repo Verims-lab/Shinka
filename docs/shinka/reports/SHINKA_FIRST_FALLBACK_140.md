@@ -1,0 +1,11 @@
+# Buildmarker-140 — First Shinka temporary fallback
+
+The approved TR/EN pair is presentation-only and is not added to the 260-pair library or stored as a daily assignment. First Shinka shows a spinner; transient or uncertain outcomes enter a temporary Home view only for an authenticated owner and a server-verified eligible onboarding state. Privacy and authentication failures remain restricted. Backend failure diagnostics remain; the browser logs only a sanitized code and stage.
+
+A sessionStorage fence stores owner keys, pending-write state and timestamps only. It never grants server permission or verifies completion. A failed or unavailable store fails closed to read-only. After at least five minutes and the full known Retry-After, a read-only existing-daily request can replace the fallback; no automatic assignment retry is made. The fallback remains if no verified row is available. The same-tab fence does not solve the pre-existing independent-tab/client atomic uniqueness risk.
+
+OU12, DU12–DU14, OV15, NA139 and existing owner/privacy cases passed in local Chromium and WebKit targeted runs; no live data was used. The initial DU12 test failed due to a fixture timing/locale synchronization issue and was corrected before the passing run. Typecheck initially exposed optional-prop/test typing issues; these were fixed. Full Foundation remains unverified due to the previously recorded Windows Node path issue. Physical device and hosted acceptance are NOT_RUN.
+
+After Buildmarker-140 registration, Repo Health, typecheck, lint, build and build history checks passed. Final targeted Chromium 14/14 and WebKit 10/10 passed including DM23 and OU12. The first Repo Health run and build were against 139 before marker registration; the final checks are recorded separately. A server-directed wait longer than five minutes continues to delay the read-only confirmation.
+
+After the minimum display and server-directed delay, the visible Home view performs bounded read-only rechecks at most once per minute. Later Retry-After information is retained across same-tab navigation. The final targeted runs passed Chromium 14/14 and WebKit 10/10 after this behavior was added; typecheck, lint, Repo Health and build passed. The local build lacked a configured Base44 app ID and does not establish hosted behavior.

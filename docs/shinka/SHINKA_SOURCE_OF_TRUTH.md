@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-139
+**Current BuildMarker:** Buildmarker-140
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -11,6 +11,10 @@
 **External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
 
 
+
+## 140 — First Shinka temporary fallback
+
+A static bilingual pair may be displayed to an admitted owner while first daily assignment is unresolved. It is not one of the 260 content pairs, not persisted and not evidence of completed onboarding. Keep it at least five minutes and replace it only after a fresh verified read. [140 report](reports/SHINKA_FIRST_FALLBACK_140.md).
 
 ## 128 — Calendar save confirmation
 
