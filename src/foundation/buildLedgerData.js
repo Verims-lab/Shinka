@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-141",
-    "package_name": "Calendar read-only verification and grant efficiency",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-29T09:20:35.205Z",
-    "health_catalog_version": "HC-136.0",
-    "short_summary": "Use at most two read-only confirmations after an uncertain calendar save and avoid one redundant grant-event read.",
-    "full_health_status": "NOT_RUN",
-    "notes": "No automatic write replay. PENDING is not APPLIED and remains fenced if read-only checks cannot finish it. Hosted and physical device acceptance not run."
-  },
-  {
     "build_marker": "Buildmarker-142",
     "package_name": "User state authority migration safety assessment",
     "package_type": "ASSESSMENT",
@@ -49,5 +39,15 @@ export default [
     "health_catalog_version": "HC-140.0",
     "notes": "No product query removed. Chromium and WebKit lifecycle tests use synthetic data only; live operation inventory, writer drain and hosted validation are not performed.",
     "build_marker": "Buildmarker-145"
+  },
+  {
+    "build_marker": "Buildmarker-146",
+    "package_name": "Bounded post-write Terms reuse",
+    "full_health_status": "NOT_RUN",
+    "created_at": "2026-12-29T16:59:47.940Z",
+    "package_type": "TARGETED_FIX",
+    "notes": "Synthetic onboarding journey Terms reads 22 to 19, total entity reads 155 to 152; hosted performance and enforcement not measured. Separate Calendar/Cycle guards and first acceptance remain unchanged.",
+    "short_summary": "Reuse a verified owner and version within a single post-write confirmation sequence while retaining fresh identity and privacy checks.",
+    "health_catalog_version": "HC-141.0"
   }
 ];
