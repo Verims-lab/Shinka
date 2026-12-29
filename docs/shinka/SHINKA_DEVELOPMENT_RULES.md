@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-148
+**Current BuildMarker:** Buildmarker-149
 **Last Updated:** 2026-12-08
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
 
+
+## 149 — Calendar first-consent quota reads
+
+Use exact User IDs only in fresh owner admission. An acknowledged new receipt cannot authorize consent: confirm the stored intent and competing receipts at the next write boundary. The combined measurement counts Onboarding, First Shinka and the first Calendar save in one synthetic window, separate from live quota and full browser acceptance. [Evidence](reports/SHINKA_CALENDAR_GRANT_QUOTA_149.md).
 
 ## 148 — Onboarding and First Shinka quota reads
 

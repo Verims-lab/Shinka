@@ -17,7 +17,9 @@ const writes = new Map([
 // fresh actor read therefore also verifies the mutation target's lifecycle.
 export function createCalendarClient(raw, reads, readVersion) {
   const sdk = withCalendarReads(raw, reads);
-  const client = withTermsAdmission(withUserLifecycle(sdk, { calendar: true }), readVersion);
+  // Native User IDs are primary keys. Keep every fresh admission; use the
+  // exact-key quota for the identity read, not a filter over User records.
+  const client = withTermsAdmission(withUserLifecycle(sdk, { calendar: true, ownerById: true }), readVersion);
   let requestOwner;
   const admit = async (owner = undefined) => {
     const actor = await client.auth.me();

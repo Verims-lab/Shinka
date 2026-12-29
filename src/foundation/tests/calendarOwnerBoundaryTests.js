@@ -68,7 +68,7 @@ export const CALENDAR_OWNER_BOUNDARY_TESTS = [
     await rejects(() => foreign.store.UserPeriodRecord.updateMany(predicate, { $set: { user_id: 'ownerA' } }), 'WRITE_TARGET_CONFLICT');
     await rejects(() => foreign.store.UserPeriodRecord.deleteMany({ user_id: 'adminA' }), 'WRITE_TARGET_REQUIRED');
     await rejects(() => foreign.store.UserProfile.deleteMany(predicate), 'WRITE_TARGET_REQUIRED');
-    check(foreign.f.state.calls.every(call => call.method === 'filter'));
+    check(foreign.f.state.calls.every(call => call.method === 'filter' || call.name === 'User' && call.method === 'get'));
   }],
   ['CW02', 'Missing consent hides normal receipt data; only the exact pending initial grant with an absent event may recover', async () => {
     const normal = boundary(), revision = (await normal.run({ action: 'read' })).revision;

@@ -34,7 +34,14 @@ export async function verifyNativeEntries(root) {
   const runtime = { secrets: { get: name => { assert.equal(name,'SHINKA_TERMS_VERSION');secretReads++;return 'test-terms-v1'; } } };
   const termsRows=[{id:'synthetic-acceptance',user_id:'synthetic-admin',terms_version:'test-terms-v1',accepted_at:'2026-11-01T12:00:00.000Z',status:'ACCEPTED',document_url:termsAcceptance.TERMS_URL,intent_id:'00000000-0000-4000-8000-000000000001'}];
   const client = { auth: { me: async () => token ? { id: 'synthetic-admin', role: 'cached-admin' } : null }, asServiceRole: { entities: {
-    User: { filter: async () => exists ? [{ id: 'synthetic-admin', role }] : [] },
+    User: {
+      filter: async () => exists ? [{ id: 'synthetic-admin', role }] : [],
+      get: async id => {
+        assert.equal(id, 'synthetic-admin');
+        if (!exists) throw Object.assign(new Error('FIXTURE_NOT_FOUND'), { status: 404 });
+        return { id, role };
+      },
+    },
     AdminTestOperation: { filter: async () => [] },
     UserPrivacyRequest: { filter: async () => [] },
     UserTermsAcceptance: { filter: async query => termsRows.filter(row=>row.user_id===query.user_id&&row.terms_version===query.terms_version), create:async row=>{const saved={id:'new-acceptance',...row};termsRows.push(saved);return saved;} },
@@ -156,8 +163,8 @@ export async function verifyNativeEntries(root) {
   });
   const calendar = await load('base44/functions/calendar/entry.ts', { '../../shared/nativeClient.ts': native, '../../shared/calendarOperation.js': { handleCalendarRequest: async (_req, createClient, deps) => {
     assert.equal(deps.native,true);
-    let attempts=0;const original=client.asServiceRole.entities.User.filter;
-    client.asServiceRole.entities.User.filter=async(...args)=>{if(++attempts===1)throw {response:{status:429,headers:{'retry-after':'1'}}};return original(...args);};
+    let attempts=0;const original=client.asServiceRole.entities.User.get;
+    client.asServiceRole.entities.User.get=async(...args)=>{if(++attempts===1)throw {response:{status:429,headers:{'retry-after':'1'}}};return original(...args);};
     const waits = [];
     let elapsed = 0;
     const context = createCalendarReadContext({ now: () => elapsed, sleep: async ms => { waits.push(ms); elapsed += ms; }, emit() {} });
@@ -170,7 +177,7 @@ export async function verifyNativeEntries(root) {
         const body=await failed.json();assert.equal(failed.status,429);assert.equal(failed.headers.get('Retry-After'),'60');assert.ok(body.retry_after_ms>59000&&body.retry_after_ms<=60000);
       }finally{client.asServiceRole.entities.UserTermsAcceptance.filter=originalTermsRead;}
       const savedTerms=termsRows.splice(0);try{await assert.rejects(admitted.auth.me(),{code:'TERMS_REQUIRED'});}finally{termsRows.push(...savedTerms);}
-    } finally {client.asServiceRole.entities.User.filter=original;context.close();}
+    } finally {client.asServiceRole.entities.User.get=original;context.close();}
     return 'native-route';
   } } });
   assert.equal(await daily.default({}), 'native-route'); assert.equal(await calendar.default({}), 'native-route');

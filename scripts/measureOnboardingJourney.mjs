@@ -15,7 +15,7 @@ const plugin={name:'synthetic-onboarding-measure',resolveId(id){
 },load(id){
  if(id==='\0virtual:shinka-static-evidence')return 'export default {};';
  if(id==='\0synthetic:platform')return `const clients=new WeakMap(),tasks=[];export const bind=(r,c)=>clients.set(r,c);export const createClientFromRequest=r=>clients.get(r);export const secrets={get:k=>k==='SHINKA_TERMS_VERSION'?'test-terms-v1':k==='SHINKA_ONBOARDING_METRICS'&&${metricTest}?'2026-10-20T12:00:00Z|2026-10-20T12:25:00Z|0123456789abcdef0123456789abcdef':undefined};export const waitUntil=p=>tasks.push(p);export const drain=async()=>{while(tasks.length)await Promise.all(tasks.splice(0));};`;
- if(id==='\0synthetic:entry')return `export {default as onboarding} from ${JSON.stringify(path.join(root,'base44/functions/onboarding/entry.ts'))};export {default as dailyMessage} from ${JSON.stringify(path.join(root,'base44/functions/dailyMessage/entry.ts'))};export {default as applicationSession} from ${JSON.stringify(path.join(root,'base44/functions/applicationSession/entry.ts'))};export {default as termsAcceptance} from ${JSON.stringify(path.join(root,'base44/functions/termsAcceptance/entry.ts'))};export {nativeFixture} from ${JSON.stringify(path.join(root,'src/foundation/tests/nativeFixture.js'))};export {contentBlueprint} from ${JSON.stringify(path.join(root,'base44/shared/contentImportPlan.js'))};export {FIRST_CONTENT_SOURCE} from ${JSON.stringify(path.join(root,'base44/shared/firstContentSource.js'))};export {CONTENT_CATEGORY_DECISION} from ${JSON.stringify(path.join(root,'base44/shared/contentCategoryDecision.js'))};export {BUILD_MARKER} from ${JSON.stringify(path.join(root,'src/foundation/buildMarker.js'))};export {bind,drain} from 'synthetic:platform';`;
+ if(id==='\0synthetic:entry')return `export {default as onboarding} from ${JSON.stringify(path.join(root,'base44/functions/onboarding/entry.ts'))};export {default as dailyMessage} from ${JSON.stringify(path.join(root,'base44/functions/dailyMessage/entry.ts'))};export {default as calendar} from ${JSON.stringify(path.join(root,'base44/functions/calendar/entry.ts'))};export {default as applicationSession} from ${JSON.stringify(path.join(root,'base44/functions/applicationSession/entry.ts'))};export {default as termsAcceptance} from ${JSON.stringify(path.join(root,'base44/functions/termsAcceptance/entry.ts'))};export {nativeFixture} from ${JSON.stringify(path.join(root,'src/foundation/tests/nativeFixture.js'))};export {contentBlueprint} from ${JSON.stringify(path.join(root,'base44/shared/contentImportPlan.js'))};export {FIRST_CONTENT_SOURCE} from ${JSON.stringify(path.join(root,'base44/shared/firstContentSource.js'))};export {CONTENT_CATEGORY_DECISION} from ${JSON.stringify(path.join(root,'base44/shared/contentCategoryDecision.js'))};export {BUILD_MARKER} from ${JSON.stringify(path.join(root,'src/foundation/buildMarker.js'))};export {bind,drain} from 'synthetic:platform';`;
 }};
 try {
  await symlink(path.join(root,'node_modules'),path.join(scratch,'node_modules'),'junction');
@@ -23,7 +23,8 @@ try {
  await build({root,configFile:false,logLevel:'silent',plugins:[plugin],build:{ssr:entry,outDir:scratch,emptyOutDir:false,minify:false,rollupOptions:{output:{entryFileNames:'runtime.mjs'}}}});
  const rt=await import(pathToFileURL(path.join(scratch,'runtime.mjs')));
  globalThis.fetch=async()=>{throw new Error('EXTERNAL_NETWORK_FORBIDDEN_IN_MEASUREMENT');};
- if(metricTest)console.info=(event,payload)=>{if(event==='SHINKA_ONBOARDING_METRICS')metricLogs.push(JSON.parse(payload));};
+ const withCalendar=process.argv.includes('--with-calendar');
+ if(metricTest||withCalendar)console.info=(event,payload)=>{if(event==='SHINKA_ONBOARDING_METRICS')metricLogs.push(JSON.parse(payload));};
  globalThis.Date=class extends originalDate{constructor(...a){super(...(a.length?a:[fixed]));}static now(){return originalDate.parse(fixed);}};
  const fixture=rt.nativeFixture({granted:false});fixture.tables.UserProfile=[];fixture.tables.UserPreferences=[];fixture.tables.WelcomeTermsIntent=[];
  const blueprint=rt.contentBlueprint(rt.FIRST_CONTENT_SOURCE,rt.CONTENT_CATEGORY_DECISION),ids=new Map();
@@ -54,6 +55,18 @@ try {
  const daily=await call('first insight',rt.dailyMessage,{action:'today',timezone:'Europe/Istanbul'});
  assert.equal(daily.state,'ACTIVE_EXISTING_USER');assert.equal(fixture.tables.UserDailyMessage.length,1);
  assert.equal(fixture.tables.UserHealthConsent.length,0);assert.equal(fixture.tables.UserPeriodRecord.length,0);
+ const onboardingFunctions=results.reduce((n,row)=>n+row.functions,0);
+ if(withCalendar){
+  const month='2026-10',timezone='Europe/Istanbul',date='2026-10-19';
+  const openedCalendar=await call('calendar open',rt.calendar,{action:'read',month,timezone});
+  assert.equal(openedCalendar.state,'CONSENT_REQUIRED');assert.equal(openedCalendar.writable,true);
+  const saved=await call('calendar first consent save',rt.calendar,{action:'add',month,timezone,date,health_consent:true,revision:openedCalendar.revision,action_id:uuid});
+  assert.equal(saved.mutationConfirmed,true);assert.equal(saved.state,'READY');assert.equal(saved.starts.length,1);
+  const [receipt]=fixture.tables.UserCalendarAction,[period]=fixture.tables.UserPeriodRecord,[grant]=fixture.tables.UserHealthConsent,[event]=fixture.tables.UserHealthConsentEvent;
+  for(const entity of ['UserCalendarAction','UserPeriodRecord','UserHealthConsent','UserHealthConsentEvent'])assert.equal(fixture.tables[entity].length,1);
+  assert.equal(receipt.status,'APPLIED');assert.equal(receipt.result_revision,saved.revision);assert.equal(receipt.action_id,uuid);
+  assert.equal(receipt.grant_at,grant.granted_at);assert.equal(grant.granted_at,event.occurred_at);assert.equal(period.period_start_date,date);
+ }
  const methods={list:0,filter:0,count:0,get:0};
  for(const [key,n] of Object.entries(totals)){const method=key.split('.').at(-1);if(Object.hasOwn(methods,method))methods[method]+=n;}
  const total=Object.fromEntries(['functions','entityReads','quotaReads','get','auth','writes'].map(key=>[key,results.reduce((n,row)=>n+(row[key]??0),0)]));
@@ -61,7 +74,11 @@ try {
  assert.equal(total.quotaReads,methods.list+methods.filter+methods.count);
  assert.equal(total.entityReads,total.quotaReads+methods.get);
  assert.equal(total.writes,fixture.state.calls.filter(c=>['create','update','updateMany','delete','deleteMany'].includes(c.method)).length);
- if(metricTest){assert.equal(metricLogs.length,total.functions);assert.equal(metricLogs.filter(v=>v.function==='onboarding'&&v.action==='hydrate').length,initialized.snapshot?1:2);assert.equal(metricLogs.filter(v=>v.function==='dailyMessage'&&v.action==='today').length,1);assert.equal(metricLogs.filter(v=>v.function==='termsAcceptance'&&v.action==='completeWelcome').length,1);assert.equal(metricLogs.reduce((n,r)=>n+r.entityReads,0),total.entityReads);assert.equal(metricLogs.reduce((n,r)=>n+r.authCalls,0),total.auth);assert(!JSON.stringify(metricLogs).includes('ownerA'));assert(!JSON.stringify(metricLogs).includes('Fixture'));}
+ if(metricTest){assert.equal(metricLogs.length,onboardingFunctions);assert.equal(metricLogs.filter(v=>v.function==='onboarding'&&v.action==='hydrate').length,initialized.snapshot?1:2);assert.equal(metricLogs.filter(v=>v.function==='dailyMessage'&&v.action==='today').length,1);assert.equal(metricLogs.filter(v=>v.function==='termsAcceptance'&&v.action==='completeWelcome').length,1);const observed=results.filter(r=>!r.step.startsWith('calendar '));assert.equal(metricLogs.reduce((n,r)=>n+r.entityReads,0),observed.reduce((n,r)=>n+r.entityReads,0));assert.equal(metricLogs.reduce((n,r)=>n+r.authCalls,0),observed.reduce((n,r)=>n+r.auth,0));assert(!JSON.stringify(metricLogs).includes('ownerA'));assert(!JSON.stringify(metricLogs).includes('Fixture'));}
  const sorted=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
- console.log(JSON.stringify({scope:'SYNTHETIC_IN_MEMORY_NO_PROVIDER_OR_NETWORK',build:rt.BUILD_MARKER,rows:results,total,methods,topOperations:sorted,first429:null,limitations:['No Google or Base44 platform traffic','Direct production handler invocation, not full browser interactions','No server rate limit or concurrency simulated']},null,2));
+ const quota=(rows)=>rows.reduce((n,r)=>n+(r.quotaReads??0),0);
+ const comparison={onboarding:quota(results.filter(r=>!r.step.startsWith('calendar ')&&r.step!=='first insight')),
+  firstShinka:quota(results.filter(r=>r.step==='first insight')),calendar:quota(results.filter(r=>r.step.startsWith('calendar '))),
+  sameWindowScenario:{windowMs:60000,target:90,peak:total.quotaReads,aboveTarget:Math.max(0,total.quotaReads-90),allCallsInOneWindow:true}};
+ console.log(JSON.stringify({scope:'SYNTHETIC_IN_MEMORY_NO_PROVIDER_OR_NETWORK',build:rt.BUILD_MARKER,rows:results,total,methods,comparison,topOperations:sorted,first429:null,limitations:['No Google or Base44 platform traffic','Direct production handler invocation, not full browser interactions','Simulated fixed clock; all calls counted in one window, no hosted rate limit or real user pacing measured']},null,2));
 } finally {globalThis.Date=originalDate;globalThis.fetch=originalFetch;console.info=originalInfo;await rm(scratch,{recursive:true,force:true});}

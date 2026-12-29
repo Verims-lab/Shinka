@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_CONTENT_MODEL.md
 **Status:** ACTIVE — approved references imported; native daily snapshot observed; hosted acceptance remains partial
-**Current BuildMarker:** Buildmarker-148
+**Current BuildMarker:** Buildmarker-149
 **Last Updated:** 2026-12-06
 **Authoritative Source References:** SRC-08 (copy), SRC-09 + SRC-10 (mapping), SRC-01 §6
 **Purpose:** Pair/category/mapping contract for the deterministic daily content engine.
@@ -11,6 +11,10 @@
 **Not Implemented:** Distributed physical uniqueness guarantee; scheduled lookup renewal. Remaining hosted/device evidence is tracked separately.
 **Open Decisions:** OD-005. OD-002 and OD-008 are RESOLVED_BY_PRODUCT_DECISION.
 
+
+## 149 — Existing content validation only
+
+The current package uses the existing exact staged-content policy: six categories, 240 mappings and 260 approved pairs; original/effective source receipts and conflict checks remain unchanged. No content, Moon reference, schema, selection rule or import was changed or run.
 
 ## 110 — December Moon coverage and current package registration
 

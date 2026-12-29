@@ -149,12 +149,21 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
   if (!receipt) {
     const storedFingerprint = await calendarFingerprintForCreate(journal, owner, revision, digest, observedHistory);
     stage('CALENDAR_RECEIPT_CREATE');
-    await writeCalendarEntity(state, 'UserCalendarAction', 'create', [{ user_id: owner, action_id: body.action_id, fingerprint: storedFingerprint, base_revision: revision,
+    const intent = { user_id: owner, action_id: body.action_id, fingerprint: storedFingerprint, base_revision: revision,
       operation: body.action, ...(body.period_id ? { period_id: body.period_id } : {}), ...(body.date ? { desired_date: body.date } : {}),
       ...(body.period_id ? { previous_date: state.periods.find(row => row.id === body.period_id).period_start_date } : {}),
-      initial_grant: !consent, ...(!consent ? { grant_at: now().toISOString() } : {}), status: 'PENDING', started_at: now().toISOString() }]);
-    receipt = await lookup();
-    if (!receipt || receipt.fingerprint !== storedFingerprint || receipt.base_revision !== revision) fail('CALENDAR_ACTION_CONFLICT');
+      initial_grant: !consent, ...(!consent ? { grant_at: now().toISOString() } : {}), status: 'PENDING', started_at: now().toISOString() };
+    const created = await writeCalendarEntity(state, 'UserCalendarAction', 'create', [intent]);
+    if (client.shinkaCalendarWrite && body.action === 'add' && body.health_consent === true && !consent &&
+        state.consent === null && validTimezone(body.timezone) && !observedHistory.length && typeof created?.id === 'string' && created.id.trim()) {
+      // Use only the acknowledged ID plus the server's intended fields. The
+      // consent writer independently matches the full intent and its peers
+      // after fresh admission, before any consent/health write is possible.
+      receipt = { ...intent, id: created.id };
+    } else {
+      receipt = await lookup();
+      if (!receipt || receipt.fingerprint !== storedFingerprint || receipt.base_revision !== revision) fail('CALENDAR_ACTION_CONFLICT');
+    }
   }
   if (!consent) {
     if (existingReceipt) state = await reader.confirmObservation(state);

@@ -15,7 +15,7 @@ export async function quotaProvider(raw, now, completeAt = () => {}) {
     let body = '';
     for await (const chunk of req) body += chunk;
     const input = body ? JSON.parse(body) : null;
-    const method = { GET: auth ? 'me' : 'filter', POST: 'create', PUT: 'update', PATCH: 'updateMany',
+    const method = { GET: auth ? 'me' : suffix ? 'get' : 'filter', POST: 'create', PUT: 'update', PATCH: 'updateMany',
       DELETE: suffix ? 'delete' : 'deleteMany' }[req.method];
     const arrival = { auth, method, name: auth ? 'AUTH' : name, concurrent: auth ? active : active + 1, at: now(), status: null };
     arrivals.push(arrival);
@@ -26,7 +26,7 @@ export async function quotaProvider(raw, now, completeAt = () => {}) {
     };
     if (!auth) {
       let deniedUntil = unavailableUntil;
-      if (injection?.entity === name && method === 'filter') {
+      if (injection?.entity === name && ['filter','get'].includes(method)) {
         deniedUntil = now() + injection.waitMs;
         if (!injection.onlyMatchingEntity) unavailableUntil = deniedUntil;
         injection = null;
@@ -60,10 +60,11 @@ export async function quotaProvider(raw, now, completeAt = () => {}) {
       const args = {
         filter: [JSON.parse(query.get('q') || '{}'), query.get('sort') || 'id', +(query.get('limit') || 100),
           +(query.get('skip') || 0), query.get('fields')?.split(',')],
-        create: [input], update: [suffix, input], delete: [suffix], updateMany: [input?.query, input?.data], deleteMany: [input],
+        get: [suffix], create: [input], update: [suffix, input], delete: [suffix], updateMany: [input?.query, input?.data], deleteMany: [input],
       };
       send(200, auth ? await raw.auth.me() : await api[method](...args[method]));
     } catch (error) {
+      if (error.status === 404) return send(404, { code: 'NOT_FOUND' });
       if (error.message !== 'SYNTHETIC_LOST_RESPONSE') throw error;
       send(500, { code: 'SYNTHETIC_LOST_RESPONSE' });
     } finally { if (!auth) active--; }

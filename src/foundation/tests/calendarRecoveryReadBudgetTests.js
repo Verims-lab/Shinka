@@ -28,7 +28,8 @@ export const CALENDAR_RECOVERY_READ_BUDGET_TESTS = [
     const competing = f.state.calls.length;
     check((await run({ action: 'read', ...intent })).checkedAction.status === 'CONFLICT');
     await rejects(() => run({ action: 'resume', ...intent }), 'CALENDAR_ACTION_CONFLICT');
-    check(f.state.calls.slice(competing).every(call => call.method === 'filter'));
+    const isRead = call => call.method === 'filter' || call.name === 'User' && call.method === 'get';
+    check(f.state.calls.slice(competing).every(isRead));
     f.tables.UserCalendarAction.pop();
     // Budgets include raw auth.me. One-page, explicit-zone, approved Terms
     // and grant, one current edit receipt, no competing or historical peers.
@@ -36,16 +37,17 @@ export const CALENDAR_RECOVERY_READ_BUDGET_TESTS = [
     for (const [action, budget] of Object.entries({ read: 23, resume: 79 })) {
       const start = f.state.calls.length, startAuth = authReads;
       const result = await run({ action, ...(action === 'read' ? { status_only: true } : {}), ...intent });
-      const calls = f.state.calls.slice(start), gets = calls.filter(call => call.method === 'filter');
-      const physicalReads = gets.length + authReads - startAuth;
+      const calls = f.state.calls.slice(start), reads = calls.filter(isRead);
+      const auth = authReads - startAuth, physicalReads = reads.length + auth;
+      check(reads.filter(call => call.name === 'User' && call.method === 'get').length === auth);
       check(physicalReads <= budget, `${action}: ${physicalReads} raw reads exceeds ${budget}`);
-      check(gets.some(call => call.name === 'UserTermsAcceptance') && gets.some(call => call.name === 'AdminTestOperation'));
-      check(!gets.some(call => call.name === 'UserPreferences'), 'explicit timezone still fetched ignored preferences');
+      check(reads.some(call => call.name === 'UserTermsAcceptance') && reads.some(call => call.name === 'AdminTestOperation'));
+      check(!reads.some(call => call.name === 'UserPreferences'), 'explicit timezone still fetched ignored preferences');
       if (action === 'read') {
-        check(calls.length === gets.length && result.checkedAction.status === 'PENDING');
-        check(gets.filter(call => call.name === 'UserPeriodRecord').length === 1 && 'view' in result && result.view === 'RECEIPT_STATUS');
+        check(calls.length === reads.length && result.checkedAction.status === 'PENDING');
+        check(reads.filter(call => call.name === 'UserPeriodRecord').length === 1 && 'view' in result && result.view === 'RECEIPT_STATUS');
       } else {
-        const writes = calls.filter(call => call.method !== 'filter');
+        const writes = calls.filter(call => !isRead(call));
         check(writes.length === 2 && writes.every(call => call.method === 'updateMany') &&
           writes[0].name === 'UserPeriodRecord' && writes[1].name === 'UserCalendarAction');
         const periodWrite = calls.indexOf(writes[0]), receiptWrite = calls.indexOf(writes[1]);

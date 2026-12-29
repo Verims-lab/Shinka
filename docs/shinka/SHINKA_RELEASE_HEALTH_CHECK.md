@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-148
+**Current BuildMarker:** Buildmarker-149
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-142.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-143.0. Repository, synthetic and external evidence have separate results.
+
+## 149 — Calendar first-consent quota reads
+
+H08-004 retains the existing case ID and adds CG12/CG13 for full receipt/peer verification after acknowledgement and fresh exact-ID identity failure handling. CG01 requires no more than 99 list/filter/count reads, 12 exact User reads, 12 authentication calls and five writes in its first-grant fixture. The physical first-grant loopback and combined 60-second fixed-clock synthetic measurement report the call groups separately. H05-009 recognizes 149 under the unchanged strict 6/240/260 source contract. [Evidence and release limits](reports/SHINKA_CALENDAR_GRANT_QUOTA_149.md).
 
 ## 147 — First Calendar grant planning
 

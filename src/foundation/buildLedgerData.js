@@ -2,16 +2,6 @@
 export default [
 
   {
-    "build_marker": "Buildmarker-144",
-    "package_name": "Owner-bound admission reuse",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-29T16:00:49.099Z",
-    "health_catalog_version": "HC-139.0",
-    "short_summary": "Avoid a duplicate actor-only admission on validated owner-scoped native writes while retaining fresh owner and post-write checks.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Synthetic end-to-end counts only; separate Calendar admission unchanged. Live performance, deployed access controls and full Health remain unverified. No database schema change."
-  },
-  {
     "package_type": "ASSESSMENT",
     "created_at": "2026-12-29T16:42:59.423Z",
     "short_summary": "Record measured test-operation reads and preserve deletion and legacy reset fences pending a verifiable separation.",
@@ -50,5 +40,15 @@ export default [
     "short_summary": "Reuse verified initialization results and use exact-ID reads without changing consent, deletion, or Calendar write gates.",
     "full_health_status": "NOT_RUN",
     "notes": "Matched local synthetic quota reads 152 to 128; get 0 to 19. Live rolling-minute quota and combined first Calendar save remain unverified. Existing per-package content gate awaits 148 approval. No schema change or publication."
+  },
+  {
+    "build_marker": "Buildmarker-149",
+    "package_name": "Calendar first-consent quota reads",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-29T20:16:35.000Z",
+    "health_catalog_version": "HC-143.0",
+    "short_summary": "Keep fresh Calendar identity/admission and receipt verification while shifting exact User reads to get and merging first-receipt verification.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Fixed-clock combined quota reads 256 to 241 (151 above target); first consent save 112 to 99. Existing 260 pairs and domain schemas unchanged. No publication or live combined quota claim."
   }
 ];
