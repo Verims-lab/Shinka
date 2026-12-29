@@ -25,6 +25,29 @@ export function assertWriteIdentity(method, change, owner) {
   }
 }
 
+// Only a synchronously validated owner can replace the actor-only admission.
+// No SDK read, write, or caller-controlled authorization is reused here; the
+// following owner admission still performs the complete fresh actor, Terms,
+// lifecycle and privacy checks. Invalid inputs retain the original auth-first
+// behavior, while ID-only mutations still authenticate before target lookup.
+function hasDirectOwner(name, method, args) {
+  if (!ownedNames.has(name)) return false;
+  try {
+    let owners;
+    if (['create', 'bulkCreate', 'upsert'].includes(String(method))) {
+      const rows = Array.isArray(args[0]) ? args[0] : [args[0]];
+      owners = rows.map(row => row?.user_id);
+      if (!owners.length || owners.some(id => typeof id !== 'string' || !id)) return false;
+      if (method === 'upsert' && (!(Array.isArray(args[1]?.key) ? args[1].key : [args[1]?.key]).includes('user_id') || rows.some(row => row?.id))) return false;
+    } else if (['updateMany', 'deleteMany'].includes(String(method))) {
+      if (typeof args[0]?.user_id !== 'string' || !args[0].user_id) return false;
+      owners = [args[0].user_id];
+    } else return false;
+    assertWriteIdentity(method, args[1], owners[0]);
+    return true;
+  } catch { return false; }
+}
+
 // Request-scoped admission around every SDK mutation, not a distributed lock.
 // Destructive admin cleanup has its own target-bound authorization/journal path.
 // No global write-pause flag (017): per-owner lifecycle/consent/privacy checks only.
@@ -41,7 +64,7 @@ export function withNativeWriteChecks(client) {
     return actor;
   };
   const mutate = async (name, handler, method, args, beforeWrite = null) => {
-            await check();
+            if (!hasDirectOwner(name, method, args)) await check();
             let owners = [];
             const health = HEALTH_CLEANUP.includes(String(name)) || name === 'UserHealthConsent';
             if (ownedNames.has(name)) {
