@@ -1,36 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-136",
-    "package_name": "Temporary onboarding metrics",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-24T17:45:51.985Z",
-    "health_catalog_version": "HC-131.0",
-    "short_summary": "Opt-in, time-bounded anonymous per-function onboarding SDK and identity counters with safe 429 context.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local synthetic tests only. Publish, custom-header forwarding, platform-level 429s and device acceptance remain unverified. The secret expires within one hour and no user identifiers, arguments or request IDs are logged."
-  },
-  {
-    "build_marker": "Buildmarker-137",
-    "package_name": "Console-free mobile onboarding metrics",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-24T18:20:48.914Z",
-    "health_catalog_version": "HC-132.0",
-    "short_summary": "A phone link enables a random test-only measurement code in one tab; a bounded setting ends collection within 30 minutes.",
-    "full_health_status": "NOT_RUN",
-    "notes": "The random code is not an account identifier and is absent from application metric events. Other tabs sharing it or overlapping prior runs may mix. Base44 header forwarding, OAuth return and physical device acceptance remain unverified."
-  },
-  {
-    "build_marker": "Buildmarker-138",
-    "package_name": "First Shinka guarded write admission",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-24T21:22:58.172Z",
-    "health_catalog_version": "HC-133.0",
-    "short_summary": "Remove a duplicated admission immediately before the same guarded daily creation while preserving pre-write and post-write checks.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local synthetic first-insight scenario: 59 to 55 entity reads and 9 to 8 identity calls. Parallel independent clients can still create duplicate candidates; no atomic uniqueness is claimed. Hosted and device verification remain pending."
-  },
-  {
     "build_marker": "Buildmarker-139",
     "package_name": "Bounded first daily readback retry",
     "package_type": "TARGETED_FIX",
@@ -49,5 +19,35 @@ export default [
     "short_summary": "Show an unpersisted bilingual fallback during unresolved first daily creation and switch only after five minutes and a verified read.",
     "full_health_status": "NOT_RUN",
     "notes": "The same-tab session fence stores opaque owner keys, pending state and timing only; it grants no server access or onboarding completion. Cross-tab atomic uniqueness remains unproven. Local synthetic tests only; hosted and device checks NOT_RUN."
+  },
+  {
+    "build_marker": "Buildmarker-141",
+    "package_name": "Calendar read-only verification and grant efficiency",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-29T09:20:35.205Z",
+    "health_catalog_version": "HC-136.0",
+    "short_summary": "Use at most two read-only confirmations after an uncertain calendar save and avoid one redundant grant-event read.",
+    "full_health_status": "NOT_RUN",
+    "notes": "No automatic write replay. PENDING is not APPLIED and remains fenced if read-only checks cannot finish it. Hosted and physical device acceptance not run."
+  },
+  {
+    "build_marker": "Buildmarker-142",
+    "package_name": "User state authority migration safety assessment",
+    "package_type": "ASSESSMENT",
+    "created_at": "2026-12-29T09:42:34.319Z",
+    "health_catalog_version": "HC-137.0",
+    "short_summary": "Document current user-state authorities and the external evidence needed before replacing them with one reliable record.",
+    "full_health_status": "NOT_RUN",
+    "notes": "No central authority, shadow table, production access, migration or authorization change is implemented. Single-id conditional update documentation is distinguished from unverified cross-record atomicity and unique bootstrap."
+  },
+  {
+    "build_marker": "Buildmarker-143",
+    "package_name": "Isolated User-state authority prototype",
+    "package_type": "EXPERIMENT",
+    "created_at": "2026-12-29T10:01:25.324Z",
+    "health_catalog_version": "HC-138.0",
+    "short_summary": "Prototype a fail-closed central User state and synthetic authorization/read-count comparison without connecting it to production.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Only isolated in-memory simulation. User FLS and User conditional updates are not verified in hosted Base44. No schema rollout, authority cutover, historical deletion or live-data operation."
   }
 ];

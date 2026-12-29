@@ -47,7 +47,7 @@ const ordinary = (host, reloadExpected = false) => {
 };
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_UI_TESTS = [
- ['CU18','429 after period write then 503 after explicit resume verifies both uncertain responses without replaying a period write',async()=>probe(async(root,host)=>{
+ ['CU18','An uncertain first save gets at most two read-only checks; a saved period is never replayed',async()=>probe(async(root,host)=>{
    const f=nativeFixture(),calls=[];
    f.once('after',call=>call.name==='UserPeriodRecord'&&call.method==='create');
    const request=async(action,body)=>{
@@ -55,88 +55,72 @@ export const CALENDAR_UI_TESTS = [
      if(action==='add'){
        try{await f.cal({action,...body});}catch(error){
          if(error.message!=='SYNTHETIC_LOST_RESPONSE')throw error;
-         throw {code:'RATE_LIMITED',retryAfterMs:100};
+         throw {code:'RATE_LIMITED',retryAfterMs:300};
        }
-       throw new Error('expected partial save');
+       throw new Error('expected lost reply');
      }
-     const result=await f.cal({action,...body});
-     if(action==='resume')throw {code:'SERVICE_UNAVAILABLE',retryAfterMs:100};
-     return result;
+     return f.cal({action,...body});
    };
    root.render(createElement(Calendar,{language:'tr',request}));
    await until(()=>day(host,'2026-10-01'));
-   await choose(host,'2026-10-01');
-   host.querySelector('[data-calendar-add]').click();
-   const ready=()=>host.querySelector('[data-calendar-retry-entry]')?.disabled===false;
-   await until(()=>calls.length>=3&&ready()&&!loading(host),'first readback',180);
+   await choose(host,'2026-10-01');host.querySelector('[data-calendar-add]').click();
+   await until(()=>host.querySelector('[data-calendar-feedback=pending]'),'saving indicator');
+   const count=calls.length;await new Promise(resolve=>setTimeout(resolve,200));check(calls.length===count,'Retry-After ignored');
+   await until(()=>calls.length>=4&&host.querySelector('[data-calendar-feedback=failed]'),'two read-only checks',260);
    const receipt=f.tables.UserCalendarAction[0];
-   check(receipt.status==='PENDING'&&!host.querySelector('[data-calendar-feedback=success]'));
-   check(calls.map(x=>x.action).join()==='read,add,read','unexpected automatic write or duplicate read');
-   const button=host.querySelector('[data-calendar-retry-entry]');
-   button.click();button.click();
-   await until(()=>host.querySelector('[data-calendar-feedback=success]'),'second readback',180);
-   check(calls.map(x=>x.action).join()==='read,add,read,read,resume,read');
+   check(calls.map(x=>x.action).join()==='read,add,read,read','unexpected replay or extra verification');
    check(calls.slice(1).every(x=>x.action_id===receipt.action_id&&x.revision===receipt.base_revision));
-   check(receipt.status==='APPLIED'&&day(host,'2026-10-01').dataset.start==='true');
-   check(f.tables.UserCalendarAction.length===1&&f.tables.UserPeriodRecord.length===1);
+   check(receipt.status==='PENDING'&&f.tables.UserPeriodRecord.length===1&&!host.querySelector('[data-calendar-feedback=success]'));
+   check(!host.querySelector('[data-calendar-retry-entry]')&&!/Tekrar deneyin/.test(host.textContent));
    check(f.state.calls.filter(x=>x.name==='UserPeriodRecord'&&x.method!=='filter').length===1);
  })],
- ['CU17','Initial-admission 429 unlocks on a verified read; ambiguous receipt absence does not unlock or rewrite',async()=>probe(async(root,host)=>{
-   for(const mode of ['admission','ambiguous','retry']){
-     const observed = (stage, condition) => until(condition, mode + ' ' + stage);
+ ['CU17','Uncertain responses show one simple notice after two read-only checks in TR and EN',async()=>probe(async(root,host)=>{
+   for(const language of ['tr','en']){
      const f=nativeFixture(),calls=[];
-     let first=true, accessLost=false, readsFinished=0;
-     const request=async(action,body)=>{
-       calls.push({action,...body});
-       if(accessLost)throw {code:'ACCESS_DENIED'};
-       if(action!=='read'&&first){
-         first=false;
-         if(mode==='admission')throw {code:'RATE_LIMITED',retryAfterMs:350,diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'CALENDAR_ADMISSION'}};
-         throw {code:'NETWORK'};
-       }
-       const value=await f.cal({action,...body});
-       if(action==='read')readsFinished++;
-       return value;
-     };
-     const language=mode==='admission'?'en':'tr';
-     root.render(createElement(Calendar,{key:mode,language,request}));
-     await observed('fixture ready',()=>host.querySelector('[data-calendar-root]')?.lang===language&&day(host,'2026-10-19'));
-     await choose(host,'2026-10-19');await observed('initial selection',()=>host.querySelector('[data-calendar-add]')?.disabled===false);
-     host.querySelector('[data-calendar-add]').click();
-     await observed('mutation error settled',()=>host.querySelector('[data-calendar-feedback=failed]'));
-     const retryButton=()=>host.querySelector('[data-calendar-retry-entry]');
+     const request=async(action,body)=>{calls.push({action,...body});if(action==='add')throw {code:'NETWORK'};return f.cal({action,...body});};
+     root.render(createElement(Calendar,{key:language,language,request}));
+     await until(()=>host.querySelector('[data-calendar-root]')?.lang===language&&day(host,'2026-10-19'));
+     await choose(host,'2026-10-19');host.querySelector('[data-calendar-add]').click();
+     await until(()=>host.querySelector('[data-calendar-feedback=failed]'),'two checks',260);
      check(host.querySelector('[data-calendar-feedback=failed]').textContent===calendarCopy('entryUnconfirmed',language));
-     check(!host.querySelector('[data-calendar-feedback=success]')&&!f.tables.UserPeriodRecord.length&&!f.tables.UserCalendarAction.length,mode+' must not be presented as saved');ordinary(host);
-     if(mode==='admission'){
-       check(cooling(host)&&retryButton()?.disabled===true&&!host.querySelector('[data-calendar-add]'),'admission 429 must lock writes');
-       const count=calls.length;pull(host);check(calls.length===count,'cooldown allowed a new read');
-       await observed('cooldown ended',()=>!cooling(host));check(calls.length===count,'admission cooldown scheduled IO');
-     }
-     if(mode==='admission') retryButton().click();
-     else refresh(host);
-     await observed('verified read settled',()=>readsFinished>=2&&!loading(host));
-     check(calls[2].action==='read'&&calls[2].action_id===calls[1].action_id&&calls[2].revision===calls[1].revision,mode+' refreshed a different intent: '+calls.map(call=>call.action+':'+!!call.action_id).join(','));
-     if(mode==='admission'){
-       check(host.querySelector('[data-calendar-add]')?.disabled===false&&!host.querySelector('[data-calendar-feedback=success]'),'verified admission failure did not unlock original date');
-       host.querySelector('[data-calendar-add]').click();await observed('verified save',()=>host.querySelector('[data-calendar-feedback=success]'));
-       check(f.tables.UserPeriodRecord.length===1&&f.tables.UserCalendarAction.length===1&&f.tables.UserCalendarAction[0].status==='APPLIED','explicit save after admission failure did not create exactly one receipt and record');
-     }else{
-       check(host.querySelectorAll('[data-calendar-feedback=failed]').length===1&&!host.querySelector('[data-calendar-add],[data-calendar-feedback=success]')&&!f.tables.UserPeriodRecord.length,'ambiguous absence unlocked or appeared saved');
-       check(calls.filter(call=>call.action!=='read').length===1,'ambiguous request was replayed');
-       if(mode==='retry'){
-         const button=retryButton();check(button&&!button.disabled);button.click();button.click();
-         await observed('verified retry',()=>host.querySelector('[data-calendar-feedback=success]'));
-         const writes=calls.filter(call=>call.action!=='read');
-         check(writes.length===2&&writes[0].action_id===writes[1].action_id&&writes[0].revision===writes[1].revision&&f.tables.UserPeriodRecord.length===1,'explicit retry must check and use the same intent once');
-         continue;
-       }
-       accessLost=true;refresh(host);
-       await observed('access notice',()=>host.querySelector('[data-calendar-error=ACCESS_DENIED]'));
-       check(!host.querySelector('[role=grid],[data-calendar-feedback=success]')&&host.querySelector('[data-calendar-error]').textContent.includes('Takvimin şu anda görüntülenemiyor'),
-         'loss of access misreported the uncertain write or retained health data');
-     }
-     ordinary(host);
+     check(calls.map(x=>x.action).join()==='read,add,read,read','unexpected request');
+     check(!host.querySelector('[data-calendar-retry-entry],[data-calendar-add],[data-calendar-feedback=success]'));
+     check(!f.tables.UserPeriodRecord.length&&!f.tables.UserCalendarAction.length,'unexpected write');ordinary(host);
    }
+ })],
+ ['CU19','A 429 during automatic verification honors the full Retry-After before the second and final read',async()=>probe(async(root,host)=>{
+   const f=nativeFixture(),calls=[];let checked=0;
+   const request=async(action,body)=>{
+     calls.push({action,at:performance.now()});
+     if(action==='add')throw {code:'NETWORK'};
+     if(body.action_id && ++checked===1)throw {code:'RATE_LIMITED',retryAfterMs:2600};
+     return f.cal({action,...body});
+   };
+   root.render(createElement(Calendar,{language:'en',request}));
+   await until(()=>day(host,'2026-10-19'));await choose(host,'2026-10-19');host.querySelector('[data-calendar-add]').click();
+   await until(()=>checked===1,'first check',160);
+   await until(()=>host.querySelector('[data-calendar-feedback=failed]'),'second check',300);
+   check(checked===2&&calls.map(row=>row.action).join()==='read,add,read,read');
+   check(calls[3].at-calls[2].at>=2600,'Retry-After was shortened');
+   check(!host.querySelector('[data-calendar-retry-entry],[data-calendar-feedback=success]')&&!f.tables.UserPeriodRecord.length);
+ })],
+ ['CU20','A proven admission 429 remains write-locked until a fresh read, then the normal save is available',async()=>probe(async(root,host)=>{
+   const f=nativeFixture(),calls=[];let first=true;
+   const request=async(action,body)=>{
+     calls.push({action,...body});
+     if(action==='add'&&first){first=false;throw {code:'RATE_LIMITED',retryAfterMs:350,diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'CALENDAR_ADMISSION'}};}
+     return f.cal({action,...body});
+   };
+   root.render(createElement(Calendar,{language:'en',request}));
+   await until(()=>day(host,'2026-10-19'));await choose(host,'2026-10-19');host.querySelector('[data-calendar-add]').click();
+   await until(()=>host.querySelector('[data-calendar-feedback=failed]'));
+   check(cooling(host)&&!host.querySelector('[data-calendar-add],[data-calendar-retry-entry]'),'admission feedback or cooldown');
+   const count=calls.length;await until(()=>!cooling(host));check(calls.length===count,'cooldown issued work');
+   refresh(host);await until(()=>calls.length>=3&&!loading(host));
+   check(calls[2].action==='read'&&calls[2].action_id===calls[1].action_id,'fresh read changed intent');
+   await until(()=>host.querySelector('[data-calendar-add]')?.disabled===false,'save after verified read');
+   host.querySelector('[data-calendar-add]').click();await until(()=>host.querySelector('[data-calendar-feedback=success]'));
+   check(f.tables.UserPeriodRecord.length===1&&f.tables.UserCalendarAction[0].status==='APPLIED','save result');
  })],
  ['CU16','TR/EN verified save and stale refresh show separate feedback without announcing old data as current',async()=>probe(async(root,host)=>{
    for(const language of ['tr','en']){
