@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-141
+**Current BuildMarker:** Buildmarker-142
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
@@ -853,3 +853,5 @@ Health catalog: add 0 / update 3 / delete 0. H10-003 maps BS01…BS12 (replacing
 Catalog: add 0 / update 0 / delete 0. Reviewed H13-010 (theme = verified app preference, still independent of the OS), H13-012 (mobile forms; the You language/theme interaction moved from select to sheet in YU tests, `checkAppTheme`, `checkYouFlow`, assertions unchanged) and H13-013 (physical Android/iOS: hardware back, real safe-area insets, keyboard; remains FUTURE/NOT_RUN). No coverage gap requiring a new case was found. Typecheck, lint and build pass. Browser suites (OS light/dark × app light/dark, TR/EN, 360/390, 200% text, account switch): NOT_RUN, because no Chromium is available. No physical-device result is claimed.
 
 Buildmarker-141 / HC-136.0: CU17, CU18 and CU19 check the two read-only confirmation budget and honest TR/EN feedback; CG10 checks the current grant event at the period-write boundary. A PENDING receipt is never represented as APPLIED. Hosted and physical acceptance remain separate.
+
+Buildmarker-142 / HC-137.0: H12-903 tracks the unimplemented central authority and requires single-owner bootstrap, verified safe transitions, history-preserving fail-closed migration, old-writer fencing and recovery evidence. It is external and NOT_RUN; existing authorization checks remain authoritative. See reports/SHINKA_USER_STATE_AUTHORITY_142.md.

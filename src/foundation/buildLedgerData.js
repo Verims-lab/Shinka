@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-137",
-    "package_name": "Console-free mobile onboarding metrics",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-24T18:20:48.914Z",
-    "health_catalog_version": "HC-132.0",
-    "short_summary": "A phone link enables a random test-only measurement code in one tab; a bounded setting ends collection within 30 minutes.",
-    "full_health_status": "NOT_RUN",
-    "notes": "The random code is not an account identifier and is absent from application metric events. Other tabs sharing it or overlapping prior runs may mix. Base44 header forwarding, OAuth return and physical device acceptance remain unverified."
-  },
-  {
     "build_marker": "Buildmarker-138",
     "package_name": "First Shinka guarded write admission",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Use at most two read-only confirmations after an uncertain calendar save and avoid one redundant grant-event read.",
     "full_health_status": "NOT_RUN",
     "notes": "No automatic write replay. PENDING is not APPLIED and remains fenced if read-only checks cannot finish it. Hosted and physical device acceptance not run."
+  },
+  {
+    "build_marker": "Buildmarker-142",
+    "package_name": "User state authority migration safety assessment",
+    "package_type": "ASSESSMENT",
+    "created_at": "2026-12-29T09:42:34.319Z",
+    "health_catalog_version": "HC-137.0",
+    "short_summary": "Document current user-state authorities and the external evidence needed before replacing them with one reliable record.",
+    "full_health_status": "NOT_RUN",
+    "notes": "No central authority, shadow table, production access, migration or authorization change is implemented. Single-id conditional update documentation is distinguished from unverified cross-record atomicity and unique bootstrap."
   }
 ];
