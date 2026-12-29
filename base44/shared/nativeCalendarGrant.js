@@ -41,6 +41,10 @@ export async function completeCalendarGrant(client, owner, receipt, observation,
   // observation can plan only the append; it cannot create or replace consent.
   const observedConsent = observation?.consent;
   const hadConfirmedEvent = observedConsent?.consent_status === 'GRANTED';
+  // This branch creates consent only after a fresh write-boundary check finds
+  // no grant, event or period. Later event and period writers independently
+  // recheck absence at their own boundaries; this is never recovery proof.
+  const createdFreshGrant = !!observation && observedConsent === null;
   const assertCurrentGrant = current => {
     validatedOnboardingGrant(current, HEALTH_CONSENT_VERSION);
     if (current.granted_at !== grant.granted_at) fail('CONSENT_STATE_CHANGED');
@@ -86,7 +90,7 @@ export async function completeCalendarGrant(client, owner, receipt, observation,
   const event = onboardingGrantEvent(grant);
   const readEvent = () => one('UserHealthConsentEvent', { occurred_at: { $gte: grant.granted_at } });
   let savedEvent = hadConfirmedEvent ? observation.events[0] : null, eventNeedsVerification = false;
-  if (observation && !hadConfirmedEvent) savedEvent = await readEvent();
+  if (observation && !hadConfirmedEvent && !createdFreshGrant) savedEvent = await readEvent();
   if (!savedEvent) {
     const created = await writeCalendarGrant('UserHealthConsentEvent', 'create', [event], async () => {
       assertCurrentGrant(await one('UserHealthConsent'));
@@ -100,7 +104,7 @@ export async function completeCalendarGrant(client, owner, receipt, observation,
   if (!savedEvent || Object.entries(event).some(([key, value]) => savedEvent[key] !== value)) fail('CONSENT_EVENT_UNCONFIRMED');
   stage('CALENDAR_GRANT_PERIOD');
   if (hadConfirmedEvent && observation.periods.length > 1) fail('DUPLICATE_OWNER_STATE');
-  const period = hadConfirmedEvent ? observation.periods[0] : await one('UserPeriodRecord');
+  const period = hadConfirmedEvent ? observation.periods[0] : createdFreshGrant ? null : await one('UserPeriodRecord');
   if (period && period.period_start_date !== receipt.desired_date) fail('CALENDAR_STATE_CHANGED');
   if (!period) {
     const record = { user_id: owner, period_start_date: receipt.desired_date };

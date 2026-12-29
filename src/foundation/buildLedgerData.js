@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-142",
-    "package_name": "User state authority migration safety assessment",
-    "package_type": "ASSESSMENT",
-    "created_at": "2026-12-29T09:42:34.319Z",
-    "health_catalog_version": "HC-137.0",
-    "short_summary": "Document current user-state authorities and the external evidence needed before replacing them with one reliable record.",
-    "full_health_status": "NOT_RUN",
-    "notes": "No central authority, shadow table, production access, migration or authorization change is implemented. Single-id conditional update documentation is distinguished from unverified cross-record atomicity and unique bootstrap."
-  },
-  {
     "build_marker": "Buildmarker-143",
     "package_name": "Isolated User-state authority prototype",
     "package_type": "EXPERIMENT",
@@ -49,5 +39,15 @@ export default [
     "notes": "Synthetic onboarding journey Terms reads 22 to 19, total entity reads 155 to 152; hosted performance and enforcement not measured. Separate Calendar/Cycle guards and first acceptance remain unchanged.",
     "short_summary": "Reuse a verified owner and version within a single post-write confirmation sequence while retaining fresh identity and privacy checks.",
     "health_catalog_version": "HC-141.0"
+  },
+  {
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-29T19:15:11.116Z",
+    "full_health_status": "NOT_RUN",
+    "package_name": "Calendar initial-grant planning reads",
+    "health_catalog_version": "HC-142.0",
+    "build_marker": "Buildmarker-147",
+    "notes": "Local actual-SDK loopback first grant 127 to 124 reads; add/edit unchanged at 103. Concurrent event/period changes fail closed. Hosted quota, device and platform uniqueness remain unverified.",
+    "short_summary": "Remove three redundant first-grant planning reads while preserving write-boundary checks and same-receipt recovery."
   }
 ];

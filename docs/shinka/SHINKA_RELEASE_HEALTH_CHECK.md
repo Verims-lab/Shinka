@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-146
+**Current BuildMarker:** Buildmarker-147
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-141.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-142.0. Repository, synthetic and external evidence have separate results.
+
+## 147 — First Calendar grant planning
+
+H08-004 includes CG11 alongside CG01–CG05 and CG10: a new event or period appearing after the first grant must stop the corresponding write and recover the same receipt. The local actual-SDK first-grant gate caps reads at 125, with five writes; add/edit keep their 103-read ceilings. Existing receipt recovery, loss/429 and independent access checks remain. Hosted validation remains NOT_RUN. See [147 report](reports/SHINKA_CALENDAR_GRANT_PLANNING_147.md).
 
 ## 146 — Bounded Terms reuse
 
