@@ -32,6 +32,11 @@ export function nativeFixture({ granted = true } = {}) {
       await state.before?.(call); const result = work(); await state.after?.(call); return clone(result);
     };
     return {
+      get: id => run('get', [id], () => {
+        const row = tables[name].find(item => item.id === id);
+        if (!row) throw Object.assign(new Error('MISSING_FIXTURE_ROW'), { status: 404 });
+        return row;
+      }),
       filter: (q, sort = 'id', limit = 100, offset = 0, fields) => run('filter', [q, sort, limit, offset, fields], () => tables[name].filter(row => matches(row, q)).sort((a,b) => { const key = sort.replace(/^-/, ''); return String(a[key] ?? '').localeCompare(String(b[key] ?? '')) * (sort.startsWith('-') ? -1 : 1); }).slice(offset, offset + limit).map(row => fields ? Object.fromEntries(fields.filter(key => row[key] !== undefined).map(key => [key, row[key]])) : row)),
       create: record => run('create', [record], () => { const row = { id: `native-${++state.sequence}`, created_date: '2026-10-20T12:00:00', ...clone(record) }; tables[name].push(row); return row; }),
       update: (id, patch) => run('update', [id, patch], () => { const row = tables[name].find(row => row.id === id); if (!row) throw new Error('MISSING_FIXTURE_ROW'); Object.assign(row, clone(patch)); return row; }),

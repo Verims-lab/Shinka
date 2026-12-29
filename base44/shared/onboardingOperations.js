@@ -134,7 +134,19 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
     if(!['en','tr'].includes(body.language_code))fail('LANGUAGE_INVALID');
     const timezone=resolveTimezone(body.timezone,preferences?.timezone);
     if(preferences&&validTimezone(preferences.timezone))return state(); // Hydration preserves established valid preferences.
-    if(persistence){await persistence.savePreferences({language_code:preferences?.language_code||body.language_code,timezone});return {state:'AUTHENTICATED_PROFILE_REQUIRED',persisted:true};}
+    if(persistence){
+      let noProfileConfirmed = false;
+      const confirmation = client.shinkaAdmitOnboardingCycle && !dependencies.resetFlow && !dependencies.persistence && !profile
+        ? { admit:confirmCycleCaller, observeProfile:current => { noProfileConfirmed = current === null; } } : null;
+      const saved = await persistence.savePreferences({language_code:preferences?.language_code||body.language_code,timezone}, confirmation);
+      const result = {state:'AUTHENTICATED_PROFILE_REQUIRED',persisted:true};
+      // Only fresh native readback can replace the client's additional hydrate.
+      // A raced existing profile, legacy reset or unconfirmed write still uses it.
+      if (confirmation && noProfileConfirmed && validTimezone(saved?.timezone)) {
+        return { ...result, snapshot: { state:'AUTHENTICATED_NAME_REQUIRED', profile:null, preferences:saved, today:serverLocalDate(now(),saved.timezone), completionReady:false, dependencies:[] } };
+      }
+      return result;
+    }
     await commit([{entity:'user_preferences',authority:S.PROFILE,record:{user_id:owner,language_code:body.language_code,timezone,notifications_enabled:false,notification_time:'06:00'}}]);
     return {state:'AUTHENTICATED_PROFILE_REQUIRED',persisted:true};
   }
@@ -142,14 +154,19 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
   // A completed owner edits through You/Calendar, never the onboarding writer.
   // Check durable completion independently of profile readiness (a damaged or
   // stale profile must not reopen this mutation path). Reset has its own gate.
-  if(admissionDaily===null && !dependencies.resetFlow && ['saveProfile','saveCycle'].includes(body.action)) {
+  // The local-only profile path can put its sole completion check after input
+  // validation, at the adapter's fresh pre-write point. Keep the early fence
+  // before GeoNames or for injected/legacy writers that do not own this check.
+  const adapterChecksProfileCompletion = body.action==='saveProfile' && client.shinkaAdmitOnboardingCycle &&
+    !dependencies.resetFlow && !dependencies.persistence && !atomic && body.birthplace_geonames_id == null;
+  if(admissionDaily===null && !dependencies.resetFlow && !adapterChecksProfileCompletion && ['saveProfile','saveCycle'].includes(body.action)) {
     admissionDaily=await checkUnfinished();
   }
   if(body.action==='saveProfile') {
     const input={...await prepareProfileInput(body,{today,geoNames,sunSign}),account_status:'ACTIVE'};
     const {sun_sign_code}=input;
     let saved;
-    if(persistence)saved=await persistence.saveProfile(input);
+    if(persistence)saved=await persistence.saveProfile(input, { checkUnchanged: !!adapterChecksProfileCompletion });
     else {const result=await commit([{entity:'user_profile',authority:S.PROFILE,mode:'COMPLETE_PROFILE',record:{user_id:owner,...input}}]);saved=normalizeDomainRead('user_profile',result.records[0]);}
     return {state:isOnboardingProfileReady(saved,preferences,today)?'AUTHENTICATED_CYCLE_STEP':'AUTHENTICATED_PROFILE_REQUIRED',persisted:true,profile:saved,completionReady:false,dependencies:sun_sign_code?[]:['SUN_SIGN_RULE_REQUIRED']};
   }

@@ -72,7 +72,7 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     try {await store[physicalName(entity)].upsert([data],{key});}
     catch (error) { unconfirmed(error); } // A lost acknowledgement does not prove rollback.
   };
-  const savePreferences=async input=>{
+  const savePreferences=async (input, confirmation = null)=>{
     await active(true);
     const before=await read('user_preferences');
     const expected=record('user_preferences',{
@@ -86,9 +86,13 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
       try {await store.UserPreferences.updateMany({id:before.id,user_id:owner,updated_date:before.updated_at},{$set:expected});}
       catch{fail('ONBOARDING_WRITE_UNCONFIRMED',503);}
     }else await upsert('user_preferences',expected,'user_id',S.PROFILE);
-    const saved=await verify('user_preferences',expected);await active(true);return saved;
+    const saved=await verify('user_preferences',expected);
+    if (confirmation) await confirmation.admit();
+    const currentProfile = await active(true);
+    confirmation?.observeProfile(currentProfile);
+    return saved;
   };
-  const saveProfile=async input=>{
+  const saveProfile=async (input, { checkUnchanged = false } = {})=>{
     const before=await active(true),preferences=await read('user_preferences');
     if(!preferences)fail('PREFERENCES_INITIALIZATION_REQUIRED');
     const today=serverLocalDate(now(),resolveTimezone(null,preferences.timezone));
@@ -96,7 +100,10 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
       ...input,display_name:optionalName(input.display_name),birth_date:validateBirthDate(input.birth_date,today),
       birth_time:optionalBirthTime(input.birth_time),account_status:'ACTIVE',
     });
-    if(before&&identical('user_profile',before,expected))return before;
+    if(before&&identical('user_profile',before,expected)){
+      if (checkUnchanged) await unfinished();
+      return before;
+    }
     // ON-05 → ON-04 back: a ready profile may be corrected only until the first daily
     // message exists (onboarding not finished). After that, onboarding is not the You editing endpoint.
     await unfinished();

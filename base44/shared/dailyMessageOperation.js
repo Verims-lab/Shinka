@@ -26,7 +26,7 @@ const domainFields = entity => Object.keys(DOMAIN_SCHEMAS[entity].properties);
 // for historical executable protocol tests; keyed upsert is never used here.
 // entryPrincipal: minted by this same request's entry immediately before; it is
 // consumed by the first admission only. Every later phase re-verifies auth.me().
-async function normalDailyMessageOperation(client, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null } = {}, entryPrincipal = null) {
+async function normalDailyMessageOperation(client, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null, exactContentRead = false } = {}, entryPrincipal = null) {
   const principal = entryPrincipal || await requireAuthenticatedUser(client);
   const owner = resolveAuthenticatedOwner(principal, body);
   let pending = principal;
@@ -38,11 +38,11 @@ async function normalDailyMessageOperation(client, body, { now = () => new Date(
     // Only the explicitly coordinated reset flow may continue through it.
     if (!first && !resetFlow && await readUserLifecycle(client,owner)) fail('ONBOARDING_RESTART_REQUIRED',409);
   };
-  return produceDailyForOwner(client, owner, body, { now, atomic, native, library, random, resetFlow, syncTimezone: native, trace, assignmentStarted, readbackRetry }, admit);
+  return produceDailyForOwner(client, owner, body, { now, atomic, native, library, random, resetFlow, syncTimezone: native, trace, assignmentStarted, readbackRetry, exactContentRead }, admit);
 }
 // Shared domain engine. Caller must supply fresh owner admission; HTTP users and
 // the scheduler have separate entry authorization. Never accepts a request role.
-export async function produceDailyForOwner(client, owner, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, syncTimezone = false, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null } = {}, admit) {
+export async function produceDailyForOwner(client, owner, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, syncTimezone = false, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null, exactContentRead = false } = {}, admit) {
   const admitted = await admit();
   const readExisting = body.action === 'existing';
   if ((!readExisting && body.action !== 'today') || Object.keys(body).some(key => !['action', 'timezone'].includes(key))) fail('INVALID_REQUEST', 400);
@@ -126,7 +126,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
   if (!persistence && (history.length > 40 || new Set(history.map(row => row.shinka_date)).size !== history.length)) fail('DUPLICATE_DAILY_MESSAGE');
   const { pair } = selectDailyPair({ pairs: content.actual.message_pair, history, categoryId: mappings[0].category_id, day, random });
   trace('DAILY_CONTENT_REFERENCE');
-  const currentTexts = await readMessageTextMap(client, [pair.id]);
+  const currentTexts = await readMessageTextMap(client, [pair.id], { exact: exactContentRead });
   const record = dailyAssignment({ owner, day, timezone, pair, now: instant });
   const guard = async () => {
     const current = await admit();

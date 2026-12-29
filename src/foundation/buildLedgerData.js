@@ -1,15 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
-  {
-    "build_marker": "Buildmarker-143",
-    "package_name": "Isolated User-state authority prototype",
-    "package_type": "EXPERIMENT",
-    "created_at": "2026-12-29T10:01:25.324Z",
-    "health_catalog_version": "HC-138.0",
-    "short_summary": "Prototype a fail-closed central User state and synthetic authorization/read-count comparison without connecting it to production.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Only isolated in-memory simulation. User FLS and User conditional updates are not verified in hosted Base44. No schema rollout, authority cutover, historical deletion or live-data operation."
-  },
+
   {
     "build_marker": "Buildmarker-144",
     "package_name": "Owner-bound admission reuse",
@@ -49,5 +40,15 @@ export default [
     "build_marker": "Buildmarker-147",
     "notes": "Local actual-SDK loopback first grant 127 to 124 reads; add/edit unchanged at 103. Concurrent event/period changes fail closed. Hosted quota, device and platform uniqueness remain unverified.",
     "short_summary": "Remove three redundant first-grant planning reads while preserving write-boundary checks and same-receipt recovery."
+  },
+  {
+    "build_marker": "Buildmarker-148",
+    "package_name": "Onboarding and First Shinka quota reads",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-29T20:01:00.000Z",
+    "health_catalog_version": "HC-142.0",
+    "short_summary": "Reuse verified initialization results and use exact-ID reads without changing consent, deletion, or Calendar write gates.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Matched local synthetic quota reads 152 to 128; get 0 to 19. Live rolling-minute quota and combined first Calendar save remain unverified. Existing per-package content gate awaits 148 approval. No schema change or publication."
   }
 ];

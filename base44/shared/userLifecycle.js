@@ -8,8 +8,8 @@ import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 
 // Fresh actor admission; completed DELETE remains a permanent target tombstone.
 // Per-write target admission is separate and is not a distributed fence.
-export function withUserLifecycle(client, { calendar = false, sessionPrivacy = null } = {}) {
-  const repository = createTestRepository(client);
+export function withUserLifecycle(client, { calendar = false, sessionPrivacy = null, ownerById = false } = {}) {
+  const repository = createTestRepository(client, { ownerById });
   const wrapped = { ...client };
   Object.defineProperty(wrapped, 'auth', { value: {
     ...client.auth,

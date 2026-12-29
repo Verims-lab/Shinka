@@ -15,8 +15,8 @@ const invalidTarget = () => { throw new InternalError('WRITE_TARGET_REQUIRED', 4
 // The normal onboarding dispatcher has already admitted the actor. For each
 // subsequent self-service write/response boundary resolve it again. Only
 // read the owner's health data after the fresh Terms and target checks.
-export function onboardingCycleAccess(raw, readVersion) {
-  const repository = createTestRepository(raw);
+export function onboardingCycleAccess(raw, readVersion, { ownerById = false } = {}) {
+  const repository = createTestRepository(raw, { ownerById });
   const assertSameTerms = version => {
     if (readVersion() !== version) throw new InternalError('TERMS_VERSION_CHANGED', 409);
   };

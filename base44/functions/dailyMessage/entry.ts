@@ -7,4 +7,4 @@ import { readDailySelectionLibrary } from '../../shared/dailySelectionLibrary.js
 import { FIRST_CONTENT_SOURCE } from '../../shared/firstContentSource.js';
 import { CONTENT_CATEGORY_DECISION } from '../../shared/contentCategoryDecision.js';
 // Sequential Entity persistence; duplicates are retained and reconciled explicitly.
-export default req => withOnboardingMetrics(req,'dailyMessage',onboardingMetricEnabled(req,secrets),wrap=>handleDailyMessageRequest(req,request=>createNativeClient(request,{rawClient:wrap(createClientFromRequest(request))}),{native:true,library:client=>readDailySelectionLibrary(client,FIRST_CONTENT_SOURCE,CONTENT_CATEGORY_DECISION)}));
+export default req => withOnboardingMetrics(req,'dailyMessage',onboardingMetricEnabled(req,secrets),wrap=>handleDailyMessageRequest(req,request=>createNativeClient(request,{dailyOwnerById:true,rawClient:wrap(createClientFromRequest(request))}),{native:true,exactContentRead:true,library:client=>readDailySelectionLibrary(client,FIRST_CONTENT_SOURCE,CONTENT_CATEGORY_DECISION)}));
