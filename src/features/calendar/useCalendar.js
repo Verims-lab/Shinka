@@ -4,13 +4,13 @@ import { calendarInvoke } from '@/services/calendarService';
 import { useTabVisibility } from '@/hooks/useTabVisibility';
 export function useCalendar(request = calendarInvoke, active = true, owner = null) {
   // Tab return shares the same bounded background read and preserves drafts.
-  const { visible } = useTabVisibility(active, () => { if (visible()) controller.refresh({ background: true, tabReturn: true }); });
+  const { visible } = useTabVisibility(active, () => { if (visible() && controller.getSnapshot().outcome !== 'unknown') controller.refresh({ background: true, tabReturn: true }); });
   const controller = useMemo(() => createCalendarController(request, undefined, undefined, visible, owner), [request, visible, owner]);
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   useEffect(() => {
     if (navigator.onLine === false) controller.connectionLost();
     if (visible()) controller.load();
-    const refresh = () => { if (visible()) controller.refresh({ background: true, reuseFresh: true }); };
+    const refresh = () => { if (visible() && controller.getSnapshot().outcome !== 'unknown') controller.refresh({ background: true, reuseFresh: true }); };
     const online = () => { controller.connectionRestored(); refresh(); };
     const privacy = () => { controller.invalidate(); if (visible()) controller.load(); };
     const offline = () => { controller.connectionLost(); };
@@ -29,21 +29,23 @@ export function useCalendar(request = calendarInvoke, active = true, owner = nul
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [controller, visible]);
-  // One read per uncertain submission, including an explicit retry that lost
-  // its own reply. Failed reads do not create a new pendingOperation object.
-  const uncertain = state.outcome === 'unknown' && state.pendingOperation?.status === 'UNCONFIRMED'
-    ? state.pendingOperation : null;
-  const lastChecked = useRef(null);
+  // Only status reads are automatic; never replay an uncertain mutation.
+  const uncertain = state.outcome === 'unknown' ? state.pendingOperation : null;
+  const budget = useRef({ id: null, attempts: 0 });
+  if (uncertain?.action_id && uncertain.status === 'UNCONFIRMED' && budget.current.id !== uncertain.action_id) budget.current = { id: uncertain.action_id, attempts: 0 };
+  const canCheck = !!uncertain && budget.current.id === uncertain.action_id && uncertain.status !== 'CONFLICT' && budget.current.attempts < 2 && !state.offline;
   useEffect(() => {
-    if (!uncertain) { lastChecked.current = null; return; }
-    if (!active || lastChecked.current === uncertain || state.waitingToCheck || state.offline) return;
+    if (!canCheck || !active || state.waitingToCheck || state.busy || state.loading) return;
+    const actionId = uncertain.action_id;
     const timer = setTimeout(() => {
       const current = controller.getSnapshot();
-      if (!visible() || current.waitingToCheck || current.outcome !== 'unknown' || current.pendingOperation !== uncertain) return;
-      lastChecked.current = uncertain;
-      void controller.refresh({ background: true });
+      if (!visible() || current.waitingToCheck || current.busy || current.loading || current.offline ||
+          current.outcome !== 'unknown' || current.pendingOperation?.action_id !== actionId || budget.current.attempts >= 2) return;
+      budget.current.attempts++;
+      void controller.retry();
     }, 2000);
     return () => clearTimeout(timer);
-  }, [active, uncertain, controller, state.waitingToCheck, state.offline, visible]);
-  return { ...state, controller };
+  }, [active, canCheck, uncertain?.action_id, uncertain?.status, controller, state.waitingToCheck, state.busy, state.loading, state.offline, visible]);
+
+  return { ...state, controller, autoVerifying: canCheck && active };
 }

@@ -4,7 +4,7 @@ import { onboardingCopy } from '@/foundation/i18n/onboardingCopy';
 import { formatCalendarDate } from './CalendarMonth';
 import { calendarSelection } from './calendarSelection';
 
-export default function CalendarDayDetails({ state, language, entryFeedback, separateRetry }) {
+export default function CalendarDayDetails({ state, language, entryFeedback }) {
   const { controller, value } = state, copy = key => calendarCopy(key, language);
   const day = calendarSelection(state), unknown = !!state.pendingOperation || state.outcome === 'unknown' || state.serverPending;
   const locked = state.viewStale || state.busy || state.loading || state.waitingToCheck || unknown || !value.writable;
@@ -25,7 +25,6 @@ export default function CalendarDayDetails({ state, language, entryFeedback, sep
   const showStatus = status && (!entryFeedback || entryFeedback === 'success');
   const invalid = !!day.error || /^PERIOD_/.test(state.error || '');
   const canAdd = day.action === 'add' && !day.future;
-  const retry = entryFeedback === 'failed' && !separateRetry;
   const save = event => {
     if (locked || invalid || !day.action || needsConsent && !state.consent) return;
     event.currentTarget.focus();
@@ -42,14 +41,14 @@ export default function CalendarDayDetails({ state, language, entryFeedback, sep
     {!entryFeedback && !unknown && state.moving && day.action && (day.recorded || day.predicted) && <p className="text-shinka-caption">{copy(day.recorded ? 'recordedInterval' : 'predictionNote')}</p>}
     {!entryFeedback && !locked && day.error && !state.error && (state.moving || !day.future) && <p id="calendar-draft-error" role={state.moving ? 'alert' : 'status'} className="text-shinka-body">{copy(day.error === 'PERIOD_CONFLICT' ? 'spacing' : day.error === 'PERIOD_DUPLICATE' ? 'duplicate' : 'future')}</p>}
     {!unknown && needsConsent && canAdd && consentField}
-    {!unknown && (state.moving || day.start || canAdd) && <div className="flex flex-wrap gap-2" role="group" aria-label={copy('dateActions')} aria-busy={state.busy}>
+    {entryFeedback !== 'failed' && entryFeedback !== 'pending' && !unknown && (state.moving || day.start || canAdd) && <div className="flex flex-wrap gap-2" role="group" aria-label={copy('dateActions')} aria-busy={state.busy}>
       {state.moving ? <>
-        {!separateRetry && <ShinkaButton data-calendar-save disabled={locked || !day.action || invalid} onClick={save}>{copy(retry ? 'retryEntry' : 'saveMove')}</ShinkaButton>}
+        <ShinkaButton data-calendar-save disabled={locked || !day.action || invalid} onClick={save}>{copy('saveMove')}</ShinkaButton>
         <ShinkaButton data-calendar-cancel variant="secondary" disabled={state.busy || state.loading} onClick={event => { const root=event.currentTarget.closest('[data-calendar-root]');controller.cancelMove();focusDay(root, state.editing?.date); }}>{copy('cancelDraft')}</ShinkaButton>
       </> : day.start ? <>
         <ShinkaButton data-calendar-move variant="secondary" disabled={locked} onClick={event => { const root=event.currentTarget.closest('[data-calendar-root]');controller.beginMove();focusDay(root, day.date); }}>{copy('changeDate')}</ShinkaButton>
         <ShinkaButton data-calendar-delete variant="ghost" disabled={locked} onClick={event => {event.currentTarget.focus();controller.deletePrompt(true);}}>{copy('deleteRecord')}</ShinkaButton>
-      </> : canAdd && !separateRetry && <ShinkaButton data-calendar-save data-calendar-add disabled={locked || invalid || needsConsent && !state.consent} onClick={save}>{copy(retry ? 'retryEntry' : 'markStart')}</ShinkaButton>}
+      </> : canAdd && <ShinkaButton data-calendar-save data-calendar-add disabled={locked || invalid || needsConsent && !state.consent} onClick={save}>{copy('markStart')}</ShinkaButton>}
     </div>}
 
   </section>;

@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-136",
-    "package_name": "Temporary onboarding metrics",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-24T17:45:51.985Z",
-    "health_catalog_version": "HC-131.0",
-    "short_summary": "Opt-in, time-bounded anonymous per-function onboarding SDK and identity counters with safe 429 context.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local synthetic tests only. Publish, custom-header forwarding, platform-level 429s and device acceptance remain unverified. The secret expires within one hour and no user identifiers, arguments or request IDs are logged."
-  },
-  {
     "build_marker": "Buildmarker-137",
     "package_name": "Console-free mobile onboarding metrics",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Show an unpersisted bilingual fallback during unresolved first daily creation and switch only after five minutes and a verified read.",
     "full_health_status": "NOT_RUN",
     "notes": "The same-tab session fence stores opaque owner keys, pending state and timing only; it grants no server access or onboarding completion. Cross-tab atomic uniqueness remains unproven. Local synthetic tests only; hosted and device checks NOT_RUN."
+  },
+  {
+    "build_marker": "Buildmarker-141",
+    "package_name": "Calendar read-only verification and grant efficiency",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-29T09:20:35.205Z",
+    "health_catalog_version": "HC-136.0",
+    "short_summary": "Use at most two read-only confirmations after an uncertain calendar save and avoid one redundant grant-event read.",
+    "full_health_status": "NOT_RUN",
+    "notes": "No automatic write replay. PENDING is not APPLIED and remains fenced if read-only checks cannot finish it. Hosted and physical device acceptance not run."
   }
 ];

@@ -24,11 +24,8 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
   const deleteDate = state.confirmDelete && (!restricted || saving) ? state.editing?.date : null;
   const entryOperation = ['add', 'edit'].includes(state.pendingOperation?.operation ?? state.action);
   const entryFeedback = state.success === 'saved' ? 'success' : !entryOperation ? null
-    : saving || state.checking ? 'pending'
+    : saving || state.checking || state.autoVerifying ? 'pending'
     : restricted || (state.outcome === 'rejected' && (state.error || state.refreshError)) ? 'failed' : null;
-  const requiresFreshView = state.viewStale || ['CALENDAR_STATE_CHANGED', 'CALENDAR_ACTION_CONFLICT', 'WRITE_CONFLICT', 'ACTION_CONFLICT', 'PERIOD_NOT_FOUND', 'CALENDAR_DATA_CONFLICT'].includes(state.error);
-  // An uncertain save can only use the existing check/continue path for its original intent.
-  const retryEntry = entryFeedback === 'failed' && (restricted ? controller.continueIntent : requiresFreshView ? () => controller.refresh() : null);
   const validationError = /^PERIOD_(DATE_|START_FUTURE|DUPLICATE|CONFLICT)/.test(state.error || '');
   const notice = deleteDate || entryFeedback ? null : saving ? 'saving' : restricted ? 'limited' : state.error ? 'error'
     : state.viewStale ? null : value?.calculationError ? 'calculation' : value?.calculationNotice ? 'estimate'
@@ -59,13 +56,12 @@ export default function Calendar({ language: initialLanguage = 'en', renderProfi
       {!accessDenied && <CalendarMonth month={month} value={value} selected={value ? state.selected : ''}
         editing={value && state.moving && !restricted ? state.editing : null} showDraftHint={!entryFeedback} loading={!value && state.loading}
         language={language} onSelect={controller.chooseDay} onMonth={controller.browseMonth}/>}
-        {value && <CalendarDayDetails state={state} language={language} entryFeedback={entryFeedback} separateRetry={!!retryEntry}/>}
+        {value && <CalendarDayDetails state={state} language={language} entryFeedback={entryFeedback}/>}
         {entryFeedback && <div className="space-y-3">
         <p role={entryFeedback === 'failed' ? 'alert' : 'status'} data-calendar-feedback={entryFeedback} className={entryFeedback === 'success' ? 'text-shinka-caption' : undefined}>
-          {copy(entryFeedback === 'pending' ? 'entrySaving' : entryFeedback === 'success' ? 'saved' : 'entryUnconfirmed')}
+          {entryFeedback === 'pending' && <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent mr-2" aria-hidden="true"/>}{copy(entryFeedback === 'pending' ? 'entrySaving' : entryFeedback === 'success' ? 'saved' : 'entryUnconfirmed')}
         </p>
-        {retryEntry && <ShinkaButton variant="secondary" data-calendar-retry-entry
-          disabled={state.busy || state.loading || state.waitingToCheck || state.offline} onClick={retryEntry}>{copy('retryEntry')}</ShinkaButton>}
+
         </div>}
       {notice === 'saving' && <p role="status" data-calendar-feedback="pending">{copy('saving')}</p>}
       {notice === 'error' && <div role="alert" data-calendar-error={state.error} className="space-y-3">

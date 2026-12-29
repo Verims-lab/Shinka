@@ -85,14 +85,17 @@ export async function completeCalendarGrant(client, owner, receipt, observation,
   stage('CALENDAR_GRANT_EVENT');
   const event = onboardingGrantEvent(grant);
   const readEvent = () => one('UserHealthConsentEvent', { occurred_at: { $gte: grant.granted_at } });
-  let savedEvent = hadConfirmedEvent ? observation.events[0] : null;
+  let savedEvent = hadConfirmedEvent ? observation.events[0] : null, eventNeedsVerification = false;
   if (observation && !hadConfirmedEvent) savedEvent = await readEvent();
   if (!savedEvent) {
-    await writeCalendarGrant('UserHealthConsentEvent', 'create', [event], async () => {
+    const created = await writeCalendarGrant('UserHealthConsentEvent', 'create', [event], async () => {
       assertCurrentGrant(await one('UserHealthConsent'));
       if (await readEvent()) fail('CONSENT_EVENT_UNCONFIRMED');
     });
-    savedEvent = await readEvent();
+    // The period writer independently rereads the event at its write boundary.
+    // An acknowledged ID only selects the expected event; it grants no access.
+    eventNeedsVerification = typeof created?.id === 'string' && !!created.id;
+    savedEvent = eventNeedsVerification ? { ...event, id: created.id } : await readEvent();
   }
   if (!savedEvent || Object.entries(event).some(([key, value]) => savedEvent[key] !== value)) fail('CONSENT_EVENT_UNCONFIRMED');
   stage('CALENDAR_GRANT_PERIOD');
@@ -111,5 +114,12 @@ export async function completeCalendarGrant(client, owner, receipt, observation,
     // The first independent Calendar readback immediately checks the active
     // profile, deletion state and exact grant after the writer's post-admission.
     await writeCalendarGrant('UserPeriodRecord', 'create', [record], verify);
-  } else await confirm();
+  } else {
+    // With no period write there is no boundary verification; independently read it here.
+    if (eventNeedsVerification) {
+      const latest = await readEvent();
+      if (!latest || latest.id !== savedEvent.id || Object.entries(event).some(([key,value]) => latest[key] !== value)) fail('CONSENT_EVENT_UNCONFIRMED');
+    }
+    await confirm();
+  }
 }

@@ -33,6 +33,16 @@ function fixture() {
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_GRANT_TESTS = [
+ ['CG10','First grant rechecks the actual event at the period write boundary even after an acknowledged create',async()=>{
+   const b=fixture(),intent=await b.start();let changed=false;
+   b.f.state.after=call=>{
+     if(!changed && call.name==='UserHealthConsentEvent' && call.method==='create'){
+       changed=true;b.f.tables.UserHealthConsentEvent[0].consent_version='changed';
+     }
+   };
+   await rejects(()=>b.run({action:'add',date:'2026-10-01',health_consent:true,...intent}));
+   check(changed && b.f.tables.UserPeriodRecord.length===0 && b.f.tables.UserCalendarAction[0].status==='PENDING','modified consent event was trusted');
+ }],
  ['CG09','Bounded owner discovery includes the exact ID even outside the base revision and rejects reused or duplicate IDs before writes',async()=>{
    for(const action of ['add','edit'])for(const mode of ['cancelled','duplicate','applied']){
      const f=nativeFixture();

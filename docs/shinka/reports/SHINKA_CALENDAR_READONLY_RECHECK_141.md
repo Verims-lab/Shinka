@@ -1,0 +1,9 @@
+# Buildmarker-141 — Calendar read-only rechecks
+
+An uncertain add or edit gets up to two automatic read-only checks for its in-memory original action. Checks wait for Retry-After, are not write retries, and do not announce success without APPLIED verification. A PENDING receipt cannot be finalized by a read and remains safely fenced with an honest notice. A previously recovered PENDING receipt does not start a new automatic budget merely on reopen. Existing provider authorization and withdrawal checks are unchanged.
+
+The event-create response ID is only an expected identity, not authority: the actual consent event is read and checked again at the period-write boundary. If no period write takes place it is independently read before confirmation. In a synthetic installed-SDK loopback fixture, first open was 18 physical attempts before and after; first grant was 128 to 127; partial continuation was 110 to 109. Physical attempts include auth. These are not live tenant quota or latency measurements. The local entity-only onboarding fixture counted 167 reads/count operations, separately from Calendar; no fixed one-minute journey or hosted limit was tested.
+
+CU17/CU18/CU19 cover the read-only budget and TR/EN; CG10 checks an altered event cannot allow a period write. Existing lost-reply, privacy, owner and consent tests remain mandatory. The user-reported production receipt could not be inspected or finalized: privileged health-data access was rejected by automatic review. No live write was attempted. Hosted and physical-device verification remain NOT_RUN.
+
+Chromium and WebKit targeted regressions passed, including CU20 admission throttling. CU20 initially failed because it asserted UI availability when the read was dispatched, before the verified response was rendered; after waiting for the rendered result it passed both engines. Typecheck, lint, build, Repo Health and the synthetic SDK grant measurement passed. Full hosted Health was not run.
