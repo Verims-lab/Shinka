@@ -16,6 +16,12 @@ const request = async (f, action, extra = {}) => ({ action, action_id: crypto.ra
 /** @type {import('./testTypes').FoundationTest[]} */
 export const NATIVE_TESTS = [
  ...ONBOARDING_CYCLE_ACCESS_TESTS,
+ ['NA145','A failed lifecycle read cannot be treated as no pending deletion or reset',async()=>{
+  const f=nativeFixture();
+  f.state.before=async c=>{if(c.name==='AdminTestOperation'&&c.method==='filter')throw Object.assign(new Error('unavailable'),{status:503});};
+  await rejects(()=>f.client().auth.me(),'TEST_LIFECYCLE_UNAVAILABLE');
+  check(!f.state.calls.some(c=>c.method!=='filter'),'lifecycle outage caused a write');
+ }],
  ['NA144','Direct-owner writes retain Terms, identity, deletion and post-write checks',async()=>{
   const terms='fixture-terms';
   const setup=()=>{const f=nativeFixture();f.tables.UserTermsAcceptance.push({id:'terms',user_id:'ownerA',terms_version:terms,status:'ACCEPTED',document_url:TERMS_URL,intent_id:crypto.randomUUID(),accepted_at:'2026-10-20T10:00:00.000Z'});return f;};

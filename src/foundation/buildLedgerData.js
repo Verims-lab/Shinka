@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-140",
-    "package_name": "First Shinka temporary fallback",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-25T11:01:41.689Z",
-    "health_catalog_version": "HC-135.0",
-    "short_summary": "Show an unpersisted bilingual fallback during unresolved first daily creation and switch only after five minutes and a verified read.",
-    "full_health_status": "NOT_RUN",
-    "notes": "The same-tab session fence stores opaque owner keys, pending state and timing only; it grants no server access or onboarding completion. Cross-tab atomic uniqueness remains unproven. Local synthetic tests only; hosted and device checks NOT_RUN."
-  },
-  {
     "build_marker": "Buildmarker-141",
     "package_name": "Calendar read-only verification and grant efficiency",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Avoid a duplicate actor-only admission on validated owner-scoped native writes while retaining fresh owner and post-write checks.",
     "full_health_status": "NOT_RUN",
     "notes": "Synthetic end-to-end counts only; separate Calendar admission unchanged. Live performance, deployed access controls and full Health remain unverified. No database schema change."
+  },
+  {
+    "package_type": "ASSESSMENT",
+    "created_at": "2026-12-29T16:42:59.423Z",
+    "short_summary": "Record measured test-operation reads and preserve deletion and legacy reset fences pending a verifiable separation.",
+    "package_name": "Legacy test-operation safety assessment",
+    "full_health_status": "NOT_RUN",
+    "health_catalog_version": "HC-140.0",
+    "notes": "No product query removed. Chromium and WebKit lifecycle tests use synthetic data only; live operation inventory, writer drain and hosted validation are not performed.",
+    "build_marker": "Buildmarker-145"
   }
 ];

@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-144
+**Current BuildMarker:** Buildmarker-145
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-139.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-140.0. Repository, synthetic and external evidence have separate results.
+
+## 145 — Legacy test operations and deletion fences
+
+H12-047 requires NA145, NA18–NA22 and AT18: legacy reset creation and admin resume remain retired, existing receipts and deletion tombstones stay fenced, and lifecycle read failures fail closed. No product query was removed: the current table is also an authority for account-deletion state. Local counts and cutover blockers are recorded in [145 report](reports/SHINKA_TEST_OPERATION_ASSESSMENT_145.md); hosted checks remain NOT_RUN.
 
 ## 144 — Owner-bound write admission
 
