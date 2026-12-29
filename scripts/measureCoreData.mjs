@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 // Optional baseline checkout enables the identical instrumented fixture to run
 // against both revisions. Only SDK transport is replaced; no live calls.
-const root=process.cwd(),source=path.resolve(process.argv[2]||root),temp=await mkdtemp(path.join(tmpdir(),'shinka-core-data-'));
+const root=process.cwd(),source=path.resolve(process.argv[2]||root).replaceAll('\\','/'),temp=await mkdtemp(path.join(tmpdir(),'shinka-core-data-'));
 try {
   const fixture=(await readFile(path.join(root,'src/foundation/tests/coreDataMeasurement.js'),'utf8'))
     .replace("'./nativeFixture'",JSON.stringify(path.join(source,'src/foundation/tests/nativeFixture.js')))

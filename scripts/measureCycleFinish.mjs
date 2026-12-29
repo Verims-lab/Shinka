@@ -33,7 +33,7 @@ const resolvedFiles=new Set(), phaseObserver={
     if(id==='npm:@base44/sdk@'+pinned||id==='base44:runtime'||id==='cycle:platform')return '\0cycle:platform';
     if(id==='@/api/base44Client'||id==='virtual:shinka-static-evidence')return '\0cycle:unused';
     if(id.startsWith('@/'))return this.resolve(path.join(source,'src',id.slice(2)));
-    if(['acorn','acorn-walk'].includes(id))return {id:require.resolve(id),external:true};
+    if(['acorn','acorn-walk'].includes(id))return {id:pathToFileURL(require.resolve(id)).href,external:true};
   },
   load(id){
     if(id==='\0cycle:platform')return 'const clients=new WeakMap();export const bind=(r,c)=>clients.set(r,c);export const createClientFromRequest=r=>clients.get(r);export const secrets={get:k=>k==="SHINKA_TERMS_VERSION"?"fixture":undefined};';

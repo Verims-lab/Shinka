@@ -16,6 +16,28 @@ const request = async (f, action, extra = {}) => ({ action, action_id: crypto.ra
 /** @type {import('./testTypes').FoundationTest[]} */
 export const NATIVE_TESTS = [
  ...ONBOARDING_CYCLE_ACCESS_TESTS,
+ ['NA144','Direct-owner writes retain Terms, identity, deletion and post-write checks',async()=>{
+  const terms='fixture-terms';
+  const setup=()=>{const f=nativeFixture();f.tables.UserTermsAcceptance.push({id:'terms',user_id:'ownerA',terms_version:terms,status:'ACCEPTED',document_url:TERMS_URL,intent_id:crypto.randomUUID(),accepted_at:'2026-10-20T10:00:00.000Z'});return f;};
+  for(const mode of ['ok','terms','identity','privacy','after']){
+   const f=setup();let signedOut=false;
+   const raw=f.raw();raw.auth.me=async()=>signedOut?null:{id:'ownerA',role:'user'};
+   const client=withNativeWriteChecks(withTermsAdmission(withUserLifecycle(raw),()=>terms));
+   if(mode==='terms')f.tables.UserTermsAcceptance=[];
+   if(mode==='identity')signedOut=true;
+   if(mode==='privacy')f.tables.UserPrivacyRequest.push({id:'delete',user_id:'ownerA',request_key:'test',kind:'DELETE_ACCOUNT',status:'IN_PROGRESS',requested_at:'2026-10-20T12:00:00.000Z'});
+   if(mode==='after')f.state.after=async c=>{if(c.name==='UserPreferences'&&c.method==='create')signedOut=true;};
+   const write=()=>client.asServiceRole.entities.UserPreferences.create({user_id:'ownerA',language_code:'en'});
+   if(mode==='ok')await write();else await rejects(write);
+   const calls=f.state.calls.filter(c=>c.name==='UserPreferences'&&c.method==='create');
+   check(calls.length===(['ok','after'].includes(mode)?1:0),mode+' crossed write boundary');
+  }
+  const f=setup(),client=withNativeWriteChecks(withTermsAdmission(withUserLifecycle(f.raw()),()=>terms));
+  await rejects(()=>client.asServiceRole.entities.UserPreferences.create({user_id:'ownerB'}),'OWNER_REQUIRED');
+  check(!f.state.calls.some(c=>c.name==='UserPreferences'&&c.method==='create'),'other owner was written');
+  f.state.signedOut=true;
+  await rejects(()=>client.asServiceRole.entities.UserPreferences.create({}),'AUTH_REQUIRED');
+ }],
  ['NA139','Final daily readback retries only reads and rechecks account and Terms',async()=>{
   for(const mode of ['429','503','long','deadline','repeat','logout','privacy','terms','reset','consent','competitor','missing']){
    const f=nativeFixture({granted:mode==='consent'}),version='synthetic-terms',waits=[];let clock=0,created=false,readback=false,failures=0;

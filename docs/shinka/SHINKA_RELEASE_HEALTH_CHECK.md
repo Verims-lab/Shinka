@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-143
+**Current BuildMarker:** Buildmarker-144
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-135.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-139.0. Repository, synthetic and external evidence have separate results.
+
+## 144 — Owner-bound write admission
+
+H12-046 requires NA144, NA138–NA139, NA01, NA03, NA05, NA07, NA15, NA20 and NA22 in Chromium and WebKit. Direct-owner writes retain fresh owner, Terms, lifecycle and privacy admission and post-write checks. Invalid targets and ID-only writes preserve their initial admission. Compare the same synthetic onboarding and core data fixtures; Calendar has a separate guard and its count is unchanged. Hosted security, live latency and full Health remain NOT_RUN. See [144 report](reports/SHINKA_OWNER_ADMISSION_144.md).
 
 ## 140 — First Shinka fallback
 

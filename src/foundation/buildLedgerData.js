@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-139",
-    "package_name": "Bounded first daily readback retry",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-24T21:53:44.555Z",
-    "health_catalog_version": "HC-134.0",
-    "short_summary": "Retry only final readback checks once after a short, provider-respecting delay without repeating daily assignment.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local synthetic 429, 503, long delay, account, consent and competing-row checks only. Existing independent-client duplicate risk remains; hosted and device verification are pending."
-  },
-  {
     "build_marker": "Buildmarker-140",
     "package_name": "First Shinka temporary fallback",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Prototype a fail-closed central User state and synthetic authorization/read-count comparison without connecting it to production.",
     "full_health_status": "NOT_RUN",
     "notes": "Only isolated in-memory simulation. User FLS and User conditional updates are not verified in hosted Base44. No schema rollout, authority cutover, historical deletion or live-data operation."
+  },
+  {
+    "build_marker": "Buildmarker-144",
+    "package_name": "Owner-bound admission reuse",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-29T16:00:49.099Z",
+    "health_catalog_version": "HC-139.0",
+    "short_summary": "Avoid a duplicate actor-only admission on validated owner-scoped native writes while retaining fresh owner and post-write checks.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Synthetic end-to-end counts only; separate Calendar admission unchanged. Live performance, deployed access controls and full Health remain unverified. No database schema change."
   }
 ];
