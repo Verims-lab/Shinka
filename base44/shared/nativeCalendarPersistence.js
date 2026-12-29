@@ -94,7 +94,9 @@ export async function nativeCalendarChange(client, principal, body, now, stage =
   };
   const observeTwice = async () => reader.repeatObservation(await reader.observe());
   const recoverGrant = async (observation = null) => {
-    if ((await receiptAndHistory()).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');
+    // A newly created receipt is independently verified at the first grant
+    // write boundary. Existing receipts retain this early recovery check.
+    if (existingReceipt && (await receiptAndHistory()).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');
     stage('CALENDAR_GRANT');
     await completeCalendarGrant(client, owner, receipt, observation, assertDate, async () => {
       if ((await receiptAndHistory()).status !== 'PENDING') fail('CALENDAR_STATE_CHANGED');

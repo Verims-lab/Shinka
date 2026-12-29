@@ -33,6 +33,24 @@ function fixture() {
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_GRANT_TESTS = [
+ ['CG11','Fresh grant detects newly appearing event or period before writing and resumes the same receipt',async()=>{
+   for(const kind of ['event','period']){
+     const b=fixture(),intent=await b.start();let injected=false;
+     b.f.state.after=call=>{
+       if(injected||call.name!=='UserHealthConsent'||call.method!=='create')return;
+       injected=true;const receipt=b.f.tables.UserCalendarAction[0];
+       if(kind==='event')b.f.tables.UserHealthConsentEvent.push({id:'concurrent-event',user_id:'ownerA',event_type:'GRANTED',consent_version:HEALTH_CONSENT_VERSION,occurred_at:receipt.grant_at});
+       else b.f.tables.UserPeriodRecord.push({id:'concurrent-period',user_id:'ownerA',period_start_date:'2026-10-01'});
+     };
+     await rejects(()=>b.run({action:'add',date:'2026-10-01',health_consent:true,...intent}));
+     check(injected&&b.f.tables.UserCalendarAction[0].status==='PENDING',kind+' did not stay safely pending');
+     check(b.f.tables.UserHealthConsentEvent.length===1&&b.f.tables.UserPeriodRecord.length===(kind==='period'?1:0),'concurrent record was duplicated');
+     check(!b.f.state.calls.some(c=>c.name===(kind==='event'?'UserHealthConsentEvent':'UserPeriodRecord')&&c.method==='create'),'unexpected duplicate write');
+     b.f.state.after=null;
+     await b.run({action:'resume',...intent});
+     check(b.f.tables.UserCalendarAction[0].status==='APPLIED'&&b.f.tables.UserHealthConsentEvent.length===1&&b.f.tables.UserPeriodRecord.length===1,'same-receipt reconciliation failed');
+   }
+ }],
  ['CG10','First grant rechecks the actual event at the period write boundary even after an acknowledged create',async()=>{
    const b=fixture(),intent=await b.start();let changed=false;
    b.f.state.after=call=>{
@@ -69,7 +87,7 @@ export const CALENDAR_GRANT_TESTS = [
  ['CG01','Initial Calendar grant keeps fresh admission and independent readback within the physical read ceiling',async()=>{
    const b=fixture(),intent=await b.start(),before=b.counts();
    const result=await b.run({action:'add',date:'2026-10-01',health_consent:true,...intent}),after=b.counts();
-   check(after.auth-before.auth+after.reads-before.reads<=128,'first grant physical read ceiling');
+   check(after.auth-before.auth+after.reads-before.reads<=125,'first grant physical read ceiling');
    check(after.auth-before.auth===12,'entry, final response and both sides of five writes need fresh auth');
    check(after.writes-before.writes===5&&result.mutationConfirmed&&b.f.tables.UserCalendarAction[0].status==='APPLIED');
    check(b.f.tables.UserHealthConsentEvent.length===1&&b.f.tables.UserPeriodRecord.length===1);
