@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-142
+**Current BuildMarker:** Buildmarker-143
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
@@ -855,3 +855,5 @@ Catalog: add 0 / update 0 / delete 0. Reviewed H13-010 (theme = verified app pre
 Buildmarker-141 / HC-136.0: CU17, CU18 and CU19 check the two read-only confirmation budget and honest TR/EN feedback; CG10 checks the current grant event at the period-write boundary. A PENDING receipt is never represented as APPLIED. Hosted and physical acceptance remain separate.
 
 Buildmarker-142 / HC-137.0: H12-903 tracks the unimplemented central authority and requires single-owner bootstrap, verified safe transitions, history-preserving fail-closed migration, old-writer fencing and recovery evidence. It is external and NOT_RUN; existing authorization checks remain authoritative. See reports/SHINKA_USER_STATE_AUTHORITY_142.md.
+
+Buildmarker-143 / HC-138.0: H12-045 is the local in-memory User-state experiment; H12-903 remains external and NOT_RUN until real User FLS, conditional-update, history integrity and cutover evidence exist. See reports/SHINKA_USER_STATE_PROTOTYPE_143.md.

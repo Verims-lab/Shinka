@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-138",
-    "package_name": "First Shinka guarded write admission",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-24T21:22:58.172Z",
-    "health_catalog_version": "HC-133.0",
-    "short_summary": "Remove a duplicated admission immediately before the same guarded daily creation while preserving pre-write and post-write checks.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local synthetic first-insight scenario: 59 to 55 entity reads and 9 to 8 identity calls. Parallel independent clients can still create duplicate candidates; no atomic uniqueness is claimed. Hosted and device verification remain pending."
-  },
-  {
     "build_marker": "Buildmarker-139",
     "package_name": "Bounded first daily readback retry",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Document current user-state authorities and the external evidence needed before replacing them with one reliable record.",
     "full_health_status": "NOT_RUN",
     "notes": "No central authority, shadow table, production access, migration or authorization change is implemented. Single-id conditional update documentation is distinguished from unverified cross-record atomicity and unique bootstrap."
+  },
+  {
+    "build_marker": "Buildmarker-143",
+    "package_name": "Isolated User-state authority prototype",
+    "package_type": "EXPERIMENT",
+    "created_at": "2026-12-29T10:01:25.324Z",
+    "health_catalog_version": "HC-138.0",
+    "short_summary": "Prototype a fail-closed central User state and synthetic authorization/read-count comparison without connecting it to production.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Only isolated in-memory simulation. User FLS and User conditional updates are not verified in hosted Base44. No schema rollout, authority cutover, historical deletion or live-data operation."
   }
 ];
