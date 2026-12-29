@@ -56,9 +56,13 @@ export const ONBOARDING_TESTS=[
     return saved;
    }};
    const request=()=>onboardingOperation(f.client(),{action:'initialize',language_code:'tr',timezone:'Europe/Istanbul',action_id:ID},{now:f.now,persistence});
-   if(scenario==='signed-out')await rejects(request,'AUTH_REQUIRED');
-   else if(scenario==='privacy')await rejects(request,'ACCOUNT_DELETION_IN_PROGRESS');
-   else {const result=await request();if(scenario==='new')check(result.initializationSnapshot===true&&assertOnboardingSnapshot(result).state==='AUTHENTICATED_NAME_REQUIRED');else check(result.initializationSnapshot!==true,'existing profile must use hydrate');}
+   const result=await request();
+   check(result.snapshot===undefined,'injected persistence must never issue a verified native snapshot');
+   const hydrate=()=>onboardingOperation(f.client(),{action:'hydrate'},{now:f.now});
+   if(scenario==='signed-out')await rejects(hydrate,'AUTH_REQUIRED');
+   else if(scenario==='privacy')await rejects(hydrate,'ACCOUNT_DELETION_IN_PROGRESS');
+   else if(scenario==='new')check(assertOnboardingSnapshot(await hydrate()).state==='AUTHENTICATED_NAME_REQUIRED');
+   else check((await hydrate()).profile?.id===existing.id,'existing profile must be hydrated');
   }
  }],
  ['O36','Cycle client preserves SDK 429/503 evidence and never repeats an invocation after the 15-second deadline',async()=>{

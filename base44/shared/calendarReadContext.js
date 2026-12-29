@@ -4,9 +4,10 @@ import { InternalError } from './internalAuthorization.js';
 import { calendarNativeFailure } from './productReadDiagnostics.js';
 import { createCalendarMutationTrace } from './calendarMutationTrace.js';
 
-export const CALENDAR_BACKEND_VERSION = 'calendar-readback/147';
+export const CALENDAR_BACKEND_VERSION = 'calendar-readback/149';
 const entities = new Set(['AUTH', 'User', 'UserProfile', 'UserPreferences', 'UserPrivacyRequest', 'UserTermsAcceptance', 'AdminTestOperation', 'UserHealthConsent', 'UserHealthConsentEvent', 'HealthDataDeletionJob', 'UserPeriodRecord', 'UserCycleSettings', 'UserCyclePrediction', 'UserCyclePhaseDay', 'UserCalendarAction']);
-const methods = new Set(['filter', 'create', 'update', 'updateMany', 'delete', 'deleteMany']);
+const entityReads = new Set(['list', 'filter', 'count', 'get']);
+const methods = new Set([...entityReads, 'create', 'update', 'updateMany', 'delete', 'deleteMany']);
 function sleepForRetry(ms, signal) {
   return new Promise(resolve => {
     const finish = () => {
@@ -135,7 +136,7 @@ export function withCalendarReads(client, context) {
     return new Proxy(entity, { get(handler, method) {
       const work = handler[method];
       if (typeof work !== 'function') return work;
-      return (...args) => context.invoke(String(name), String(method), () => work.apply(handler, args), method === 'filter');
+      return (...args) => context.invoke(String(name), String(method), () => work.apply(handler, args), typeof method === 'string' && entityReads.has(method));
     } });
   } });
   return { ...client, auth: { ...client.auth, me: (...args) => context.invoke('AUTH', 'me', () => client.auth.me(...args), true) }, asServiceRole: { ...client.asServiceRole, entities: wrapped } };

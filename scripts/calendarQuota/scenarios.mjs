@@ -64,12 +64,14 @@ export async function setup(runtime, sdk, responseMs = 0, { granted = true } = {
     }
     const wire = provider.arrivals.slice(arrived);
     assert.equal(wire.length,list.length,'physical HTTP and measured SDK attempts disagree');
-    const read = c => c.method === 'filter' || c.method === 'me';
+    const quotaRead = c => ['filter','list','count'].includes(c.method);
+    const read = c => quotaRead(c) || ['get','me'].includes(c.method);
     const sibling = list.filter(c => c.caller === 'siblingScreen').length;
-    return { auth:list.filter(c=>c.method === 'me').length, entityReads:list.filter(c=>c.method === 'filter').length - sibling,
+    const quotaReads = list.filter(quotaRead).length - sibling, get = list.filter(c=>c.method === 'get').length;
+    return { auth:list.filter(c=>c.method === 'me').length, entityReads:quotaReads + get, quotaReads, get,
       writes:list.filter(c=>!read(c)).length, siblingReads:sibling, maxConcurrentOnWire: Math.max(0,...wire.map(c=>c.concurrent)),
       byStageCallerEntityMethod:Object.fromEntries([...matrix.entries()].sort()),
-      byGrantStep:Object.fromEntries([...new Set(list.map(call => call.grantStep))].filter(Boolean).map(step => { const group = list.filter(call => call.grantStep === step); return [step, { auth:group.filter(call => call.method === "me").length, entityReads:group.filter(call => call.method === "filter").length, writes:group.filter(call => !read(call)).length }]; })) };
+      byGrantStep:Object.fromEntries([...new Set(list.map(call => call.grantStep))].filter(Boolean).map(step => { const group = list.filter(call => call.grantStep === step); return [step, { auth:group.filter(call => call.method === "me").length, entityReads:group.filter(call => read(call) && call.method !== 'me').length, quotaReads:group.filter(quotaRead).length, get:group.filter(call => call.method === 'get').length, writes:group.filter(call => !read(call)).length }]; })) };
   };
   const measure = async fn => {
     const start = calls.length, arrived = provider.arrivals.length;

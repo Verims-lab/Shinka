@@ -1,6 +1,7 @@
 import { physicalName } from './domainSchemas.js';
 import { readPrivacyRequests } from './privacyPolicy.js';
 import { deleteAndVerifyAbsent } from './ownedCleanup.js';
+import { isExactEntityId, readExactEntity } from './readExactEntity.js';
 import { testDeletionPass } from './testDeletionPass.js';
 import { DELETED_ENTITIES, RETAINED_ENTITIES, OPERATION_ENTITY, OPERATION_FIELDS, projectOperation, testToolError, hashToolValue } from './adminTestPolicy.js';
 
@@ -16,7 +17,7 @@ const extras = {
   health_data_deletion_job: ['protection_event_id', 'job_status'],
   admin_audit_log: ['admin_user_id', 'target_user_id'],
 };
-export function createTestRepository(client, { clock = () => performance.now(), pass = testDeletionPass(clock) } = {}) {
+export function createTestRepository(client, { clock = () => performance.now(), pass = testDeletionPass(clock), ownerById = false } = {}) {
   const entities = client.asServiceRole.entities;
   async function scan(name, query, fields, bounded = 20000) {
     const result = [], seen = new Set();
@@ -51,9 +52,12 @@ export function createTestRepository(client, { clock = () => performance.now(), 
     return rows;
   }
   async function user(target, includeIdentity = false) {
-    const rows = await entities.User.filter({ id: target }, 'id', 2, 0, includeIdentity ? ['id', 'role', 'full_name', 'email'] : ['id', 'role']);
-    if (!Array.isArray(rows) || rows.length > 1 || rows.some(row => row.id !== target || !['admin', 'user'].includes(row.role))) testToolError('TEST_USER_READ_UNCONFIRMED');
-    return rows.length ? { id: rows[0].id, role: rows[0].role, full_name: rows[0].full_name || null, email: rows[0].email || null } : null;
+    const exact = ownerById && !includeIdentity && isExactEntityId(target);
+    const stored = exact ? await readExactEntity(entities.User, target) : undefined;
+    const rows = exact ? (stored === null ? [] : [stored]) : await entities.User.filter({ id: target }, 'id', 2, 0, includeIdentity ? ['id', 'role', 'full_name', 'email'] : ['id', 'role']);
+    if (!Array.isArray(rows) || rows.length > 1 || rows.some(row => row?.id !== target || !['admin', 'user'].includes(row.role))) testToolError('TEST_USER_READ_UNCONFIRMED');
+    const row = rows[0];
+    return row ? { id: row.id, role: row.role, full_name: !exact ? row.full_name || null : null, email: !exact ? row.email || null : null } : null;
   }
   async function operation(target, id) {
     const rows = await scan(OPERATION_ENTITY, { target_id: target, operation_id: id }, OPERATION_FIELDS, 100);

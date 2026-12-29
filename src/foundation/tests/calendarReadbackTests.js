@@ -18,6 +18,15 @@ const run = (f, body, diagnostics = []) => {
 };
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_READBACK_TESTS = [
+ ['RC150', 'Read instrumentation handles symbol properties without classifying them as SDK reads', async () => {
+   const key=Symbol('custom'), calls=[];
+   const entity={filter:()=>['filter'],get:()=>['get'],[key]:()=>['custom']};
+   const client={auth:{me:()=>null},asServiceRole:{entities:{Fixture:entity}}};
+   const context={invoke:(name,method,run,read)=>{calls.push({name,method,read});return run();}};
+   const proxy=withCalendarReads(client,context).asServiceRole.entities.Fixture;
+   check(proxy.filter()[0]==='filter'&&proxy.get()[0]==='get'&&proxy[key]()[0]==='custom');
+   check(calls.length===3&&calls[0].read&&calls[1].read&&!calls[2].read);
+ }],
  ['RC17', 'A written November 3 period and exhausted readback 429 recover the same receipt without another period or consent write', async () => {
    /** @type {[boolean, boolean][]} */
    const cases = [[false, true], [true, false], [true, true]];
@@ -29,7 +38,7 @@ export const CALENDAR_READBACK_TESTS = [
      f.state.before = async c => { if (afterWrite && c.name === 'UserPeriodRecord' && c.method === 'filter') throw limited('2'); };
      const logs = [], failed = await run(f, body, logs), data = await failed.json();
      check(failed.status === 429 && failed.headers.get('retry-after') === '2' && data.diagnostic.code === 'RATE_LIMITED' && data.retry_after_ms === 2000, 'readback throttle was disguised as HTTP500');
-     check(data.retry_scope === 'CALENDAR_BACKEND' && failed.headers.get('x-shinka-calendar-version') === 'calendar-readback/147' && failed.headers.get('Cache-Control') === 'no-store');
+     check(data.retry_scope === 'CALENDAR_BACKEND' && failed.headers.get('x-shinka-calendar-version') === 'calendar-readback/149' && failed.headers.get('Cache-Control') === 'no-store');
      check(f.tables.UserPeriodRecord.length === 1 && f.tables.UserCalendarAction[0].status === 'PENDING');
      check(!JSON.stringify([data, logs]).includes('PRIVATE_SENTINEL') && !JSON.stringify(logs).includes(body.date) && !JSON.stringify(logs).includes('ownerA'), 'diagnostics leaked private values');
      check(logs.some(([, d]) => d.entity === 'UserPeriodRecord' && d.stage === 'CALENDAR_READBACK' && d.code === 'RATE_LIMITED'), 'missing precise readback query evidence');

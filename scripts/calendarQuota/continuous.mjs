@@ -41,7 +41,7 @@ async function journey(runtime, sdk, pendingMove, requireFocusCoalescing, withAp
       delete counts.byStageCallerEntityMethod;
       const requests = env.http.slice(n);
       const arrivals = env.provider.arrivals.slice(start);
-      const committedWrites = arrivals.filter(call => call.status === 200 && !['me','filter'].includes(call.method)).length;
+      const committedWrites = arrivals.filter(call => call.status === 200 && !['me','filter','get'].includes(call.method)).length;
       steps.push({label,startMs:t,endMs:env.clock.now(),...counts,committedWrites,requests});
       return requests;
     }
@@ -177,7 +177,7 @@ async function journey(runtime, sdk, pendingMove, requireFocusCoalescing, withAp
     const operations = env.f.tables.UserCalendarAction.slice(fixedReceipts.length);
     assert.deepEqual(operations.map(r=>[r.operation,r.status]),
       (pendingMove ? ['edit','delete'] : ['add','edit','delete']).map(op=>[op,'APPLIED']));
-    const writes = env.provider.arrivals.filter(x=>x.status===200 && x.name==='UserPeriodRecord' && !['me','filter'].includes(x.method));
+    const writes = env.provider.arrivals.filter(x=>x.status===200 && x.name==='UserPeriodRecord' && !['me','filter','get'].includes(x.method));
     assert.deepEqual(writes.map(x=>x.method),pendingMove ? ['updateMany','deleteMany'] : ['create','updateMany','deleteMany']);
     const totals = Object.fromEntries(['auth','entityReads','siblingReads','writes','committedWrites'].map(k=>[k,steps.reduce((n,x)=>n+x[k],0)]));
     const totalWireAttempts = totals.auth + totals.entityReads + totals.siblingReads + totals.writes;

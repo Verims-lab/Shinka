@@ -16,3 +16,5 @@ Synthetic in-memory production handler journey, same fixture before/after:
 | Total with health | 11 / 230 / 32 | 10 / 229 / 32 |
 
 OAuth provider, hosted latency and device testing are outside this fixture. The measurement is not production quota evidence. No live data or deployment was touched.
+
+Historical note: this report describes the independent AydanTest 148 commit 233af68. Base44 main independently used the same build number for a broader implementation. During the 150 history-preserving integration its separately tested snapshot implementation became authoritative; both 148 histories remain in Git. The regression continues to require injected and legacy writers to use hydrate.

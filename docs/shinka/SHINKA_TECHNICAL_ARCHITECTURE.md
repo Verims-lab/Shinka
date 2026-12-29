@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-148
+**Current BuildMarker:** Buildmarker-150
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -652,5 +652,3 @@ OD-012 is implemented once in `dailyCycle`, consumed by Home and `calendarCalcul
 - `useLayerHistory` pushes one same-URL entry per open layer, so web back (popstate) closes the top sheet/dialog before the page navigates. The You preference sheet reuses it.
 - Android hardware back: Base44's published app-store documentation does not document a JS `backbutton` event or a wrapper contract, so no listener was added. Web history is correct. Forwarding the hardware back key to WebView history (`canGoBack/goBack`) is the native wrapper's responsibility and must be confirmed on a physical device or with Base44 support.
 - Theme: `appTheme.js` remains the only writer of `.dark`, root `color-scheme` and `meta[name=color-scheme]`. `index.html` keeps `content="light"` (the resolved default), so form controls follow the resolved app theme.
-
-Buildmarker-148 reuses verified initialization preferences for a new profile only after fresh identity, lifecycle, privacy and profile checks; legacy and ambiguous responses still hydrate. See the onboarding measurement report.

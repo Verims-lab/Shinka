@@ -2,6 +2,11 @@ import { seedLegacyReset } from '../../src/foundation/tests/historicalResetFixtu
 // Node-only real operations with synthetic native SDK. No hosted requests.
 import { nativeFixture } from '../../src/foundation/tests/nativeFixture';
 import { withUserLifecycle } from '../../base44/shared/userLifecycle.js';
+import { readMessageTextMap } from '../../base44/shared/dailyContent.js';
+import { createTestRepository } from '../../base44/shared/adminTestRepository.js';
+import { onboardingOperation } from '../../base44/shared/onboardingOperations.js';
+import { onboardingCycleAccess } from '../../base44/shared/onboardingCycleAccess.js';
+import { TERMS_URL, withTermsAdmission } from '../../base44/shared/termsAcceptance.js';
 import { withNativeWriteChecks } from '../../base44/shared/nativeWriteChecks.js';
 import { dailyMessageOperation } from '../../base44/shared/dailyMessageOperation.js';
 import { youOperation } from '../../base44/shared/youOperation.js';
@@ -25,6 +30,13 @@ async function rejected(run, code='AUTH_REQUIRED', status=401) {
   throw new Error(`Expected ${code} rejection`);
 }
 const snapshot = f => JSON.stringify(f.tables);
+const nativeOnboarding = f => {
+  const raw=f.raw(), version=()=> 'fixture', id='00000000-0000-4000-8000-000000000023';
+  f.tables.UserTermsAcceptance.push({id:'receipt',user_id:'ownerA',terms_version:version(),status:'ACCEPTED',document_url:TERMS_URL,intent_id:id,accepted_at:f.now().toISOString()});
+  const client=withNativeWriteChecks(withTermsAdmission(withUserLifecycle(raw,{ownerById:true}),version));
+  const access=onboardingCycleAccess(raw,version,{ownerById:true});
+  return body=>onboardingOperation({...client,...access},{...body,action_id:id},{now:f.now});
+};
 
 export const ADMISSION_REUSE_TESTS = [
  ['AR01','Home reopen and You read each verify exactly two phases; no global write budget',async()=>{
@@ -113,6 +125,67 @@ export const ADMISSION_REUSE_TESTS = [
    const code={'inactive':'ACTIVE_ACCOUNT_REQUIRED','health-job':'HEALTH_DELETION_PENDING','reset':'ONBOARDING_RESTART_REQUIRED'}[revoked];
    await rejected(()=>you(f,f.client(),body),code,revoked==='inactive'?403:409);
    check(changed&&!writes(f).slice(n).some(c=>['UserProfile','UserPreferences'].includes(c.name)),'mutation after domain gate loss');
-  }
- }],
-];
+   }
+   }],
+   ['AR09','Exact owner reads distinguish a removed account, an upstream failure and a mismatched identity',async()=>{
+   const f=nativeFixture(), raw=f.raw(), client=withUserLifecycle(raw,{ownerById:true});
+   check((await client.auth.me()).id==='ownerA','expected owner');
+   check(f.state.calls.filter(c=>c.name==='User').every(c=>c.method==='get'),'unexpected User.filter');
+   const gone=await createTestRepository(raw,{ownerById:true}).user('ownerZ');
+   check(gone===null,'confirmed 404 must be absence');
+   f.tables.User=f.tables.User.filter(row=>row.id!=='ownerA');
+   await rejected(()=>client.auth.me());
+   for (const value of [null,{id:'ownerB',role:'user'}]) {
+     const mismatched={...raw,asServiceRole:{entities:{User:{get:async()=>value}}}};
+     await rejected(()=>withUserLifecycle(mismatched,{ownerById:true}).auth.me(),value?'TEST_USER_READ_UNCONFIRMED':'ENTITY_ID_READ_UNCONFIRMED',value?409:503);
+   }
+   f.state.before=c=>{if(c.name==='User'&&c.method==='get')throw {response:{status:429,headers:{'retry-after':'2'}}};};
+   const error=await rejected(()=>client.auth.me(),'TEST_LIFECYCLE_UNAVAILABLE',503);
+   check(error.diagnostic?.httpStatus===429 && error.retryAfterMs>=1900,'rate limit classified as missing');
+   }],
+   ['AR10','Daily pair ID reads still reject missing text, wrong IDs and upstream failures before use',async()=>{
+   const f=nativeFixture(), pair=f.tables.MessagePair[0];
+   const read=()=>readMessageTextMap(f.raw(),[pair.id],{exact:true});
+   check((await read()).get(pair.id)?.message_en_snapshot===pair.message_en,'text reference mismatch');
+   check(f.state.calls.every(c=>c.method==='get'),'expected exact SDK reads');
+   f.tables.MessagePair=[];
+   await rejected(read,'DAILY_CONTENT_REFERENCE_MISSING',409);
+   const substitute={asServiceRole:{entities:{MessagePair:{get:async()=>({...pair,id:'unrelated'})}}}};
+   await rejected(()=>readMessageTextMap(substitute,[pair.id],{exact:true}),'DAILY_CONTENT_REFERENCE_INVALID',409);
+   f.state.before=()=>{throw {status:503};};
+   try { await read(); } catch (e) { check(e.status===503,'service failure lost'); return; }
+   throw new Error('expected service failure');
+   }],
+   ['AR11','Preference initialization returns an admitted snapshot or withholds it on a concurrent change',async()=>{
+   for (const mode of ['complete','profile','signout','withdrawal']) {
+     const f=nativeFixture({granted:false}), open=nativeOnboarding(f), profile=f.tables.UserProfile.pop();
+     f.tables.UserPreferences[0].timezone='Invalid/Zone';
+     let wrote=false, injected=false;
+     f.state.after=c=>{
+       if(c.name==='UserPreferences'&&c.method==='updateMany')wrote=true;
+       if(!wrote||injected||c.name!=='UserPreferences'||c.method!=='filter')return;
+       injected=true;
+       if(mode==='profile')f.tables.UserProfile.push(profile);
+       if(mode==='signout')f.state.signedOut=true;
+       if(mode==='withdrawal')f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',request_key:'request',requested_at:f.now().toISOString()});
+     };
+     const run=()=>open({action:'initialize',language_code:'tr',timezone:'Europe/Istanbul'});
+     if(mode==='signout'||mode==='withdrawal') await rejected(run,mode==='signout'?'AUTH_REQUIRED':'HEALTH_DELETION_PENDING',mode==='signout'?401:403);
+     else {
+       const result=await run();
+       if(mode==='profile')check(result.snapshot===undefined,'profile race must hydrate');
+       else check(result.snapshot?.state==='AUTHENTICATED_NAME_REQUIRED' && result.snapshot.preferences.timezone==='Europe/Istanbul' && result.snapshot.completionReady===false,'expected verified initialization snapshot');
+     }
+     check(wrote && injected && f.state.calls.filter(c=>c.name==='UserPreferences'&&c.method==='updateMany').length===1,'unexpected preference write count');
+   }
+   }],
+   ['AR12','A verified daily completion still closes the local profile writer, including an unchanged submission',async()=>{
+   const f=nativeFixture({granted:false});
+   await f.today();
+   const open=nativeOnboarding(f), profile=f.tables.UserProfile[0], n=f.state.calls.length;
+   await rejected(()=>open({action:'saveProfile',display_name:profile.display_name,birth_date:profile.birth_date,birth_time:null,birthplace_geonames_id:null}),'ONBOARDING_ALREADY_SAVED',409);
+   const calls=f.state.calls.slice(n);
+   check(calls.filter(c=>c.name==='UserDailyMessage'&&c.method==='filter').length===1,'completion boundary was duplicated or skipped');
+   check(calls.every(c=>['filter','get'].includes(c.method)),'completed profile wrote data');
+   }],
+   ];

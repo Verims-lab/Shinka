@@ -11,8 +11,9 @@ export const scenarios = ['first-with-settings','no-optional-settings','partial-
   'lost-success-response','timeout-then-late-save'];
 const deferred = () => {let release; const promise = new Promise(r => { release = r; }); return {release,promise};};
 export const callCounts = calls => ({
-  entity:calls.filter(c=>c.method==='filter').length,auth:calls.filter(c=>c.method==='me').length,
-  writes:calls.filter(c=>['create','upsert'].includes(c.method)).length,
+  entity:calls.filter(c=>['filter','get'].includes(c.method)).length,
+  quotaReads:calls.filter(c=>c.method==='filter').length,get:calls.filter(c=>c.method==='get').length,
+  auth:calls.filter(c=>c.method==='me').length,writes:calls.filter(c=>['create','upsert'].includes(c.method)).length,
 });
 function stageGroup(stage, inCycle) {
   const prefix = 'ONBOARDING_CYCLE_';

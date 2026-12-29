@@ -582,7 +582,7 @@ export const CALENDAR_MONTH_TESTS = [
       const { response } = await f.read();
       const value = await response.json();
       check(!response.ok && value.error_code === errorCode && !('starts' in value) && !('adjacentMonths' in value), 'unsafe response after ' + fault);
-      check(observedPeriods === periodReads && f.state.calls.every(call => call.method === 'filter'), 'unexpected health read/write after ' + fault);
+      check(observedPeriods === periodReads && f.state.calls.every(call => call.method === 'filter' || call.name === 'User' && call.method === 'get'), 'unexpected health read/write after ' + fault);
     }
   }],
   ['CM21', 'Five passive Calendar returns share the owner projection, then one read revalidates it at expiry', withTestClock(async clock => {

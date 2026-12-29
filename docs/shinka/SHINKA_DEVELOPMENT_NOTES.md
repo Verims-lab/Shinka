@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-148
+**Current BuildMarker:** Buildmarker-150
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
 
 
+
+## 149 — Combined onboarding and Calendar quota measurement
+
+In the fixed-clock new-account journey, Calendar open and first consent save drop from 128 to 113 list/filter/count calls; the combined journey drops from 256 to 241, still 151 above the 90-call target. [149 evidence](reports/SHINKA_CALENDAR_GRANT_QUOTA_149.md) separates counts, exact reads, local regressions and release blockers.
 
 ## 128 — Calendar save reliability
 

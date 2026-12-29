@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-148
+**Current BuildMarker:** Buildmarker-150
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-143.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-144.0. Repository, synthetic and external evidence have separate results.
+
+## 149 — Calendar first-consent quota reads
+
+H08-004 retains the existing case ID and adds CG12/CG13 for full receipt/peer verification after acknowledgement and fresh exact-ID identity failure handling. CG01 requires no more than 99 list/filter/count reads, 12 exact User reads, 12 authentication calls and five writes in its first-grant fixture. The physical first-grant loopback and combined 60-second fixed-clock synthetic measurement report the call groups separately. H05-009 recognizes 149 under the unchanged strict 6/240/260 source contract. [Evidence and release limits](reports/SHINKA_CALENDAR_GRANT_QUOTA_149.md).
 
 ## 147 — First Calendar grant planning
 
@@ -874,6 +878,6 @@ Buildmarker-142 / HC-137.0: H12-903 tracks the unimplemented central authority a
 
 Buildmarker-143 / HC-138.0: H12-045 is the local in-memory User-state experiment; H12-903 remains external and NOT_RUN until real User FLS, conditional-update, history integrity and cutover evidence exist. See reports/SHINKA_USER_STATE_PROTOTYPE_143.md.
 
-## HC-143.0 — onboarding initialization reuse
+## 150 — Calendar read-method type guard
 
-Verify the verified preference snapshot is admitted for the same active owner only, and falls back to hydration for existing profiles, reset or legacy responses. Test sign-out, deletion and both health-consent journeys. Synthetic counts and live validation status are in the Buildmarker-148 report. Full live Health remains NOT_RUN.
+HC-144.0 adds RC150 to H08-004: the Calendar read proxy classifies string SDK read methods as before and safely handles symbol properties. Admission, retry, write and recovery rules are unchanged. Full hosted Health and device validation remain NOT_RUN.

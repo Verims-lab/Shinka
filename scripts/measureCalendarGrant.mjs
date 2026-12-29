@@ -20,7 +20,7 @@ const sdkVersion=JSON.parse(await readFile(path.join(sdkRoot,'package.json'),'ut
 const baseline='aa7c32c56df9f715d5853f7fb55802590123326a';
 const baseVersion='103';
 process.setSourceMapsEnabled(true);Error.stackTraceLimit=30;
-const counts=m=>({reads:m.auth+m.entityReads,auth:m.auth,entityReads:m.entityReads,writes:m.writes,byGrantStep:m.byGrantStep,byStageCallerEntityMethod:m.byStageCallerEntityMethod});
+const counts=m=>({reads:m.auth+m.entityReads,auth:m.auth,entityReads:m.entityReads,quotaReads:m.quotaReads,get:m.get,writes:m.writes,byGrantStep:m.byGrantStep,byStageCallerEntityMethod:m.byStageCallerEntityMethod});
 const month='2026-11',date='2026-11-16';
 async function exercise(runtime){
  const results={};
@@ -87,7 +87,11 @@ for(const version of process.argv.includes('--baseline-only')?[baseVersion]:[bas
  const runtime=await bundle(root,source,path.join(directory,'build-'+version));report[version]=await exercise(runtime);
  console.log(version,Object.fromEntries(Object.entries(report[version]).map(([mode,r])=>[mode,Object.fromEntries(Object.entries(r.phases).map(([name,p])=>[name,[p.reads,p.writes]]))])));
  if(output)await writeFile(output,JSON.stringify(report,null,2)+'\n');
- const expected = version === baseVersion ? [22, 145, 123] : [18, 125, 110];
+ const expected = version === baseVersion ? [22, 145, 123] : [18, 124, 110];
+ if (version === 'current') {
+  assert.ok(report[version].normal.phases.save.quotaReads <= 99, 'first-grant list/filter/count budget exceeded');
+  assert.equal(report[version].normal.phases.save.get, 12, 'expected fresh identity at every admission');
+ }
  const measured = [report[version].normal.phases.open, report[version].normal.phases.save, report[version].partial.phases.continue];
  for (const [i, phase] of measured.entries()) {
   assert.equal(phase.writes, [0, 5, 3][i], 'unexpected physical writes');

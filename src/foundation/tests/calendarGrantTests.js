@@ -19,7 +19,9 @@ function fixture() {
       {timezone:'Europe/Istanbul',...body},{native:true,now:f.now,stage:name=>{reads.stage(name);onStage(name);}});}
     finally{reads.close();}
   };
-  const counts=()=>({auth,reads:f.state.calls.filter(c=>c.method==='filter').length,writes:f.state.calls.filter(c=>c.method!=='filter').length});
+  const counts=()=>({auth,reads:f.state.calls.filter(c=>c.method==='filter'||c.method==='get').length,
+    quotaReads:f.state.calls.filter(c=>c.method==='filter').length,get:f.state.calls.filter(c=>c.method==='get').length,
+    writes:f.state.calls.filter(c=>c.method!=='filter'&&c.method!=='get').length});
   const start=async()=>({action_id:crypto.randomUUID(),revision:(await run({action:'read'})).revision});
   const prepare=async()=>{
     const intent=await start();
@@ -33,6 +35,51 @@ function fixture() {
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_GRANT_TESTS = [
+  ['CG12','A new receipt acknowledgement cannot authorize consent without current intent and peer evidence',async()=>{
+    for (const scenario of ['changed','cancelled','deleted','duplicate','lost reply']) {
+      const b=fixture(), intent=await b.start();
+      const journal=b.f.tables.UserCalendarAction;
+      let injected=false;
+      b.f.state.after=call=>{
+        if (injected || call.name!=='UserCalendarAction' || call.method!=='create') return;
+        injected=true; const [receipt]=journal;
+        if (scenario==='changed') receipt.desired_date='2026-10-02';
+        else if (scenario==='cancelled') receipt.status='CANCELLED';
+        else if (scenario==='deleted') journal.length=0;
+        else if (scenario==='duplicate') journal.push({...receipt,id:'duplicate'});
+        else throw new Error('SYNTHETIC_LOST_RESPONSE');
+      };
+      await rejects(()=>b.run({action:'add',date:'2026-10-01',health_consent:true,...intent}));
+      check(injected && b.counts().writes===1 && !b.f.tables.UserHealthConsent.length && !b.f.tables.UserHealthConsentEvent.length && !b.f.tables.UserPeriodRecord.length,scenario);
+      if (scenario==='lost reply') {
+        b.f.state.after=null;
+        const status=await b.run({action:'read',status_only:true,...intent});
+        check(status.checkedAction.status==='PENDING' && b.counts().writes===1);
+        const done=await b.run({action:'resume',...intent});
+        check(done.mutationConfirmed && journal.length===1 && journal[0].action_id===intent.action_id && journal[0].status==='APPLIED');
+      }
+    }
+  }],
+  ['CG13','Exact User reads deny removal, mismatched owner replies and outages before the first write',async()=>{
+    for (const scenario of ['removed','different','busy']) {
+      const b=fixture(), intent=await b.start();
+      let stage, injected=false;
+      b.f.state.before=call=>{
+        if (injected || stage!=='CALENDAR_RECEIPT_CREATE' || call.name!=='User' || call.method!=='get') return;
+        injected=true;
+        if (scenario==='removed') b.f.tables.User.splice(b.f.tables.User.findIndex(row=>row.id==='ownerA'),1);
+        if (scenario==='busy') throw Object.assign(new Error('provider unavailable'),{status:503});
+
+      };
+      // For a mismatched reply, make the fixture SDK return the wrong primary key.
+      if (scenario==='different') b.f.state.after=call=>{
+        if (stage==='CALENDAR_RECEIPT_CREATE' && call.name==='User' && call.method==='get') b.f.tables.User.find(row=>row.id==='ownerA').id='ownerB';
+      };
+      await rejects(()=>b.run({action:'add',date:'2026-10-01',health_consent:true,...intent},value=>{stage=value;}),
+        { removed:'AUTH_REQUIRED',different:'TEST_USER_READ_UNCONFIRMED',busy:'TEST_LIFECYCLE_UNAVAILABLE' }[scenario]);
+      check(injected && b.counts().writes===0,scenario);
+    }
+  }],
  ['CG11','Fresh grant detects newly appearing event or period before writing and resumes the same receipt',async()=>{
    for(const kind of ['event','period']){
      const b=fixture(),intent=await b.start();let injected=false;
@@ -89,6 +136,8 @@ export const CALENDAR_GRANT_TESTS = [
    const result=await b.run({action:'add',date:'2026-10-01',health_consent:true,...intent}),after=b.counts();
    check(after.auth-before.auth+after.reads-before.reads<=125,'first grant physical read ceiling');
    check(after.auth-before.auth===12,'entry, final response and both sides of five writes need fresh auth');
+   check(after.get-before.get===12 && after.quotaReads-before.quotaReads<=99,'first grant list/filter/count budget');
+   check(!b.f.state.calls.some(c=>c.name==='User'&&c.method==='filter'),'identity used list/filter/count');
    check(after.writes-before.writes===5&&result.mutationConfirmed&&b.f.tables.UserCalendarAction[0].status==='APPLIED');
    check(b.f.tables.UserHealthConsentEvent.length===1&&b.f.tables.UserPeriodRecord.length===1);
  }],

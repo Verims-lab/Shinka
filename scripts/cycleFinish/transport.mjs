@@ -33,11 +33,12 @@ export async function backendTransport(fixture, sdk, observe, responseDelayMs) {
     const url = new URL(req.url, 'http://127.0.0.1');
     const [, api, apps, app, entities, name, suffix] = url.pathname.split('/');
     assert.deepEqual([api, apps, app, entities], ['api','apps','synthetic','entities']);
-    const method = req.method === 'GET' ? (name === 'User' && suffix === 'me' ? 'me' : 'filter')
+    const method = req.method === 'GET' ? (name === 'User' && suffix === 'me' ? 'me' : suffix ? 'get' : 'filter')
       : req.method === 'POST' && suffix === 'upsert' ? 'upsert' : req.method === 'POST' && !suffix ? 'create' : null;
     const entity = method === 'me' ? 'AUTH' : name, q = url.searchParams;
     const at = outstanding.findIndex(r => r.entity === entity && r.method === method &&
-      (method !== 'filter' || JSON.stringify(r.args[0]) === (q.get('q') || '{}')));
+      (method !== 'filter' || JSON.stringify(r.args[0]) === (q.get('q') || '{}')) &&
+      (method !== 'get' || r.args[0] === suffix));
     const http = { verb:req.method, entity, method, status:null };
     wire.push(http);
     assert.notEqual(at, -1, 'unmatched SDK HTTP attempt');
@@ -52,7 +53,15 @@ export async function backendTransport(fixture, sdk, observe, responseDelayMs) {
     let data;
     const gateway = raw.asServiceRole.entities[name];
     if (method === 'me') data = await raw.auth.me();
-    else if (method === 'filter') {
+    else if (method === 'get') {
+      try { data = await gateway.get(suffix); }
+      catch (error) {
+        if (error?.status !== 404) throw error;
+        http.status = 404;
+        res.writeHead(404, {'Content-Type':'application/json'}).end('{"code":"NOT_FOUND"}');
+        return;
+      }
+    } else if (method === 'filter') {
       data = await gateway.filter(JSON.parse(q.get('q') || '{}'), q.get('sort') || 'id',
         Number(q.get('limit') || 100), Number(q.get('skip') || 0), q.get('fields')?.split(','));
     } else if (method === 'create') data = insertRow(name, await body(req));
