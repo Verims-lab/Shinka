@@ -1,24 +1,22 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 
 // Local-only instrumentation: no live client, network, names, IDs or payloads in output.
-const root=process.cwd(), scratch=await mkdtemp(path.join(tmpdir(),'shinka-onboarding-measure-'));
+const root=process.cwd(), source=path.resolve(process.env.ONBOARDING_JOURNEY_SOURCE||root), health=process.env.ONBOARDING_JOURNEY_HEALTH==='1', scratch=await mkdtemp(path.join(root,'.shinka-onboarding-measure-'));
 const originalDate=Date, originalFetch=globalThis.fetch, originalInfo=console.info, metricTest=process.env.ONBOARDING_METRICS_FIXTURE==='1', metricLogs=[], fixed='2026-10-20T12:00:00.000Z';
 const plugin={name:'synthetic-onboarding-measure',resolveId(id){
  if(id==='synthetic:entry'||id==='synthetic:platform'||id==='virtual:shinka-static-evidence')return '\0'+id;
  if(id==='base44:runtime'||id==='npm:@base44/sdk@0.8.54')return '\0synthetic:platform';
- if(id.startsWith('@/'))return path.join(root,'src',id.slice(2));
+ if(id.startsWith('@/'))return path.join(source,'src',id.slice(2));
 },load(id){
  if(id==='\0virtual:shinka-static-evidence')return 'export default {};';
  if(id==='\0synthetic:platform')return `const clients=new WeakMap(),tasks=[];export const bind=(r,c)=>clients.set(r,c);export const createClientFromRequest=r=>clients.get(r);export const secrets={get:k=>k==='SHINKA_TERMS_VERSION'?'test-terms-v1':k==='SHINKA_ONBOARDING_METRICS'&&${metricTest}?'2026-10-20T12:00:00Z|2026-10-20T12:25:00Z|0123456789abcdef0123456789abcdef':undefined};export const waitUntil=p=>tasks.push(p);export const drain=async()=>{while(tasks.length)await Promise.all(tasks.splice(0));};`;
- if(id==='\0synthetic:entry')return `export {default as onboarding} from ${JSON.stringify(path.join(root,'base44/functions/onboarding/entry.ts'))};export {default as dailyMessage} from ${JSON.stringify(path.join(root,'base44/functions/dailyMessage/entry.ts'))};export {default as applicationSession} from ${JSON.stringify(path.join(root,'base44/functions/applicationSession/entry.ts'))};export {default as termsAcceptance} from ${JSON.stringify(path.join(root,'base44/functions/termsAcceptance/entry.ts'))};export {nativeFixture} from ${JSON.stringify(path.join(root,'src/foundation/tests/nativeFixture.js'))};export {contentBlueprint} from ${JSON.stringify(path.join(root,'base44/shared/contentImportPlan.js'))};export {FIRST_CONTENT_SOURCE} from ${JSON.stringify(path.join(root,'base44/shared/firstContentSource.js'))};export {CONTENT_CATEGORY_DECISION} from ${JSON.stringify(path.join(root,'base44/shared/contentCategoryDecision.js'))};export {BUILD_MARKER} from ${JSON.stringify(path.join(root,'src/foundation/buildMarker.js'))};export {bind,drain} from 'synthetic:platform';`;
+ if(id==='\0synthetic:entry')return `export {default as onboarding} from ${JSON.stringify(path.join(source,'base44/functions/onboarding/entry.ts'))};export {default as dailyMessage} from ${JSON.stringify(path.join(source,'base44/functions/dailyMessage/entry.ts'))};export {default as applicationSession} from ${JSON.stringify(path.join(source,'base44/functions/applicationSession/entry.ts'))};export {default as termsAcceptance} from ${JSON.stringify(path.join(source,'base44/functions/termsAcceptance/entry.ts'))};export {nativeFixture} from ${JSON.stringify(path.join(source,'src/foundation/tests/nativeFixture.js'))};export {contentBlueprint} from ${JSON.stringify(path.join(source,'base44/shared/contentImportPlan.js'))};export {FIRST_CONTENT_SOURCE} from ${JSON.stringify(path.join(source,'base44/shared/firstContentSource.js'))};export {CONTENT_CATEGORY_DECISION} from ${JSON.stringify(path.join(source,'base44/shared/contentCategoryDecision.js'))};export {BUILD_MARKER} from ${JSON.stringify(path.join(source,'src/foundation/buildMarker.js'))};export {bind,drain} from 'synthetic:platform';`;
 }};
 try {
- await symlink(path.join(root,'node_modules'),path.join(scratch,'node_modules'),'junction');
  const entry=path.join(scratch,'entry.mjs');await writeFile(entry,plugin.load('\0synthetic:entry'));
  await build({root,configFile:false,logLevel:'silent',plugins:[plugin],build:{ssr:entry,outDir:scratch,emptyOutDir:false,minify:false,rollupOptions:{output:{entryFileNames:'runtime.mjs'}}}});
  const rt=await import(pathToFileURL(path.join(scratch,'runtime.mjs')));
@@ -44,19 +42,19 @@ try {
  await call('2/5 complete consent',rt.termsAcceptance,{action:'completeWelcome',receipt:welcome.receipt,expected_owner:'ownerA'});
  await call('2/5 verified session',rt.applicationSession,{});
  await call('3/5 initial hydrate',rt.onboarding,{action:'hydrate'});
- await call('3/5 initialize',rt.onboarding,{action:'initialize',language_code:'tr',timezone:'Europe/Istanbul',action_id:uuid});
- await call('3/5 hydrate after initialize',rt.onboarding,{action:'hydrate'});
+ const initialized=await call('3/5 initialize',rt.onboarding,{action:'initialize',language_code:'tr',timezone:'Europe/Istanbul',action_id:uuid});
+ if(initialized.initializationSnapshot!==true)await call('3/5 hydrate after initialize',rt.onboarding,{action:'hydrate'});
  results.push({step:'3/5 name entry',functions:0,entityReads:0,auth:0,writes:0,operations:{}});
  await call('4/5 profile save',rt.onboarding,{action:'saveProfile',display_name:'Fixture',birth_date:'1990-01-01',birth_time:null,birthplace_geonames_id:null,action_id:uuid});
- await call('5/5 no health details',rt.onboarding,{action:'saveCycle',period_start_date:null,period_duration_days:null,initial_cycle_length_days:null,health_consent:false,action_id:uuid});
+ await call(health?'5/5 health details':'5/5 no health details',rt.onboarding,{action:'saveCycle',period_start_date:health?'2026-10-10':null,period_duration_days:health?5:null,initial_cycle_length_days:health?28:null,health_consent:health,action_id:uuid});
  const daily=await call('first insight',rt.dailyMessage,{action:'today',timezone:'Europe/Istanbul'});
  assert.equal(daily.state,'ACTIVE_EXISTING_USER');assert.equal(fixture.tables.UserDailyMessage.length,1);
- assert.equal(fixture.tables.UserHealthConsent.length,0);assert.equal(fixture.tables.UserPeriodRecord.length,0);
+ assert.equal(fixture.tables.UserHealthConsent.length,health?1:0);assert.equal(fixture.tables.UserPeriodRecord.length,health?1:0);
  const filterCalls=fixture.state.calls.filter(c=>c.method==='filter').length;
  const mutationCalls=fixture.state.calls.filter(c=>['create','update','updateMany','delete','deleteMany'].includes(c.method)).length;
  assert.equal(results.reduce((n,r)=>n+r.entityReads,0),filterCalls+(totals['WelcomeTermsIntent.count']||0));
  assert.equal(results.reduce((n,r)=>n+r.writes,0),mutationCalls);
- if(metricTest){assert.equal(metricLogs.length,results.reduce((n,r)=>n+r.functions,0));assert.equal(metricLogs.filter(v=>v.function==='onboarding'&&v.action==='hydrate').length,2);assert.equal(metricLogs.filter(v=>v.function==='dailyMessage'&&v.action==='today').length,1);assert.equal(metricLogs.filter(v=>v.function==='termsAcceptance'&&v.action==='completeWelcome').length,1);assert.equal(metricLogs.reduce((n,r)=>n+r.entityReads,0),filterCalls+(totals['WelcomeTermsIntent.count']||0));assert.equal(metricLogs.reduce((n,r)=>n+r.authCalls,0),results.reduce((n,r)=>n+r.auth,0));assert(!JSON.stringify(metricLogs).includes('ownerA'));assert(!JSON.stringify(metricLogs).includes('Fixture'));}
+ if(metricTest){assert.equal(metricLogs.length,results.reduce((n,r)=>n+r.functions,0));assert.equal(metricLogs.filter(v=>v.function==='onboarding'&&v.action==='hydrate').length,initialized.initializationSnapshot===true?1:2);assert.equal(metricLogs.filter(v=>v.function==='dailyMessage'&&v.action==='today').length,1);assert.equal(metricLogs.filter(v=>v.function==='termsAcceptance'&&v.action==='completeWelcome').length,1);assert.equal(metricLogs.reduce((n,r)=>n+r.entityReads,0),filterCalls+(totals['WelcomeTermsIntent.count']||0));assert.equal(metricLogs.reduce((n,r)=>n+r.authCalls,0),results.reduce((n,r)=>n+r.auth,0));assert(!JSON.stringify(metricLogs).includes('ownerA'));assert(!JSON.stringify(metricLogs).includes('Fixture'));}
  const sorted=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
  console.log(JSON.stringify({scope:'SYNTHETIC_IN_MEMORY_NO_PROVIDER_OR_NETWORK',build:rt.BUILD_MARKER,rows:results,total:results.reduce((a,r)=>({functions:a.functions+r.functions,entityReads:a.entityReads+r.entityReads,auth:a.auth+r.auth,writes:a.writes+r.writes}),{functions:0,entityReads:0,auth:0,writes:0}),topOperations:sorted,first429:null,limitations:['No Google or Base44 platform traffic','Direct production handler invocation, not full browser interactions','No server rate limit or concurrency simulated']},null,2));
 } finally {globalThis.Date=originalDate;globalThis.fetch=originalFetch;console.info=originalInfo;await rm(scratch,{recursive:true,force:true});}

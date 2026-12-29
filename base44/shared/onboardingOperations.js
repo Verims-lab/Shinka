@@ -134,7 +134,24 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
     if(!['en','tr'].includes(body.language_code))fail('LANGUAGE_INVALID');
     const timezone=resolveTimezone(body.timezone,preferences?.timezone);
     if(preferences&&validTimezone(preferences.timezone))return state(); // Hydration preserves established valid preferences.
-    if(persistence){await persistence.savePreferences({language_code:preferences?.language_code||body.language_code,timezone});return {state:'AUTHENTICATED_PROFILE_REQUIRED',persisted:true};}
+    if(persistence){
+      const saved=await persistence.savePreferences({language_code:preferences?.language_code||body.language_code,timezone});
+      // A verified preference can replace the next hydrate only for a genuinely
+      // new profile, after the same fresh admission and lifecycle checks.
+      if(client.shinkaNative && !dependencies.resetFlow && !profile && saved?.id && validTimezone(saved.timezone)){
+        const current=await read('SESSION_AUTH',()=>requireAuthenticatedUser(client));
+        if(current.id!==owner)fail('AUTH_REQUIRED',401);
+        const lifecycle=await read('LIFECYCLE_OPERATION_READ',()=>readUserLifecycle(client,owner));
+        if(lifecycle?.operation==='DELETE_USER')fail('ACCOUNT_DELETION_IN_PROGRESS',403);
+        if(!lifecycle){
+          await read('LIFECYCLE_PRIVACY_READ',()=>assertPrivacyAccess(client,owner,{health:true}));
+          const currentProfile=await read('ONBOARDING_PROFILE_READ',()=>singleton('user_profile'));
+          if(!currentProfile)return {state:'AUTHENTICATED_NAME_REQUIRED',profile:null,preferences:saved,
+            today:serverLocalDate(now(),saved.timezone),dependencies:[],completionReady:false,persisted:true,initializationSnapshot:true};
+        }
+      }
+      return {state:'AUTHENTICATED_PROFILE_REQUIRED',persisted:true};
+    }
     await commit([{entity:'user_preferences',authority:S.PROFILE,record:{user_id:owner,language_code:body.language_code,timezone,notifications_enabled:false,notification_time:'06:00'}}]);
     return {state:'AUTHENTICATED_PROFILE_REQUIRED',persisted:true};
   }

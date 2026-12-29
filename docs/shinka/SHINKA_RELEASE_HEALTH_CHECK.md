@@ -2,12 +2,12 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-147
+**Current BuildMarker:** Buildmarker-148
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-142.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-143.0. Repository, synthetic and external evidence have separate results.
 
 ## 147 — First Calendar grant planning
 
@@ -873,3 +873,7 @@ Buildmarker-141 / HC-136.0: CU17, CU18 and CU19 check the two read-only confirma
 Buildmarker-142 / HC-137.0: H12-903 tracks the unimplemented central authority and requires single-owner bootstrap, verified safe transitions, history-preserving fail-closed migration, old-writer fencing and recovery evidence. It is external and NOT_RUN; existing authorization checks remain authoritative. See reports/SHINKA_USER_STATE_AUTHORITY_142.md.
 
 Buildmarker-143 / HC-138.0: H12-045 is the local in-memory User-state experiment; H12-903 remains external and NOT_RUN until real User FLS, conditional-update, history integrity and cutover evidence exist. See reports/SHINKA_USER_STATE_PROTOTYPE_143.md.
+
+## HC-143.0 — onboarding initialization reuse
+
+Verify the verified preference snapshot is admitted for the same active owner only, and falls back to hydration for existing profiles, reset or legacy responses. Test sign-out, deletion and both health-consent journeys. Synthetic counts and live validation status are in the Buildmarker-148 report. Full live Health remains NOT_RUN.

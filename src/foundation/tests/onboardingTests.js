@@ -43,6 +43,24 @@ export const AUTH_TESTS=[
 ];
 /** @type {import('./testTypes').FoundationTest[]} */
 export const ONBOARDING_TESTS=[
+ ['O148','Initialization snapshot requires a verified new owner and fresh admission',async()=>{
+  for(const scenario of ['new','signed-out','profile-created','privacy']){
+   const f=nativeFixture({granted:false}), existing=structuredClone(f.tables.UserProfile[0]);
+   f.tables.UserProfile=[];f.tables.UserPreferences=[];
+   const saved={id:'verified-preference',user_id:'ownerA',language_code:'tr',timezone:'Europe/Istanbul'};
+   const persistence={savePreferences:async()=>{
+    f.tables.UserPreferences.push(saved);
+    if(scenario==='signed-out')f.state.signedOut=true;
+    if(scenario==='profile-created')f.tables.UserProfile.push(existing);
+    if(scenario==='privacy')f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',request_key:'synthetic',kind:'DELETE_ACCOUNT',status:'IN_PROGRESS',requested_at:'2026-10-20T12:00:00Z'});
+    return saved;
+   }};
+   const request=()=>onboardingOperation(f.client(),{action:'initialize',language_code:'tr',timezone:'Europe/Istanbul',action_id:ID},{now:f.now,persistence});
+   if(scenario==='signed-out')await rejects(request,'AUTH_REQUIRED');
+   else if(scenario==='privacy')await rejects(request,'ACCOUNT_DELETION_IN_PROGRESS');
+   else {const result=await request();if(scenario==='new')check(result.initializationSnapshot===true&&assertOnboardingSnapshot(result).state==='AUTHENTICATED_NAME_REQUIRED');else check(result.initializationSnapshot!==true,'existing profile must use hydrate');}
+  }
+ }],
  ['O36','Cycle client preserves SDK 429/503 evidence and never repeats an invocation after the 15-second deadline',async()=>{
   for(const status of [429,503]){
    let requests=0;

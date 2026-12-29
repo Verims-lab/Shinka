@@ -51,9 +51,12 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
       if(ticket!==generation.current)return;
       if(needsInitialization(value)){
         let timezone=null;try{timezone=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch{/* Backend requires retry; no fake timezone. */}
-        await request('initialize',{language_code:resolveLanguage(value.preferences?.language_code),timezone,action_id:initialization.current});
+        const initialized=await request('initialize',{language_code:resolveLanguage(value.preferences?.language_code),timezone,action_id:initialization.current});
         if(ticket!==generation.current)return;
-        value=assertOnboardingSnapshot(await request('hydrate'));
+        if(initialized?.initializationSnapshot===true){
+          if(initialized.persisted!==true || initialized.state!=='AUTHENTICATED_NAME_REQUIRED')throw new OnboardingError('ONBOARDING_READBACK_CONFLICT');
+          value=assertOnboardingSnapshot(initialized);
+        }else value=assertOnboardingSnapshot(await request('hydrate'));
         if(needsInitialization(value))throw new OnboardingError('ONBOARDING_READBACK_CONFLICT');
       }
       if(ticket===generation.current)setSnapshot({...value,ownerSession:user.id});

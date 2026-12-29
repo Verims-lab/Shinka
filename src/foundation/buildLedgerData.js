@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-143",
-    "package_name": "Isolated User-state authority prototype",
-    "package_type": "EXPERIMENT",
-    "created_at": "2026-12-29T10:01:25.324Z",
-    "health_catalog_version": "HC-138.0",
-    "short_summary": "Prototype a fail-closed central User state and synthetic authorization/read-count comparison without connecting it to production.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Only isolated in-memory simulation. User FLS and User conditional updates are not verified in hosted Base44. No schema rollout, authority cutover, historical deletion or live-data operation."
-  },
-  {
     "build_marker": "Buildmarker-144",
     "package_name": "Owner-bound admission reuse",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "build_marker": "Buildmarker-147",
     "notes": "Local actual-SDK loopback first grant 127 to 124 reads; add/edit unchanged at 103. Concurrent event/period changes fail closed. Hosted quota, device and platform uniqueness remain unverified.",
     "short_summary": "Remove three redundant first-grant planning reads while preserving write-boundary checks and same-receipt recovery."
+  },
+  {
+    "build_marker": "Buildmarker-148",
+    "package_name": "Verified onboarding initialization reuse",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-29T20:00:00.000Z",
+    "health_catalog_version": "HC-143.0",
+    "short_summary": "Reuse verified initialization preferences after fresh owner, lifecycle, privacy and profile checks for new users.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Synthetic journeys reduce one function and one SDK entity read each; live performance, provider and device checks remain unverified."
   }
 ];
