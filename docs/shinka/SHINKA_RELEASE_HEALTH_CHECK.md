@@ -2,12 +2,12 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-150
+**Current BuildMarker:** Buildmarker-151
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-144.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-145.0. Repository, synthetic and external evidence have separate results.
 
 ## 149 — Calendar first-consent quota reads
 
@@ -881,3 +881,7 @@ Buildmarker-143 / HC-138.0: H12-045 is the local in-memory User-state experiment
 ## 150 — Calendar read-method type guard
 
 HC-144.0 adds RC150 to H08-004: the Calendar read proxy classifies string SDK read methods as before and safely handles symbol properties. Admission, retry, write and recovery rules are unchanged. Full hosted Health and device validation remain NOT_RUN.
+
+## 151 — Health execution scope and GeoNames probe
+
+G14 requires diagnostic requests to match the current real GeoNames search including population ordering. H12-045–048 remain required local regressions, listed in scope transfers and excluded from in-app execution; H16-005 retains the exact server/client plan equality predicate. E01 and the in-app Health flow verify the four IDs remain tracked locally and undispatched. Hosted and device evidence remain separate.
