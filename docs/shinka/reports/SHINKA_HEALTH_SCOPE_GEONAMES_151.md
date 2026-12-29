@@ -1,0 +1,7 @@
+# Buildmarker-151 — Health scope and GeoNames probe
+
+The published 150 report had six failures. The transport probe omitted the population ordering parameter used by the real GeoNames adapter; G14 retains exact URL, options, cleanup and abort assertions. Four local-only H12 cases had null in-app runners but were missing from the local scope-transfer inventory; they are now correctly tracked outside the in-app plan, with their original local tests and requirements intact. The closed server plan and H16-005 equality check remain unchanged. E01 and the real in-app Health flow assert the exclusions and plan alignment.
+
+No product access, mutation, consent, Terms or provider security control changed. Hosted Full Health and device testing are separate; no publication or live data mutation was performed.
+
+Local verification: Chromium in-app Health ran 162 cases: 149 PASS, 13 BLOCKED for unavailable synthetic-environment prerequisites, 0 FAIL. H10-003 and H16-005 PASS; all four H12 local requirements remain listed and absent from executed cases. Thirty-five focused regressions passed in each of Chromium and WebKit, including G14, E01, Terms and admission cases. The isolated User-state prototype passed 10/10. Typecheck, lint, build and Repo Health passed. WebKit in-app Health UI timed out waiting 30 seconds for the synthetic save-unknown state in two attempts, including one isolated retry; it is not reported as a pass. No hosted Health was run.

@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-146",
-    "package_name": "Bounded post-write Terms reuse",
-    "full_health_status": "NOT_RUN",
-    "created_at": "2026-12-29T16:59:47.940Z",
-    "package_type": "TARGETED_FIX",
-    "notes": "Synthetic onboarding journey Terms reads 22 to 19, total entity reads 155 to 152; hosted performance and enforcement not measured. Separate Calendar/Cycle guards and first acceptance remain unchanged.",
-    "short_summary": "Reuse a verified owner and version within a single post-write confirmation sequence while retaining fresh identity and privacy checks.",
-    "health_catalog_version": "HC-141.0"
-  },
-  {
     "package_type": "TARGETED_FIX",
     "created_at": "2026-12-29T19:15:11.116Z",
     "full_health_status": "NOT_RUN",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Preserve SDK read classification while guarding symbol-valued Proxy keys and integrating both branch histories.",
     "full_health_status": "NOT_RUN",
     "notes": "Local typecheck and synthetic regression evidence only. Base44 hosted Health and device acceptance remain unverified; no publication or live data mutation."
+  },
+  {
+    "build_marker": "Buildmarker-151",
+    "package_name": "Health scope and GeoNames probe alignment",
+    "package_type": "TARGETED_FIX",
+    "created_at": "2026-12-29T23:00:00.000Z",
+    "health_catalog_version": "HC-145.0",
+    "short_summary": "Align the read-only GeoNames diagnostic with the real search and retain local-only Health regressions outside the in-app plan.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local Health and synthetic regression evidence only; hosted Full Health and physical acceptance require separate verification. No deployment or product data mutation."
   }
 ];
