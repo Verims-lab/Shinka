@@ -54,8 +54,8 @@ function hasDirectOwner(name, method, args) {
 /** @param {any} client */
 export function withNativeWriteChecks(client) {
   const repository = createTestRepository(client);
-  const check = async (owner = null, health = false) => {
-    const actor = await client.auth.me();
+  const check = async (owner = null, health = false, authenticate = () => client.auth.me()) => {
+    const actor = await authenticate();
     if (!owner) return actor;
     if (owner !== actor.id && actor.role !== 'admin') throw new InternalError('OWNER_REQUIRED', 403);
     if ((await repository.lifecycle(owner))?.operation === 'DELETE_USER') throw new InternalError('ACCOUNT_DELETION_IN_PROGRESS', 403);
@@ -89,10 +89,14 @@ export function withNativeWriteChecks(client) {
             }
             beforeWrite?.();
             const result = await handler[method](...args);
-            for (const owner of new Set(owners)) {
-              await check(owner, health);
-            }
-            await check();
+            const confirm = async authenticate => {
+              for (const owner of new Set(owners)) {
+                await check(owner, health, authenticate);
+              }
+              await check(null, false, authenticate);
+            };
+            if (owners.length && typeof client.shinkaWithTermsSequence === 'function') await client.shinkaWithTermsSequence(confirm);
+            else await confirm();
             return result;
           };
   const entities = new Proxy(client.asServiceRole.entities, {

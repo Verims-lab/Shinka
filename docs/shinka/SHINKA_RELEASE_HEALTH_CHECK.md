@@ -2,12 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-145
+**Current BuildMarker:** Buildmarker-146
 **Last Updated:** 2026-12-18
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-140.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-141.0. Repository, synthetic and external evidence have separate results.
+
+## 146 — Bounded Terms reuse
+
+H12-048 requires NA146, NA139, NA144 and TA01–TA17 in Chromium and WebKit. Only a successful current owner/version verification is reused in the same post-write confirmation sequence. Actor, lifecycle and privacy checks remain fresh; version, logout, account deletion, 429/503 and retry boundaries remain fail-closed. See [146 report](reports/SHINKA_TERMS_REUSE_146.md). Hosted enforcement, full Health and device evidence remain NOT_RUN.
 
 ## 145 — Legacy test operations and deletion fences
 

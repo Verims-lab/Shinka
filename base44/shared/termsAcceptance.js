@@ -72,11 +72,26 @@ export async function requireCurrentTerms(client, principal, version) {
 }
 export function withTermsAdmission(client, readVersion) {
   const wrapped = { ...client };
-  Object.defineProperty(wrapped, 'auth', { value: { ...client.auth, async me() {
+  const admit = async scope => {
     const principal = await requireAuthenticatedUser(client);
-    await requireCurrentTerms(client, principal, readVersion());
+    const version = readVersion();
+    if (!scope || scope.owner !== principal.id || scope.version !== version) {
+      await requireCurrentTerms(client, principal, version);
+      if (scope) {
+        if (readVersion() !== version) fail('TERMS_VERSION_CHANGED', 409);
+        scope.owner = principal.id; scope.version = version;
+      }
+    }
     return { id: principal.id, role: principal.role };
-  } } });
+  };
+  Object.defineProperty(wrapped, 'auth', { value: { ...client.auth, me: () => admit(null) } });
+  // Explicit, bounded post-write pair only. Identity/lifecycle/privacy remain
+  // fresh on each call; no result crosses a write, retry or request boundary.
+  wrapped.shinkaWithTermsSequence = async run => {
+    const scope = { owner: null, version: null, active: true };
+    try { return await run(() => { if (!scope.active) fail('TERMS_STATE_UNAVAILABLE'); return admit(scope); }); }
+    finally { scope.active = false; }
+  };
   return wrapped;
 }
 export async function termsOperation(client, body, { readVersion, now = () => new Date(), defer = undefined }) {

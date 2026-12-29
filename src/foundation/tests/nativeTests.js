@@ -16,6 +16,34 @@ const request = async (f, action, extra = {}) => ({ action, action_id: crypto.ra
 /** @type {import('./testTypes').FoundationTest[]} */
 export const NATIVE_TESTS = [
  ...ONBOARDING_CYCLE_ACCESS_TESTS,
+ ['NA146','Post-write Terms reuse is owner/version scoped and expires at the boundary',async()=>{
+  for(const mode of ['stable','version','version-between','logout','owner','privacy','rate','service']){
+   const f=nativeFixture(),version='fixture-terms';let currentVersion=version,afterWrite=false,postTerms=0,postAuth=0;
+   f.tables.UserTermsAcceptance.push({id:'terms',user_id:'ownerA',terms_version:version,status:'ACCEPTED',document_url:TERMS_URL,intent_id:crypto.randomUUID(),accepted_at:'2026-10-20T10:00:00.000Z'});
+   const raw=f.raw();raw.auth.me=async()=>{if(afterWrite)postAuth++;return mode==='logout'&&postAuth>=2?null:{id:mode==='owner'&&postAuth>=2?'ownerB':'ownerA',role:'user'};};
+   const client=withNativeWriteChecks(withTermsAdmission(withUserLifecycle(raw),()=>currentVersion));
+   f.state.before=async c=>{if(afterWrite&&c.name==='UserTermsAcceptance'&&c.method==='filter'&&['rate','service'].includes(mode))throw Object.assign(new Error('unavailable'),{status:mode==='rate'?429:503});};
+   f.state.after=async c=>{
+    if(c.name==='UserPreferences'&&c.method==='create')afterWrite=true;
+    if(afterWrite&&c.name==='UserTermsAcceptance'&&c.method==='filter'){
+     postTerms++;
+     if(mode==='version')currentVersion='new-version';
+     if(mode==='privacy')f.tables.UserPrivacyRequest.push({id:'delete',user_id:'ownerA',request_key:'test',kind:'DELETE_ACCOUNT',status:'IN_PROGRESS',requested_at:'2026-10-20T12:00:00.000Z'});
+    }
+    if(afterWrite&&postTerms===1&&mode==='version-between'&&c.name==='AdminTestOperation'&&c.method==='filter')currentVersion='new-version';
+   };
+   const write=()=>client.asServiceRole.entities.UserPreferences.create({user_id:'ownerA',language_code:'en'});
+   if(mode==='stable'){
+    await write();check(postTerms===1&&postAuth===2,'post-write sequence did not reuse only Terms');
+    f.tables.UserTermsAcceptance=[];afterWrite=false;
+    await rejects(()=>client.auth.me(),'TERMS_REQUIRED');
+   } else {
+    await rejects(write);
+    check(f.state.calls.filter(c=>c.name==='UserPreferences'&&c.method==='create').length===1,mode+' retried or skipped the write');
+    if(['rate','service'].includes(mode))check(postAuth===1,'post-write read failure was retried');
+   }
+  }
+ }],
  ['NA145','A failed lifecycle read cannot be treated as no pending deletion or reset',async()=>{
   const f=nativeFixture();
   f.state.before=async c=>{if(c.name==='AdminTestOperation'&&c.method==='filter')throw Object.assign(new Error('unavailable'),{status:503});};
