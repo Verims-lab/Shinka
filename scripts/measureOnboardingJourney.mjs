@@ -6,16 +6,16 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 
 // Local-only instrumentation: no live client, network, names, IDs or payloads in output.
-const root=process.cwd(), scratch=await mkdtemp(path.join(tmpdir(),'shinka-onboarding-measure-'));
+const root=process.cwd(), source=path.resolve(process.env.ONBOARDING_JOURNEY_SOURCE||root), health=process.env.ONBOARDING_JOURNEY_HEALTH==='1', scratch=await mkdtemp(path.join(tmpdir(),'shinka-onboarding-measure-'));
 const originalDate=Date, originalFetch=globalThis.fetch, originalInfo=console.info, metricTest=process.env.ONBOARDING_METRICS_FIXTURE==='1', metricLogs=[], fixed='2026-10-20T12:00:00.000Z';
 const plugin={name:'synthetic-onboarding-measure',resolveId(id){
  if(id==='synthetic:entry'||id==='synthetic:platform'||id==='virtual:shinka-static-evidence')return '\0'+id;
  if(id==='base44:runtime'||id==='npm:@base44/sdk@0.8.54')return '\0synthetic:platform';
- if(id.startsWith('@/'))return path.join(root,'src',id.slice(2));
+ if(id.startsWith('@/'))return path.join(source,'src',id.slice(2));
 },load(id){
  if(id==='\0virtual:shinka-static-evidence')return 'export default {};';
  if(id==='\0synthetic:platform')return `const clients=new WeakMap(),tasks=[];export const bind=(r,c)=>clients.set(r,c);export const createClientFromRequest=r=>clients.get(r);export const secrets={get:k=>k==='SHINKA_TERMS_VERSION'?'test-terms-v1':k==='SHINKA_ONBOARDING_METRICS'&&${metricTest}?'2026-10-20T12:00:00Z|2026-10-20T12:25:00Z|0123456789abcdef0123456789abcdef':undefined};export const waitUntil=p=>tasks.push(p);export const drain=async()=>{while(tasks.length)await Promise.all(tasks.splice(0));};`;
- if(id==='\0synthetic:entry')return `export {default as onboarding} from ${JSON.stringify(path.join(root,'base44/functions/onboarding/entry.ts'))};export {default as dailyMessage} from ${JSON.stringify(path.join(root,'base44/functions/dailyMessage/entry.ts'))};export {default as calendar} from ${JSON.stringify(path.join(root,'base44/functions/calendar/entry.ts'))};export {default as applicationSession} from ${JSON.stringify(path.join(root,'base44/functions/applicationSession/entry.ts'))};export {default as termsAcceptance} from ${JSON.stringify(path.join(root,'base44/functions/termsAcceptance/entry.ts'))};export {nativeFixture} from ${JSON.stringify(path.join(root,'src/foundation/tests/nativeFixture.js'))};export {contentBlueprint} from ${JSON.stringify(path.join(root,'base44/shared/contentImportPlan.js'))};export {FIRST_CONTENT_SOURCE} from ${JSON.stringify(path.join(root,'base44/shared/firstContentSource.js'))};export {CONTENT_CATEGORY_DECISION} from ${JSON.stringify(path.join(root,'base44/shared/contentCategoryDecision.js'))};export {BUILD_MARKER} from ${JSON.stringify(path.join(root,'src/foundation/buildMarker.js'))};export {bind,drain} from 'synthetic:platform';`;
+ if(id==='\0synthetic:entry')return `export {default as onboarding} from ${JSON.stringify(path.join(source,'base44/functions/onboarding/entry.ts'))};export {default as dailyMessage} from ${JSON.stringify(path.join(source,'base44/functions/dailyMessage/entry.ts'))};export {default as calendar} from ${JSON.stringify(path.join(source,'base44/functions/calendar/entry.ts'))};export {default as applicationSession} from ${JSON.stringify(path.join(source,'base44/functions/applicationSession/entry.ts'))};export {default as termsAcceptance} from ${JSON.stringify(path.join(source,'base44/functions/termsAcceptance/entry.ts'))};export {nativeFixture} from ${JSON.stringify(path.join(source,'src/foundation/tests/nativeFixture.js'))};export {contentBlueprint} from ${JSON.stringify(path.join(source,'base44/shared/contentImportPlan.js'))};export {FIRST_CONTENT_SOURCE} from ${JSON.stringify(path.join(source,'base44/shared/firstContentSource.js'))};export {CONTENT_CATEGORY_DECISION} from ${JSON.stringify(path.join(source,'base44/shared/contentCategoryDecision.js'))};export {BUILD_MARKER} from ${JSON.stringify(path.join(source,'src/foundation/buildMarker.js'))};export {bind,drain} from 'synthetic:platform';`;
 }};
 try {
  await symlink(path.join(root,'node_modules'),path.join(scratch,'node_modules'),'junction');
@@ -24,6 +24,7 @@ try {
  const rt=await import(pathToFileURL(path.join(scratch,'runtime.mjs')));
  globalThis.fetch=async()=>{throw new Error('EXTERNAL_NETWORK_FORBIDDEN_IN_MEASUREMENT');};
  const withCalendar=process.argv.includes('--with-calendar');
+ if(health&&withCalendar)throw Error('The first Calendar consent fixture requires the no-health onboarding journey');
  if(metricTest||withCalendar)console.info=(event,payload)=>{if(event==='SHINKA_ONBOARDING_METRICS')metricLogs.push(JSON.parse(payload));};
  globalThis.Date=class extends originalDate{constructor(...a){super(...(a.length?a:[fixed]));}static now(){return originalDate.parse(fixed);}};
  const fixture=rt.nativeFixture({granted:false});fixture.tables.UserProfile=[];fixture.tables.UserPreferences=[];fixture.tables.WelcomeTermsIntent=[];
@@ -51,10 +52,10 @@ try {
  assert.equal(opened.state,'AUTHENTICATED_NAME_REQUIRED');assert.equal(opened.profile,null);assert.equal(opened.preferences?.timezone,'Europe/Istanbul');assert.equal(opened.completionReady,false);
  results.push({step:'3/5 name entry',functions:0,entityReads:0,auth:0,writes:0,operations:{}});
  await call('4/5 profile save',rt.onboarding,{action:'saveProfile',display_name:'Fixture',birth_date:'1990-01-01',birth_time:null,birthplace_geonames_id:null,action_id:uuid});
- await call('5/5 no health details',rt.onboarding,{action:'saveCycle',period_start_date:null,period_duration_days:null,initial_cycle_length_days:null,health_consent:false,action_id:uuid});
+ await call(health?'5/5 health details':'5/5 no health details',rt.onboarding,{action:'saveCycle',period_start_date:health?'2026-10-10':null,period_duration_days:health?5:null,initial_cycle_length_days:health?28:null,health_consent:health,action_id:uuid});
  const daily=await call('first insight',rt.dailyMessage,{action:'today',timezone:'Europe/Istanbul'});
  assert.equal(daily.state,'ACTIVE_EXISTING_USER');assert.equal(fixture.tables.UserDailyMessage.length,1);
- assert.equal(fixture.tables.UserHealthConsent.length,0);assert.equal(fixture.tables.UserPeriodRecord.length,0);
+ assert.equal(fixture.tables.UserHealthConsent.length,health?1:0);assert.equal(fixture.tables.UserPeriodRecord.length,health?1:0);
  const onboardingFunctions=results.reduce((n,row)=>n+row.functions,0);
  if(withCalendar){
   const month='2026-10',timezone='Europe/Istanbul',date='2026-10-19';

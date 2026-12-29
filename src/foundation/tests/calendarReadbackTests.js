@@ -18,6 +18,15 @@ const run = (f, body, diagnostics = []) => {
 };
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_READBACK_TESTS = [
+ ['RC150', 'Read instrumentation handles symbol properties without classifying them as SDK reads', async () => {
+   const key=Symbol('custom'), calls=[];
+   const entity={filter:()=>['filter'],get:()=>['get'],[key]:()=>['custom']};
+   const client={auth:{me:()=>null},asServiceRole:{entities:{Fixture:entity}}};
+   const context={invoke:(name,method,run,read)=>{calls.push({name,method,read});return run();}};
+   const proxy=withCalendarReads(client,context).asServiceRole.entities.Fixture;
+   check(proxy.filter()[0]==='filter'&&proxy.get()[0]==='get'&&proxy[key]()[0]==='custom');
+   check(calls.length===3&&calls[0].read&&calls[1].read&&!calls[2].read);
+ }],
  ['RC17', 'A written November 3 period and exhausted readback 429 recover the same receipt without another period or consent write', async () => {
    /** @type {[boolean, boolean][]} */
    const cases = [[false, true], [true, false], [true, true]];

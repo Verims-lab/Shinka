@@ -136,7 +136,7 @@ export function withCalendarReads(client, context) {
     return new Proxy(entity, { get(handler, method) {
       const work = handler[method];
       if (typeof work !== 'function') return work;
-      return (...args) => context.invoke(String(name), String(method), () => work.apply(handler, args), entityReads.has(method));
+      return (...args) => context.invoke(String(name), String(method), () => work.apply(handler, args), typeof method === 'string' && entityReads.has(method));
     } });
   } });
   return { ...client, auth: { ...client.auth, me: (...args) => context.invoke('AUTH', 'me', () => client.auth.me(...args), true) }, asServiceRole: { ...client.asServiceRole, entities: wrapped } };
