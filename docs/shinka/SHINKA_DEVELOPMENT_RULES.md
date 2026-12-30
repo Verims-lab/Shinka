@@ -2,11 +2,15 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-152
+**Current BuildMarker:** Buildmarker-153
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
+
+## 153 delivery scope
+
+Preserve the 152 case map and historical evidence. This package targets the locked dependency gate, the fixed-window journey and First Shinka failure handling. Deliver on Test. No hosted actions or data changes are part of this handoff. [153 changes and evidence](reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
 
 ## 152 delivery scope
 
@@ -471,7 +475,7 @@ Fetch before each task. Compare origin/main and origin/Test: safely fast-forward
 Repository closure is REPO_CLOSED_PENDING_BASE44_VERIFICATION only after repository/local checks pass with zero Critical/High. FULLY_CLOSED additionally requires deployed current-marker Full Health and required live history readback. Buildmarker-006 repository dependency blockers were resolved. Buildmarker-007 is the first data/security foundation package: CLOSED_PENDING_BASE44_VERIFICATION after its required repository checks. Authentication/onboarding and all four approved product decisions are implemented; its repository status is CLOSED_PENDING_BASE44_VERIFICATION after required checks.
 
 ## Dependency change workflow
-Inspect fresh `npm audit --json` and full dependency paths before choosing removal, supported updates, compatible resolution or a necessary major migration, in that order. Preserve release-age controls. Regenerate the lock with npm, then run `npm ci`, `npm ls --depth=0`, `npm ls --all`, fresh audit, `npm run security:deps`, typecheck, canonical Foundation tests, lint and build. Critical/High must both be zero; build-only dependencies have no waiver. Remaining Moderate/Low findings need explicit technical disposition. Dependency-only changes do not bump the Health catalog unless case definitions or semantics change.
+Inspect fresh `npm audit --json` and full dependency paths before choosing removal, supported updates, compatible resolution or a necessary major migration, in that order. Use the npm version in `packageManager`. Run `node scripts/verifyReleaseAge.mjs` with that CLI on PATH to verify that the seven-day resolution window exempts only `@base44/*`. Check publication dates for new lock entries separately because `npm ci` reproduces the reviewed lock. Regenerate the lock with npm, then run `npm ci`, `npm ls --depth=0`, `npm ls --all`, fresh audit, `npm run security:deps`, typecheck, canonical Foundation tests, lint and build. Critical/High must both be zero; build-only dependencies have no waiver. Remaining Moderate/Low findings need explicit technical disposition. Dependency-only changes do not bump the Health catalog unless case definitions or semantics change.
 
 ## Data/security package closure
 Run branch preflight before implementation; do not overwrite unexpected local work. For Buildmarker-007, advance the marker once and Health catalog to HC-005.0 once because H04/H12 semantics changed. Verify physical repository representation, canonical source field receipt, owner/admin/protected guards, audit minimization, 12-cell access matrix and no seed/import. Run `health:repo` and the existing native dependency/type/lint/build/browser checks. Record REPOSITORY and SYNTHETIC_RUNTIME separately from LIVE_RUNTIME/LIVE_ENFORCEMENT. Missing external deployment/identity/timestamp proof remains explicit; it cannot be converted into PASS by a synthetic fixture or by suppressing a capability check. Push only Test; final Base44 Full Health runs separately.

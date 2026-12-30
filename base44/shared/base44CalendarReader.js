@@ -89,8 +89,8 @@ export function calendarReader(client, principal, requestTimezone = null) {
   };
   // A single admitted observation. Callers using it directly must confirm
   // access again before any mutation or disclosure.
-  const observe = async (expectedGrantAt = null) => {
-    const admitted = await access();
+  const observe = async (expectedGrantAt = null, initial = access) => {
+    const admitted = await initial();
     if (expectedGrantAt !== null &&
         (admitted.consent?.consent_status !== 'GRANTED' || admitted.consent.granted_at !== expectedGrantAt)) {
       fail('CONSENT_STATE_CHANGED');
@@ -138,6 +138,8 @@ export function calendarReader(client, principal, requestTimezone = null) {
     access,
     ownerAccess,
     observe,
+    // Only for the ordinary read immediately after the Calendar entry check.
+    observeEntry: () => observe(null, client.shinkaAssertCalendarOwner ? domainAccess : access),
     repeatObservation,
     confirmObservation,
     // The specialized write wrapper has just checked native actor and privacy.

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { journeyBoundaries } from './journeyAdmission.js';
 import { createCalendarClient } from './nativeCalendarClient.js';
 import { withCalendarReads } from './calendarReadContext.js';
 import { withUserLifecycle } from './userLifecycle.js';
@@ -16,7 +17,9 @@ export function createNativeClient(req, { terms = true, calendarReads = null, se
   const ownerById = onboardingCycle || dailyOwnerById;
   const client = withUserLifecycle(raw, { sessionPrivacy, ownerById });
   const guarded = withNativeWriteChecks(terms ? withTermsAdmission(client, readVersion) : client);
-  return terms && onboardingCycle ? { ...guarded, ...onboardingCycleAccess(raw, readVersion, { ownerById }) } : guarded;
+  if (!terms || !ownerById) return guarded;
+  return { ...guarded, ...journeyBoundaries(raw, readVersion, onboardingCycle),
+    ...(onboardingCycle ? onboardingCycleAccess(raw, readVersion, { ownerById }) : {}) };
 }
 
 // Pattern runs its domain checks explicitly at each response boundary.

@@ -1,3 +1,4 @@
+import { journeyBoundaries } from '../../base44/shared/journeyAdmission.js';
 import { seedLegacyReset } from '../../src/foundation/tests/historicalResetFixture';
 // Node-only real operations with synthetic native SDK. No hosted requests.
 import { nativeFixture } from '../../src/foundation/tests/nativeFixture';
@@ -30,15 +31,80 @@ async function rejected(run, code='AUTH_REQUIRED', status=401) {
   throw new Error(`Expected ${code} rejection`);
 }
 const snapshot = f => JSON.stringify(f.tables);
+const seedTerms = (f,owner='ownerA') => f.tables.UserTermsAcceptance.push({
+  id:'accept-'+owner,user_id:owner,terms_version:'fixture',status:'ACCEPTED',document_url:TERMS_URL,
+  intent_id:crypto.randomUUID(),accepted_at:f.now().toISOString(),
+});
 const nativeOnboarding = f => {
   const raw=f.raw(), version=()=> 'fixture', id='00000000-0000-4000-8000-000000000023';
-  f.tables.UserTermsAcceptance.push({id:'receipt',user_id:'ownerA',terms_version:version(),status:'ACCEPTED',document_url:TERMS_URL,intent_id:id,accepted_at:f.now().toISOString()});
+  seedTerms(f);
   const client=withNativeWriteChecks(withTermsAdmission(withUserLifecycle(raw,{ownerById:true}),version));
   const access=onboardingCycleAccess(raw,version,{ownerById:true});
-  return body=>onboardingOperation({...client,...access},{...body,action_id:id},{now:f.now});
+  return body=>onboardingOperation({...client,...access,...journeyBoundaries(raw,version,true)},{...body,action_id:id},{now:f.now});
 };
 
+function dailyJourney(f) {
+  const raw=f.raw(), version=()=> 'fixture';
+  for(const owner of ['ownerA','ownerB']) seedTerms(f,owner);
+  return {raw,run:()=>home(f,{...withNativeWriteChecks(withTermsAdmission(withUserLifecycle(raw,{ownerById:true}),version)),
+    ...journeyBoundaries(raw,version,false)})};
+}
 export const ADMISSION_REUSE_TESTS = [
+ ['AR13','Daily admissions recheck after winner lookup, after create and before disclosure, including changing owners and consent',async()=>{
+  for(const phase of ['before','after','final'])for(const mode of ['terms','owner','privacy','event','inactive','withdrawn']){
+    const f=nativeFixture(),{raw,run}=dailyJourney(f);
+    let reads=0,hit=false;
+    f.state.after=c=>{
+      if(c.name!=='UserDailyMessage')return;
+      if(c.method==='filter')reads++;
+      if(hit || !(phase==='before'?reads===3:phase==='after'?c.method==='create':reads===4))return;
+      hit=true;
+      if(mode==='owner')raw.auth.me=async()=>({id:'ownerB',role:'admin'});
+      if(mode==='terms')f.tables.UserTermsAcceptance.length=0;
+      if(mode==='privacy')f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',request_key:'request',requested_at:f.now().toISOString()});
+      if(mode==='event')f.tables.UserHealthConsentEvent.length=0;
+      if(mode==='inactive')f.tables.UserProfile[0].account_status='INACTIVE';
+      if(mode==='withdrawn'){
+        const grant=f.tables.UserHealthConsent[0],withdrawn_at=new Date(f.now().getTime()+1000).toISOString();
+        Object.assign(grant,{consent_status:'WITHDRAWN',withdrawn_at});
+        f.tables.UserHealthConsentEvent.push({id:'withdrawal',user_id:'ownerA',consent_version:grant.consent_version,event_type:'WITHDRAWN',occurred_at:withdrawn_at});
+      }
+    };
+    const error=await run().then(()=>null,e=>e);
+    check(hit && error instanceof InternalError,phase+'/'+mode+' bypassed');
+    const expected={withdrawn:'CONSENT_REGRANT_WORKFLOW_REQUIRED',owner:'AUTH_REQUIRED',terms:'TERMS_REQUIRED',privacy:'HEALTH_DELETION_PENDING',event:'CONSENT_EVENT_UNCONFIRMED',inactive:'ACTIVE_ACCOUNT_REQUIRED'};
+    check(error.code===expected[mode],phase+'/'+mode+' got '+error.code);
+    check(f.tables.UserDailyMessage.length===(phase==='before'?0:1),phase+'/'+mode+' unexpected assignment');
+  }
+ }],
+ ['AR14','Every fresh daily request reads current Terms and lifecycle. Lost response recovers the same immutable assignment',async()=>{
+  const f=nativeFixture({granted:false}),{run}=dailyJourney(f);
+  f.once('after',c=>c.name==='UserDailyMessage'&&c.method==='create');
+  const failed=await run().then(()=>false,()=>true);
+  const id=f.tables.UserDailyMessage[0]?.id;
+  check(failed&&id,'lost reply did not commit');
+  const current=await run();
+  check(!current.created&&current.daily.id===id&&f.tables.UserDailyMessage.length===1,'duplicate assignment');
+  f.tables.UserTermsAcceptance.length=0;
+  await rejected(run,'TERMS_REQUIRED',403);
+  check(f.state.calls.filter(c=>c.name==='UserDailyMessage'&&c.method==='create').length===1,'rejected admission wrote');
+ }],
+ ['AR15','A withdrawal or a version change during Terms cannot reach the onboarding writer',async()=>{
+  for(const mode of ['version','privacy']){
+    const f=nativeFixture({granted:false}),raw=f.raw();
+    let version='fixture',passes=0;
+    seedTerms(f);
+    f.state.after=c=>{
+      if(c.name!=='UserTermsAcceptance'||++passes!==2)return;
+      if(mode==='version')version='changed';
+      else f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',request_key:'request',requested_at:f.now().toISOString()});
+    };
+    const client={...f.client(),...journeyBoundaries(raw,()=>version,true),...onboardingCycleAccess(raw,()=>version)};
+    const run=()=>onboardingOperation(client,{action:'saveProfile',display_name:'Changed',birth_date:'1990-01-01',birth_time:null,birthplace_geonames_id:null},{now:f.now});
+    await rejected(run,mode==='version'?'TERMS_VERSION_CHANGED':'HEALTH_DELETION_PENDING',mode==='version'?409:403);
+    check(passes===2&&f.state.calls.every(c=>['filter','get'].includes(c.method)),'stale authority crossed write');
+  }
+ }],
  ['AR01','Home reopen and You read each verify exactly two phases; no global write budget',async()=>{
   const f=nativeFixture();await f.today();const before=snapshot(f),n=writes(f).length;
   const a=counted(f,['ownerA']),daily=await home(f,a.client);

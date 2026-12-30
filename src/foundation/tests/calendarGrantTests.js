@@ -134,9 +134,9 @@ export const CALENDAR_GRANT_TESTS = [
  ['CG01','Initial Calendar grant keeps fresh admission and independent readback within the physical read ceiling',async()=>{
    const b=fixture(),intent=await b.start(),before=b.counts();
    const result=await b.run({action:'add',date:'2026-10-01',health_consent:true,...intent}),after=b.counts();
-   check(after.auth-before.auth+after.reads-before.reads<=125,'first grant physical read ceiling');
+   check(after.auth-before.auth+after.reads-before.reads<=117,'first grant physical read ceiling');
    check(after.auth-before.auth===12,'entry, final response and both sides of five writes need fresh auth');
-   check(after.get-before.get===12 && after.quotaReads-before.quotaReads<=99,'first grant list/filter/count budget');
+   check(after.get-before.get===12 && after.quotaReads-before.quotaReads<=93,'first grant list/filter/count budget');
    check(!b.f.state.calls.some(c=>c.name==='User'&&c.method==='filter'),'identity used list/filter/count');
    check(after.writes-before.writes===5&&result.mutationConfirmed&&b.f.tables.UserCalendarAction[0].status==='APPLIED');
    check(b.f.tables.UserHealthConsentEvent.length===1&&b.f.tables.UserPeriodRecord.length===1);

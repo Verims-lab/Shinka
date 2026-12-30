@@ -55,6 +55,27 @@ export async function checkDailyFlow(sharedPage, origin, directory) {
     await page.close();
     assert.deepEqual(pageErrors, []);
   }
+  const failed = await sharedPage.context().browser().newPage({locale:'en'});
+  try {
+    failed.on('pageerror', error => pageErrors.push(error.message));
+    await failed.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await failed.addInitScript(value => { window.__dailyFixture = value; }, fixture);
+    const actions = () => failed.evaluate(() => window.__sdkLabCalls.filter(c=>c.name==='dailyMessage').map(c=>c.action));
+    const entry = `${origin}/?appFixture=1&sdkSession=user&language=en&onboardingState=`;
+    await failed.goto(entry+'FIRST_SHINKA_DEPENDENCY&dailyScenario=mapping');
+    await failed.locator('[role=alert][data-error-code=CONTENT_MAPPING_CONFLICT][data-error-stage=DAILY_SELECTION]').waitFor();
+    assert.equal(await failed.locator('[data-daily-message],[data-daily-id],[data-home-root]').count(),0);
+    assert.doesNotMatch(await failed.locator('body').innerText(),/PRIVATE_DETAIL|CONTENT_MAPPING_CONFLICT|Retry|Check|Continue/);
+    assert.deepEqual(await actions(),['today']);
+    await failed.reload();
+    await failed.locator('[role=alert]').waitFor();
+    assert.deepEqual(await actions(),[]);
+    await failed.goto(entry+'ACTIVE_EXISTING_USER');
+    await failed.locator('[data-daily-id="local-ui-daily"]').waitFor();
+    assert.deepEqual(await actions(),['existing']);
+    assert.deepEqual(pageErrors,[]);
+    results.push({scenario:'permanent-mapping-reload-and-verified-owner-read-only-recovery',passed:true});
+  } finally { await failed.close(); }
   const page = sharedPage;
   await page.goto(`${origin}/?appFixture=1&sdkSession=user&onboardingState=ACTIVE_EXISTING_USER&dailyScenario=notReady`);
   await page.waitForSelector('[data-home-root][data-daily-state="empty"]');

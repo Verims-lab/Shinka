@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-152
+**Current BuildMarker:** Buildmarker-153
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
@@ -15,8 +15,9 @@
 - Require 18+, Terms, a ready server policy and a staged receipt before a real provider launch. `SHINKA_TERMS_VERSION` supplies the approved version without a client default. The claim expires in ten minutes and can be cancelled. Match return evidence and authenticated owner. A URL, fragment, local draft or display name cannot grant access. Reconcile a lost reply for the same owner against current evidence without duplicating acceptance.
 - Direct WelcomeTermsIntent CRUD is denied. Keep legal acceptance, separate health consent and privacy recovery distinct. Validate the expected owner, version, active account, lifecycle and privacy before guarded operations. Post-write Terms reuse is confined to the verified owner/version in the same sequence. Throttle, logout, owner switch or stale version cannot authorize reuse.
 - Treat late acknowledgements as uncertain until readback. Suppress access-restricted fallback, stale account results and automatic write replay. Legacy operation reads still protect deletion. The proposed User-state authority remains blocked pending independently verified platform guarantees.
+- Self-service actor and owner must agree even for an administrator. Recheck version after the asynchronous domain checks before writing. Terms cannot hide a privacy denial. Confirm the current consent event and grant for health-derived daily selection. Never share authorization between requests. A same-tab stop flag only prevents temporary display and writes. It contains no message, grant, exception or proof of access.
 - Onboarding metrics are opt-in. A tab-local random fragment is removed from the URL. Collection also requires a bounded server window of at most 30 minutes. Use only the four instrumented entries and redacted counters. Calendar trace stages record diagnostic outcomes separately. Neither trace grants access or proves persistence. [Current measurement scope](reports/SHINKA_ONBOARDING_PHONE_METRICS_137.md).
-- The 152 dependency gate failed on the locked tree. See the [local findings and limits](reports/SHINKA_HEALTH_ALIGNMENT_152.md). Hosted enforcement, provider erasure, device proof and the owner's Security Scan are separate.
+- The [152 dependency failure](reports/SHINKA_HEALTH_ALIGNMENT_152.md) remains historical. The [153 remediation](reports/SHINKA_TARGETED_FIXES_153.md) resolves all four advisories in the locked npm tree. Verify the real npm resolver and changed publication dates before updating a lock. Hosted enforcement, provider erasure, device proof and the owner's Security Scan are separate.
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 

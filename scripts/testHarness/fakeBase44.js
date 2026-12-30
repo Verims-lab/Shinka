@@ -302,6 +302,9 @@ export const base44 = {
       if(params.has('homePresentation') && globalThis.__dailyFixture)return {data:structuredClone(globalThis.__dailyFixture)};
       if(youLab)return {data:await(await loadYouLab()).today()};
       dailyAttempts++;
+      if (params.get('dailyScenario') === 'mapping') return { status:409, data: {
+        error_code:'CONTENT_MAPPING_CONFLICT', diagnostic:{stage:'DAILY_SELECTION',httpStatus:409}, message:'PRIVATE_DETAIL',
+      } };
       if (params.get('dailyScenario') === 'uncertain' && dailyAttempts === 1) return { data: { error_code: 'DAILY_OPERATION_FAILED' } };
       if (params.get('dailyScenario') === 'notReady') return { data: { error_code: 'DAILY_ATOMIC_CAPABILITY_REQUIRED' } };
       const fixture = globalThis.__dailyFixture;

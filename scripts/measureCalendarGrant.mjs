@@ -87,9 +87,9 @@ for(const version of process.argv.includes('--baseline-only')?[baseVersion]:[bas
  const runtime=await bundle(root,source,path.join(directory,'build-'+version));report[version]=await exercise(runtime);
  console.log(version,Object.fromEntries(Object.entries(report[version]).map(([mode,r])=>[mode,Object.fromEntries(Object.entries(r.phases).map(([name,p])=>[name,[p.reads,p.writes]]))])));
  if(output)await writeFile(output,JSON.stringify(report,null,2)+'\n');
- const expected = version === baseVersion ? [22, 145, 123] : [18, 124, 110];
+ const expected = version === baseVersion ? [22, 145, 123] : [17, 117, 105];
  if (version === 'current') {
-  assert.ok(report[version].normal.phases.save.quotaReads <= 99, 'first-grant list/filter/count budget exceeded');
+  assert.ok(report[version].normal.phases.save.quotaReads <= 93, 'first-grant list/filter/count budget exceeded');
   assert.equal(report[version].normal.phases.save.get, 12, 'expected fresh identity at every admission');
  }
  const measured = [report[version].normal.phases.open, report[version].normal.phases.save, report[version].partial.phases.continue];

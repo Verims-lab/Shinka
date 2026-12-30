@@ -1,6 +1,7 @@
 import { createTestRepository } from './adminTestRepository.js';
 import { testToolError } from './adminTestPolicy.js';
-import { InternalError } from './internalAuthorization.js';
+import { requireCurrentTerms } from './termsAcceptance.js';
+import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
 import { nativeResetStep } from './nativeResetStep.js';
 import { assertPrivacyAccess } from './privacyPolicy.js';
 import { retryAfterMs } from './healthReadRetry.js';
@@ -8,13 +9,13 @@ import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 
 // Fresh actor admission; completed DELETE remains a permanent target tombstone.
 // Per-write target admission is separate and is not a distributed fence.
-export function withUserLifecycle(client, { calendar = false, sessionPrivacy = null, ownerById = false } = {}) {
+export function withUserLifecycle(client, { calendar = false, sessionPrivacy = null, ownerById = false, journey = null } = {}) {
   const repository = createTestRepository(client, { ownerById });
   const wrapped = { ...client };
   Object.defineProperty(wrapped, 'auth', { value: {
     ...client.auth,
     async me() {
-      const me = await client.auth.me();
+      const me = journey ? await requireAuthenticatedUser(client) : await client.auth.me();
       if (!me?.id) testToolError('AUTH_REQUIRED', 401);
       let stageStarted = Date.now();
       let stage = 'LIFECYCLE_USER_READ';
@@ -24,14 +25,31 @@ export function withUserLifecycle(client, { calendar = false, sessionPrivacy = n
         const checkPrivacy = async () => {
           stage = 'LIFECYCLE_PRIVACY_READ';
           stageStarted = Date.now();
-          return assertPrivacyAccess(client, me.id, { health: calendar });
+          return assertPrivacyAccess(client, me.id, { health: calendar || journey?.health === true });
         };
-        if (!sessionPrivacy) await checkPrivacy();
+        // One self-service admission. Resolve Terms before the final lifecycle
+        // and privacy reads, so a withdrawal during Terms cannot pass the gate.
+        // No domain data is fetched until all three have succeeded.
+        let termsFailure;
+        if (journey) {
+          stage = 'TERMS_READ';
+          stageStarted = Date.now();
+          try { await requireCurrentTerms(client, me, journey.version); }
+          catch (error) {
+            if (!(error instanceof InternalError) || error.status !== 403) throw error;
+            termsFailure = error; // disclosure restrictions still take precedence
+          }
+        } else if (!sessionPrivacy) await checkPrivacy();
         stage = 'LIFECYCLE_OPERATION_READ';
         stageStarted = Date.now();
         const current = await repository.lifecycle(me.id);
         if (current?.operation === 'DELETE_USER') testToolError('ACCOUNT_DELETION_IN_PROGRESS', 403);
         if (calendar && current) testToolError('ONBOARDING_RESTART_REQUIRED', 409);
+        if (journey) {
+          await checkPrivacy();
+          if (termsFailure) throw termsFailure;
+          journey.observe(current);
+        }
         // applicationSession needs the revision of the same verified privacy
         // rows it uses for access. Read them at the end of its lifecycle check.
         if (sessionPrivacy) sessionPrivacy(user.id, await checkPrivacy());

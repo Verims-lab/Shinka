@@ -1,13 +1,13 @@
 # Shinka
 
-**Buildmarker-152 / HC-146.0** · [Change map, tests and open findings](docs/shinka/reports/SHINKA_HEALTH_ALIGNMENT_152.md) · [Generated package history](docs/shinka/SHINKA_BUILD_HISTORY.md)
+**Buildmarker-153 / HC-147.0** · [Three fixes, measurements and release steps](docs/shinka/reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](docs/shinka/reports/SHINKA_HEALTH_ALIGNMENT_152.md) · [Generated package history](docs/shinka/SHINKA_BUILD_HISTORY.md)
 
 Shinka uses Base44 for identity, roles and product data. The browser invokes guarded backend functions. The repository contains 20 domain schemas, nine operational schemas, the native User definition and 14 function entries. It needs no SQL setup or second login.
 
 ## Current behavior
 
 - Welcome requires both declarations and the current policy before Apple or Google. The provider return, authenticated Terms acceptance, and optional health consent have separate checks.
-- After verified progress, a new user can enter a name, complete the profile and choose whether to supply cycle data. Preparation can show a temporary bilingual Home card. Only a verified daily assignment establishes durable completion.
+- After verified progress, a new user can enter a name, complete the profile and choose whether to supply cycle data. Temporary Home is limited to transient access or uncertain assignment. Permanent content and schema failures stop preparation with the existing localized empty state. Only a verified daily assignment establishes durable completion.
 - Calendar confirms the original start-date change by independent readback. Pattern reads assigned categories and Moon intervals. Profile manages language and appearance. The withdrawal shortcut opens a confirmation. Notifications are hidden, push is disabled and new administrator resets are retired.
 - [Source and decisions](docs/shinka/SHINKA_SOURCE_OF_TRUTH.md) · [Business flow](docs/shinka/SHINKA_BUSINESS_FLOW.md) · [UX](docs/shinka/SHINKA_UI_UX_STANDARDS.md) · [Architecture](docs/shinka/SHINKA_TECHNICAL_ARCHITECTURE.md) · [Data](docs/shinka/SHINKA_DATA_MODEL.md) · [Content](docs/shinka/SHINKA_CONTENT_MODEL.md)
 - [Development rules](docs/shinka/SHINKA_DEVELOPMENT_RULES.md) · [Code standards](docs/shinka/SHINKA_CODE_STANDARDS.md) · [Development notes](docs/shinka/SHINKA_DEVELOPMENT_NOTES.md) · [Security](docs/shinka/SHINKA_SECURITY_PRIVACY.md) · [Release Health](docs/shinka/SHINKA_RELEASE_HEALTH_CHECK.md)
@@ -18,7 +18,7 @@ The [delivery archive](docs/shinka/reports/) preserves package evidence, failure
 
 1. Clone the repository using the project's Git URL.
 2. Navigate to the project directory.
-3. Install the locked dependencies: `npm ci`.
+3. Use npm 11.21.3 as recorded in `packageManager`. Run `node scripts/verifyReleaseAge.mjs` and install the locked dependencies with `npm ci`.
 4. Use `npx base44@latest` or the optional globally installed Base44 CLI.
 5. Install [Deno](https://docs.deno.com/runtime/getting_started/installation/) — the local Base44 backend runs on it.
 
@@ -85,6 +85,7 @@ The full run includes the real App with synthetic SDK responses, canonical Found
 Additional local checks for this scope
 
 ```bash
+node scripts/verifyReleaseAge.mjs
 node --test src/foundation/tests/onboardingMetrics*.test.mjs
 node scripts/testOnboardingMetricsBrowser.mjs
 node --test scripts/experiments/user-state/prototype.test.mjs
@@ -93,13 +94,14 @@ node scripts/verifyAdmissionReuse.mjs
 node scripts/verifyGeoNamesQuotaSdk.mjs
 node scripts/verifyCalendarGrantRegressions.mjs
 ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar
+ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar --trace-costs
 ONBOARDING_JOURNEY_HEALTH=1 node scripts/measureOnboardingJourney.mjs
 node scripts/measureTransitions.mjs /tmp/shinka-transitions
 node scripts/measureCoreData.mjs
 node scripts/measureTestDeletion.mjs
 ```
 
-`security:deps` includes development dependencies and fails on High/Critical or registry errors. Keep the lockfile and release-age controls intact. The GeoNames transport script uses the installed frontend SDK by default. To include the pinned backends, also pass the unpacked SDK directories for 0.8.54 and 0.8.57 as positional arguments to `node scripts/verifyGeoNamesQuotaSdk.mjs`. These are offline checks.
+`security:deps` includes development dependencies and fails on High/Critical or registry errors. Keep the lockfile and release-age controls intact. npm 11.12.1 ignores the scope exclusion. The local resolver fixture verifies both the seven-day window and the narrow `@base44/*` exemption. Check lock deltas separately. The GeoNames transport script uses the installed frontend SDK by default. To include the pinned backends, also pass the unpacked SDK directories for 0.8.54 and 0.8.57 as positional arguments to `node scripts/verifyGeoNamesQuotaSdk.mjs`. These are offline checks.
 
 The build uses Tailwind 4 through Vite with `src/index.css` and `src/styles/theme.css`. Production byte budgets and synthetic route measurements are independent of hosted latency.
 

@@ -1,3 +1,4 @@
+import { journeyBoundaries } from '../base44/shared/journeyAdmission.js';
 import * as onboardingMetrics from '../base44/shared/onboardingMetrics.js';
 import { createCalendarReadContext, withCalendarReads } from '../base44/shared/calendarReadContext.js';
 import { createCalendarClient } from '../base44/shared/nativeCalendarClient.js';
@@ -58,6 +59,7 @@ export async function verifyNativeEntries(root) {
     'base44:runtime': runtime,
     './nativeCalendarClient.js': { createCalendarClient },
     './onboardingCycleAccess.js': { onboardingCycleAccess },
+    './journeyAdmission.js': { journeyBoundaries },
     './calendarReadContext.js': { withCalendarReads },
     './termsAcceptance.js': termsAcceptance,
     './userLifecycle.js': { withUserLifecycle }, './nativeWriteChecks.js': { withNativeWriteChecks },

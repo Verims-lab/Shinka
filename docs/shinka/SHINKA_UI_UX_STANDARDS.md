@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-152
+**Current BuildMarker:** Buildmarker-153
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -16,12 +16,12 @@
 
 - TR/EN Welcome has one entry with two unchecked declarations. Provider launch shows a localized status spinner. After 20 seconds the pending provider attempt exposes recovery without claiming completion. Loading alone never implies success. Preserve title announcement, visible keyboard rings, legal links, text scaling and the uncluttered wordmark backdrop.
 - At Profile setup and in You, an empty time is valid. Confirming two blank selectors clears it, one blank is invalid, Cancel preserves the original and 00:00 is real. Birth-date validation focuses the error without reopening the picker. Search shows localized place, region when available and country. Keyboard selection binds an ID. Editing invalidates it.
-- During preparation show a loading status. Temporary Home uses the approved localized pair without a daily ID. Keep the same cards while a read verifies the result. No assignment retry button or navigation claim of durable completion is implied.
+- During preparation show a loading status. Temporary Home uses the approved localized pair without a daily ID. Keep the same cards while a read verifies the result. For a permanent content, mapping or schema failure, stop the pair and use the existing localized `dailyCopy('empty')` status. Keep diagnostic codes out of visible copy. Do not add a technical Retry, Check or Continue action.
 - Calendar uses selected-day actions. Pending or failed entry feedback suppresses competing hints and mutation controls. Keep month browsing available. Only verified success gets its own four-second notice. Use pull-to-refresh for later observation. Technical Check/Continue controls are retired.
 - Home, Calendar and Pattern share the bottom navigation and Profile entry. Keep focused controls and retries reachable above the safe area. Use the saved app language and explicit light/dark preference with light default. The OS cannot override a saved theme. Notification controls remain hidden. Only a current grant exposes the withdrawal shortcut.
 - Responsive browser evidence includes narrow widths and enlarged text. A desktop engine cannot establish real device insets, software keyboard behavior or assistive technology acceptance.
 
-[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+[153 changes and evidence](reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 

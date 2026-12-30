@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { traceJourney, summarizeJourney } from './journeyCosts.mjs';
 
 // Local-only instrumentation: no live client, network, names, IDs or payloads in output.
 const root=process.cwd(), source=path.resolve(process.env.ONBOARDING_JOURNEY_SOURCE||root), health=process.env.ONBOARDING_JOURNEY_HEALTH==='1', scratch=await mkdtemp(path.join(tmpdir(),'shinka-onboarding-measure-'));
@@ -17,6 +18,7 @@ const plugin={name:'synthetic-onboarding-measure',resolveId(id){
  if(id==='\0synthetic:platform')return `const clients=new WeakMap(),tasks=[];export const bind=(r,c)=>clients.set(r,c);export const createClientFromRequest=r=>clients.get(r);export const secrets={get:k=>k==='SHINKA_TERMS_VERSION'?'test-terms-v1':k==='SHINKA_ONBOARDING_METRICS'&&${metricTest}?'2026-10-20T12:00:00Z|2026-10-20T12:25:00Z|0123456789abcdef0123456789abcdef':undefined};export const waitUntil=p=>tasks.push(p);export const drain=async()=>{while(tasks.length)await Promise.all(tasks.splice(0));};`;
  if(id==='\0synthetic:entry')return `export {default as onboarding} from ${JSON.stringify(path.join(source,'base44/functions/onboarding/entry.ts'))};export {default as dailyMessage} from ${JSON.stringify(path.join(source,'base44/functions/dailyMessage/entry.ts'))};export {default as calendar} from ${JSON.stringify(path.join(source,'base44/functions/calendar/entry.ts'))};export {default as applicationSession} from ${JSON.stringify(path.join(source,'base44/functions/applicationSession/entry.ts'))};export {default as termsAcceptance} from ${JSON.stringify(path.join(source,'base44/functions/termsAcceptance/entry.ts'))};export {nativeFixture} from ${JSON.stringify(path.join(source,'src/foundation/tests/nativeFixture.js'))};export {contentBlueprint} from ${JSON.stringify(path.join(source,'base44/shared/contentImportPlan.js'))};export {FIRST_CONTENT_SOURCE} from ${JSON.stringify(path.join(source,'base44/shared/firstContentSource.js'))};export {CONTENT_CATEGORY_DECISION} from ${JSON.stringify(path.join(source,'base44/shared/contentCategoryDecision.js'))};export {BUILD_MARKER} from ${JSON.stringify(path.join(source,'src/foundation/buildMarker.js'))};export {bind,drain} from 'synthetic:platform';`;
 }};
+const traceCosts=process.argv.includes('--trace-costs'), originalRandom=Math.random;
 try {
  await symlink(path.join(root,'node_modules'),path.join(scratch,'node_modules'),'junction');
  const entry=path.join(scratch,'entry.mjs');await writeFile(entry,plugin.load('\0synthetic:entry'));
@@ -37,8 +39,23 @@ try {
  const quotaMethods=new Set(['list','filter','count']);
  function count(entity,method){const k=`${entity}.${method}`;phase.operations[k]=(phase.operations[k]||0)+1;}
  const entities=new Proxy(raw.asServiceRole.entities,{get(target,name){const api=target[name];return new Proxy(api,{get(obj,method){if(method==='upsert')return async(records,{key})=>{count(name,'upsert');const keys=[key].flat(),written=[];let created=0;for(const record of records){let row=fixture.tables[name].find(r=>keys.every(k=>r[k]===record[k]));if(row)Object.assign(row,record);else{row={id:`fixture-row-${++fixture.state.sequence}`,created_date:fixed,...((name==='UserProfile')?{account_status:'ACTIVE'}:{}),...structuredClone(record)};fixture.tables[name].push(row);fixture.state.calls.push({name,method:'create',args:[]});created++;}written.push(row);}return {records:written,created,updated:records.length-created};};if(name==='WelcomeTermsIntent'&&method==='count')return async query=>{count(name,'count');return fixture.tables.WelcomeTermsIntent.filter(row=>row.expires_at>query.expires_at.$gt).length;};const value=obj[method];return typeof value==='function'?(...args)=>{count(name,method);return value(...args);}:value;}});}});
- const client={...raw,auth:{me:()=>{count('AUTH','me');return raw.auth.me();}},asServiceRole:{entities}};
- async function call(step,handler,body){phase={step,functions:1,entityReads:0,quotaReads:0,get:0,auth:0,writes:0,operations:{}};const req=new Request('https://synthetic.invalid',{method:'POST',headers:metricTest?{'x-shinka-onboarding-metrics':'0123456789abcdef0123456789abcdef'}:{},body:JSON.stringify(body)});rt.bind(req,client);const response=await handler(req);const data=await response.json();await rt.drain();if(!response.ok)throw Error(`${step}: HTTP ${response.status} ${data.error_code||'UNKNOWN'}`);for(const [key,n] of Object.entries(phase.operations)){totals[key]=(totals[key]||0)+n;const method=key.split('.').at(-1);if(key==='AUTH.me')phase.auth+=n;else if(quotaMethods.has(method)){phase.quotaReads+=n;phase.entityReads+=n;}else if(method==='get'){phase.get+=n;phase.entityReads+=n;}else phase.writes+=n;}results.push(phase);return data;}
+ // Fix pair selection for comparable JSON byte counts. Security tokens still use crypto.
+ Math.random=()=>0.5;
+ const counted={...raw,auth:{me:()=>{count('AUTH','me');return raw.auth.me();}},asServiceRole:{entities}};
+ const client=traceCosts ? traceJourney(counted,()=>phase) : counted;
+ async function call(step,handler,body){phase={step,functions:1,entityReads:0,quotaReads:0,get:0,auth:0,writes:0,operations:{}};const req=new Request('https://synthetic.invalid',{method:'POST',headers:metricTest?{'x-shinka-onboarding-metrics':'0123456789abcdef0123456789abcdef'}:{},body:JSON.stringify(body)});rt.bind(req,client);
+  if(traceCosts)phase.costs={};
+  const started=performance.now();
+  const response=await handler(req);const data=await response.json();await rt.drain();
+  if(!traceCosts)phase.handlerMs=performance.now()-started;
+  phase.responseBytes=Buffer.byteLength(JSON.stringify(data));
+  if(!response.ok)throw Error(`${step}: HTTP ${response.status} ${data.error_code||'UNKNOWN'}`);for(const [key,n] of Object.entries(phase.operations)){totals[key]=(totals[key]||0)+n;const method=key.split('.').at(-1);if(key==='AUTH.me')phase.auth+=n;else if(quotaMethods.has(method)){phase.quotaReads+=n;phase.entityReads+=n;}else if(method==='get'){phase.get+=n;phase.entityReads+=n;}else phase.writes+=n;}if(traceCosts){
+    const costs=Object.values(phase.costs);
+    assert.equal(costs.reduce((n,v)=>n+v.calls,0),phase.entityReads+phase.auth+phase.writes);
+    phase.costs=costs;
+  }
+  results.push(phase);return data;
+ }
  results.push({step:'1/5 intro',functions:0,entityReads:0,auth:0,writes:0,operations:{}});
  await call('2/5 terms policy',rt.termsAcceptance,{action:'policy'});
  const welcome=await call('2/5 prepare consent',rt.termsAcceptance,{action:'stageWelcome',version:'test-terms-v1',confirmed:true,age_confirmed:true});
@@ -81,5 +98,14 @@ try {
  const comparison={onboarding:quota(results.filter(r=>!r.step.startsWith('calendar ')&&r.step!=='first insight')),
   firstShinka:quota(results.filter(r=>r.step==='first insight')),calendar:quota(results.filter(r=>r.step.startsWith('calendar '))),
   sameWindowScenario:{windowMs:60000,target:90,peak:total.quotaReads,aboveTarget:Math.max(0,total.quotaReads-90),allCallsInOneWindow:true}};
- console.log(JSON.stringify({scope:'SYNTHETIC_IN_MEMORY_NO_PROVIDER_OR_NETWORK',build:rt.BUILD_MARKER,rows:results,total,methods,comparison,topOperations:sorted,first429:null,limitations:['No Google or Base44 platform traffic','Direct production handler invocation, not full browser interactions','Simulated fixed clock; all calls counted in one window, no hosted rate limit or real user pacing measured']},null,2));
-} finally {globalThis.Date=originalDate;globalThis.fetch=originalFetch;console.info=originalInfo;await rm(scratch,{recursive:true,force:true});}
+ const stages=summarizeJourney(results,traceCosts);
+ total.sdkCalls=total.entityReads+total.auth+total.writes;
+ assert.equal(Object.values(stages).reduce((n,v)=>n+v.sdkCalls,0),total.sdkCalls);
+ if(withCalendar && source===root){
+  for(const [stage,limit] of Object.entries({onboarding:64,firstShinka:26,calendar:106}))
+   assert.ok(stages[stage].quotaReads<=limit,stage+' quota regression');
+  assert.equal(total.writes,11);
+  assert.ok(total.sdkCalls<=267,'combined SDK call regression');
+ }
+ console.log(JSON.stringify({scope:'SYNTHETIC_IN_MEMORY_NO_PROVIDER_OR_NETWORK',build:rt.BUILD_MARKER,rows:results,stages,total,methods,comparison,topOperations:sorted,first429:null,limitations:['JSON payload bytes exclude headers and HTTP framing. Untraced handler timings include parsing and draining local tasks.','No Google or Base44 platform traffic','Direct production handler invocation, not full browser interactions','Simulated fixed clock; all calls counted in one window, no hosted rate limit or real user pacing measured']},null,2));
+} finally {Math.random=originalRandom;globalThis.Date=originalDate;globalThis.fetch=originalFetch;console.info=originalInfo;await rm(scratch,{recursive:true,force:true});}

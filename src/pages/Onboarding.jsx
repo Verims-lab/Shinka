@@ -16,7 +16,8 @@ import { applyAppTheme } from '@/lib/appTheme';
 import { sanitizeHealthDiagnostic } from '../../base44/shared/healthReadDiagnostics.js';
 import ProductTabs from '@/components/shinka/ProductTabs';
 import { createYouReadScope } from '@/features/you/youReadScope';
-import { getFirstFallback, showFirstFallback, holdFirstFallback, clearFirstFallback } from '@/features/daily/firstFallbackSession';
+import { dailyCopy } from '@/foundation/i18n/dailyCopy';
+import { firstFallbackFailure, stopFirstFallback, getFirstFallback, showFirstFallback, holdFirstFallback, clearFirstFallback } from '@/features/daily/firstFallbackSession';
 const You = lazy(() => import('./You'));
 const Pattern = lazy(() => import('./Pattern'));
 const Calendar = lazy(() => import('./Calendar'));
@@ -96,6 +97,11 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
   // temporary UI; the fallback is never an onboarding completion receipt.
   const fallback = snapshot.ownerSession===user.id && ['FIRST_SHINKA_DEPENDENCY','ACTIVE_EXISTING_USER'].includes(snapshot.state) ? getFirstFallback(user.id) : null;
   void fallbackEpoch;
+  const stopped = snapshot.ownerSession===user.id && !snapshot.daily && firstFallbackFailure(user.id);
+  // A newly verified ACTIVE owner keeps Home and navigation. The stop bit
+  // can only force an existing-day read, never veto verified progress.
+  if (stopped && snapshot.state==='FIRST_SHINKA_DEPENDENCY')
+    return <PageContainer><p role="alert" data-error-code={stopped.code} data-error-stage={stopped.stage}>{dailyCopy('empty',snapshot.uiLanguage||snapshot.preferences?.language_code||language)}</p></PageContainer>;
   if(snapshot.state==='ACTIVE_EXISTING_USER' || fallback) {
     const displayLanguage = snapshot.uiLanguage||snapshot.preferences?.language_code||language;
     const acceptYou = (value, section = undefined) => {
@@ -109,7 +115,8 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
     const access=lang=><ProfileAccess language={lang} productReady/>;
     const tabs=<ProductTabs key={user.id} destination={destination} render={(tab,active)=>tab==='pattern'?<RouteBoundary><Pattern language={displayLanguage} active={active} renderProfileAccess={access}/></RouteBoundary>
       :tab==='calendar'?<RouteBoundary><Calendar language={displayLanguage} active={active} owner={user.id} renderProfileAccess={access}/></RouteBoundary>
-      :<Home language={displayLanguage} active={active} request={dailyRequest} fallback={fallback} initialDaily={snapshot.daily?snapshot:null} profile={snapshot.profile} profileVerifiedAt={snapshot.profileVerifiedAt} renderProfileAccess={access}
+      :<Home language={displayLanguage} active={active} request={dailyRequest} fallback={fallback} readExistingOnly={!!stopped} initialDaily={snapshot.daily?snapshot:null} profile={snapshot.profile} profileVerifiedAt={snapshot.profileVerifiedAt} renderProfileAccess={access}
+        onFallbackStopped={(code,stage)=>stopFirstFallback(user.id,code,stage)}
         onFallbackHold={delay=>holdFirstFallback(user.id,delay)}
         onFallbackRestricted={code=>{generation.current++;setSnapshot(null);setError(code);}}
         onFallbackVerified={value=>{clearFirstFallback(user.id);setFallbackEpoch(x=>x+1);setSnapshot(s=>s?.ownerSession===user.id?{...s,...value,profile:{...s.profile,...value.profile},state:'ACTIVE_EXISTING_USER',completionReady:true}:s);}}/>}/>;
