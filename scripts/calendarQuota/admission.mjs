@@ -15,7 +15,7 @@ export async function changedAdmission(env, reason, preparePending, model) {
     env.changeOwner('ownerB');
   }
   if (reason === 'withdrawal') Object.assign(tables.UserHealthConsent[0], { consent_status:'WITHDRAWN', withdrawn_at:env.f.now().toISOString() });
-  if (reason === 'deletion') tables.UserPrivacyRequest.push({ id:'request',user_id:'ownerA',request_key:'fixture-deletion',
+  if (reason === 'deletion') tables.OwnerRestriction.push({ id:'request',user_id:'ownerA',request_key:'fixture-deletion',
     kind:'DELETE_ACCOUNT',status:'IN_PROGRESS',requested_at:env.f.now().toISOString() });
   if (reason === 'rival') tables.UserCalendarAction.push({...receipt,id:'rival',action_id:crypto.randomUUID()});
   const start = env.requests.length;

@@ -2,11 +2,19 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-153
+**Current BuildMarker:** Buildmarker-154
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md, source history and linked delivery records
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Local alignment and retained release evidence.
+
+## 154 storage implementation
+
+From the approved 153 merge, combined quota reads fell from 196 to 165 and total SDK operations from 267 to 239. The 90-read target is still open. The extra write is the daily dispatch claim. Drop the previous route animation controller on cleanup so a retained tab without a fresh data render does not hold the old finish callback. Preserve the zero-growth test and the WebKit page error gate.
+
+See the [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) for the before/after measurements and outstanding hosted checks. Run the README commands and compare both versions with `--with-calendar --access-flows`, then repeat with `--trace-costs` to count JSON bytes separately from timing. Set `ONBOARDING_JOURNEY_SOURCE` to an extracted 153 tree for comparison. The combined clock remains 60 seconds. Independent Cycle Finish uses the pinned backend SDK against loopback. The 142/143 comparison remains an isolated test of an alternative design.
+
+Run `node scripts/verifyDailyCompatibilityStage.mjs` for expansion and retirement artifacts. [The release sequence](SHINKA_BASE44_CONTINUATION.md) requires an additive schema before the switch. Earlier packages describe their own inventories only.
 
 ## 153 targeted follow-up
 

@@ -27,7 +27,7 @@ export const SYSTEM_AUTHORITIES = Object.freeze({
 });
 const systemGrants=new Set(Object.values(SYSTEM_AUTHORITIES));
 const writers={user_profile:'PROFILE',user_preferences:'PROFILE',user_health_consent:'CONSENT',user_health_consent_event:'CONSENT',
-  user_cycle_settings:'CYCLE',user_period_record:'CYCLE',user_cycle_prediction:'CYCLE',user_cycle_phase_day:'CYCLE',cycle_phase_lookup:'REFERENCE',message_category_lookup:'REFERENCE',message_category_mapping:'REFERENCE',message_pair:'REFERENCE',user_daily_message:'DAILY_MESSAGE',notification_delivery:'NOTIFICATION',user_pattern_summary:'PATTERN',moon_phase_lookup:'REFERENCE',admin_audit_log:'AUDIT',system_error_log:'ERROR',health_data_deletion_job:'DELETION',data_protection_event:'PROTECTION'};
+  user_cycle_settings:'CYCLE',user_period_record:'CYCLE',message_category_lookup:'REFERENCE',message_category_mapping:'REFERENCE',message_pair:'REFERENCE',user_daily_message:'DAILY_MESSAGE',notification_delivery:'NOTIFICATION',moon_phase_lookup:'REFERENCE',admin_audit_log:'AUDIT',system_error_log:'ERROR',health_data_deletion_job:'DELETION',data_protection_event:'PROTECTION'};
 export function assertProtectedRecordMutationAllowed(entity, operation, actor) {
   if(!Object.hasOwn(DOMAIN_SCHEMAS,entity) || !['create','update','delete'].includes(operation)) deny();
   const system=systemGrants.has(actor);

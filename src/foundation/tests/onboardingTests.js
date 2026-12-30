@@ -52,7 +52,7 @@ export const ONBOARDING_TESTS=[
     f.tables.UserPreferences.push(saved);
     if(scenario==='signed-out')f.state.signedOut=true;
     if(scenario==='profile-created')f.tables.UserProfile.push(existing);
-    if(scenario==='privacy')f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',request_key:'synthetic',kind:'DELETE_ACCOUNT',status:'IN_PROGRESS',requested_at:'2026-10-20T12:00:00Z'});
+    if(scenario==='privacy')f.tables.OwnerRestriction.push({id:'privacy',user_id:'ownerA',request_key:'synthetic',kind:'DELETE_ACCOUNT',status:'IN_PROGRESS',requested_at:'2026-10-20T12:00:00Z'});
     return saved;
    }};
    const request=()=>onboardingOperation(f.client(),{action:'initialize',language_code:'tr',timezone:'Europe/Istanbul',action_id:ID},{now:f.now,persistence});
@@ -128,8 +128,8 @@ export const ONBOARDING_TESTS=[
   check((await request()).state==='AUTHENTICATED_CYCLE_STEP');await f.today();check((await request()).state==='ACTIVE_EXISTING_USER');
   seedLegacyReset(f);
   check((await request()).state==='AUTHENTICATED_PROFILE_REQUIRED'&&f.tables.UserProfile[0].id===original.id&&f.tables.UserProfile[0].display_name===null);
-  f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',request_key:'synthetic-key',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',requested_at:'2026-10-20T12:00:00Z'});
-  await rejects(request,'HEALTH_DELETION_PENDING');f.tables.UserPrivacyRequest[0].kind='DELETE_ACCOUNT';await rejects(request,'ACCOUNT_DELETION_IN_PROGRESS');
+  f.tables.OwnerRestriction.push({id:'privacy',user_id:'ownerA',request_key:'synthetic-key',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',requested_at:'2026-10-20T12:00:00Z'});
+  await rejects(request,'HEALTH_DELETION_PENDING');f.tables.OwnerRestriction.at(-1).kind='DELETE_ACCOUNT';await rejects(request,'ACCOUNT_DELETION_IN_PROGRESS');
  }],
  ['O01','Name optional, trimmed and Unicode-aware 50-character bound',async()=>{for(const value of [null,'','  '])check(optionalName(value)===null);check(optionalName(' x ')==='x'&&optionalName('a'.repeat(50)).length===50&&[...optionalName('🌙'.repeat(50))].length===50);await rejects(()=>optionalName('x'.repeat(51)),'NAME_TOO_LONG');}],
  ['O02','Server distinguishes absent profile from saved NULL name; unauthenticated personal writes rejected',async()=>{

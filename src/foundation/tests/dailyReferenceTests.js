@@ -32,7 +32,7 @@ export const DAILY_REFERENCE_TESTS=[
    check(reads.length===3&&reads.every(c=>c.method==='filter'&&c.args[3]===0&&c.args[0].user_id==='ownerA')&&reads[1].args[0].id.$gt==='daily-100');
  }],
  ['ID14','Daily entry preserves the failing lifecycle substage, Retry-After and request ID without product writes',async()=>{
-   for(const [table,stage] of [['User','LIFECYCLE_USER_READ'],['UserPrivacyRequest','LIFECYCLE_PRIVACY_READ'],['AdminTestOperation','LIFECYCLE_OPERATION_READ']]){
+   for(const [table,stage] of [['User','LIFECYCLE_USER_READ'],['OwnerRestriction','LIFECYCLE_PRIVACY_READ']]){
      const f=nativeFixture();f.state.before=c=>{if(c.name===table)throw {status:429,response:{status:429,headers:{'retry-after':'2'}},message:'PRIVATE_RAW'};};
      const response=await handleDailyMessageRequest(new Request('https://fixture.invalid',{method:'POST',body:JSON.stringify({action:'today',timezone:'Europe/Istanbul'})}),()=>f.client(),{native:true,now:f.now,library:f.library});
      const body=await response.json();check(response.status===503&&body.error_code==='TEST_LIFECYCLE_UNAVAILABLE',JSON.stringify({status:response.status,code:body.error_code}));
@@ -48,19 +48,20 @@ export const DAILY_REFERENCE_TESTS=[
    let plan=await dailyReferenceMigration(withUserLifecycle(client),{action:'dryRun'});
    const body=()=>({action:'applyBatch',ids:plan.ids,reviewed_digest:plan.reviewed_digest});
    check((await dailyReferenceMigration(withUserLifecycle(client),body())).outcomes[0].status==='MIGRATION_TARGET_BUSY');
-   await f.complete(partial);const tombstone=JSON.stringify(f.tables.AdminTestOperation);
+   await f.complete(partial);const tombstone=JSON.stringify(f.tables.OwnerRestriction);
    f.tables.User.push({id:'ownerA',role:'user'});
    plan=await dailyReferenceMigration(withUserLifecycle(client),{action:'dryRun'});
    check((await dailyReferenceMigration(withUserLifecycle(client),body())).outcomes[0].status==='MIGRATION_TARGET_BUSY');
    f.tables.User=f.tables.User.filter(u=>u.id!=='ownerA');
    plan=await dailyReferenceMigration(withUserLifecycle(client),{action:'dryRun'});
    check((await dailyReferenceMigration(withUserLifecycle(client),body())).complete);
-   check(JSON.stringify(assignment(f.tables.UserDailyMessage[0]))===before&&JSON.stringify(f.tables.AdminTestOperation)===tombstone);
+   check(JSON.stringify(assignment(f.tables.UserDailyMessage[0]))===before&&JSON.stringify(f.tables.OwnerRestriction)===tombstone);
    check((await dailyReferenceMigration(withUserLifecycle(client),{action:'verify'})).clean);
    await rejects(()=>f.client('adminA').asServiceRole.entities.UserDailyMessage.updateMany({user_id:'ownerA'},{$set:{message_pair_id:'forged'}}),'ACCOUNT_DELETION_IN_PROGRESS');
  }],
  ['ID10','Web maintenance dispatch remains current-admin/ACTIVE/app bound and rejects arbitrary operations',async()=>{
   const f=nativeFixture();await legacy(f);const client=admin(f);client.getConfig=()=>({appId:'6ad5190f4845d4e3af03b420'});
+  f.state.calls.length=0; // Isolate the read-only maintenance calls from fixture setup.
   const invoke=(body,c=client)=>handleInternalRequest(new Request('https://fixture.invalid',{method:'POST',body:JSON.stringify(body)}),()=>withUserLifecycle(c),internalHealthOperation);
   const body={action:'dailyReferenceMigration',request:{action:'dryRun'}};
   const ok=await invoke(body);check(ok.status===200&&(await ok.json()).rows.length===1);
@@ -144,6 +145,7 @@ export const DAILY_REFERENCE_TESTS=[
  }],
  ['ID05','Migration dry-run hashes review; batch removes only legacy fields; repeat/verify clean',async()=>{
   const f=nativeFixture(),row=await legacy(f),client=admin(f),before=JSON.stringify(assignment(row));
+  f.state.calls.length=0;
   const plan=await dailyReferenceMigration(client,{action:'dryRun'});check(plan.rows[0].legacyFields===4&&!plan.clean);check(!f.state.calls.some(c=>c.method==='updateMany'));
   const result=await dailyReferenceMigration(client,{action:'applyBatch',ids:plan.ids,reviewed_digest:plan.reviewed_digest});check(result.complete&&JSON.stringify(assignment(row))===before&&!LEGACY_DAILY_TEXT_FIELDS.some(k=>Object.hasOwn(row,k)));
   const verified=await dailyReferenceMigration(client,{action:'verify'});check(verified.clean);

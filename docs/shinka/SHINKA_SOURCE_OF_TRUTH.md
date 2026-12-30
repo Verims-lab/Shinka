@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-153
+**Current BuildMarker:** Buildmarker-154
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -10,7 +10,7 @@
 **Decision register:** OD-001 … OD-012. OD-004 and OD-009 still require external verification.
 **External Verification Required:** Live sign-in, deployed enforcement and device evidence. See the [release scope](SHINKA_RELEASE_HEALTH_CHECK.md).
 
-## Decision precedence at 153
+## Decision precedence at 154
 
 The ten logical sources and decision register remain in force. Apply the latest approved decision for the specific surface. Use the [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md) and [153 corrections](reports/SHINKA_TARGETED_FIXES_153.md) for implementation and evidence. A passing fixture cannot approve a new product rule.
 
@@ -20,6 +20,7 @@ The ten logical sources and decision register remain in force. Apply the latest 
 | Health | Opt-in is separate from Terms. Saving health data requires versioned consent. The Profile withdrawal shortcut opens confirmation only. Calendar keeps one start record per operation and the existing spacing and OD-012 rules. |
 | Completion | 140 permits temporary display after transient or uncertain first assignment. It does not authorize saving the fallback or declaring onboarding complete. Permanent mapping, schema and content failures keep a safe code and stage and stop temporary display. The 153 implementation retains the scope of 140. |
 | Recovery | 128/141/147/149 require independent verification of the original action. A receipt, acknowledgement, timeout or pending projection alone cannot establish success. |
+| Storage | The owner authorized the 154 Base44 redesign. The [data dictionary](SHINKA_DATA_MODEL.md) and [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) supersede earlier physical counts, stored projections and separate lifecycle journals. A single existing profile gates daily dispatch. The daily row alone proves completion. |
 | Retirements | 064 and 145 retain deletion fences for historical resets. 120 hides notification controls. 142/143 leave consolidated User state blocked. OD-008 governs the corrected source edition. OD-004 and OD-009 remain open. |
 
 Historical authorizations apply to their named operations only. Current acceptance requires separate local, hosted and device evidence.

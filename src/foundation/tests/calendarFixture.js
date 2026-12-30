@@ -10,6 +10,9 @@ export const CALENDAR_NOW = '2026-10-20T12:00:00.000Z';
 // workers only; NOT an implementation or evidence of Base44 transactions.
 export function calendarFixture({ granted = true } = {}) {
   const f = sdkOnboardingFixture();
+  // Calculated projections in the transaction model, never SDK tables.
+  f.rows.user_cycle_prediction = [];
+  f.rows.user_cycle_phase_day = [];
   f.rows.user_profile.push({ id: 'profile', user_id: 'ownerA', account_status: 'ACTIVE', birth_date: '1990-03-21', sun_sign_code: 'ARIES' });
   f.rows.user_preferences.push({ id: 'preferences', user_id: 'ownerA', language_code: 'en', notifications_enabled: false, notification_time: '06:00', timezone: 'Europe/Istanbul' });
   if (granted) {

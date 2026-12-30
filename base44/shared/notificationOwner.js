@@ -1,16 +1,17 @@
 import { DOMAIN_SCHEMAS } from './domainSchemas.js';
-import { assertPrivacyAccess } from './privacyPolicy.js';
+import { createTestRepository } from './adminTestRepository.js';
 import { isOnboardingProfileReady } from './onboardingRoute.js';
 import { serverLocalDate } from './onboardingValidation.js';
+import { claimDaily } from './dailyClaim.js';
 import { notificationFail as fail } from './notificationPolicy.js';
 
 // Runs only after scheduler authorization. No invented user auth principal and
-// no permission to update profile/consent/history. Rechecked before every write.
+// no permission to edit profile fields, consent or history. Rechecked before every write.
 export function notificationOwner(client, owner, now, admitCaller = async () => {}) {
   const store = client.asServiceRole.entities;
   const one = async name => {
     const entity = name === 'UserProfile' ? 'user_profile' : 'user_preferences';
-    const rows = await store[name].filter({ user_id: owner }, 'id', 2, 0, ['id', ...Object.keys(DOMAIN_SCHEMAS[entity].properties)]);
+    const rows = await store[name].filter({ user_id: owner }, 'id', 2, 0, ['id', ...Object.keys(DOMAIN_SCHEMAS[entity].properties), ...(name === 'UserProfile' ? ['daily_claims'] : [])]);
     if (!Array.isArray(rows) || rows.length !== 1 || rows[0].user_id !== owner) fail('NOTIFICATION_OWNER_UNCONFIRMED');
     return rows[0];
   };
@@ -18,9 +19,8 @@ export function notificationOwner(client, owner, now, admitCaller = async () => 
     await admitCaller();
     const users = await store.User.filter({ id: owner }, 'id', 2, 0, ['id']);
     if (!Array.isArray(users) || users.length !== 1 || users[0].id !== owner) fail('AUTH_REQUIRED', 401);
-    await assertPrivacyAccess(client, owner);
-    const lifecycle = await store.AdminTestOperation.filter({ target_id: owner, $or: [{ operation: 'DELETE_USER' }, { status: { $ne: 'COMPLETED' } }] }, 'id', 1, 0, ['id']);
-    if (!Array.isArray(lifecycle) || lifecycle.length) fail('ACCOUNT_LIFECYCLE_BLOCKED', 403);
+    const { current } = await createTestRepository(client).restrictions(owner);
+    if (current) fail('ACCOUNT_LIFECYCLE_BLOCKED', 403);
     const [profile, preferences] = await Promise.all([one('UserProfile'), one('UserPreferences')]);
     if (profile.account_status !== 'ACTIVE') fail('ACCOUNT_INACTIVE', 403);
     const day = serverLocalDate(now(), preferences.timezone);
@@ -50,5 +50,11 @@ export function notificationOwner(client, owner, now, admitCaller = async () => 
       };
     } });
   } });
-  return { admit, client: { ...client, asServiceRole: { ...client.asServiceRole, entities }, shinkaAssertWritable: admit } };
+  // No general profile mutation capability is exposed to the scheduler.
+  const shinkaClaimDaily = async (target, profile, day, onDispatch, verify) => {
+    if (target !== owner) fail('FORGED_OWNER', 403);
+    await verify();
+    return claimDaily(store.UserProfile, owner, profile, day, onDispatch);
+  };
+  return { admit, client: { ...client, asServiceRole: { ...client.asServiceRole, entities }, shinkaAssertWritable: admit, shinkaClaimDaily } };
 }

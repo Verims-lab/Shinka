@@ -212,7 +212,7 @@ export const YOU_TESTS = [
      check(result.state==='VERIFIED');
      const reads=name=>f.state.calls.filter(c=>c.method==='filter'&&c.name===name).length;
      check(reads('UserTermsAcceptance')===4 && reads('UserProfile')===4 &&
-       reads('HealthDataDeletionJob')===2 && reads('UserPrivacyRequest')===8 && reads('AdminTestOperation')===8);
+       reads('HealthDataDeletionJob')===2 && reads('OwnerRestriction')===4 && reads('User')===4);
      const [call]=writes(f);
      check(writes(f).length===1 && call.name===entity && call.method==='updateMany' && call.args[0].user_id==='ownerA');
      if(entity==='UserPreferences')check(call.args[0].notifications_enabled===true &&
@@ -229,7 +229,7 @@ export const YOU_TESTS = [
    for(const failure of ['privacy','terms','health','after']){
      const f=youFixture({native:true}),view=await f.request('read');
      let terms=0;f.state.calls.length=0;
-     const deleting=()=>f.tables.UserPrivacyRequest.push({
+     const deleting=()=>f.tables.OwnerRestriction.push({
        id:'delete', user_id:'ownerA', request_key:'request', kind:'DELETE_ACCOUNT',status:'IN_PROGRESS',requested_at:f.now().toISOString(),
      });
      f.state.before=call=>{

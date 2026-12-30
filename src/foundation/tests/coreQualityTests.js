@@ -67,8 +67,8 @@ export const CORE_QUALITY_TESTS = [
      const f=nativeFixture();const before=structuredClone(f.tables.User.find(u=>u.id==='adminA'));
      const view=await f.preview(operation);
      if(operation==='DELETE_USER')f.once('after',c=>c.name==='UserProfile'&&c.method==='delete');
-     try {await f.execute(view);}catch(error){check(operation==='DELETE_USER'&&f.tables.AdminTestOperation[0].status==='RETRY_REQUIRED','unexpected operation failure');}
-     if(operation==='DELETE_USER')await f.tools({action:'resume',target_id:'ownerA',operation_id:f.tables.AdminTestOperation[0].operation_id});
+     try {await f.execute(view);}catch(error){check(operation==='DELETE_USER'&&f.tables.OwnerRestriction[0].status==='RETRY_REQUIRED','unexpected operation failure');}
+     if(operation==='DELETE_USER')await f.tools({action:'resume',target_id:'ownerA',operation_id:f.tables.OwnerRestriction[0].operation_id});
      const actor=await f.client('adminA').auth.me();check(actor.id==='adminA'&&actor.role==='admin'&&JSON.stringify(f.tables.User.find(u=>u.id==='adminA'))===JSON.stringify(before));
      check(!f.state.signedOut&&f.tables.User.some(u=>u.id==='ownerB'),'unrelated identity changed');
      await rejects(()=>f.tools({action:'preview',target_id:'ownerB',operation},'ownerB'),'FORBIDDEN_INTERNAL_TOOLING');

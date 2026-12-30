@@ -1,8 +1,10 @@
 # Shinka
 
-**Buildmarker-153 / HC-147.0** · [Three fixes, measurements and release steps](docs/shinka/reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](docs/shinka/reports/SHINKA_HEALTH_ALIGNMENT_152.md) · [Generated package history](docs/shinka/SHINKA_BUILD_HISTORY.md)
+**Buildmarker-154 / HC-148.0** · [DB model, measurements and staged cutover](docs/shinka/reports/SHINKA_DB_AUDIT_FIX_154.md) · [Three fixes, measurements and release steps](docs/shinka/reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](docs/shinka/reports/SHINKA_HEALTH_ALIGNMENT_152.md) · [Generated package history](docs/shinka/SHINKA_BUILD_HISTORY.md)
 
-Shinka uses Base44 for identity, roles and product data. The browser invokes guarded backend functions. The repository contains 20 domain schemas, nine operational schemas, the native User definition and 14 function entries. It needs no SQL setup or second login.
+Shinka uses Base44 for identity, roles and product data. The browser invokes guarded backend functions. The repository contains 16 domain schemas, eight operational schemas, the native User definition and 14 function entries. It needs no SQL setup or second login.
+
+The 154 schema cutover has separate expansion and retirement steps. Read the [handoff](docs/shinka/SHINKA_BASE44_CONTINUATION.md) before synchronizing entities. A branch name does not establish an isolated data environment.
 
 ## Current behavior
 
@@ -93,8 +95,13 @@ node scripts/verifySessionStability.mjs
 node scripts/verifyAdmissionReuse.mjs
 node scripts/verifyGeoNamesQuotaSdk.mjs
 node scripts/verifyCalendarGrantRegressions.mjs
+node scripts/verifyDailyCompatibilityStage.mjs
+node scripts/measureStartupReads.mjs
+node scripts/measurePatternRefresh.mjs
+node scripts/measureDailyReferences.mjs
+node scripts/measureNotifications.mjs /tmp/shinka-notifications
 ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar
-ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar --trace-costs
+ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar --trace-costs --access-flows
 ONBOARDING_JOURNEY_HEALTH=1 node scripts/measureOnboardingJourney.mjs
 node scripts/measureTransitions.mjs /tmp/shinka-transitions
 node scripts/measureCoreData.mjs

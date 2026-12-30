@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BASE44_CONTINUATION.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-153
+**Current BuildMarker:** Buildmarker-154
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** User's Base44 architecture replacement instruction and explicit “Hayır, hiçbir SQL kurulumu veya veri aktarımı yapılmadı” reply; canonical product sources and OD-012; official Base44 references below.
 **Purpose:** Current implementation, accepted failure behavior, evidence and deployment handoff.
@@ -10,11 +10,23 @@
 
 ## Current handoff
 
-The repository has 14 function entries, 20 domain schemas, nine operational schemas and native User. The earlier 29-definition inventories predate WelcomeTermsIntent. Compare the actual hosted schema separately, especially the private receipt and optional UserProfile region. Keep shared admission, Terms, onboarding, daily, Calendar and You dependencies consistent with their entries. The Health contracts and frontend must agree on the marker, catalog and scope.
+154 contains 14 function entries, 16 product and eight private operational schemas plus native User. The working deployment still needs its original schemas. Review the [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) before any CLI operation. Schema generation and privileged verification are distinct. No automatic deployment runs in the generator.
 
-153 includes the patched dependency lock, request checks, first assignment error handling, Health contracts and local measurement changes. Integrate Test into main, then synchronize the shared modules including `journeyAdmission.js` and the corresponding backend entries together. Verify the server contract before publishing the matching frontend. There is no new schema or import step. No hosted schema, content or product mutation was performed. Main integration, Base44 source/schema synchronization, dashboard publication, a live Full Health save/list/open and Security Scan remain with the owner. Earlier authorizations for specific maintenance jobs have expired. Keep real OAuth, provider access, external erasure and physical devices open until separately evidenced.
+1. Verify the exact **Shinka** application and data environment, native owner admin and sign-in, credentials, OAuth callbacks, inactive scheduler and current schema export. Preserve the export privately. Prevent new writes during the authority change. Git branches and Preview cannot certify a separate database.
+2. Generate the additive and final directories below outside the repository. Compare all remote definitions. The expansion retains the six exact former schemas and adds `OwnerRestriction` plus optional `UserProfile.daily_claims`. An unexpected remote entity or policy change blocks synchronization.
+3. Apply only the reviewed expansion first. Run its read-only `check-storage.ts` with the [CLI](https://docs.base44.com/developers/references/cli/commands/exec) in the explicitly verified environment. Require `EMPTY_SOURCES_RECONFIRMED` or the single additional review result `REVIEW_QUOTA_METADATA`. Different counts, changed keys, duplicate profiles, outstanding privacy receipts, missing admin or unreadable sources block the empty-source transition. Never clear new records to satisfy the check.
+4. While writers are quiet, switch backend and frontend together. The owner controls main and publish. Confirm strategy `native-continuation/4`, owner login and actual deployed schema. Repeat the same read gate against the still-expanded schema **before** mutation testing. An empty cutover copies zero records. There is no dual read or dual write.
+5. If the gate reports `REVIEW_QUOTA_METADATA`, review the one active APP_CREDITS_V1 counter in the same environment after publication. Use the generated **write** script `cleanup-quota.ts` only for that authorized target while old fields still exist. It checks the inventory again, conditionally unsets only `quota_date` and `count` by existing ID, scope, revision, window and old values, then compares the unchanged buckets and revision. A lost reply requires a new read gate. An empty second run writes nothing. A missing or legacy-only counter must never be treated as unused credit.
+6. Only after the published switch and a final `EMPTY_SOURCES_RECONFIRMED` result, reconcile the final directory. Re-export the schema, compare the 25 definitions and check direct access denials. Removal from schema does not delete stored rows. The old six must already be empty. Archive the redacted evidence. Use an approved isolated test subject for concurrency, 401/403, CAS with absent and present previous claims and independent readback. Live Full Health, Security Scan and physical device acceptance remain external.
+7. Before any new write, rollback can restore the previous code on the expanded inventory. After a new write, stop and reconcile authoritative restrictions and claims before any rollback. The previous release cannot see the new fences.
 
-[153 changes and evidence](reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+```sh
+base=e1316d4f2896b39848926159f8869ccb177eb4e7
+node scripts/prepareSchemaStage.mjs /private/tmp/shinka-expand-154 "$base" expand
+node scripts/prepareSchemaStage.mjs /private/tmp/shinka-final-154 "$base" final
+```
+
+Directories must be new. The CLI [synchronizes the complete entity set](https://docs.base44.com/developers/references/cli/commands/entities-push). Neither directory is a functions deployment. Run the generated script through `base44 exec --privileged --app-id <reviewed-id> --data-env <verified-env> < /private/tmp/shinka-expand-154/check-storage.ts` after verifying both identifiers. The script checks the application ID. It cannot independently infer the CLI environment or verify the protected person's identity.
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 

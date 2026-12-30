@@ -33,7 +33,7 @@ export function sdkOnboardingFixture({owner='ownerA',role='user'}={}) {
     updateMany:async(query,patch)=>{
       calls.push({method:'updateMany',entity,query,patch});
       if(failEntity===entity)throw new Error('private backend payload');
-      const matches=rows[entity].filter(row=>match(row,query));matches.forEach(row=>Object.assign(row,patch.$set));return {updated:matches.length};
+      const matches=rows[entity].filter(row=>match(row,query));matches.forEach(row=>Object.assign(row,patch.$set));return {success:true,updated:matches.length,has_more:false};
     },
   }]));
   const client={auth:{me:async()=>owner?{id:owner,role}:null},asServiceRole:{entities}};

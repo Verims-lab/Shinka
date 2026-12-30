@@ -1,5 +1,6 @@
 import { requireAuthenticatedUser, InternalError } from './internalAuthorization.js';
 import { withUserLifecycle } from './userLifecycle.js';
+import { claimDaily } from './dailyClaim.js';
 import { assertWriteIdentity } from './nativeWriteChecks.js';
 
 // A local result of one admission, consumed directly by its caller. No tokens,
@@ -50,5 +51,14 @@ export function journeyBoundaries(raw, readVersion, onboarding) {
     confirmVersion();
     return result;
   };
-  return { shinkaJourneyEntry: entry, shinkaJourneyWrite: write };
+  const claim = async (owner, profile, day, onDispatch, verify) => {
+    const assertVersion = await admit(owner);
+    await verify(true);
+    assertVersion();
+    // The very next create performs another complete admission; if we lose,
+    // the read-only winner path does the same before returning any data.
+    return claimDaily(raw.asServiceRole.entities.UserProfile, owner, profile, day, onDispatch);
+  };
+  return { shinkaJourneyEntry: entry, shinkaJourneyWrite: write,
+    ...(!onboarding ? { shinkaClaimDaily: claim } : {}) };
 }

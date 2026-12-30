@@ -17,7 +17,7 @@ async function rejects(run, code) {
 const bytes = f => JSON.stringify(Object.fromEntries(Object.entries(f.tables).sort(([a], [b]) => a.localeCompare(b))));
 const noMutations = f => assert(f.state.calls.every(row => row.method === 'filter'), 'unexpected mutation');
 const deleted = f => !f.tables.User.some(row => row.id === 'ownerA');
-const retained = f => JSON.stringify(Object.fromEntries([...RETAINED_ENTITIES, ...SHARED_ENTITIES].filter(e => e !== 'notification_delivery').map(e => [e, f.tables[physicalName(e)].filter(row => e !== 'admin_audit_log' || row.target_entity !== 'AdminTestOperation')])));
+const retained = f => JSON.stringify(Object.fromEntries([...RETAINED_ENTITIES, ...SHARED_ENTITIES].filter(e => e !== 'notification_delivery').map(e => [e, f.tables[physicalName(e)].filter(row => e !== 'admin_audit_log' || row.target_entity !== 'OwnerRestriction')])));
 const reset = async f => seedLegacyReset(f);
 function daily(f) {
   const pair = f.tables.MessagePair[0];
@@ -46,13 +46,13 @@ export const ADMIN_TEST_TOOLS_TESTS = [
 
   ['AT17', 'Missing lifecycle schema fails closed before product work; additive schema restores reads', async () => {
     const f = adminTestFixture(), owner = f.ownerClient(), saved = bytes(f);
-    const schemaRows = f.tables.AdminTestOperation;
-    delete f.tables.AdminTestOperation;
+    const schemaRows = f.tables.OwnerRestriction;
+    delete f.tables.OwnerRestriction;
     await rejects(() => onboardingOperation(owner, { action: 'hydrate' }), 'TEST_LIFECYCLE_UNAVAILABLE');
     await rejects(() => dailyMessageOperation(owner, { action: 'today' }), 'TEST_LIFECYCLE_UNAVAILABLE');
     await rejects(() => adminTestOperation(withUserLifecycle(f.client), { action: 'lookup', target_id: 'ownerA' }), 'TEST_LIFECYCLE_UNAVAILABLE');
     noMutations(f);
-    f.tables.AdminTestOperation = schemaRows;
+    f.tables.OwnerRestriction = schemaRows;
     assert((await owner.auth.me()).id === 'ownerA', 'schema-only repair did not restore admission');
     assert(bytes(f) === saved, 'schema repair changed product records');
   }],
@@ -138,8 +138,8 @@ export const ADMIN_TEST_TOOLS_TESTS = [
   ['AT07', 'Incoming and outgoing foreign-reference corruption blocks deletion', async () => {
     for (const owner of ['ownerA', 'ownerB']) {
       const f = adminTestFixture();
-      f.tables.UserPeriodRecord.push({ id: 'periodA', user_id: 'ownerA' });
-      f.tables.UserCyclePrediction.push({ id: 'prediction', user_id: owner, reference_period_id: owner === 'ownerA' ? 'missing-parent' : 'periodA' });
+      f.tables.UserDailyMessage.push({ id: 'dayA', user_id: 'ownerA' });
+      f.tables.NotificationDelivery.push({ id: 'notice', user_id: owner, daily_message_id: owner === 'ownerA' ? 'missing-parent' : 'dayA' });
       await rejects(() => f.preview(), 'TEST_REFERENCE_CONFLICT'); noMutations(f);
     }
   }],
@@ -148,17 +148,17 @@ export const ADMIN_TEST_TOOLS_TESTS = [
     const body = { action: 'execute', target_id: 'ownerA', operation: 'DELETE_USER', confirmation: true, preview_token: view.preview_token, request_id: crypto.randomUUID() };
     await rejects(() => f.request(body, { ...f.dependencies, coordinator: null }), 'ADMIN_TEST_DURABLE_CAPABILITY_REQUIRED');
     f.state.fail = 'start'; await rejects(() => f.request(body));
-    assert(!deleted(f) && !f.tables.AdminTestOperation.length, 'unaudited deletion'); noMutations(f);
+    assert(!deleted(f) && !f.tables.OwnerRestriction.length, 'unaudited deletion'); noMutations(f);
   }],
   ['AT09', 'Partial cleanup/retry and lost delete response resume one durable operation', async () => {
     for (const fault of ['delete:UserProfile', 'afterDelete:User', 'checkpoint:USER', 'finish']) {
       const f = adminTestFixture(), view = await f.preview(), id = crypto.randomUUID();
       const protectedBefore = retained(f);
       f.state.fail = fault; await rejects(() => f.execute(view, id), 'TEST_STORAGE_UNAVAILABLE');
-      assert(f.tables.AdminTestOperation[0].status !== 'COMPLETED', 'false success');
+      assert(f.tables.OwnerRestriction[0].status !== 'COMPLETED', 'false success');
       const result = await f.resume(id);
       assert(result.job.status === 'COMPLETED' && deleted(f) && retained(f) === protectedBefore, `retry ${fault}`);
-      assert(f.tables.AdminTestOperation.length === 1, 'duplicate operation');
+      assert(f.tables.OwnerRestriction.length === 1, 'duplicate operation');
     }
     const f = adminTestFixture(), view = await f.preview();
     f.state.fail = 'afterFinish';
@@ -169,10 +169,10 @@ export const ADMIN_TEST_TOOLS_TESTS = [
     const other = { ...f.dependencies, coordinator: f.worker() };
     const body = { action: 'execute', target_id: 'ownerA', operation: 'DELETE_USER', confirmation: true, preview_token: view.preview_token, request_id: id };
     const results = await Promise.all([f.request(body), f.request(body, other)]);
-    assert(results.every(r => r.job.status === 'COMPLETED') && f.tables.AdminTestOperation.length === 1, 'duplicate job');
+    assert(results.every(r => r.job.status === 'COMPLETED') && f.tables.OwnerRestriction.length === 1, 'duplicate job');
     const g = adminTestFixture(), del = await g.preview();
     const racing = await Promise.allSettled([g.request({action:'execute',target_id:'ownerA',operation:'RESET_ONBOARDING',confirmation:true,preview_token:'retired',request_id:crypto.randomUUID()}), g.execute(del)]);
-    assert(racing[0].status==='rejected'&&racing[0].reason.code==='TEST_RESET_RETIRED'&&racing[1].status==='fulfilled'&&deleted(g)&&g.tables.AdminTestOperation.length===1, 'retired reset interfered with deletion');
+    assert(racing[0].status==='rejected'&&racing[0].reason.code==='TEST_RESET_RETIRED'&&racing[1].status==='fulfilled'&&deleted(g)&&g.tables.OwnerRestriction.length===1, 'retired reset interfered with deletion');
   }],
   ['AT11', 'Deleted user with old auth token is denied; deletion tombstone also denies recreated ID', async () => {
     const f = adminTestFixture(), stale = f.ownerClient();
@@ -189,7 +189,7 @@ export const ADMIN_TEST_TOOLS_TESTS = [
     const deps = { now: f.now, lifecycleCoordinator: f.worker() };
     const payload = { action: 'saveProfile', birth_date: '1990-01-01', display_name: 'Ada', birth_time: null, birthplace_geonames_id: null, action_id: crypto.randomUUID() };
     await rejects(() => onboardingOperation(f.ownerClient(), { ...payload, birth_date: '2020-01-01' }, deps));
-    assert(f.tables.AdminTestOperation[0].stage === 'PROFILE', 'invalid DOB advanced');
+    assert(f.tables.OwnerRestriction[0].stage === 'PROFILE', 'invalid DOB advanced');
     assert((await onboardingOperation(f.ownerClient(), payload, deps)).state === 'AUTHENTICATED_CYCLE_STEP', 'profile');
     assert((await onboardingOperation(f.ownerClient(), payload, deps)).state === 'AUTHENTICATED_CYCLE_STEP', 'profile receipt lost-response replay');
     assert((await onboardingOperation(f.ownerClient(), { action: 'hydrate' }, deps)).state === 'AUTHENTICATED_CYCLE_STEP', 'cycle durability');
@@ -197,7 +197,7 @@ export const ADMIN_TEST_TOOLS_TESTS = [
     assert((await onboardingOperation(f.ownerClient(), { action: 'hydrate' }, deps)).state === 'FIRST_SHINKA_DEPENDENCY', 'first stage');
     const result = await dailyMessageOperation(f.ownerClient(), { action: 'today' }, deps);
     assert(result.daily.id === 'old-daily' && !result.created && f.tables.UserDailyMessage.length === 1, 'duplicate Pair');
-    assert(f.tables.AdminTestOperation[0].status === 'COMPLETED' && retained(f) === protectedBefore, 'completion/history');
+    assert(f.tables.OwnerRestriction[0].status === 'COMPLETED' && retained(f) === protectedBefore, 'completion/history');
     assert((await onboardingOperation(f.ownerClient(), { action: 'hydrate' }, deps)).state === 'ACTIVE_EXISTING_USER', 'completion persisted');
   }],
   ['AT15', 'Legacy receipt: lifecycle guard reads current role; progress commit failure retains previous stage/product state', async () => {
@@ -214,7 +214,7 @@ export const ADMIN_TEST_TOOLS_TESTS = [
     }), 'TEST_RESET_STEP_UNCONFIRMED');
   }],
   ['AT16', 'Scope explicitly covers all product schemas; shared/error/history never enter delete allowlist', async () => {
-    assert(DELETED_ENTITIES.length === 7 && RETAINED_ENTITIES.length === 8 && SHARED_ENTITIES.length === 5, 'scope inventory');
+    assert(DELETED_ENTITIES.length === 4 && RETAINED_ENTITIES.length === 8 && SHARED_ENTITIES.length === 4, 'scope inventory');
     const f = adminTestFixture();
     await rejects(() => createTestRepository(f.client).cleanup('user_daily_message', 'ownerA'), 'INVALID_TEST_SCOPE');
     noMutations(f);

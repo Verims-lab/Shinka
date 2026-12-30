@@ -1,6 +1,5 @@
 import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
 import { createTestRepository } from './adminTestRepository.js';
-import { assertPrivacyAccess } from './privacyPolicy.js';
 import { requireCurrentTerms } from './termsAcceptance.js';
 import { DOMAIN_SCHEMAS } from './domainSchemas.js';
 
@@ -28,10 +27,9 @@ export function onboardingCycleAccess(raw, readVersion, { ownerById = false } = 
     if (!user) throw new InternalError('AUTH_REQUIRED', 401);
     const version = readVersion();
     await requireCurrentTerms(raw, actor, version);
-    const lifecycle = await repository.lifecycle(owner);
+    const { current: lifecycle } = await repository.restrictions(owner, { health: true });
     if (lifecycle?.operation === 'DELETE_USER') throw new InternalError('ACCOUNT_DELETION_IN_PROGRESS', 403);
     if (lifecycle) throw new InternalError('TEST_TARGET_BUSY', 409);
-    await assertPrivacyAccess(raw, owner, { health: true });
     assertSameTerms(version);
     return version;
   };

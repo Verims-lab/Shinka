@@ -54,16 +54,18 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     rows.forEach(row => { if (row.user_id !== owner) fail('FORGED_OWNER', 403); });
     return rows;
   };
+  let claimProfile;
   const singleton = async (entity, admittedRecord = undefined, fields = undefined) => {
     // A trusted backend admission callback may return the records it just read.
     // This is same-phase reuse, never an auth flag or a later-phase cache.
     const rows = admittedRecord === undefined ? await read(entity, 2, {}, '-created_date', fields) : [admittedRecord];
     if (rows.some(row => row?.user_id !== owner)) fail('FORGED_OWNER', 403);
     if (rows.length > 1) fail('DUPLICATE_OWNER_STATE');
+    if (entity === 'user_profile' && !claimProfile) claimProfile = rows[0];
     return rows[0] ? normalizeDomainRead(entity, rows[0]) : null;
   };
   trace('DAILY_PROFILE');
-  const profile = await singleton('user_profile', admitted?.profile);
+  const profile = await singleton('user_profile', admitted?.profile, [...domainFields('user_profile'), 'daily_claims']);
   assertActiveAccount(owner, profile);
   let preferences = await singleton('user_preferences', admitted?.preferences);
   const timezone = resolveTimezone(body.timezone, preferences?.timezone);
@@ -76,7 +78,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     await admit();
   }
   const instant = now(), day = serverLocalDate(instant, timezone);
-  const persistence = native ? nativeDailyPersistence(client, owner, { onCreate: assignmentStarted, selfWrite: !resetFlow && syncTimezone ? client.shinkaJourneyWrite : null }) : null;
+  const persistence = native ? nativeDailyPersistence(client, owner, { profile: claimProfile, onCreate: assignmentStarted, selfWrite: !resetFlow && syncTimezone ? client.shinkaJourneyWrite : null }) : null;
   if (resetFlow && !isOnboardingProfileReady(profile, preferences, day)) fail('PROFILE_COMPLETION_REQUIRED');
   trace('DAILY_EXISTING');
   const reconciled = persistence ? await persistence.existing(day) : null;
@@ -131,7 +133,9 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
   const record = dailyAssignment({ owner, day, timezone, pair, now: instant });
   const guard = async (alreadyAdmitted = false) => {
     const current = alreadyAdmitted ? null : await admit();
-    assertActiveAccount(owner, await singleton('user_profile', current?.profile, ['account_status']));
+    const latestProfile = await singleton('user_profile', current?.profile, ['account_status']);
+    assertActiveAccount(owner, latestProfile);
+    if (latestProfile.id !== profile.id) fail('DAILY_READBACK_CONFLICT');
     if (healthGuard) {
       if (native) await assertPrivacyAccess(client, owner, { health: true });
       const latest = await singleton('user_health_consent');

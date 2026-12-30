@@ -5,7 +5,7 @@ import { calculateCalendar } from './calendarCalculation.js';
 import { resolveTimezone, serverLocalDate } from './onboardingValidation.js';
 import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
 import { readBoundedJson } from './boundedJson.js';
-import { DOMAIN_SCHEMAS, SHARED_ENTITIES, HEALTH_ENTITIES, physicalName } from './domainSchemas.js';
+import { DERIVED_SHAPES, DOMAIN_SCHEMAS, SHARED_ENTITIES, HEALTH_ENTITIES, physicalName } from './domainSchemas.js';
 import { resolveAuthenticatedOwner, assertActiveAccount, assertHealthConsent, assertAdminAccess, assertProtectedRecordMutationAllowed } from './domainSecurity.js';
 import { readDomainPage } from './domainReadPage.js';
 import { normalizeDomainRead } from './domainValidation.js';
@@ -16,7 +16,9 @@ export async function domainAccessOperation(client, body) {
   resolveAuthenticatedOwner(principal,body);
   if(Object.keys(body).some(k=>!['entity','action','recordId','user_id'].includes(k))) throw new InternalError('INVALID_REQUEST',400);
   const entity=body.entity;
-  if(!Object.hasOwn(DOMAIN_SCHEMAS,entity)) throw new InternalError('INVALID_DOMAIN_ENTITY',400);
+  const projection=Object.hasOwn(DERIVED_SHAPES,entity);
+  if(projection && (!client.shinkaNative || !['read','adminRead'].includes(body.action))) throw new InternalError('INVALID_DOMAIN_ENTITY',400);
+  if(!projection && !Object.hasOwn(DOMAIN_SCHEMAS,entity)) throw new InternalError('INVALID_DOMAIN_ENTITY',400);
   if(body.recordId!==undefined && (typeof body.recordId!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(body.recordId))) throw new InternalError('INVALID_REQUEST',400);
   const store=client.asServiceRole.entities;
   if(body.action==='adminRead') {
@@ -47,6 +49,7 @@ export async function domainAccessOperation(client, body) {
     return { records: [value.summary], derived: true };
   }
   if (client.shinkaNative && ['user_cycle_prediction','user_cycle_phase_day'].includes(entity)) {
+    if (body.recordId) throw new InternalError('DERIVED_CALENDAR_READ_REQUIRED',409);
     const snapshot=await calendarReader(client,principal).confirmedSnapshot();
     const today=serverLocalDate(new Date(),resolveTimezone(null,snapshot.preferences?.timezone));
     const calculated=calculateCalendar({periods:snapshot.periods,settings:snapshot.settings,today});

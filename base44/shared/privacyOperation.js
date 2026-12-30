@@ -3,7 +3,7 @@ import { InternalError, requireAuthenticatedUser } from './internalAuthorization
 import { readBoundedJson } from './boundedJson.js';
 import { createTestRepository } from './adminTestRepository.js';
 import { privacyRepository } from './privacyRepository.js';
-import { privacyFail, PRIVACY_KINDS, readPrivacyRequests } from './privacyPolicy.js';
+import { privacyFail, PRIVACY_KINDS } from './privacyPolicy.js';
 import { runWithdrawal, withdrawalState } from './privacyWithdrawal.js';
 import { runAccountDeletion, accountRemovalState } from './privacyAccountDeletion.js';
 import { createOnboardingCycleGate } from './onboardingCycleGate.js';
@@ -44,8 +44,8 @@ export async function privacyOperation(client, body, { now = () => new Date(), g
     const fresh = await requireAuthenticatedUser(client);
     const user = await repo.user(owner);
     if (fresh.id !== owner || !user) privacyFail('AUTH_REQUIRED', 401);
-    if (await adminRepository.lifecycle(owner)) privacyFail('PRIVACY_OTHER_OPERATION_PENDING');
-    const requests = await readPrivacyRequests(client, owner);
+    const { current, requests } = await adminRepository.privacyState(owner);
+    if (current) privacyFail('PRIVACY_OTHER_OPERATION_PENDING');
     if (kind === 'WITHDRAW_HEALTH' && requests.some(row => row.kind === 'DELETE_ACCOUNT')) privacyFail('ACCOUNT_DELETION_IN_PROGRESS', 403);
     // Native role does not identify the builder-owner separately. Keep admin
     // self-removal closed rather than silently remove the owner/last admin.
@@ -74,8 +74,7 @@ export async function privacyOperation(client, body, { now = () => new Date(), g
   }
   if (body.action === 'begin' && (body.confirmed !== true || !secretValid(body.recovery_key))) privacyFail('PRIVACY_CONFIRMATION_REQUIRED', 400);
   return gate.run(owner, body.kind, async () => {
-    await admit();
-    const rows = await readPrivacyRequests(client, owner);
+    const { requests: rows } = await admit();
     let request = rows.find(row => row.kind === body.kind && (row.kind === 'DELETE_ACCOUNT' || row.status !== 'COMPLETED'));
     if (!request && body.kind === 'WITHDRAW_HEALTH') {
       const consent = await repo.one('UserHealthConsent', { user_id: owner });
@@ -90,7 +89,7 @@ export async function privacyOperation(client, body, { now = () => new Date(), g
       const request_key = body.kind === 'DELETE_ACCOUNT' ? 'DELETE_ACCOUNT' : `WITHDRAW_HEALTH:${consent.granted_at}`;
       request = rows.find(row => row.request_key === request_key);
       if (!request) {
-        await repo.store.UserPrivacyRequest.create({ user_id: owner, request_key, kind: body.kind, status: 'IN_PROGRESS', requested_at, grant_at: consent?.granted_at ?? null, consent_version: consent?.consent_version ?? null, completed_at: null });
+        await repo.store.OwnerRestriction.create({ user_id: owner, request_key, kind: body.kind, status: 'IN_PROGRESS', requested_at, grant_at: consent?.granted_at ?? null, consent_version: consent?.consent_version ?? null, completed_at: null });
         request = await repo.request(owner, request_key);
       }
       if (!request) privacyFail('PRIVACY_WRITE_UNCONFIRMED', 503);

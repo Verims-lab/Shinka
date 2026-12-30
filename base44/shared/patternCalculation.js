@@ -1,6 +1,6 @@
 import { InternalError } from './internalAuthorization.js';
 import { isCalendarDate, validTimezone, serverLocalDate } from './onboardingValidation.js';
-import { validateDomainRecord } from './domainValidation.js';
+import { validateProjection } from './domainValidation.js';
 import { selectDailyCandidate } from './dailyCandidateSelection.js';
 import { validateMoonIntervals } from './moonIntervals.js';
 
@@ -40,7 +40,7 @@ export function calculatePatternSummary({ rows, owner, timezone, instant, firstD
     secondary_category_id: ranked[1]?.id ?? null, secondary_count: ranked[1]?.count ?? null,
   };
   if (firstDay && (!isCalendarDate(firstDay) || firstDay > today || [...days.keys()].some(day => day < firstDay))) fail('PATTERN_DATA_INVALID');
-  validateDomainRecord('user_pattern_summary', summary);
+  validateProjection('user_pattern_summary', summary);
   return summary;
 }
 // Restores the 021 interval projection. The WANING interval's validated end

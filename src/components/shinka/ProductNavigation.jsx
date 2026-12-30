@@ -55,7 +55,16 @@ export default function ProductNavigation({ current, language }) {
     };
     const unregister = navigation?.register({ nav:bar.current, dock:element, placeholder });
     align();
-    const observer = new ResizeObserver(align);
+    // Align changes the inset probe's own width. Keep initial placement
+    // synchronous, but move observer-driven layout writes out of delivery.
+    let pendingFrame = null;
+    const observer = new ResizeObserver(() => {
+      if (pendingFrame !== null) return;
+      pendingFrame = requestAnimationFrame(() => {
+        pendingFrame = null;
+        align();
+      });
+    });
     observer.observe(element, { box: 'border-box' });
     // Position changes do not resize the bar. Observe CSS viewport/inset size
     // separately, including WebKit's clientHeight update after resize events.
@@ -68,6 +77,7 @@ export default function ProductNavigation({ current, language }) {
     viewport?.addEventListener('scroll', align);
     return () => {
       observer.disconnect();
+      if (pendingFrame !== null) cancelAnimationFrame(pendingFrame);
       hostInsets.disconnect();
       unregister?.();
       window.removeEventListener('resize', align);

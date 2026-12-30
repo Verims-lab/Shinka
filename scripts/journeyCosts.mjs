@@ -1,7 +1,7 @@
 // Synthetic handlers only. Never output SDK arguments, IDs, headers or rows.
 const purpose = {
-  AUTH:'session actor', User:'native owner and role', AdminTestOperation:'reset or deletion',
-  UserPrivacyRequest:'privacy and withdrawal', UserTermsAcceptance:'versioned acceptance',
+  AUTH:'session actor', User:'native owner and role', OwnerRestriction:'owner restrictions and withdrawal',
+  UserTermsAcceptance:'versioned acceptance',
   WelcomeTermsIntent:'welcome handoff', UserProfile:'active profile and routing',
   UserPreferences:'language and timezone', UserDailyMessage:'history, winner and completion',
   MessageCategoryLookup:'category identity', MessageCategoryMapping:'validated mapping',
@@ -9,7 +9,9 @@ const purpose = {
   UserHealthConsent:'current grant', UserHealthConsentEvent:'grant proof',
   HealthDataDeletionJob:'pending deletion', UserPeriodRecord:'period history and revision',
   UserCalendarAction:'intent, peers and receipt', UserCycleSettings:'cycle parameters',
-  UserCyclePrediction:'residual prediction check', UserCyclePhaseDay:'residual phase check',
+  // Only for paired measurements of the frozen pre-154 source.
+  AdminTestOperation:'legacy lifecycle', UserPrivacyRequest:'legacy privacy',
+  UserCyclePrediction:'legacy residual check', UserCyclePhaseDay:'legacy residual check',
 };
 const bytes = value => Buffer.byteLength(JSON.stringify(value) ?? '');
 const caller = () => {

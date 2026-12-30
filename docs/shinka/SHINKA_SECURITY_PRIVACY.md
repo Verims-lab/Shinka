@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-153
+**Current BuildMarker:** Buildmarker-154
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
@@ -11,6 +11,9 @@
 **External Verification Required:** All rows marked UNVERIFIED.
 
 ## Current admission and evidence boundaries
+
+- 154 denies direct CRUD on `OwnerRestriction`. Select by target or privacy owner, reject ambiguous rows and keep completed erasure or deletion visible. Admin cleanup scopes actor/target fields separately from privacy recovery. A recovery receipt is a bounded status capability. Never return its hash, raw owner or journal payload. Preserve native owner login and current-admin checks.
+- `daily_claims` is server-only. A profile mutation changes neither the legal acceptance nor grant authority. Repeat identity, role, lifecycle, Terms, active profile and applicable health checks before the daily create. Failed or ambiguous dispatch cannot authorize another create. A profile revision may become stale when the claim changes. Reload and revalidate edits.
 
 - Require 18+, Terms, a ready server policy and a staged receipt before a real provider launch. `SHINKA_TERMS_VERSION` supplies the approved version without a client default. The claim expires in ten minutes and can be cancelled. Match return evidence and authenticated owner. A URL, fragment, local draft or display name cannot grant access. Reconcile a lost reply for the same owner against current evidence without duplicating acceptance.
 - Direct WelcomeTermsIntent CRUD is denied. Keep legal acceptance, separate health consent and privacy recovery distinct. Validate the expected owner, version, active account, lifecycle and privacy before guarded operations. Post-write Terms reuse is confined to the verified owner/version in the same sequence. Throttle, logout, owner switch or stale version cannot authorize reuse.
@@ -396,12 +399,13 @@ These Moderate findings remain visible in npm audit and are documented non-block
 ## Historical checkpoint — Buildmarker-007 canonical access boundary
 Owner identity is always authenticated Base44 User.id. `requireAuthenticatedUser`, `requireAdmin` and the tooling wrapper share one implementation. Only auth.me() can mint an accepted principal; client user_id is verified against it, never used to select a different owner. Client role/admin/process/authority flags are rejected. `assertOwner`, `assertActiveAccount`, `assertHealthConsent` and `assertProtectedRecordMutationAllowed` are shared backend helpers, not JSX rules.
 
-All 20 entities deny direct read/create/update/delete in RLS, including application admins. `domainAccess` exposes bounded backend reads only: active own rows; consent and no unfinished deletion job for health rows; active authenticated shared lookup reads; explicit adminRead by id with mandatory audit. INACTIVE/missing/ambiguous profiles fail closed. Readback rechecks private ownership and removes native creator email/internal properties. Anonymous read/write fails. No public lookup authoring or generic product CRUD flow is enabled. The scoped onboarding profile/preferences write path is documented below.
+All 16 current product schemas deny direct read/create/update/delete in RLS, including application admins. `domainAccess` exposes bounded backend reads only: active own rows; consent and no unfinished deletion job for health rows; active authenticated shared lookup reads; explicit adminRead by id with mandatory audit. INACTIVE/missing/ambiguous profiles fail closed. Readback rechecks private ownership and removes native creator email/internal properties. Anonymous read/write fails. No public lookup authoring or generic product CRUD flow is enabled. The scoped onboarding profile/preferences write path is documented below.
 
 The platform service role bypasses RLS/FLS (official documented behavior), so every repository entry point must apply guards before using it. Module-owned non-serializable grants name future workers; a JSON process flag cannot create a grant. No HTTP endpoint accepts a system grant. Workspace owners and credential holders can bypass application code at the platform management layer; this package does not claim protection against that platform authority. Access to those credentials remains an operational responsibility.
 
-### Complete current access matrix
-Each cell describes the current package. DENY_IN_007 means the corresponding future product/admin workflow has not been implemented; it does not redefine the approved future business operation. BACKEND grant cells require the named trusted worker, validation, references and proven atomic predicates. No worker is scheduled or generic writable product API enabled; the scoped 008 onboarding adapter uses these trusted grants. `CONDITIONAL_PROTECTION` is further blocked pending its approved verified transition workflow. Shared reads use the same ACTIVE backend gate. Health reads additionally require consent and no unfinished deletion job.
+### Product access matrix at 154
+
+These are the generic `domainSecurity.ACCESS_MATRIX` rules. `DENY_IN_007` is the retained code for direct generic writes. Approved operations go through dedicated owner or admin functions with server validation. The eight private schemas have no direct CRUD. Forecasts, phase days and Pattern summaries are validated projections with no SDK row. Recovery never exposes `OwnerRestriction` payloads.
 
 | entity | anonymousRead | userOwnRead | userOwnCreate | userOwnUpdate | userOwnDelete | adminRead | adminCreate | adminUpdate | adminDelete | backendCreate | backendUpdate | backendDelete |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -411,15 +415,11 @@ Each cell describes the current package. DENY_IN_007 means the corresponding fut
 | user_health_consent_event | DENY | ACTIVE_OWNER_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_PROTECTED | DENY_PROTECTED | GUARDED_CONSENT | DENY_IMMUTABLE | DENY |
 | user_cycle_settings | DENY | ACTIVE_OWNER_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_CYCLE | CONDITIONAL_CYCLE | VERIFIED_DELETION_WORKER |
 | user_period_record | DENY | ACTIVE_OWNER_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_CYCLE | CONDITIONAL_CYCLE | VERIFIED_DELETION_WORKER |
-| user_cycle_prediction | DENY | ACTIVE_OWNER_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_CYCLE | CONDITIONAL_CYCLE | VERIFIED_DELETION_WORKER |
-| user_cycle_phase_day | DENY | ACTIVE_OWNER_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_CYCLE | CONDITIONAL_CYCLE | VERIFIED_DELETION_WORKER |
-| cycle_phase_lookup | DENY | ACTIVE_SHARED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_REFERENCE | CONDITIONAL_REFERENCE | DENY |
 | message_category_lookup | DENY | ACTIVE_SHARED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_REFERENCE | CONDITIONAL_REFERENCE | DENY |
 | message_category_mapping | DENY | ACTIVE_SHARED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_REFERENCE | CONDITIONAL_REFERENCE | DENY |
 | message_pair | DENY | ACTIVE_SHARED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_REFERENCE | CONDITIONAL_REFERENCE | DENY |
 | user_daily_message | DENY | ACTIVE_OWNER_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_PROTECTED | DENY_PROTECTED | GUARDED_DAILY_MESSAGE | DENY_IMMUTABLE | DENY |
 | notification_delivery | DENY | ACTIVE_OWNER_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_NOTIFICATION | CONDITIONAL_NOTIFICATION | DENY |
-| user_pattern_summary | DENY | ACTIVE_OWNER_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_PATTERN | CONDITIONAL_PATTERN | DENY |
 | moon_phase_lookup | DENY | ACTIVE_SHARED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_REFERENCE | CONDITIONAL_REFERENCE | DENY |
 | admin_audit_log | DENY | DENY | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_PROTECTED | DENY_PROTECTED | GUARDED_AUDIT | DENY_IMMUTABLE | DENY |
 | system_error_log | DENY | DENY | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | GUARDED_ERROR | CONDITIONAL_ERROR | DENY |
@@ -427,7 +427,7 @@ Each cell describes the current package. DENY_IN_007 means the corresponding fut
 | data_protection_event | DENY | ACTIVE_OWNER_BACKEND | DENY_IN_007 | DENY_IN_007 | DENY_IN_007 | AUDITED_BACKEND | DENY_IN_007 | DENY_PROTECTED | DENY_PROTECTED | GUARDED_PROTECTION | CONDITIONAL_PROTECTION | DENY |
 
 ### Protected records and admin audit
-user_daily_message: own read, only future DAILY_MESSAGE grant create, no update/delete even by that grant. user_health_consent_event and admin_audit_log: append-only. data_protection_event: no human update/delete; backend status progression remains closed until a verified transition workflow is supplied. health_data_deletion_job: only DELETION grant progresses approved states, never deletes history or changes owner/event/request metadata. COMPLETED requires a module-issued proof bound to the job/user after all required health scopes have zero remaining records (the native 023 worker includes UserCalendarAction in addition to the four source collections); request booleans cannot substitute. Terminal jobs cannot regress. Future worker must couple deletion verification and state publication with proven atomicity; a proof object alone is not a platform transaction.
+The daily service can create an assignment only after the dispatch check. Existing assignments are immutable in product operations. Consent events and admin audit entries are append-only for ordinary operations. A verified owner erasure follows its own narrowly scoped cleanup. The protected administration deletion path retains daily and consent evidence. Admin reads require current identity, valid target state and an audit entry.
 
 `withAdminAudit` records successful/failed privileged VIEW/UPDATE/DELETE attempts with actor, target, action, outcome, time and safe code. It prevents returning privileged data if audit persistence fails. No normal user action is written to admin_audit_log. No admin UI or generic admin mutation route exists. `createAdminAuditEntry` and `createSystemErrorEntry` accept only declared metadata, bounded identifiers and machine codes; unknown/nested fields, credentials, health data and message snapshots are rejected. Existing recursive Health redaction is preserved. Email alert delivery and error retry/dedup workers are future scope.
 

@@ -1,8 +1,13 @@
-import { DOMAIN_SCHEMAS } from './domainSchemas.js';
+import { DERIVED_SHAPES, DOMAIN_SCHEMAS } from './domainSchemas.js';
 import { InternalError } from './internalAuthorization.js';
 const invalid = () => {throw new InternalError('INVALID_DOMAIN_RECORD',400);};
 export function validateDomainRecord(entity, input) {
-  const spec=DOMAIN_SCHEMAS[entity];
+  return validateShape(entity, input, DOMAIN_SCHEMAS[entity]);
+}
+export function validateProjection(entity, input) {
+  return validateShape(entity, input, DERIVED_SHAPES[entity]);
+}
+function validateShape(entity, input, spec) {
   if(!spec || !input || typeof input!=='object' || Array.isArray(input)) invalid();
   if(Object.keys(input).some(k=>!Object.hasOwn(spec.properties,k))) invalid();
   const result={};
@@ -28,7 +33,6 @@ export function validateDomainRecord(entity, input) {
     if((present!==0 && present!==birthplace.length) || (!present && result.birthplace_region_name!==undefined)) invalid();
   }
   if(entity==='user_health_consent' && !result[result.consent_status==='GRANTED'?'granted_at':'withdrawn_at']) invalid();
-  if(entity==='cycle_phase_lookup' && result.cycle_day>result.cycle_length_days) invalid();
   if(entity==='moon_phase_lookup' && Date.parse(result.start_at_utc)>=Date.parse(result.end_at_utc)) invalid();
   if(entity==='user_cycle_prediction' && result.predicted_start_date>result.predicted_end_date) invalid();
   if(entity==='user_pattern_summary') {

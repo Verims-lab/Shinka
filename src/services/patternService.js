@@ -1,6 +1,6 @@
 import { productTransport, productReadError, productPrivacyError } from './productReadTransport';
 import { base44 } from '@/api/base44Client';
-import { validateDomainRecord } from '../../base44/shared/domainValidation.js';
+import { validateDomainRecord, validateProjection } from '../../base44/shared/domainValidation.js';
 import { validTimezone } from '../../base44/shared/onboardingValidation.js';
 import { validateMoonIntervals } from '../../base44/shared/moonIntervals.js';
 import { CONTENT_CATEGORY_DECISION } from '../../base44/shared/contentCategoryDecision.js';
@@ -21,7 +21,7 @@ export function validatePatternResponse(value, section) {
   if (value?.section !== section) invalid();
   if (section === 'themes') {
     if (!['READY', 'EMPTY'].includes(value.state) || !Array.isArray(value.themes) || value.themes.length > 1) invalid();
-    try { validateDomainRecord('user_pattern_summary', value.summary); } catch { invalid(); }
+    try { validateProjection('user_pattern_summary', value.summary); } catch { invalid(); }
     const expected = ['primary'].filter(p => value.summary[`${p}_category_id`]);
     if (expected.length !== value.themes.length || (value.state === 'EMPTY') !== (expected.length === 0)) invalid();
     value.themes.forEach((row, index) => {

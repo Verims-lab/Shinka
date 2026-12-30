@@ -10,11 +10,11 @@ export function requireTestOperationWrite(operation) {
   if (operation === 'RESET_ONBOARDING') testToolError('TEST_RESET_RETIRED', 410);
   if (!TEST_OPERATIONS.includes(operation)) testToolError('INVALID_REQUEST', 400);
 }
-export const OPERATION_ENTITY = 'AdminTestOperation';
+export const OPERATION_ENTITY = 'OwnerRestriction';
 export const OPERATION_FIELDS = Object.freeze(['id', 'operation_id', 'actor_id', 'target_id', 'operation', 'status', 'stage', 'request_id', 'preview_hash', 'started_at', 'progressed_at', 'completed_at', 'error_code', 'checkpoints']);
 export const OPERATION_STATUSES = Object.freeze(['RUNNING', 'RETRY_REQUIRED', 'AUDIT_PENDING', 'RESET_ACTIVE', 'COMPLETED']);
 export const RESET_STAGES = Object.freeze(['PROFILE', 'CYCLE', 'FIRST_SHINKA']);
-export const DELETE_STEPS = Object.freeze(['NOTIFICATIONS', 'user_cycle_phase_day', 'user_cycle_prediction', 'user_cycle_settings', 'user_period_record', 'user_pattern_summary', 'user_preferences', 'user_profile', 'USER', 'VERIFY']);
+export const DELETE_STEPS = Object.freeze(['NOTIFICATIONS', 'user_cycle_settings', 'user_period_record', 'user_preferences', 'user_profile', 'USER', 'VERIFY']);
 export const DELETED_ENTITIES = Object.freeze(DELETE_STEPS.filter(name => name in DOMAIN_SCHEMAS));
 export const RETAINED_ENTITIES = Object.freeze(['user_health_consent', 'user_health_consent_event', 'user_daily_message', 'notification_delivery', 'admin_audit_log', 'health_data_deletion_job', 'data_protection_event', 'system_error_log']);
 export { SHARED_ENTITIES };
@@ -36,6 +36,7 @@ export function validateTestRequest(body) {
   if (body.action === 'execute' && (!validToolId(body.request_id) || body.request_id.length < 16 || body.confirmation !== true || typeof body.preview_token !== 'string' || body.preview_token.length > 4000)) testToolError('CONFIRMATION_INVALID', 400);
 }
 export function projectOperation(row) {
+  if (row?.user_id != null || row?.kind != null || row?.request_key != null) testToolError('TEST_OPERATION_STATE_INVALID');
   if (!row || !validToolId(row.operation_id) || !validToolId(row.target_id) || !validToolId(row.actor_id) || !READABLE_OPERATIONS.includes(row.operation) || !OPERATION_STATUSES.includes(row.status)) testToolError('TEST_OPERATION_STATE_INVALID');
   const instant = value => typeof value === 'string' && /(Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
   if (row.request_id !== row.operation_id || !/^[a-f0-9]{64}$/.test(row.preview_hash) || !instant(row.started_at) || !instant(row.progressed_at) || row.completed_at != null && !instant(row.completed_at)) testToolError('TEST_OPERATION_STATE_INVALID');

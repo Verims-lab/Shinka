@@ -66,7 +66,7 @@ export async function checkPrivacyFlow(page, origin, directory) {
     await page.evaluate(() => window.__appAuth.logout(false, { preservePrivacyRecovery: true }));
     await page.getByText(privacyCopy('inProgress', language), { exact: true }).waitFor();
     assert.equal(await page.getByText(privacyCopy('loginBody', language), { exact: true }).count(), 0);
-    const before = await page.evaluate(() => ({ writes: window.__privacyLab.state.calls.filter(c => c.method !== 'filter').length, ids: window.__privacyLab.tables.UserPrivacyRequest.map(r => r.id) }));
+    const before = await page.evaluate(() => ({ writes: window.__privacyLab.state.calls.filter(c => c.method !== 'filter').length, ids: window.__privacyLab.tables.OwnerRestriction.map(r => r.id) }));
     for (const scale of [1, 2]) {
       if (scale === 2) await page.evaluate(() => {
         const sizes = [...document.querySelectorAll('h1,h2,p,button,a')].map(el => [el, parseFloat(getComputedStyle(el).fontSize)]);
@@ -93,7 +93,7 @@ export async function checkPrivacyFlow(page, origin, directory) {
     assert.equal(await login.getAttribute('href'), `/login?returnTo=${encodeURIComponent(`/account-privacy?lang=${language}`)}`);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     assert(await page.evaluate(() => [...document.querySelectorAll('[data-privacy-actions] button, [data-privacy-actions] a')].every(el => el.getBoundingClientRect().width >= 44 && el.getBoundingClientRect().height >= 44 && parseFloat(getComputedStyle(el).fontSize) >= 32)));
-    const after = await page.evaluate(() => ({ writes: window.__privacyLab.state.calls.filter(c => c.method !== 'filter').length, ids: window.__privacyLab.tables.UserPrivacyRequest.map(r => r.id) }));
+    const after = await page.evaluate(() => ({ writes: window.__privacyLab.state.calls.filter(c => c.method !== 'filter').length, ids: window.__privacyLab.tables.OwnerRestriction.map(r => r.id) }));
     assert.deepEqual(after, before);
     if (directory) await page.screenshot({ path: path.join(directory, `privacy-status-expired-${width}-${language}-2.png`), fullPage: true });
     results.push({ scenario: `expired-anonymous-no-writes-${width}-${language}-2`, passed: true, physicalDevice: false });
@@ -127,7 +127,7 @@ export async function checkPrivacyFlow(page, origin, directory) {
     assert.equal(await page.locator('[data-auth-shell], [data-onboarding-state], dialog, [data-provider]').count(), 0);
     assert.equal(await page.getByRole('link', { name: privacyCopy('login') }).count(), 0);
     assert.equal(await page.getByRole('button', { name: privacyCopy('delete') }).count(), 0);
-    const original = await page.evaluate(() => window.__privacyLab.tables.UserPrivacyRequest[0].id);
+    const original = await page.evaluate(() => window.__privacyLab.tables.OwnerRestriction[0].id);
     assert(await page.evaluate(() => window.__sdkLabCalls.every(c => c.name !== 'onboarding' && c.name !== 'termsAcceptance' && c.action !== 'begin' && c.action !== 'resume')));
 
     if (provider === 'apple') await page.evaluate(() => window.__privacyLab.once('after', c => c.name === 'User' && c.method === 'delete'));
@@ -139,7 +139,7 @@ export async function checkPrivacyFlow(page, origin, directory) {
     }
     await page.locator('[data-privacy-platform-pending]').waitFor();
     assert.deepEqual(await page.evaluate(() => ({
-      ids: window.__privacyLab.tables.UserPrivacyRequest.map(row => row.id),
+      ids: window.__privacyLab.tables.OwnerRestriction.map(row => row.id),
       userPresent: window.__privacyLab.tables.User.some(row => row.id === 'ownerA'),
       actions: window.__sdkLabCalls.filter(c => ['begin', 'resume'].includes(c.action)).map(c => c.action),
     })), { ids: [original], userPresent: false, actions: ['resume'] });

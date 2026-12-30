@@ -64,7 +64,7 @@ export const CLOSURE020_REMOVAL_TESTS = [
       }
       let injected = false;
       f.state.after = async c => {
-        if (!injected && c.name === 'AdminTestOperation' && c.method === 'filter' && f.tables.AdminTestOperation[0]?.status === 'COMPLETED') {
+        if (!injected && c.name === 'OwnerRestriction' && c.method === 'filter' && f.tables.OwnerRestriction[0]?.status === 'COMPLETED') {
           injected = true; f.tables[entity].push(entity === 'User' ? { id: 'ownerA', role: 'user' } : { id: 'late-profile', user_id: 'ownerA', account_status: 'ACTIVE' });
         }
       };

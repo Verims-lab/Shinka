@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — native Base44 operations and Health framework
-**Current BuildMarker:** Buildmarker-153
+**Current BuildMarker:** Buildmarker-154
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -13,13 +13,17 @@
 
 ## Active request boundaries
 
+154 keeps native User as identity and role authority. One owner-scoped query after Terms validates privacy and lifecycle rows. No permission token survives a mutation or retry. Pattern and You use the same persisted-owner guard. You still checks its target, current profile and open deletion jobs on writes. Account privacy has a distinct recovery entry that can observe a blocked request. The application never copies health, legal or admin state onto native User.
+
+Calendar derives forecast and phases from periods and settings. Pattern derives themes from daily history. Neither uses an SDK cache entity. Daily and scheduled generation share `claimDaily`. One conditional update on an existing profile can start the create path. Readback and historical duplicate handling remain independent. See the [relationship model](reports/SHINKA_DB_AUDIT_FIX_154.md).
+
 | Boundary | Contract in the reviewed tree |
 |---|---|
 | Welcome | `SignIn` / `useWelcomeIntent` stage a short-lived receipt. `authService` targets `/auth-return/<receipt>?terms_intent=<receipt>` for the ordinary provider path. `useProviderReturn` verifies return context. The normal destination is `/login` after handoff. A bare URL grants nothing. `termsAcceptance` separates policy, stageWelcome, cancelWelcome, completeWelcome and persisted acceptance. |
 | Progress | `applicationSession` supplies current admission. `onboarding.initialize` can reuse the verified preferences only after rechecking admission and absence of a profile. Otherwise hydrate fresh progress or deny. `saveProfile` resolves the selected place on the server. `saveCycle` and `hydrate` with `cycle_intent` separate writes from evidence after timeout. |
 | Daily | `dailyMessage.today` may create. `existing` is read-only. `FirstShinka` reserves a same-tab owner fence before dispatch. `Home` checks a fallback only by reading. `retryDailyReadback` retries the final read once on eligible 429/503, waiting 1–2 seconds within deadline, never shortening a longer hint. Re-admit and read the durable winner. |
 | Calendar | `calendarController` retains the original action and revision. `useCalendar` schedules up to two status-only observations for an uncertain in-memory save, honoring cooldown. Restoring PENDING gives no new automatic budget. `nativeCalendarGrant` and `nativeCalendarPersistence` verify intent, peers, owner, consent event, period and projection. Status reads cannot finalize a receipt. |
-| Access | `journeyAdmission` performs a fresh actor and native User check, verifies Terms, then reads lifecycle and privacy. The entry dispatch consumes the same lifecycle observation once. A new admission runs on each side of a normal local profile, preference, daily or Calendar write. Generic and reset paths keep `nativeWriteChecks`. Calendar binds the owner and independently verifies the receipt and health data. Natural-key queries still need duplicate detection. No consolidated User authority is deployed. |
+| Access | `journeyAdmission` performs a fresh actor and native User check, verifies Terms, then reads both lifecycle and privacy from OwnerRestriction. The entry dispatch consumes the same lifecycle observation once. A new admission runs on each side of a normal local profile, preference, daily or Calendar write. Generic and reset paths keep `nativeWriteChecks`. Calendar binds the owner and independently verifies the receipt and health data. Natural-key queries still need duplicate detection. No consolidated User authority is deployed. |
 
 The initial profile and preferences can plan local setup within one request. GeoNames resolution and historical reset flows keep their independent reads. Initialization verifies the saved preferences and the current profile before returning a snapshot. Daily checks the winner, re-admits for create, validates active status and any current health grant and event, then verifies storage and re-admits before disclosure. Calendar uses the fresh read entry only for the immediately following observation. Two data observations and final owner access remain independent. No permission result crosses an SDK mutation or a request.
 
@@ -490,7 +494,7 @@ Responsibilities: nativeDailyPersistence (bounded immutable-candidate reconcilia
 ## Responsibilities
 - **Client (React):** presentation, local UX validation only, device IANA timezone detection. No business engine in JSX.
 - **Backend (Base44 functions):** all calculation engines, validation, ownership from authenticated context (never from client-supplied ids), idempotency.
-- **Data (Base44 entities)** — 20 domain and nine operational schemas plus native User. Verify deployed state separately.
+- **Data (Base44 entities)** — 16 domain and eight operational schemas plus native User. Verify deployed state separately.
 
 ## Boundaries
 | Boundary | Current location or limitation | Notes |

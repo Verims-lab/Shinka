@@ -1,5 +1,5 @@
 // Independently extracted field-name receipt from SRC-07 entity sheets; no product rows.
-export const SOURCE_FIELD_NAMES = Object.freeze({
+const workbookFields = Object.freeze({
   "user_profile": [
     "user_id",
     "display_name",
@@ -173,3 +173,8 @@ export const PREFERENCES_045_FIELDS = Object.freeze(['theme_code']);
 export const DAILY_045_REMOVED_FIELDS = Object.freeze(['message_tr_snapshot','suggestion_tr_snapshot','message_en_snapshot','suggestion_en_snapshot']);
 // 125 adds optional GeoNames administrative context; it is not a source-sheet field.
 export const expectedDomainFields = (entity, original) => entity === 'user_profile' ? [...original, 'birthplace_region_name'] : entity === 'user_daily_message' ? original.filter(key => !DAILY_045_REMOVED_FIELDS.includes(key)) : entity === 'notification_delivery' ? [...original, ...NOTIFICATION_029_FIELDS] : entity === 'user_preferences' ? [...original, ...PREFERENCES_045_FIELDS] : original;
+
+// Preserve the original workbook receipt. Four sheets have no physical counterpart.
+export const RETIRED_SHEETS = Object.freeze(['user_cycle_prediction','user_cycle_phase_day','user_pattern_summary','cycle_phase_lookup']);
+export const SOURCE_FIELD_NAMES = Object.freeze(Object.fromEntries(
+  Object.entries(workbookFields).filter(([name]) => !RETIRED_SHEETS.includes(name))));

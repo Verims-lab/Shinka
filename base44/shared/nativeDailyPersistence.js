@@ -1,3 +1,4 @@
+import { claimDaily } from './dailyClaim.js';
 import { guardedDailyCreate } from './nativeWriteChecks.js';
 import { selectDailyCandidate } from './dailyCandidateSelection.js';
 import { InternalError } from './internalAuthorization.js';
@@ -18,7 +19,7 @@ export function reconcileDailyRows(rows, owner, day) {
   const conflict = !!first && valid.some(row => content(row) !== content(first));
   return { record: first || null, notice: conflict ? 'DAILY_DUPLICATE_RECONCILED' : null };
 }
-export function nativeDailyPersistence(client, owner, { onCreate = () => {}, selfWrite = null } = {}) {
+export function nativeDailyPersistence(client, owner, { onCreate = () => {}, selfWrite = null, profile = null } = {}) {
   const store = client.asServiceRole.entities.UserDailyMessage;
   const read = async dateRange => {
     const rows = [];
@@ -53,14 +54,23 @@ export function nativeDailyPersistence(client, owner, { onCreate = () => {}, sel
     async save(record, guard) {
       validateDomainRecord('user_daily_message', record);
       if (record.user_id !== owner) fail('FORGED_OWNER');
+      const day = record.shinka_date;
+      const reuse = async selected => {
+        await guard();
+        if (!selected.record) fail('DAILY_READBACK_CONFLICT');
+        return { ...selected, created: false };
+      };
+      const existing = await this.existing(day);
+      if (existing.record) return reuse(existing);
+      let acquired;
+      if (client.shinkaClaimDaily) {
+        acquired = await client.shinkaClaimDaily(owner, profile, day, onCreate, guard);
+      } else {
+        await guard();
+        acquired = await claimDaily(client.asServiceRole.entities.UserProfile, owner, profile, day, onCreate);
+      }
+      if (!acquired) return reuse(await this.existing(day));
       if (selfWrite) {
-        // The guarded self writer re-admits on both sides. Re-read the winner
-        // at the physical boundary, then read independently after the write.
-        const existing = await this.existing(record.shinka_date);
-        if (existing.record) {
-          await guard();
-          return { ...existing, created: false };
-        }
         await selfWrite('UserDailyMessage', 'create', [record], async () => {
           await guard(true);
           return onCreate;
@@ -70,8 +80,6 @@ export function nativeDailyPersistence(client, owner, { onCreate = () => {}, sel
         return { ...selected, created: true };
       }
       await guard();
-      let selected = await this.existing(record.shinka_date);
-      if (selected.record) return { ...selected, created: false };
       const create = guardedDailyCreate(client);
       if (create) {
         // The guarded mutation includes admission; mark uncertainty immediately
@@ -83,7 +91,7 @@ export function nativeDailyPersistence(client, owner, { onCreate = () => {}, sel
         await store.create(record);
       } // Never replace an existing daily assignment.
       await guard();
-      selected = await this.existing(record.shinka_date);
+      const selected = await this.existing(record.shinka_date);
       if (!selected.record) fail('DAILY_READBACK_CONFLICT');
       return { ...selected, created: true };
     },

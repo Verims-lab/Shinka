@@ -1,5 +1,5 @@
 import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
-import { guardDomainOwner } from './nativeDomainGuard.js';
+import { guardSelfReadOwner } from './nativeDomainGuard.js';
 import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 import { responseRetryDelay } from './healthReadRetry.js';
 import { assertOwner, SYSTEM_AUTHORITIES, assertProtectedRecordMutationAllowed } from './domainSecurity.js';
@@ -19,7 +19,7 @@ export async function youRevision(row, fields) {
 export async function admitYouOwner(client, owner, { principal = undefined, writing = false } = {}) {
   const current = principal ?? await requireAuthenticatedUser(client);
   if (current.id !== owner) throw new InternalError('AUTH_REQUIRED', 401);
-  const profile = await guardDomainOwner(client, owner, 'user_profile');
+  const profile = await guardSelfReadOwner(client, owner);
   if (writing) {
     const jobs = await client.asServiceRole.entities.HealthDataDeletionJob.filter({ user_id: owner, job_status: { $ne: 'COMPLETED' } }, 'id', 1);
     if (!Array.isArray(jobs)) throw new InternalError('YOU_READ_FAILED', 503);

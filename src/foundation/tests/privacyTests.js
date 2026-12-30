@@ -13,14 +13,14 @@ export const PRIVACY_TESTS = [
   ...PRIVACY_STATUS_TESTS,
   ['PR20', 'Cleanup cannot report complete before the durable request fence is released', async () => {
     const f = privacyFixture();
-    f.once('before', c => c.name === 'UserPrivacyRequest' && c.method === 'update' && c.args[1].status === 'COMPLETED');
+    f.once('before', c => c.name === 'OwnerRestriction' && c.method === 'update' && c.args[1].status === 'COMPLETED');
     await rejects(() => f.request('begin', privacyIntent('WITHDRAW_HEALTH')), 'PRIVACY_OUTCOME_UNCONFIRMED');
     check(f.tables.HealthDataDeletionJob[0].job_status === 'COMPLETED');
     const pending = await f.request('status', { kind: 'WITHDRAW_HEALTH' });
     check(pending.state === 'IN_PROGRESS' && pending.consentWithdrawn && !pending.healthCleanupVerified);
     await rejects(() => f.cal(), 'HEALTH_DELETION_PENDING');
     check((await f.request('resume', { kind: 'WITHDRAW_HEALTH' })).healthCleanupVerified);
-    check(f.tables.UserPrivacyRequest[0].status === 'COMPLETED' && f.tables.UserHealthConsentEvent.length === 2);
+    check(f.tables.OwnerRestriction[0].status === 'COMPLETED' && f.tables.UserHealthConsentEvent.length === 2);
     check((await f.cal()).state === 'CONSENT_REQUIRED');
   }],
   ['PR19', 'Slow preparation allows first cleanup progress, then deadline stops the next delete', async () => {
@@ -54,9 +54,9 @@ export const PRIVACY_TESTS = [
     check(late.getSnapshot().value === null);
   }],
   ['PR16', 'Ambiguous duplicate requests and restored residuals never certify erasure', async () => {
-    const f = privacyFixture(); f.once('after', c => c.name === 'UserPrivacyRequest' && c.method === 'create');
+    const f = privacyFixture(); f.once('after', c => c.name === 'OwnerRestriction' && c.method === 'create');
     await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')), 'PRIVACY_OUTCOME_UNCONFIRMED');
-    f.tables.UserPrivacyRequest.push({ ...f.tables.UserPrivacyRequest[0], id: 'independent-worker-duplicate' });
+    f.tables.OwnerRestriction.push({ ...f.tables.OwnerRestriction[0], id: 'independent-worker-duplicate' });
     const before = writes(f).length;
     await rejects(() => f.request('resume', privacyIntent('DELETE_ACCOUNT')), 'PRIVACY_CONCURRENT_CONFLICT');
     check(writes(f).length === before && f.tables.User.some(row => row.id === 'ownerA'));
@@ -79,11 +79,16 @@ export const PRIVACY_TESTS = [
     check((await f.http({ action: 'begin', ...privacyIntent('WITHDRAW_HEALTH'), confirmed: false })).status === 400);
     check(writes(f).length === 0); c.dispose();
   }],
-  ['PR02', 'Actual withdrawal stops grant, cleans all five health scopes and preserves account/history', async () => {
+  ['PR02', 'Actual withdrawal stops grant, clears Calendar actions, periods and cycle settings and preserves account/history', async () => {
     const f = privacyFixture(), keep = ['User', 'UserProfile', 'UserPreferences', 'UserDailyMessage', 'MessagePair', 'MoonPhaseLookup'];
+    f.tables.UserCycleSettings.push({ id: 'withdraw-settings', user_id: 'ownerA', period_duration_days: 5, initial_cycle_length_days: 28 });
+    const expected = ['UserCalendarAction', 'UserCycleSettings', 'UserPeriodRecord'];
+    check(JSON.stringify([...HEALTH_CLEANUP].sort()) === JSON.stringify(expected));
     const before = unchanged(f, keep), grant = f.tables.UserHealthConsent[0].granted_at;
     const result = await f.request('begin', privacyIntent('WITHDRAW_HEALTH'));
     check(result.state === 'HEALTH_CLEANUP_COMPLETED' && result.consentWithdrawn && !result.permanentDeletionVerified);
+    const deleted = f.state.calls.filter(c => c.method === 'delete').map(c => c.name).sort();
+    check(JSON.stringify(deleted) === JSON.stringify(expected));
     check(HEALTH_CLEANUP.every(name => f.tables[name].length === 0) && unchanged(f, keep) === before);
     check(f.tables.UserHealthConsent[0].granted_at === grant && f.tables.UserHealthConsentEvent.length === 2);
     check(f.tables.HealthDataDeletionJob[0].job_status === 'COMPLETED');
@@ -111,12 +116,14 @@ export const PRIVACY_TESTS = [
   }],
   ['PR05', 'Normal self-delete includes personal history, leaves shared content and other users intact', async () => {
     const f = privacyFixture();
-    for (const name of ACCOUNT_CLEANUP.filter(n => !['AdminAuditLog', 'AdminTestOperation'].includes(n))) f.tables[name].push({ id: `other-${name}`, user_id: 'ownerB' });
+    for (const name of ACCOUNT_CLEANUP.filter(n => !['AdminAuditLog', 'OwnerRestriction'].includes(n))) f.tables[name].push({ id: `other-${name}`, user_id: 'ownerB' });
     const shared = unchanged(f, ['MessagePair', 'MoonPhaseLookup', 'MessageCategoryMapping', 'MessageCategoryLookup']);
     const r = await f.request('begin', privacyIntent('DELETE_ACCOUNT'));
     check(r.state === 'PLATFORM_PENDING' && r.activeDataRemoved && r.permanentDeletionVerified === false);
-    check(ACCOUNT_CLEANUP.every(name => f.tables[name].every(row => row.user_id !== 'ownerA')));
-    check(ACCOUNT_CLEANUP.filter(n => !['AdminAuditLog', 'AdminTestOperation'].includes(n)).every(name => f.tables[name].some(row => row.user_id === 'ownerB')));
+    check(ACCOUNT_CLEANUP.filter(name => name !== 'OwnerRestriction').every(name => f.tables[name].every(row => row.user_id !== 'ownerA')));
+    check(f.tables.OwnerRestriction.length === 1 && f.tables.OwnerRestriction[0].user_id === 'ownerA' &&
+      f.tables.OwnerRestriction[0].kind === 'DELETE_ACCOUNT' && f.tables.OwnerRestriction[0].status === 'PLATFORM_PENDING');
+    check(ACCOUNT_CLEANUP.filter(n => !['AdminAuditLog', 'OwnerRestriction'].includes(n)).every(name => f.tables[name].some(row => row.user_id === 'ownerB')));
     check(shared === unchanged(f, ['MessagePair', 'MoonPhaseLookup', 'MessageCategoryMapping', 'MessageCategoryLookup']));
     check(!f.tables.User.some(row => row.id === 'ownerA') && f.tables.User.some(row => row.id === 'ownerB'));
   }],
@@ -150,14 +157,15 @@ export const PRIVACY_TESTS = [
     const first = await f.request('begin', privacyIntent('WITHDRAW_HEALTH')); check(first.state === 'IN_PROGRESS');
     let result;
     for (let i = 0; i < 6; i++) { result = await f.request('resume', { kind: 'WITHDRAW_HEALTH' }); if (result.state === 'HEALTH_CLEANUP_COMPLETED') break; }
-    check(result.state === 'HEALTH_CLEANUP_COMPLETED' && f.tables.UserPrivacyRequest.length === 1 && f.tables.UserHealthConsentEvent.length === 2);
+    check(result.state === 'HEALTH_CLEANUP_COMPLETED' && f.tables.OwnerRestriction.length === 1 && f.tables.UserHealthConsentEvent.length === 2);
     f.tables.UserCalendarAction.push({ id: 'late', user_id: 'ownerA', desired_date: '2026-01-01' });
     check((await f.request('status', { kind: 'WITHDRAW_HEALTH' })).state === 'IN_PROGRESS');
   }],
   ['PR10', 'Foreign indirect edge and failed absence read cannot claim cleanup success', async () => {
-    const f = privacyFixture(); f.tables.UserCyclePrediction.push({ id: 'foreign', user_id: 'ownerB', reference_period_id: 'privacy-period' });
-    await rejects(() => f.request('begin', privacyIntent('WITHDRAW_HEALTH')), 'PRIVACY_REFERENCE_CONFLICT');
-    check(f.tables.UserPeriodRecord.length === 1 && f.tables.UserCyclePrediction.some(row => row.id === 'foreign'));
+    const f = privacyFixture(); f.tables.UserDailyMessage.push({id:'day',user_id:'ownerA'});
+    f.tables.NotificationDelivery.push({ id: 'foreign', user_id: 'ownerB', daily_message_id: 'day' });
+    await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')), 'PRIVACY_REFERENCE_CONFLICT');
+    check(f.tables.UserDailyMessage.some(row=>row.id==='day') && f.tables.NotificationDelivery.some(row=>row.id==='foreign'));
     const g = privacyFixture(); await g.request('begin', privacyIntent('DELETE_ACCOUNT'));
     g.once('before', c => c.name === 'UserProfile' && c.method === 'filter');
     await rejects(() => g.request('status', privacyIntent('DELETE_ACCOUNT'), null), 'PRIVACY_STATUS_UNAVAILABLE');
@@ -167,7 +175,7 @@ export const PRIVACY_TESTS = [
     await rejects(() => f.request('begin', privacyIntent('WITHDRAW_HEALTH')), 'PRIVACY_OUTCOME_UNCONFIRMED');
     await rejects(() => f.preview(), 'PRIVACY_OTHER_OPERATION_PENDING');
     const r = await f.request('begin', privacyIntent('DELETE_ACCOUNT')); check(r.state === 'PLATFORM_PENDING');
-    check(f.tables.UserPrivacyRequest.length === 1 && f.tables.UserPrivacyRequest[0].kind === 'DELETE_ACCOUNT');
+    check(f.tables.OwnerRestriction.length === 1 && f.tables.OwnerRestriction[0].kind === 'DELETE_ACCOUNT');
     check((await f.http({ action: 'resume', kind: 'WITHDRAW_HEALTH' })).status === 401);
   }],
   ['PR12', 'Double tap/warm-worker duplicate, lost response, reopen, and disposed late reply', async () => {
@@ -175,13 +183,13 @@ export const PRIVACY_TESTS = [
     const delay = new Promise(resolve => { release = () => resolve(undefined); });
     const c = createPrivacyController(async (action, payload) => { if (action === 'begin') await delay; return f.request(action, payload); }, store, { signal: () => {} });
     await c.load(); c.select('WITHDRAW_HEALTH'); const a = c.confirm(), b = c.confirm(); release(); await Promise.all([a, b]);
-    check(f.tables.UserPrivacyRequest.length === 1 && f.tables.UserHealthConsentEvent.length === 2);
+    check(f.tables.OwnerRestriction.length === 1 && f.tables.UserHealthConsentEvent.length === 2);
     c.dispose();
     const g = privacyFixture(); const both = await Promise.all([g.request('begin', privacyIntent('WITHDRAW_HEALTH')), g.request('begin', privacyIntent('WITHDRAW_HEALTH'))]);
-    check(both.every(r => r.healthCleanupVerified) && g.tables.UserPrivacyRequest.length === 1);
+    check(both.every(r => r.healthCleanupVerified) && g.tables.OwnerRestriction.length === 1);
   }],
   ['PR13', 'Partial durable request fences product writes even before consent mutation', async () => {
-    const f = privacyFixture(); f.once('after', c => c.name === 'UserPrivacyRequest' && c.method === 'create');
+    const f = privacyFixture(); f.once('after', c => c.name === 'OwnerRestriction' && c.method === 'create');
     await rejects(() => f.request('begin', privacyIntent('WITHDRAW_HEALTH')), 'PRIVACY_OUTCOME_UNCONFIRMED');
     check(f.tables.UserHealthConsent[0].consent_status === 'GRANTED');
     await rejects(() => f.cal(), 'HEALTH_DELETION_PENDING');

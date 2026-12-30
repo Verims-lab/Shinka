@@ -19,7 +19,14 @@ export default function RouteMotion({ children }) {
     if (!from || from === pathname) return;
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     let cancelled = false, animation;
-    const stop = () => { cancelled = true; animation?.stop(); if (ref.current) { ref.current.style.opacity = '1'; ref.current.style.transform = 'none'; } };
+    const stop = () => {
+      cancelled = true;
+      animation?.stop();
+      // React may keep the previous effect until another render. Release its
+      // controller and finish listener even if the new tab needs no data.
+      animation = undefined;
+      if (ref.current) { ref.current.style.opacity = '1'; ref.current.style.transform = 'none'; }
+    };
     const changed = () => { if (media.matches) stop(); };
     if (!media.matches) void import('framer-motion').then(({ animate }) => {
       if (!cancelled && ref.current) animation = animate(ref.current, routeMotion(from, pathname, navigation, false), { duration: 0.2 });

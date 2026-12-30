@@ -1,6 +1,6 @@
 import { requireInternalAdmin } from './internalAuthorization.js';
 import { healthReadDiagnostic, healthReadError } from './healthReadDiagnostics.js';
-export const NATIVE_READINESS_SCHEMAS = Object.freeze(['AdminTestOperation', 'UserCalendarAction', 'InternalHealthRun', 'UserPrivacyRequest', 'PrivacyRecoveryReceipt']);
+export const NATIVE_READINESS_SCHEMAS = Object.freeze(['OwnerRestriction', 'UserCalendarAction', 'InternalHealthRun', 'UserTermsAcceptance', 'PrivacyRecoveryReceipt']);
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 // Names, bounded sample size and closed diagnostics only. Never return records.
 // Reads are sequential (no 5-read burst after the admission reads) with at most
@@ -29,5 +29,5 @@ export async function nativeReadiness(client, { wait = pause, retryDelayMs = 800
       schemas.push({ name, readable: false, diagnostic });
     }
   }
-  return { authority: 'BASE44_NATIVE_V1', strategyVersion: 'native-continuation/3', schemas, daily: 'IMMUTABLE_CANDIDATES', calendar: 'OBSERVATIONS_AND_RECEIPTS', reset: 'LEGACY_PROGRESS_ONLY', deletion: 'TARGET_LIFECYCLE_RESUMABLE', distributedFence: false, hostedMutationVerified: false };
+  return { authority: 'BASE44_NATIVE_V1', strategyVersion: 'native-continuation/4', schemas, daily: 'PROFILE_CLAIM_AND_IMMUTABLE_CANDIDATES', calendar: 'OBSERVATIONS_AND_RECEIPTS', reset: 'LEGACY_PROGRESS_ONLY', deletion: 'TARGET_LIFECYCLE_RESUMABLE', distributedFence: false, hostedMutationVerified: false };
 }

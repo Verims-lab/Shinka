@@ -1,3 +1,4 @@
+import { seedLegacyReset } from './historicalResetFixture';
 import { youOperation } from '../../../base44/shared/youOperation.js';
 import { dailyMessageOperation } from '../../../base44/shared/dailyMessageOperation.js';
 import { privacyFixture, privacyIntent } from './privacyFixture';
@@ -118,10 +119,13 @@ export const NOTIFICATION_TESTS = [
   }
   check(ACCOUNT_CLEANUP.includes('NotificationDelivery')&&!ACCOUNT_CLEANUP.includes('NotificationSchedule'));
  }],
- ['NT12','Scheduler/Home concurrent native candidates reconcile with no push-driven regeneration',async()=>{
+ ['NT12','Scheduler and Home compete at the same dispatch predicate without push-driven regeneration',async()=>{
   const f=notificationFixture({current:false}),wait=barrier(2);let arrivals=0;
-  f.state.before=async c=>{if(c.name==='UserDailyMessage'&&c.method==='create'&&++arrivals<=2)await wait();};
-  await Promise.all([f.tick(),f.today()]);f.state.before=null;
+  f.state.before=async c=>{if(c.name==='UserProfile'&&c.method==='updateMany'&&++arrivals<=2)await wait();};
+  const [tick,home]=await Promise.allSettled([f.tick(),f.today()]);f.state.before=null;
+  check(tick.status==='fulfilled' && (home.status==='fulfilled'||home.reason.code==='DAILY_READBACK_CONFLICT'));
+  check(arrivals===2&&f.state.calls.filter(c=>c.name==='UserDailyMessage'&&c.method==='create').length===1);
+  check(f.tables.UserDailyMessage.length===2); // one prior day and one new assignment
   const existing=await f.today(),before=JSON.stringify(f.tables.UserDailyMessage);f.advance();await f.tick();await f.tick();
   check((await f.today()).daily.id===existing.daily.id&&JSON.stringify(f.tables.UserDailyMessage)===before&&f.sent.length<=1);
   check(f.tables.NotificationDelivery.length===1);
@@ -143,7 +147,7 @@ export const NOTIFICATION_TESTS = [
   await rejects(()=>owner.client.asServiceRole.entities.UserProfile.update('profile',{account_status:'ACTIVE'}),'NOTIFICATION_WRITE_FORBIDDEN');
   await rejects(()=>owner.client.asServiceRole.entities.NotificationDelivery.create({user_id:'ownerB'}),'FORGED_OWNER');
   check(writes(f).length===0);
-  f.tables.AdminTestOperation.push({id:'reset',target_id:'ownerA',operation:'RESET_ONBOARDING',status:'RESET_ACTIVE'});
+  seedLegacyReset(f);
   check((await f.tick()).counts.INELIGIBLE===1&&f.sent.length===0);
  }],
  ['NT16','Bounded page checkpoints continue beyond first 25 without historical fanout',async()=>{

@@ -1,7 +1,7 @@
 {
   "name": "InternalHealthRun",
   "type": "object",
-  "description": "INTERNAL TOOLING \u2014 Health run history. NOT a Shinka product-domain entity; excluded from the 20-entity contract. Must never contain tokens, secrets, health records, message bodies or PII.",
+  "description": "INTERNAL TOOLING \u2014 Health run history. Operational storage outside the product domain. Must never contain tokens, secrets, health records, message bodies or PII.",
   "properties": {
     "run_id": {
       "type": "string"

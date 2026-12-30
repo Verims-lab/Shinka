@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-153
+**Current BuildMarker:** Buildmarker-154
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -19,6 +19,8 @@
 4. Preparation may dispatch one initial assignment. For an admitted owner and eligible server progress, a transient or uncertain result can show temporary Home. The first read-only check waits for both five minutes and any longer server delay. A verified daily record replaces it. Access denial stops the path. A permanent content or schema failure stops the temporary pair even on a late reply or an existing-day check. It cannot trigger another write. Reloading the same tab at FIRST_SHINKA_DEPENDENCY shows the existing localized empty state without a daily request. A fresh ACTIVE_EXISTING_USER snapshot retains navigation and can recover through `existing` while the stop flag remains. See [content](SHINKA_CONTENT_MODEL.md).
 5. Home, Calendar and Pattern are retained tabs. Calendar selects one day and offers eligible start-date actions. A move keeps the period ID. Never infer a second save from a timeout. Pattern reads themes and lunar data independently and creates no daily record. Profile (`/you`) preserves hidden notification fields when language or appearance changes.
 6. A granted owner can enter withdrawal from Profile. `/account-privacy?intent=withdraw` opens the guarded confirmation and hides deletion in that flow. Only explicit approval starts the request. Account erasure is a distinct process. Reopening or checking status cannot authorize another request.
+
+A new daily assignment requires an existing ACTIVE profile. The first worker conditionally records the local day. A second worker may return the persisted winner after checking access. If the claim exists without a visible assignment, keep the outcome unresolved. Only readback of the daily row establishes completion. A claim never creates a notification or completes an interrupted Calendar action. Recent dates survive a timezone change. The [154 storage rules](SHINKA_DATA_MODEL.md) apply to both Home and the inactive scheduler.
 
 [153 changes and evidence](reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
 
@@ -281,7 +283,7 @@ Closing a drawer/dialog or browser Back is not consent, save, cancellation of a 
 
 You → Account & Privacy exposes Withdraw my health data consent and Delete my account separately. Each shows scope → one explicit confirmation → progress → verified result or Check status / Continue. Opening, cancelling, closing or reloading never starts cleanup. Incomplete accounts retain direct protected `/account-privacy` access without profile/daily completion; the onboarding header entry was removed in 035. `/delete-account` provides the external web entry and existing Apple/Google sign-in, with the same confirmation and owner-only backend.
 
-Withdrawal persists a target health-processing fence before changing consent. The original grant timestamp/version remain; a stable backend request instant becomes withdrawn_at and the immutable withdrawal event instant. HealthDataDeletionJob/DataProtectionEvent track cleanup. Five health scopes, including UserCalendarAction, must reread empty before the UI confirms active cleanup. A failed cleanup never grants consent back. Account/profile and approved daily/consent history remain; no health calculation is reconstructed from them. Regrant is the existing explicit Calendar add+consent only after completed verified cleanup and no residuals; old data never returns. An unfinished onboarding account can skip cycle without a new grant and later use Calendar.
+Withdrawal persists a target health-processing fence before changing consent. The original grant timestamp/version remain; a stable backend request instant becomes withdrawn_at and the immutable withdrawal event instant. HealthDataDeletionJob/DataProtectionEvent track cleanup. The original five-scope model was superseded in 154. UserCalendarAction, UserPeriodRecord and UserCycleSettings must all reread empty before the UI confirms active cleanup. Forecasts and cycle phases disappear with their inputs. A failed cleanup never grants consent back. Account/profile and approved daily/consent history remain; no health calculation is reconstructed from them. Regrant is the existing explicit Calendar add+consent only after completed verified cleanup and no residuals; old data never returns. An unfinished onboarding account can skip cycle without a new grant and later use Calendar.
 
 Account deletion takes precedence over an unfinished owner withdrawal and removes its health/job data under the same account fence. New normal writes/readbacks are denied; admin reset/delete refuse an active privacy request. The normal self-service route never exposes Admin Test Tools. Current native admins are protected because the available native role cannot distinguish the app owner; the existing admin self/last-admin rules stay unchanged. Other users and shared content/Moon are untouched.
 

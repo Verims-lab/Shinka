@@ -83,7 +83,7 @@ export async function completeCalendarGrant(client, owner, receipt, observation,
   } else if (observedConsent === null) {
     await writeCalendarGrant('UserHealthConsent', 'create', [grant], async () => {
       if (await one('UserHealthConsent')) fail('CONSENT_STATE_CHANGED');
-      for (const name of ['UserHealthConsentEvent', 'UserCycleSettings', 'UserPeriodRecord', 'UserCyclePrediction', 'UserCyclePhaseDay']) if (await one(name)) fail('CONSENT_STATE_CHANGED');
+      for (const name of ['UserHealthConsentEvent', 'UserCycleSettings', 'UserPeriodRecord']) if (await one(name)) fail('CONSENT_STATE_CHANGED');
     }, confirm);
   } else if (observedConsent) {
     assertCurrentGrant(observedConsent);

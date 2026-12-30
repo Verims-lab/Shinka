@@ -31,7 +31,7 @@ export const CALENDAR_OWNER_BOUNDARY_TESTS = [
     const ok = boundary();
     await ok.change();
     check(ok.authCount() === 2);
-    const scope = ['User', 'UserTermsAcceptance', 'AdminTestOperation', 'UserPrivacyRequest'];
+    const scope = ['User', 'UserTermsAcceptance', 'OwnerRestriction'];
     const order = ok.f.state.calls.map(call => call.name);
     check(JSON.stringify(order) === JSON.stringify([...scope, 'UserHealthConsentEvent', ...scope]), 'physical write admission changed');
 
@@ -46,7 +46,7 @@ export const CALENDAR_OWNER_BOUNDARY_TESTS = [
           if (reason === 'reset') seedLegacyReset(b.f);
           if (reason === 'tombstone') seedLegacyReset(b.f, { operation: 'DELETE_USER', status: 'COMPLETED',
             stage: 'VERIFY', completed_at: b.f.now().toISOString(), checkpoints: [...DELETE_STEPS] });
-          if (reason === 'deletion' || reason === 'withdraw') b.f.tables.UserPrivacyRequest.push({
+          if (reason === 'deletion' || reason === 'withdraw') b.f.tables.OwnerRestriction.push({
             id: 'request', user_id: 'ownerA', request_key: 'synthetic', status: 'IN_PROGRESS',
             kind: reason === 'deletion' ? 'DELETE_ACCOUNT' : 'WITHDRAW_HEALTH', requested_at: b.f.now().toISOString(),
           });
@@ -130,7 +130,7 @@ export const CALENDAR_OWNER_BOUNDARY_TESTS = [
           if (reason === 'consent') b.f.tables.UserHealthConsent[0].consent_status = 'WITHDRAWN';
           if (reason === 'profile') b.f.tables.UserProfile[0].account_status = 'INACTIVE';
           if (reason === 'job') b.f.tables.HealthDataDeletionJob.push({ id: 'job', user_id: 'ownerA', job_status: 'PROCESSING' });
-          if (reason === 'deletion' || reason === 'withdrawal') b.f.tables.UserPrivacyRequest.push({
+          if (reason === 'deletion' || reason === 'withdrawal') b.f.tables.OwnerRestriction.push({
             id: 'request', user_id: 'ownerA', request_key: 'synthetic', status: 'IN_PROGRESS',
             kind: reason === 'deletion' ? 'DELETE_ACCOUNT' : 'WITHDRAW_HEALTH', requested_at: b.f.now().toISOString(),
           });

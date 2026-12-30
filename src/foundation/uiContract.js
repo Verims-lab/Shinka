@@ -27,11 +27,6 @@ export const YOU_BLOCKS = Object.freeze({
   "App Preferences": ["Language (TR/EN)", "Daily Notifications (06:00 fixed)"],
   "Account & Privacy": ["Privacy Policy", "Terms of Service", "Health Data Consent", "Sign Out", "Delete Account"],
 });
-export const WITHDRAW_SHEET = Object.freeze({
-  title: "Withdraw health data consent?",
-  body: "Your cycle records, predictions, and calculated phases will be deleted. Your account will remain active.",
-  distinctFrom: "Delete Account",
-});
 
 // Centralized UI state patterns — never collapsed into one machine state.
 export const UI_STATES = Object.freeze(["LOADING", "OFFLINE", "LOAD_FAILURE", "NOT_READY", "VALIDATION_ERROR", "ACTION_ERROR", "SUCCESS", "RETRY", "DISABLED", "EMPTY"]);

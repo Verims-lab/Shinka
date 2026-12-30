@@ -14,7 +14,7 @@ import { contentRows, mappingRows } from './contentArtifactFixture';
 
 const check = (ok, detail = 'Health read diagnostic contract') => { if (!ok) throw new Error(detail); };
 const rejected = async work => { try { await work(); } catch (error) { return error; } throw new Error('Expected rejection'); };
-const names = ['AdminTestOperation','UserCalendarAction','InternalHealthRun','UserPrivacyRequest','PrivacyRecoveryReceipt'];
+const names = ['OwnerRestriction','UserCalendarAction','InternalHealthRun','UserTermsAcceptance','PrivacyRecoveryReceipt'];
 const contentNames = ['MessageCategoryLookup','MessageCategoryMapping','MessagePair'];
 const client = entities => ({ auth: { me: async () => ({ id: 'synthetic-admin', role: 'admin' }) }, asServiceRole: { entities } });
 const request = () => new Request('https://fixture.invalid', { method: 'POST', body: '{}' });
@@ -44,7 +44,7 @@ export const HEALTH_READ_TESTS = [
   }],
   ['HD02','Readiness preserves query/access/not-found/transient/unknown classes without inferring schema absence',async()=>{
     for(const [status,code] of kinds){
-      const c=readyClient([]); c.asServiceRole.entities.AdminTestOperation.filter=async()=>{throw failure(status);};
+      const c=readyClient([]); c.asServiceRole.entities.OwnerRestriction.filter=async()=>{throw failure(status);};
       const value=await nativeReadiness(c), row=value.schemas[0];
       check(row.readable===false&&'diagnostic' in row&&row.diagnostic.code===code&&row.diagnostic.stage==='ENTITY_READ');safe(value);
       const expected=['RATE_LIMITED','SERVICE_UNAVAILABLE','TIMEOUT'].includes(String(code))?'BLOCKED':'FAIL';
