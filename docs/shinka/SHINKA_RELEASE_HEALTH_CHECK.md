@@ -2,12 +2,40 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-152.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-153.0. Repository, synthetic and external evidence have separate results.
+
+## Hosted functional Health
+
+HC-153.0 has two distinct plans. The standard plan never starts a functional test or writes QA product data. Its report and history identify evidence counts by classification and leave `functionalAcceptance` at NOT_RUN with `ready=false`. An in-app PASS can include synthetic cases. H08-005 reads live prerequisites only. It cannot prove an end-to-end write. Keep the separate hosted report with the release evidence.
+
+1. The owner first deploys the [paired 159 package](SHINKA_BASE44_CONTINUATION.md#current-handoff). Use the published Shinka host only while it is an approved test destination. A branch, a label or a Preview URL does not isolate data. Verify the actual Base44 app and confirm there is no concurrent use of the selected account.
+2. Select a dedicated adult QA login with native role `user`, different from the admin, with no product records, pending restriction or deletion. Existing sign-in and valid Terms may remain. Configure server-only `SHINKA_FUNCTIONAL_USER_ID` to this user's native ID. The existing `ADMIN_TEST_TOOLS_APP_ID` must exactly match the SDK app, `ADMIN_TEST_TOOLS_ENVIRONMENT` must truthfully identify TEST or PREVIEW, and `ADMIN_TEST_TOOLS_PREVIEW_KEY` must be a private key of at least 32 characters. Do not relabel a production app. No secret or session token is needed on the command line.
+3. In a matching checkout, follow [local prerequisites](../../README.md#prerequisites), including `npm ci` and `npx playwright install chromium`. Run `node scripts/runFunctionalHealth.mjs` in a graphical session. In the new private window sign in as an administrator, return to `/internal/health` in that same tab if needed and choose **İşlevsel testi ve temizliği başlat** / **Run functional tests and cleanup**. This explicit action authorizes the listed tests and scoped cleanup. Starting the standard Health controls does neither.
+4. In the second window sign in as the dedicated test user. Complete required age and Terms decisions personally. Stop at the name screen. The driver enters a run label and the QA birth date 1990-01-01, then skips health. When prompted at Calendar, review the health consent. If you agree, check only the consent box. The driver operates Save. Do not perform other actions in either context. Login has 210 seconds and the checkbox has 180 seconds. The run expires after 30 minutes. Do not reuse these credentials for a personal profile.
+5. Wait for the cleanup verdict, download the separate JSON report in Health Center and then close the test window. Start a fresh process for a new run. If cleanup is missing or fails, stop using the QA account, reconcile the run against its exact records and verify absence independently before reuse. Do not bulk-reset the owner. Remove the dedicated ID from the configuration when the destination is no longer approved.
+
+| ID | Required evidence |
+|---|---|
+| HF01 | Product onboarding with health skipped. Profile values survive reopening. Home loads the same native assignment twice and it is bound to the configured owner. |
+| H08-901 | No grant and no save before consent. Human opt-in, double click, one add request, UI confirmation, committed receipt, matching grant and event, one native start with the same ID on reopening and independent inspection. |
+| HF02 | Existing grant. Send the request once, interrupt delivery after a real server response, go offline and reconnect. Require confirmed readback with the same period ID and two distinct starts in total. |
+| HF03 | Move the second start. Its ID survives and its old date is empty. |
+| HF04 | Confirm both deletes through the UI. Check their target IDs, five applied receipts and the absence of periods in a fresh view and independent storage read. |
+| HF05 | Verify actual invalid-month rejection, anonymous 401 and a failed offline request followed by a successful new read. |
+| HF06 | Reopen the edited profile, language and manual theme. Match the stored preferences, localized page and rendered color scheme. |
+| HF07 | The Pattern category and count match the single assigned daily message. |
+| HF08 | Close the test context, inspect the exact run inventory, remove only its verified rows and require independently observed absence. |
+
+The runnable plan lives in `base44/shared/functionalPlan.js`. `scripts/functionalJourney.mjs` operates the normal screens and observes their responses. The admin can request only start, inspection and scoped cleanup for this plan. `functionalRunner` checks the ordered execution contract and compares UI results with fresh server evidence. Missing driver, unsuitable environment or unconfigured user prevents acceptance. A mismatch or unconfirmed cleanup fails the run. Only a complete hosted run with nine ordered PASS results can make this **functional scope** ready. An interrupted browser process cannot certify cleanup. Physical-device checks, two-device contention, provider behavior and owner Full Health remain separate.
+
+### HC-153.0 regression links
+
+H08-004 adds CG159 for the native handler and independent clients. H13-015 adds CU21 and CU22 for a throttled first save and reopening a lost response under an existing grant. The correction journey also holds a receipt-only completion while checking that delete is dispatched just once. H12-049 adds FH01–FH03 for isolated admission, signed cleanup and negative report checks. The ordinary catalog still reserves H08-901 for external evidence. Reuse its ID in the separate functional plan. HF01–HF08 are additional steps in that plan only. No ordinary registrations are added or retired. Never add nine to the 162 in-app cases or the Foundation count. See the [159 incident report](reports/SHINKA_CALENDAR_FUNCTIONAL_159.md).
 
 ## HC-152.0 execution changes
 
@@ -33,7 +61,7 @@ The [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) and [152 registration ma
 
 `localRegressionRequirements` has 36 unique entries. Sixteen replace in-app execution and twenty describe additional local checks for in-app IDs. Never add these totals to the plan. H12-046 through H12-049 stay local. H04-006 remains external. E01 and H16-005 guard missing, duplicate, misplaced and orphaned scope. Verify the exact submitted report and totals, including the gate, against server expectations. An unknown upload is recoverable only for the same run.
 
-Chromium and WebKit each run the same 982 canonical Foundation IDs. Standalone scripts, app journeys, SDK loopbacks and repeated case helpers do not increase that total. Local Full simulation has 13 backend prerequisites BLOCKED. This does not certify hosted readiness. Historical counts, IDs and outcomes below are scoped to their named packages. In particular, the old SQL H08-007 retirement predates reuse of that ID for native Calendar browsing and recovery.
+Chromium and WebKit each run the same 988 canonical Foundation IDs. Standalone scripts, app journeys, SDK loopbacks and repeated case helpers do not increase that total. Local Full simulation has 13 backend prerequisites BLOCKED. This does not certify hosted readiness. Historical counts, IDs and outcomes below are scoped to their named packages. In particular, the old SQL H08-007 retirement predates reuse of that ID for native Calendar browsing and recovery.
 
 ### Changed evidence at 155
 

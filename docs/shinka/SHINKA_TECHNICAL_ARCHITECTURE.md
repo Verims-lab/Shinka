@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — native Base44 operations and Health framework
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -13,7 +13,13 @@
 
 ## Active request boundaries
 
-### Request boundaries in 158
+### Calendar and Health in 159
+
+`calendarOperation` can include a digest alongside a single recoverable PENDING intent when the authorized physical change is observed. A status read or a fresh owner read remains side-effect free. `useCalendar` schedules a distinct `finalize` call using the original action ID, base revision and observed result revision. The server reconstructs the operation from the original receipt and checks the fingerprint. A fresh admitted observation must match the digest, including native period identity. After a repeat observation the standard result verifier checks the base-to-result transition, active grant and event, intent and competing history. Only the exact receipt can be updated. Confirm its saved revision independently before returning a verified projection. No missing change is dispatched on this path.
+
+The hosted functional plan uses separate admin and user contexts. A headed Playwright process drives a fixed sequence of product screens. `internalHealth` only authorizes, inspects and removes proven test rows. It cannot create the product result for a test. See [scope and release gates](SHINKA_RELEASE_HEALTH_CHECK.md#hosted-functional-health).
+
+### Request boundaries retained from 158
 
 `admitJourney` authenticates the caller, verifies the expected owner when supplied, checks persisted identity and policy and observes owner restrictions after Terms. For the self daily writer the server decides whether this observation also has to reject health withdrawal. Independent writers still authorize their own access. An explicit valid zone on an existing daily hit avoids a preference lookup.
 
@@ -38,12 +44,12 @@ Calendar derives forecast and phases from periods and settings. Pattern derives 
 | Welcome | `SignIn` / `useWelcomeIntent` stage a short-lived receipt. `authService` targets `/auth-return/<receipt>?terms_intent=<receipt>` for the ordinary provider path. `useProviderReturn` verifies return context. The normal destination is `/login` after handoff. A bare URL grants nothing. `termsAcceptance` separates policy, stageWelcome, cancelWelcome, completeWelcome and persisted acceptance. |
 | Progress | `applicationSession` supplies current admission. `onboarding.initialize` can reuse the verified preferences only after rechecking admission and absence of a profile. Otherwise hydrate fresh progress or deny. `saveProfile` resolves the selected place on the server. `saveCycle` and `hydrate` with `cycle_intent` separate writes from evidence after timeout. |
 | Daily | `dailyMessage.today` may create. `existing` is read-only. `FirstShinka` reserves a same-tab owner fence before dispatch. Passive Home checks only read. A user pull with no confirmed card can use `resume` to finish a current binding without insertion or preference changes. After an explicit unbound response only a user pull can request a fresh `today` within this waiting session. A fresh server-confirmed pending hydrate can re-enter preparation. `retryDailyReadback` retries the final read once on eligible 429/503, waiting 1–2 seconds within deadline, never shortening a longer hint. Re-admit and read the durable winner. |
-| Calendar | `calendarController` retains the original action and revision. `useCalendar` schedules up to two status-only observations for an uncertain in-memory save, honoring cooldown. Restoring PENDING gives no new automatic budget. `nativeCalendarGrant` and `nativeCalendarPersistence` verify intent, peers, owner, consent event, period and projection. Status reads cannot finalize a receipt. |
+| Calendar | `calendarController` retains the original action and revision. `useCalendar` schedules up to two status-only observations for an uncertain in-memory save, honoring cooldown. A restored PENDING alone starts no retry. Positive evidence permits up to two receipt-only attempts for the action in this controller, each requiring a new observation. `nativeCalendarGrant` and `nativeCalendarPersistence` verify intent, peers, owner, consent event, period and projection. Status reads cannot finalize a receipt. |
 | Access | `journeyAdmission` performs a fresh actor and native User check, verifies Terms, then reads both lifecycle and privacy from OwnerRestriction. The entry dispatch consumes the same lifecycle observation once. A new admission runs on each side of a normal local profile, preference, daily or Calendar write. Generic and reset paths keep `nativeWriteChecks`. Calendar binds the owner and independently verifies the receipt and health data. Natural-key queries still need duplicate detection. No consolidated User authority is deployed. |
 
 The initial profile and preferences can plan local setup within one request. GeoNames resolution and historical reset flows keep their independent reads. Initialization verifies the saved preferences and the current profile before returning a snapshot. Daily checks the winner, re-admits for allocation, binding and assignment, validates active status and any current health grant and event, then verifies storage and re-admits before disclosure. Calendar uses the fresh read entry only for the immediately following observation. Two data observations and final owner access remain independent. No permission result crosses an SDK mutation or a request.
 
-The four instrumented entries are `termsAcceptance`, `applicationSession`, `onboarding` and `dailyMessage`. Calendar has separate mutation tracing. See [data ownership](SHINKA_DATA_MODEL.md) and [security](SHINKA_SECURITY_PRIVACY.md).
+Calendar traces mutation stages separately. Journey cost counters run locally. See [data ownership](SHINKA_DATA_MODEL.md) and [security](SHINKA_SECURITY_PRIVACY.md).
 
 [153 changes and evidence](reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
 

@@ -2,11 +2,15 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md, source history and linked delivery records
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Local alignment and retained release evidence.
+
+## 159 Calendar and functional Health
+
+[Incident, measurements and delivery](reports/SHINKA_CALENDAR_FUNCTIONAL_159.md). A first grant can be durable even when the final read is throttled. 158 observed the correct period while the receipt stayed open. CU21 reproduces this with the real screen and handler on a synthetic store. A separate guarded receipt completion now handles that observation and an eligible fresh reopening. Preserve negative cases for missing, replaced and competing results. The normal successful path has no extra call. Functional evidence has its own explicit [Health run](SHINKA_RELEASE_HEALTH_CHECK.md#hosted-functional-health) and cleanup verdict.
 
 ## 158 journey and session costs
 

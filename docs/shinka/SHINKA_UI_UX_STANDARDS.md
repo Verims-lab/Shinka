@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -11,6 +11,12 @@
 **Not Implemented:** Current-build hosted/device acceptance, deployment of the owner-approved legal version and permanent platform/provider erasure. ON-02 legal destinations were supplied by the 074 request. Native ON-06/Home, Calendar and Pattern are implemented; live evidence remains separate.
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
+
+## Calendar confirmation and test controls in 159
+
+Before first consent the save control stays disabled. An uncertain result preserves the selected operation across browsing. Show progress only during bounded checks or receipt completion. Keep a confirmed delete dialog closed while its receipt is completed. Never show success on a lone observed change or offer a technical recovery button. When verification stops, show the localized unconfirmed state. A fresh opening can recover from the server.
+
+The admin Health screen presents functional results separately and warns that real test records will be written and cleaned. Show NOT_RUN before execution and distinguish blocked setup, failed verification and cleanup from successful acceptance.
 
 ## Retained tabs in 158
 

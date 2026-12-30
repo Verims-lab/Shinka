@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BASE44_CONTINUATION.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** User's Base44 architecture replacement instruction and explicit “Hayır, hiçbir SQL kurulumu veya veri aktarımı yapılmadı” reply; canonical product sources and OD-012; official Base44 references below.
 **Purpose:** Current implementation, accepted failure behavior, evidence and deployment handoff.
@@ -10,9 +10,16 @@
 
 ## Current handoff
 
-The [158 release sequence](reports/SHINKA_ARCHITECTURE_158.md#yayin) is the current handoff. The owner integrates Test, adds the optional `UserCalendarAction.recovery_started` boolean, verifies the full 25-definition export, drains older Calendar writers and synchronizes matching functions, shared code and frontend, publishes, then runs Full Health and Security Scan. No production data writes, resets, destructive schema operations or restoration of historical packages are required. For rollback first stop new Calendar mutations and drain outstanding requests. Resolve or quarantine open 158 receipts, then restore paired 157 code with the optional field left in place. Treat both surfaces as shared until independently proven isolated.
+The [159 delivery](reports/SHINKA_CALENDAR_FUNCTIONAL_159.md) is the current package. The owner controls release.
 
-[156 evidence and final inventory](reports/SHINKA_FINAL_STORAGE_156.md). 157 uses the 25 definitions from 156. The 158 additive field still needs owner rollout. Do not expand from 153/154, restore the old journals, or use the retired migration generators. No old test counts, data copy or exhaustive historical backup are prerequisites for this deployment. The private 155 preflight snapshot remains historical, not an instruction to restore.
+1. Integrate the verified Test commit. Verify the same 25 definitions as 158, including `UserCalendarAction.recovery_started`. No schema, backfill, migration or reset is required. Keep existing grants, events, periods and receipts. Do not manufacture missing consent.
+2. Drain in-flight older Calendar mutations. Synchronize the matching backend and shared modules, including `calendar` and `internalHealth`, before exposing the new frontend. Publish the paired package. Confirm Buildmarker-159, HC-153.0, `calendar-readback/159` and the active app ID. Treat Preview and Published as shared data unless independently proven otherwise.
+3. With the [dedicated test setup](SHINKA_RELEASE_HEALTH_CHECK.md#hosted-functional-health), run Functional flows and retain the separate report including cleanup. For an affected owner reopening Calendar, verify an eligible receipt reaches APPLIED with one unchanged period and one matching consent event. Do not retry the original add. Preserve unresolved evidence if any guard fails.
+4. The owner runs live Full Health and Security Scan separately. Verify the saved report and device behavior. Record hosted and device outcomes independently.
+
+For rollback, stop test runs and new mutations, drain requests and check any incomplete cleanup or receipts. Restore the matched 158 functions, shared code and frontend with the existing schema and records intact. 158 cannot automatically finish an already observed pending result. Never erase the period to hide this limitation.
+
+[156 evidence and final inventory](reports/SHINKA_FINAL_STORAGE_156.md). The 158 additive field is present in the inspected environment. Keep the retired storage and reset paths closed.
 
 - The single GeoNames row was updated by ID/scope/revision/window to unset only two obsolete keys. Exact and singleton readback confirmed they are absent and the same counter and credits remain. There is no temporary schema, maintenance endpoint or second writer. Two visible profiles already lacked the removed profile key. The six retired names are absent from both schema sets; production SDK 404 does not prove physical deletion. Do not recreate them to manufacture that proof.
 - Buildmarker-156 / HC-150.0 was published on 30 Dec 2026 (17:03:48 UTC). The owner supplied the published run summary: 148 PASS, 1 FAIL, 13 BLOCKED. Buildmarker-157 / HC-151.0 addresses only this Health follow-up; no database migration or product writer changes. The owner published 157 and confirmed the successful Health run. The Published report on 30 December at 17:32 UTC showed all 162 in-app cases passing. [Evidence and remaining checks](reports/SHINKA_HEALTH_READS_157.md).

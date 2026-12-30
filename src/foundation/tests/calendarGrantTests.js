@@ -35,6 +35,42 @@ function fixture() {
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_GRANT_TESTS = [
+  ['CG159','Finalization needs an exact observed native result, owner and immutable receipt, never domain replay',async()=>{
+    for (const mode of ['same','changedId','absent','partial','terms','withdrawn','peer','otherOwner','badProof','changedIntent','cancelled']) {
+      const b=fixture(), intent=await b.start(), t=b.f.tables;
+      b.f.once('after',c=>c.method==='create'&&c.name===(mode==='partial'?'UserHealthConsentEvent':'UserPeriodRecord'));
+      await rejects(()=>b.run({action:'add',date:'2026-10-01',health_consent:true,...intent}));
+      const before=b.counts().writes, receipt=t.UserCalendarAction[0];
+      const status=await b.run({action:'read',status_only:true,...intent});
+      const reopened=await b.run({action:'read'});
+      check(b.counts().writes===before&&receipt.status==='PENDING'&&status.checkedAction.status==='PENDING');
+      const observed = "observedRevision" in status ? status.observedRevision : undefined;
+      check((mode==='partial'?!observed:observed===reopened.revision)&&
+        ("observedRevision" in reopened ? reopened.observedRevision : undefined)===observed);
+      const body={action:'finalize',...intent,observed_revision:observed || 'a'.repeat(64)};
+      if(mode==='changedId')t.UserPeriodRecord[0].id='replacement';
+      if(mode==='absent')t.UserPeriodRecord.length=0;
+      if(mode==='terms')t.UserTermsAcceptance.length=0;
+      if(mode==='withdrawn')t.UserHealthConsent[0].consent_status='WITHDRAWN';
+      if(mode==='peer')t.UserCalendarAction.push({...receipt,id:'peer',action_id:crypto.randomUUID()});
+      if(mode==='otherOwner')receipt.user_id='ownerB';
+      if(mode==='badProof')body.observed_revision='b'.repeat(64);
+      if(mode==='changedIntent')receipt.desired_date='2026-10-02';
+      if(mode==='cancelled')receipt.status='CANCELLED';
+      const index=b.f.state.calls.length;
+      if(mode==='same'){
+        const [one,two]=await Promise.all([b.run(body),b.run(body)]);
+        check(one.mutationConfirmed&&two.mutationConfirmed&&receipt.status==='APPLIED'&&receipt.result_revision===observed);
+        const after=b.counts().writes;
+        check((await b.run(body)).mutationConfirmed&&b.counts().writes===after);
+        check(t.UserPeriodRecord.length===1&&b.f.state.calls.slice(index).every(c=>['filter','get'].includes(c.method)||
+          c.name==='UserCalendarAction'&&c.method==='updateMany'&&c.args[0].id===receipt.id&&c.args[0].status==='PENDING'));
+      }else{
+        await rejects(()=>b.run(body));
+        check(b.counts().writes===before&&receipt.status!=='APPLIED',mode);
+      }
+    }
+  }],
   ['CG154','All five first-consent write boundaries preserve a single action across transport failure',async()=>{
     for(const status of [429,503,504])for(const when of ['before','after'])for(let at=1;at<=5;at++){
       const b=fixture(), intent=await b.start();

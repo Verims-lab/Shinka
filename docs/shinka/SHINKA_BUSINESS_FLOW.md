@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -23,6 +23,12 @@
 A new daily assignment requires a single ACTIVE profile. The worker allocates an empty row, binds its ID to the server-local day and conditionally fills that ID. A fresh authenticated hydrate can return `pendingDaily` with `FIRST_SHINKA_DEPENDENCY` after a skipped cycle. This permits a new preparation attempt after any server cooldown. Preserve permanent stops. Reopening Home normally uses `today`. On a waiting card, passive checks use `existing` and an explicit pull after the wait can use `resume` for an already bound day. No binding means no write by `resume`. After a server-observed unbound state, a deliberate user pull can start `today` under fresh admission and the same conditional binding checks. Absence never schedules a new write. A prior verified daily still establishes prior progress. Recheck eligibility and the current consent before selection. Only a verified assignment can replace the temporary pair. The [storage rules](SHINKA_DATA_MODEL.md) apply to Home and the inactive scheduler.
 
 [153 changes and evidence](reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+
+### Calendar after skipping cycle setup
+
+The first start requires the user’s explicit health choice. The server records one intent, the active grant and its event, and the period. Existing consent skips the grant writes. Each add, move or confirmed delete requires a verified result for the exact operation. A move retains the native ID.
+
+If the change is visible but the receipt is still pending, Calendar can complete that receipt separately on the active screen or after a fresh opening. It sends no second period change. The server must verify the same native result, access and active consent again. A missing period after add, competing receipt, inconsistent event or withdrawal prevents confirmation. The user can browse while uncertain. There is no technical continuation button and no automatic replay.
 
 ### Returning to a retained screen
 
@@ -52,7 +58,7 @@ A failed acknowledgement is distinct from a failed write. ON-05 uses an admitted
 
 ## 105 — Period changes in Calendar
 
-Only explicit save, move and confirmed delete can write. When the result is uncertain, the user can browse and refresh. Confirmation requires the current server projection and matching original receipt. An explicit admission 429 before dispatch can unlock ordinary actions after a verified, writable read with no pending work. A missing receipt after a lost response does not prove that a request failed. Durable incomplete operations remain protected until authoritative resolution. [105 decision](reports/SHINKA_CALENDAR_USER_FLOW_105.md).
+Only explicit save, move and confirmed delete can change periods. When the result is uncertain, the user can browse and refresh. Confirmation requires the current server projection and matching original receipt. An explicit admission 429 before dispatch can unlock ordinary actions after a verified, writable read with no pending work. A missing receipt after a lost response does not prove that a request failed. Durable incomplete operations remain protected until authoritative resolution. [105 decision](reports/SHINKA_CALENDAR_USER_FLOW_105.md).
 
 ## 103 — Calendar confirmation and refresh feedback
 

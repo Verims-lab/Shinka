@@ -2,11 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
+
+## Calendar recovery and Health evidence in 159
+
+Test the UI and handler together with a failure after the physical write. Count the real fixture rows, preserve native identity, require a verified receipt and run both browser engines. Read and status paths must remain read-only. Never replay a period or grant to close a receipt. Compare the uninterrupted workload separately from the interrupted path.
+
+Keep static, synthetic, live read-only and hosted functional results separate. Update both plans and their evidence contracts when scope changes. Local fixtures, browser rehearsals and ordinary Health cannot approve functional readiness. Keep real operator declarations and this [isolated run procedure](SHINKA_RELEASE_HEALTH_CHECK.md#hosted-functional-health).
 
 ## Current performance evidence
 

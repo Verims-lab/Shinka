@@ -69,7 +69,8 @@ export function createCalendarController(request, now = () => Date.now(), timers
     }
   };
   const unresolved = () => !!state.pendingOperation || state.outcome === 'unknown' || state.serverPending;
-  const operationView = (intent, status = 'UNCONFIRMED') => Object.freeze({
+  const operationView = (intent, status = 'UNCONFIRMED', observedRevision = null) => Object.freeze({
+    ...(observedRevision ? { observedRevision } : {}),
     action_id: intent.payload.action_id, revision: intent.payload.revision,
     operation: intent.operation || intent.action, date: intent.date || intent.payload.date,
     ...(intent.payload.period_id || intent.period_id ? { period_id: intent.payload.period_id || intent.period_id } : {}), status,
@@ -218,7 +219,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
             !state.moving && state.selected && state.selected.slice(0, 7) !== value.month ? { selected: '' } : {}),
           ...(!retry && !value.pendingReview && state.outcome === 'unknown' ? { outcome: null, error: null, canContinue: false } : {}),
           ...(value.pendingReview ? { outcome: 'unknown', error: 'CALENDAR_PENDING_REVIEW' } : {}),
-          ...(value.recovery ? { action: retry.action, outcome: 'unknown', error: 'CALENDAR_PENDING_REVIEW', pendingOperation: operationView(retry, value.checkedAction?.status || 'PENDING') } : {}) });
+          ...(value.recovery ? { action: retry.action, outcome: 'unknown', error: 'CALENDAR_PENDING_REVIEW', pendingOperation: operationView(retry, value.checkedAction?.status || 'PENDING', value.observedRevision) } : {}) });
       } catch (e) {
         if (owner !== generation || ticket !== readGeneration || disposed) return;
         const current = month === state.month;
@@ -287,12 +288,15 @@ export function createCalendarController(request, now = () => Date.now(), timers
     months.clear();
     explicitCheck = null;
     readGeneration++; readPending?.abort.abort(); readPending = null;
-    set({ loading: false, busy: true, canContinue: false, error: null, success: null, action, outcome: 'pending', pendingOperation: operationView(intent) });
+    const observedRevision = state.pendingOperation?.observedRevision;
+    set({ loading: false, busy: true, canContinue: false, error: null, success: null, action, outcome: 'pending',
+      ...(action === 'finalize' ? { confirmDelete: false } : {}), pendingOperation: operationView(intent) });
     try {
       // A known PENDING receipt supplies the stored operation/date/consent
       // to the backend. Only the immutable receipt identity travels on resume.
-      const body = action === 'resume' ? { action_id: payload.action_id, revision: payload.revision, month: payload.month } : payload;
-      const value = await request(action, body, { timeoutMs });
+      const body = action === 'resume' || action === 'finalize' ? { action_id: payload.action_id, revision: payload.revision, month: payload.month } : payload;
+      const value = await request(action, action === 'finalize'
+        ? { ...body, observed_revision: observedRevision } : body, { timeoutMs });
       if (owner !== generation || disposed || retry !== intent) return;
       assertCalendarMutation(intent.operation || action, operationView(intent), value);
       confirm(value, intent.operation || action, !replay && startedInspection === inspection);
@@ -357,7 +361,7 @@ export function createCalendarController(request, now = () => Date.now(), timers
           explicitCheck = { intent, owner, status: value.checkedAction.status, read: observedRead, at: checkedAt };
         }
       }
-      set({ ...displayed(value), canContinue: dateAllowed, outcome: 'unknown', pendingOperation: operationView(intent, value.checkedAction.status), error: 'CALENDAR_PENDING_REVIEW' });
+      set({ ...displayed(value), canContinue: dateAllowed, outcome: 'unknown', pendingOperation: operationView(intent, value.checkedAction.status, pending ? value.observedRevision : null), error: 'CALENDAR_PENDING_REVIEW' });
     } catch (e) {
       if (owner !== generation || disposed || retry !== intent) return;
       const diagnostic = productFailureEvidence(e);
@@ -407,6 +411,12 @@ export function createCalendarController(request, now = () => Date.now(), timers
       if (!open) { set({ confirmDelete: false }); return; }
       const start=state.value?.starts.find(row=>row.date===state.selected);
       if (hasViewedMonth() && !state.busy && !state.loading && !state.viewStale && !unresolved() && state.value?.writable && start) set({ confirmDelete: true, editing: start, moving: false });
+    },
+    finalizeObserved() {
+      const observed = state.pendingOperation;
+      if (!retry || state.outcome !== 'unknown' || observed?.status !== 'PENDING' || !observed.observedRevision ||
+          observed.action_id !== retry.payload.action_id || observed.revision !== retry.payload.revision || !visible()) return;
+      return submit('finalize', true);
     },
     retry: () => reconcile(false), continueIntent: () => reconcile(true),
     invalidate() { generation++; readGeneration++; startedAt = verifiedAt = passiveRetryAt = -Infinity; clearWait(); readPending?.abort.abort(); readPending = null; mutationPending?.abort?.abort(); mutationPending = null; set({ ...hide(), busy: false, checking: false, loading: false, error: null, refreshError: null, readDiagnostic: null, success: null }); },

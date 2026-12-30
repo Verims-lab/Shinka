@@ -1,3 +1,7 @@
+import { handleCalendarRequest } from '../../../base44/shared/calendarOperation.js';
+import { createCalendarClient } from '../../../base44/shared/nativeCalendarClient.js';
+import { createCalendarReadContext } from '../../../base44/shared/calendarReadContext.js';
+import { TERMS_URL } from '../../../base44/shared/termsAcceptance.js';
 import { calendarRequest } from '@/services/calendarService';
 import { nativeFixture } from './nativeFixture';
 import { createElement } from 'react';
@@ -47,6 +51,67 @@ const ordinary = (host, reloadExpected = false) => {
 };
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_UI_TESTS = [
+ ['CU22','A fresh app completes an existing-grant pending result with only its receipt, including another month',async()=>probe(async(root,host)=>{
+   const f=nativeFixture(),calls=[];
+   f.tables.UserTermsAcceptance.push({id:'terms',user_id:'ownerA',terms_version:'fixture',status:'ACCEPTED',
+     document_url:TERMS_URL,intent_id:crypto.randomUUID(),accepted_at:f.now().toISOString()});
+   const request=async(action,body)=>{
+     const {calendarOperation}=await import('../../../base44/shared/calendarOperation.js');
+     calls.push({action,...body});
+     return calendarOperation(createCalendarClient(f.raw(),null,()=> 'fixture'),{timezone:'Europe/Istanbul',action,...body},{native:true,now:f.now});
+   };
+   const intent={action_id:crypto.randomUUID(),revision:(await request('read',{})).revision};
+   f.once('after',c=>c.name==='UserPeriodRecord'&&c.method==='create');
+   await request('add',{...intent,date:'2026-09-27'}).then(()=>check(false),e=>check(e.message==='SYNTHETIC_LOST_RESPONSE'));
+   const period=f.tables.UserPeriodRecord[0];
+   calls.length=0;
+   root.render(createElement(Calendar,{language:'en',request}));
+   await until(()=>day(host,'2026-10-01')&&host.querySelector('[data-calendar-feedback=success]'),'app recovery');
+   check(calls.map(c=>c.action).join()==='read,finalize,read'&&calls[1].action_id===intent.action_id);
+   check(f.tables.UserCalendarAction[0].status==='APPLIED'&&f.tables.UserPeriodRecord.length===1&&period.id===f.tables.UserPeriodRecord[0].id);
+   check(f.state.calls.filter(c=>c.name==='UserPeriodRecord'&&c.method!=='filter').length===1);ordinary(host);
+ })],
+ ['CU21','First grant survives a real handler readback 429 and reopens with one applied native period',async()=>probe(async(root,host)=>{
+   const f=nativeFixture({granted:false}),calls=[],logs=[];
+   f.state.time='2026-12-30T20:52:00Z';
+   f.tables.UserTermsAcceptance.push({id:'terms',user_id:'ownerA',terms_version:'fixture',status:'ACCEPTED',
+     document_url:TERMS_URL,intent_id:crypto.randomUUID(),accepted_at:f.now().toISOString()});
+   const client={functions:{invoke:async(_name,body)=>{
+     calls.push(body);
+     let time=0;
+     const reads=createCalendarReadContext({now:()=>time,sleep:async ms=>{time+=ms;},emit:(event,data)=>logs.push([event,data])});
+     f.state.before=c=>{
+       if(body.action==='add'&&f.tables.UserPeriodRecord.length&&c.name==='UserHealthConsent'&&c.method==='filter')
+         throw {response:{status:429,headers:{'retry-after':'1'}}};
+     };
+     const response=await handleCalendarRequest(new Request('https://fixture.invalid/calendar',{method:'POST',body:JSON.stringify(body)}),
+       ()=>createCalendarClient(f.raw(),reads,()=> 'fixture'),{native:true,now:f.now,reads});
+     const data=await response.json();
+     if(!response.ok)throw {response:{status:response.status,data,headers:response.headers}};
+     return {data};
+   }}};
+   const request=(action,body,options)=>calendarRequest(action,body,client,undefined,options);
+   const open=async key=>{
+     root.render(createElement(Calendar,{key,language:'tr',request}));
+     await until(()=>host.querySelector('[data-calendar-root]')&&day(host,'2026-12-25')&&!loading(host),'calendar ready');
+   };
+   await open('first');await choose(host,'2026-12-25');
+   const add=host.querySelector('[data-calendar-add]');
+   check(add.disabled&&calls.length===1);
+   host.querySelector('input[type=checkbox]').click();await pause();
+   check(!add.disabled);add.click();add.click();
+   await until(()=>logs.some(([,m])=>m.httpStatus===429&&m.failedStage==='CALENDAR_READBACK'&&m.periodWrite==='ACKNOWLEDGED'),'post-write 429');
+   const [receipt]=f.tables.UserCalendarAction,[period]=f.tables.UserPeriodRecord;
+   check(receipt.status==='PENDING'&&period.period_start_date==='2026-12-25'&&!host.querySelector('[data-calendar-feedback=success]'));
+   await until(()=>host.querySelector('[data-calendar-feedback=success]'),'persisted period left PENDING after 429',280);
+   check(receipt.status==='APPLIED'&&!!receipt.result_revision&&calls.filter(c=>c.action==='add').length===1);
+   check(calls.slice(1).every(c=>c.action_id===receipt.action_id&&c.revision===receipt.base_revision));
+   root.render(null);await until(()=>!host.firstChild);await open('reopen');await choose(host,'2026-12-25');
+   check(host.querySelector('[data-calendar-move]')&&f.tables.UserPeriodRecord[0].id===period.id,'reopened native start missing');
+   check(['UserHealthConsent','UserHealthConsentEvent','UserPeriodRecord','UserCalendarAction'].every(n=>f.tables[n].length===1));
+   check(f.state.calls.filter(c=>c.name==='UserPeriodRecord'&&c.method!=='filter').length===1);
+   ordinary(host);
+ })],
  ['CU18','An uncertain first save gets at most two read-only checks; a saved period is never replayed',async()=>probe(async(root,host)=>{
    const f=nativeFixture(),calls=[];
    f.once('after',call=>call.name==='UserPeriodRecord'&&call.method==='create');

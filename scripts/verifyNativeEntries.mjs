@@ -240,6 +240,8 @@ export async function verifyNativeEntries(root) {
     '../../shared/internalHealthOperations.js':{internalHealthOperation},
     '../../shared/healthPersistence.js':{healthUploadSigner:()=>{throw new Error('UNEXPECTED_SIGNER');}},
     '../../shared/geonamesRuntimeProbe.js':{createGeoNamesRuntimeProbe:()=>()=>{throw new Error('UNEXPECTED_PROVIDER_CALL');}},
+    '../../shared/functionalHealth.js':await import('../base44/shared/functionalHealth.js'),
+    '../../shared/adminTestPreview.js':await import('../base44/shared/adminTestPreview.js'),
     '../../shared/healthEvidenceRead.js':{readHealthEvidence}, '../../shared/nativeReadiness.js':{nativeReadiness},
     '../../shared/contentLibraryOperation.js':{contentLibraryOperation}, '../../shared/contentArtifactOperation.ts':{artifactOperation},
     'npm:astronomy-engine@2.1.19':await import('astronomy-engine'),

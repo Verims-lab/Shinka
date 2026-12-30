@@ -1,3 +1,5 @@
+import { functionalHealth } from '../../shared/functionalHealth.js';
+import { createPreviewSigner } from '../../shared/adminTestPreview.js';
 import { healthUploadSigner } from '../../shared/healthPersistence.js';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { withUserLifecycle } from '../../shared/userLifecycle.js';
@@ -20,6 +22,13 @@ const runGeoNamesProbe=createGeoNamesRuntimeProbe();
 // admission. Product writers keep createNativeClient's tombstone denial.
 // This entry exposes no arbitrary entity or mutation operation.
 export default (req) => handleInternalRequest(req, request=>withTermsAdmission(withUserLifecycle(createClientFromRequest(request),{ownerById:true}),()=>secrets.get('SHINKA_TERMS_VERSION')),(client,body,principal,requestId)=>{
+  if (['functionalStart','functionalInspect','functionalCleanup'].includes(body.action)) {
+    return functionalHealth(client, principal, body, {
+      policy: { appId: secrets.get('ADMIN_TEST_TOOLS_APP_ID'), label: secrets.get('ADMIN_TEST_TOOLS_ENVIRONMENT') },
+      owner: secrets.get('SHINKA_FUNCTIONAL_USER_ID'),
+      signer: createPreviewSigner(secrets.get('ADMIN_TEST_TOOLS_PREVIEW_KEY'), () => new Date(), 30 * 60 * 1000),
+    });
+  }
   if (body.action==='readEvidence') return readHealthEvidence(body, principal, {
     nativeReadiness:()=>nativeReadiness(client,{onePass:true},principal),
     contentCounts:()=>internalHealthOperation(client,{action:'contentCounts'}),

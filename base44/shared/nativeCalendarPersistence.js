@@ -33,9 +33,10 @@ async function change(client, principal, body, now, stage) {
     if (!Array.isArray(rows) || rows.length > 1 || rows.some(row => row.user_id !== owner || row.action_id !== receiptActionId)) fail('CALENDAR_ACTION_CONFLICT');
     return rows[0] || null;
   };
-  const entry = body.action !== 'resume';
+  const finalizeOnly = body.action === 'finalize';
+  const entry = !finalizeOnly && body.action !== 'resume';
   let receipt = entry ? null : await lookup();
-  if (body.action === 'resume') {
+  if (!entry) {
     if (!receipt || !['PENDING','APPLIED'].includes(receipt.status) || body.revision !== receipt.base_revision) fail('CALENDAR_STATE_CHANGED');
     const original = { ...body, action: receipt.operation, date: receipt.desired_date, period_id: receipt.period_id, health_consent: false };
     // initial_grant describes the server's consent state, not necessarily the
@@ -109,6 +110,15 @@ async function change(client, principal, body, now, stage) {
   };
   // Only used immediately after the period writer's post-admission.
   const observeTwice = async () => reader.repeatObservation(await reader.observeEntry());
+  // A separate, receipt-only mutation. In particular, never fall through to
+  // recoverGrant or to an add/edit/delete writer if the observed result vanished.
+  if (finalizeOnly) {
+    stage('CALENDAR_READBACK');
+    const first = await reader.observe(receipt.initial_grant ? receipt.grant_at : null);
+    if (!validateCalendarAccess(first, owner) || !sameResult(first) ||
+        await calendarRevision(first) !== body.observed_revision) fail('CALENDAR_READBACK_CONFLICT');
+    return finish(await reader.repeatObservation(first));
+  }
   const recoverGrant = async (observation = null) => {
     // A newly created receipt is independently verified at the first grant
     // write boundary. Existing receipts retain this early recovery check.

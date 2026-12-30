@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_CODE_STANDARDS.md
 **Status:** ACTIVE — enforceable
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-04 §14, SRC-05 §2
 **Purpose:** Engineering rules every package must satisfy.
@@ -13,6 +13,7 @@
 - **C. UI separation:** no business logic in JSX/pages; UI calls services/hooks (H03-006 enforces for internal UI).
 - **D. Validation:** server-side mandatory; client validation is UX only.
 - **E. Idempotency:** retryable create/update needs deterministic keys (user+local day, message+type). For daily assignment use the bound native ID and current empty-state predicate. Never clear a binding on timeout. Keep authorized mutation distinct from passive status reads.
+- **Receipt verification.** A passive read can expose a result digest. Only a fresh, guarded operation may complete the original receipt after repeated verification. Never use that digest as authorization. Keep hosted functional proof and cleanup out of synthetic and read-only verdicts.
 - **F. Error taxonomy:** machine codes internally (`src/foundation/errors.js`), safe localized copy externally, no raw provider errors.
 - **G. Secrets:** none in client code or logs; no hardcoded credentials; no personal-email privilege (H03-003/004).
 - **H. Time:** Date, UTC DateTime, local Time and IANA timezone stay distinct types.
