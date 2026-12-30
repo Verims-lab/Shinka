@@ -42,7 +42,7 @@ export async function requireInternalAdmin(client) {
   assertAdmin(principal, "FORBIDDEN_INTERNAL_TOOLING");
   return principal;
 }
-export async function handleInternalRequest(req, createClient, operation) {
+export async function handleInternalRequest(req, createClient, operation, { healthEvidence = false } = {}) {
   const requestId=crypto.randomUUID();
   const started = Date.now();
   let stage='SESSION_AUTH_LIFECYCLE';
@@ -53,12 +53,15 @@ export async function handleInternalRequest(req, createClient, operation) {
     // Admin-only; the 1 MB limit is the existing Health report size contract.
     const body = await readBoundedJson(req, 1000000, (code, status) => { throw new InternalError(code, status); }, { allowEmpty: true });
     stage='OPERATION';
-    return Response.json(await operation(client, body, principal),{headers:{'X-Shinka-Request-Id':requestId}});
+    return Response.json(await operation(client, body, principal, requestId),{headers:{'X-Shinka-Request-Id':requestId}});
   } catch (error) {
     const known = error instanceof InternalError;
     const diagnostic = healthReadDiagnostic(error, { stage, durationMs: Date.now() - started });
     const retryDelay = error?.retryAfterMs ?? retryAfterMs(error);
     const headers = diagnostic.httpStatus === 429 && Number.isFinite(retryDelay) && retryDelay >= 0 ? { 'Retry-After': String(Math.ceil(retryDelay / 1000)) } : {};
-    return Response.json({ error_code: known ? error.code : "INTERNAL_OPERATION_FAILED", stage: known && error.stage || stage, request_id:requestId, diagnostic: { ...diagnostic, requestId }, ...(known && error.uploadReceipt ? {uploadReceipt:error.uploadReceipt}: {}) }, { status: known ? error.status : 500, headers });
+    const limited = diagnostic.code === 'RATE_LIMITED' && diagnostic.httpStatus === 429;
+    const status = healthEvidence && limited ? 429 : known ? error.status : 500;
+    if (healthEvidence) console.warn('SHINKA_HEALTH_READ_FAILURE', JSON.stringify({ ...diagnostic, requestId, status, retryAfterMs: Number.isFinite(retryDelay) ? retryDelay : null }));
+    return Response.json({ error_code: known ? error.code : "INTERNAL_OPERATION_FAILED", stage: known && error.stage || stage, request_id:requestId, diagnostic: { ...diagnostic, requestId }, ...(known && error.uploadReceipt ? {uploadReceipt:error.uploadReceipt}: {}) }, { status, headers });
   }
 }

@@ -12,13 +12,24 @@ export const ONBOARDING_CLOSURE_TESTS = [
  ['OF01','Device variants/fallback and saved language precedence; initialization never replaces a saved preference',async()=>{
   for(const [locale,expected] of [['tr-TR','tr'],['TR','tr'],['en-US','en'],['en-GB','en'],['de-DE','en'],['','en'],['trash','en']])check(resolveLanguage(undefined,locale)===expected,locale);
   check(resolveLanguage('tr','en-US')==='tr'&&resolveLanguage('en','tr-TR')==='en');
-  const f=await closureFixture();f.rows.user_preferences[0].language_code='tr';
+  const f=await closureFixture();
+  Object.assign(f.rows.user_preferences[0],{language_code:'tr',theme_code:'dark',timezone:'Europe/London',notifications_enabled:true});
+  const before=JSON.stringify(f.rows);
   await f.request('initialize',{language_code:'en',timezone:'Europe/Istanbul'});
-  check((await f.request('hydrate')).preferences.language_code==='tr','saved preference overwritten');
-  const reset=youFixture();await reset.request('savePreferences',preferencesIntent(await reset.request('read'),{language_code:'en'}));
-  seedLegacyReset(reset);
-  const hydrated=await onboardingOperation(reset.client(),{action:'hydrate'},{now:reset.now});
-  check(hydrated.state==='AUTHENTICATED_PROFILE_REQUIRED'&&hydrated.preferences.language_code==='en'&&resolveLanguage(hydrated.preferences.language_code,'tr-TR')==='en','reset lost saved You language');
+  const {preferences}=await f.request('hydrate');
+  check(preferences.language_code==='tr'&&preferences.theme_code==='dark'&&preferences.timezone==='Europe/London'&&preferences.notifications_enabled===true,'saved preference overwritten');
+  check(JSON.stringify(f.rows)===before,'initialize changed existing state');
+ }],
+ ['OF05','A historical reset denies hydration and initialization without writing or altering saved You preferences',async()=>{
+  const f=youFixture();
+  await f.request('savePreferences',preferencesIntent(await f.request('read'),{language_code:'en'}));
+  check(f.tables.UserPreferences.find(row=>row.user_id==='ownerA')?.language_code==='en','fixture did not save You preferences');
+  seedLegacyReset(f);
+  const offset=f.state.calls.length, before=JSON.stringify(f.tables);
+  for (const body of [{action:'hydrate'},{action:'initialize',language_code:'tr',timezone:'Europe/Istanbul'}]) {
+   await rejects(()=>onboardingOperation(f.client(),body,{now:f.now}),'TEST_TARGET_BUSY');
+  }
+  check(JSON.stringify(f.tables)===before&&f.state.calls.slice(offset).every(call=>['get','filter','list','count'].includes(call.method)),'read-only reset fence changed state');
  }],
  ['OF02','DOB alone crosses actual service/handler/native readback with NULL time/all five place fields and zero provider construction',async()=>{
   const f=await closureFixture();const result=await f.request('saveProfile',auditProfile);

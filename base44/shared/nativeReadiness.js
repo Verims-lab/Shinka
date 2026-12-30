@@ -1,4 +1,5 @@
-import { requireInternalAdmin } from './internalAuthorization.js';
+import { assertAdmin, requireInternalAdmin } from './internalAuthorization.js';
+import { retryAfterMs } from './healthReadRetry.js';
 import { healthReadDiagnostic, healthReadError } from './healthReadDiagnostics.js';
 export const NATIVE_READINESS_SCHEMAS = Object.freeze(['OwnerRestriction', 'UserCalendarAction', 'InternalHealthRun', 'UserTermsAcceptance', 'PrivacyRecoveryReceipt']);
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -6,8 +7,9 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 // Reads are sequential (no 5-read burst after the admission reads) with at most
 // one wait+retry per schema on RATE_LIMITED. The budget only gates retry starts;
 // it does not impose a hard timeout on the reads themselves.
-export async function nativeReadiness(client, { wait = pause, retryDelayMs = 800, budgetMs = 6000, clock = () => Date.now() } = {}) {
-  await requireInternalAdmin(client);
+export async function nativeReadiness(client, { wait = pause, retryDelayMs = 800, budgetMs = 6000, clock = () => Date.now(), onePass = false } = {}, admittedPrincipal = null) {
+  if (admittedPrincipal) assertAdmin(admittedPrincipal, 'FORBIDDEN_INTERNAL_TOOLING');
+  else await requireInternalAdmin(client);
   const deadline = clock() + budgetMs, schemas = [];
   for (const name of NATIVE_READINESS_SCHEMAS) {
     const started = clock();
@@ -21,8 +23,10 @@ export async function nativeReadiness(client, { wait = pause, retryDelayMs = 800
     try { schemas.push(await read()); }
     catch (first) {
       let error = first, diagnostic = healthReadDiagnostic(first, { stage: 'ENTITY_READ', durationMs: clock() - started });
-      if (diagnostic.code === 'RATE_LIMITED' && clock() + retryDelayMs < deadline) {
-        await wait(retryDelayMs);
+      const hint = retryAfterMs(first, clock());
+      const delay = hint === null ? null : Math.max(hint, retryDelayMs);
+      if (!onePass && diagnostic.code === 'RATE_LIMITED' && diagnostic.httpStatus === 429 && delay !== null && clock() + delay < deadline) {
+        await wait(delay);
         try { schemas.push(await read()); continue; }
         catch (second) { error = second; diagnostic = healthReadDiagnostic(error, { stage: 'ENTITY_READ', durationMs: clock() - started }); }
       }

@@ -9,7 +9,7 @@ import { dailyReferenceMigration } from './dailyReferenceMigration.js';
 import { healthRetention } from './healthRetention.js';
 
 // Called only inside handleInternalRequest, after server auth.me() succeeds.
-export async function internalHealthOperation(client, body, {geoNamesTransportProbe=null, uploadSigner=null}={}) {
+export async function internalHealthOperation(client, body, {geoNamesTransportProbe=null, uploadSigner=null}={}, admittedPrincipal=null) {
   if (body.action === 'healthRetention') {
     if (Object.keys(body).some(key=>!['action','request'].includes(key))) throw new InternalError('INVALID_REQUEST',400);
     return healthRetention(client,body.request);
@@ -23,7 +23,7 @@ export async function internalHealthOperation(client, body, {geoNamesTransportPr
   }
   if (body.action === 'nativeReadiness') {
     if (Object.keys(body).length !== 1) throw new InternalError('INVALID_REQUEST', 400);
-    return nativeReadiness(client);
+    return nativeReadiness(client, undefined, admittedPrincipal);
   }
   if(body.action==='geoNamesTransportProbe'){
     if(Object.keys(body).length!==1)throw new InternalError('INVALID_REQUEST',400);
