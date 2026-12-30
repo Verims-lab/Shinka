@@ -30,7 +30,7 @@ export function responseRetryDelay(error, now = Date.now()) {
 
 export function healthReadRetryAllowed(name, body, error, diagnostic) {
   const readOnly = (name === 'contentLibrary' && ['verify', 'moonDryRun'].includes(body?.action)) ||
-    (name === 'internalHealth' && ['contentCounts', 'nativeReadiness'].includes(body?.action)) ||
+    (name === 'internalHealth' && ['contentCounts', 'nativeReadiness', 'readEvidence'].includes(body?.action)) ||
     (name === 'validateContentArtifacts' && body?.mode === 'live');
   const status = error?.status ?? error?.response?.status ?? error?.originalError?.response?.status;
   // Never override real authorization/client errors using an inner diagnostic.

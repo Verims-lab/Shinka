@@ -311,6 +311,7 @@ export const base44 = {
       if (fixture) return { data: structuredClone(fixture) };
       return { data: { error_code: 'DAILY_ATOMIC_CAPABILITY_REQUIRED' } };
     }
+    if(name==='internalHealth' && body.action==='readEvidence') throw {status:503, data:{diagnostic:{code:'SERVICE_UNAVAILABLE',httpStatus:503,stage:'OPERATION'}}};
     if(name==='internalHealth' && body.action==='save') {globalThis.__savedHealthReport=body.report;const row={id:'synthetic-health',run_id:body.report.runId,build_marker:body.report.buildMarker,health_catalog_version:body.report.healthCatalogVersion,status:body.report.gate.status,started_at:body.report.startedAt,report_file_uri:'private/synthetic-health.json'};if(!healthRuns.some(r=>r.run_id===row.run_id))healthRuns.push(row);return {data:{id:row.id,run_id:row.run_id}};}
     if(name==='internalHealth' && body.action==='report') {if(!healthRuns.some(r=>r.id===body.runId))throw new Error('SYNTHETIC_UNKNOWN_REPORT');return {data:{signed_url:'https://health-report.example.invalid/synthetic-report.json'}};}
     if (body.action === 'list') return { data: { runs: healthRuns } };

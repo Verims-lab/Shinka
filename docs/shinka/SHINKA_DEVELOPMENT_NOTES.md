@@ -2,11 +2,15 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-156
+**Current BuildMarker:** Buildmarker-157
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md, source history and linked delivery records
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Local alignment and retained release evidence.
+
+## 157 published-156 Health follow-up
+
+[Reproduction, log limits and measured evidence](reports/SHINKA_HEALTH_READS_157.md). OF01 now tests ordinary preference preservation; OF05 proves a historical reset denies without writing. Five previously separate Health read sources share one fresh request admission. A single controlled retry respects the provider delay and remaining case budget; access, malformed evidence and temporary throttling remain distinct. Content, data model, and product authorization are unchanged.
 
 ## 156 final storage and measurement cleanup
 

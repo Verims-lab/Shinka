@@ -47,13 +47,13 @@ await test('SS02b reset separates in-flight work and stale success', async () =>
 });
 await test('SS05 nativeReadiness sequential, one retry per schema', async () => {
   let inFlight = 0, peak = 0, waits = 0; const fails = { OwnerRestriction: 1, PrivacyRecoveryReceipt: 9 };
-  const entities = new Proxy({}, { get: (_, name) => ({ filter: async () => { inFlight++; peak = Math.max(peak, inFlight); await Promise.resolve(); inFlight--; if ((fails[name] ?? 0) > 0) { fails[name]--; throw http(429); } return [{ id: 'r' }]; } }) });
+  const entities = new Proxy({}, { get: (_, name) => ({ filter: async () => { inFlight++; peak = Math.max(peak, inFlight); await Promise.resolve(); inFlight--; if ((fails[name] ?? 0) > 0) { fails[name]--; throw Object.assign(http(429),{headers:{'retry-after':'1'}}); } return [{ id: 'r' }]; } }) });
   const result = await nativeReadiness({ auth: { me: async () => ({ id: 'adminA', role: 'admin' }) }, asServiceRole: { entities } }, { wait: async () => { waits++; } });
   const by = Object.fromEntries(result.schemas.map(r => [r.name, r]));
   check(peak === 1 && waits === 2, `peak ${peak} waits ${waits}`); check(by.OwnerRestriction.readable && by.PrivacyRecoveryReceipt.diagnostic.code === 'RATE_LIMITED');
 });
 await test('SS05b budget only gates retries (not a hard timeout)', async () => {
-  let t = 0, waits = 0; const entities = new Proxy({}, { get: () => ({ filter: async () => { t += 4000; throw http(429); } }) });
+  let t = 0, waits = 0; const entities = new Proxy({}, { get: () => ({ filter: async () => { t += 4000; throw Object.assign(http(429),{headers:{'retry-after':'1'}}); } }) });
   await nativeReadiness({ auth: { me: async () => ({ id: 'adminA', role: 'admin' }) }, asServiceRole: { entities } }, { wait: async () => { waits++; }, clock: () => t });
   check(waits === 1, `waits ${waits}`);
 });

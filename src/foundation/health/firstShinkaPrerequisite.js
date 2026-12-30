@@ -30,7 +30,8 @@ export async function firstShinkaPrerequisite(ctx) {
     state: prerequisite.evidence.actual?.state ?? status,
     contentReady: contentStatus === 'PASS', moonReady: moon?.ready === true,
     contentStatus, content: contentReadinessEvidence(library), moonStatus, moon: moonEvidence.summary, native: prerequisite.evidence.actual,
-    diagnostics, readAttempts,
+    diagnostics: {...diagnostics, ...(prerequisite.evidence.actual?.diagnostic ? {nativeReadiness:prerequisite.evidence.actual.diagnostic} : {})},
+    readAttempts: {...readAttempts, ...(prerequisite.evidence.actual?.readAttempt ? {nativeReadiness:prerequisite.evidence.actual.readAttempt} : {})},
   }, 'verified original and effective source hashes, native relations and strategy, and current Moon coverage',
   'Read-only prerequisites; missing coverage remains BLOCKED, malformed/conflicting evidence FAIL. H09-901 still requires hosted mutations.'), status);
 }

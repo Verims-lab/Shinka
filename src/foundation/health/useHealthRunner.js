@@ -57,21 +57,21 @@ export function useHealthRunner(operations = DEFAULT_OPERATIONS) {
       if (lock.current || !mounted.current) return;
       lock.current = true;
       const ticket=++generation.current; recovery.current={}; controller.current=new AbortController();
+      const {signal} = controller.current;
       setReport(null);
       setProgress([0, 0]);
       setRunning(true);
       setSaveError(null);setSaveState('IDLE');
       try {
         const completed = await operations.run({
-          suiteId, signal:controller.current.signal,
+          suiteId, signal,
           onProgress: (done, total) => {
             if (mounted.current && ticket===generation.current) setProgress([done, total]);
           },
         });
-        if (mounted.current && ticket===generation.current) setReport(completed);
-        // A user-started run may finish after navigation. Preserve its audit record,
-        // but never update a disposed screen or start another history request there.
-        if(mounted.current&&ticket===generation.current)setSaveState('SAVING');
+        if (!mounted.current || signal.aborted || ticket!==generation.current) return;
+        setReport(completed);
+        setSaveState('SAVING');
         const outcome = await persistCompletedRun(
           completed,
           value=>operations.save(value,recovery.current),

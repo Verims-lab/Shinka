@@ -22,6 +22,9 @@ export async function verifyGeoNamesRuntimeProbeEntry(root) {
     'base44:runtime':{secrets:{get:key=>{if(key==='SHINKA_TERMS_VERSION')return 'test-terms-v1';assert.equal(role,'admin');assert.equal(key,'GEONAMES_USERNAME');reads++;return currentValue;}}},
     '../../shared/internalAuthorization.js':{handleInternalRequest},
     '../../shared/internalHealthOperations.js':{internalHealthOperation},
+    '../../shared/healthEvidenceRead.js':{readHealthEvidence:()=>{throw Error('Evidence read during GeoNames probe');}},
+    '../../shared/nativeReadiness.js':{}, '../../shared/contentLibraryOperation.js':{}, '../../shared/contentArtifactOperation.ts':{},
+    'npm:astronomy-engine@2.1.19':{}, '../../shared/firstContentSource.js':{}, '../../shared/contentCategoryDecision.js':{},
     '../../shared/geonamesRuntimeProbe.js':{createGeoNamesRuntimeProbe:()=>{
       factories++;return async({username,signal})=>{runs++;assert.equal(username,currentValue);assert.equal(signal,currentSignal);return {probe_version:'fixture'};};
     }},

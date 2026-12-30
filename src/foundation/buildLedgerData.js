@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-152",
-    "package_name": "Health coverage and current behavior",
-    "package_type": "MAINTENANCE",
-    "created_at": "2026-12-30T11:30:00.000Z",
-    "health_catalog_version": "HC-146.0",
-    "short_summary": "Reconcile the Health report, Welcome handoff, profile fields, first Home fallback and Calendar confirmation with executable coverage. Verify initialization readback and exact plan membership.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local validation recorded in SHINKA_HEALTH_ALIGNMENT_152.md. No deployment, live Health, import, schema or product change."
-  },
-  {
     "build_marker": "Buildmarker-153",
     "package_name": "Owner checks and first daily failures",
     "package_type": "MAINTENANCE",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Remove retired instrumentation, cutover generators and old reset writers. Verify the final storage contract and remove two obsolete GeoNames keys without changing credits.",
     "full_health_status": "NOT_RUN",
     "notes": "See SHINKA_FINAL_STORAGE_156.md for production data readback, local checks and publication boundaries. Physical deletion of already inaccessible collections is not verified."
+  },
+  {
+    "build_marker": "Buildmarker-157",
+    "package_name": "Shared Health admission and retired reset evidence",
+    "package_type": "MAINTENANCE",
+    "created_at": "2026-12-30T17:23:00.000Z",
+    "health_catalog_version": "HC-151.0",
+    "short_summary": "Split saved preference and retired reset tests. Share five read-only evidence sources under one fresh admin admission and report bounded rate-limit outcomes independently.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See SHINKA_HEALTH_READS_157.md. No change to the data model or approved content. Publication, published Full Health and Security Scan are owner actions."
   }
 ];

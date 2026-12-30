@@ -51,11 +51,12 @@ export async function checkInAppHealth(page, origin) {
   });
   const actions = await page.evaluate(start=>window.__authFixture.calls.slice(start).map(({name,action})=>[name,action||''].join('/')),callOffset);
   const allowed = new Set([
-    'applicationSession/', 'validateContentArtifacts/', 'contentLibrary/verify', 'contentLibrary/moonDryRun',
-    ...['list','probe','contentCounts','nativeReadiness','save','saveStatus','report'].map(action=>'internalHealth/'+action),
+    'applicationSession/',
+    ...['list','probe','readEvidence','save','saveStatus','report'].map(action=>'internalHealth/'+action),
   ]);
   assert.deepEqual(actions.filter(action=>!allowed.has(action)), [], 'Health dispatched a product or maintenance action');
   assert.equal(actions.filter(action=>action==='internalHealth/save').length,2,'expected one save plus its explicit retry');
+  assert.equal(actions.filter(action=>action==='internalHealth/readEvidence').length,1,'all 13 unavailable cases share one evidence request');
   const unavailable=new Set(['H04-019','H08-005','H09-004','H12-031',...Array.from({length:9},(_,i)=>`H05-${String(i+1).padStart(3,'0')}`)]);
   for(const row of result.cases)assert.equal(row.status,unavailable.has(row.id)?'BLOCKED':'PASS',`${row.id}: ${row.reason}; ${JSON.stringify(row.actual)}`);
   assert.equal(result.scope,'IN_APP_HEALTH');assert.equal(result.frames,0);

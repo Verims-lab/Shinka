@@ -22,6 +22,9 @@ import * as boundedJson from '../base44/shared/boundedJson.js';
 import * as termsAcceptance from '../base44/shared/termsAcceptance.js';
 import * as geonamesGuard from '../base44/shared/geonamesGuard.js';
 import { internalHealthOperation } from '../base44/shared/internalHealthOperations.js';
+import { readHealthEvidence } from '../base44/shared/healthEvidenceRead.js';
+import { nativeReadiness } from '../base44/shared/nativeReadiness.js';
+import { contentLibraryOperation } from '../base44/shared/contentLibraryOperation.js';
 export async function verifyNativeEntries(root) {
   for (const [handler,action] of [[handleCalendarRequest,'read'],[handlePatternRequest,'themes']]) {
     const response=await handler(new Request('https://fixture.invalid/read',{method:'POST',body:JSON.stringify({action})}),()=>({auth:{me:async()=>{throw {response:{status:429,headers:{'retry-after':'2'},data:{private:'NEVER_SERIALIZE'}}};}}}));
@@ -237,6 +240,11 @@ export async function verifyNativeEntries(root) {
     '../../shared/internalHealthOperations.js':{internalHealthOperation},
     '../../shared/healthPersistence.js':{healthUploadSigner:()=>{throw new Error('UNEXPECTED_SIGNER');}},
     '../../shared/geonamesRuntimeProbe.js':{createGeoNamesRuntimeProbe:()=>()=>{throw new Error('UNEXPECTED_PROVIDER_CALL');}},
+    '../../shared/healthEvidenceRead.js':{readHealthEvidence}, '../../shared/nativeReadiness.js':{nativeReadiness},
+    '../../shared/contentLibraryOperation.js':{contentLibraryOperation}, '../../shared/contentArtifactOperation.ts':{artifactOperation},
+    'npm:astronomy-engine@2.1.19':await import('astronomy-engine'),
+    '../../shared/firstContentSource.js':{FIRST_CONTENT_SOURCE:{}},
+    '../../shared/contentCategoryDecision.js':{CONTENT_CATEGORY_DECISION:{status:'PENDING_PRODUCT_DECISION'}},
   });
   let historyReads=0;
   client.asServiceRole.entities.InternalHealthRun={filter:async(_query,_sort,limit,_offset,fields)=>{
@@ -250,5 +258,31 @@ export async function verifyNativeEntries(root) {
   assert.equal((await healthCall({action:'healthRetention',request:{action:'dryRun'}})).status,409);
   assert.equal((await healthCall({action:'delete',entity:'User'})).status,400);
   assert.equal(historyReads,1);
-  return { scope: 'LOCAL_PLATFORM_IMPORT_SUBSTITUTION', sessionChecks: 13, termsEntryChecks:8, cycleClientChecks:3, nativeRoutes: 5, patternEntryChecks: 3, artifactEntryChecks: 2, internalHealthEntryChecks:7, legalConfigurationReads: secretReads, otherLoginSecretReads:0, hostedVerified: false, passed: true };
+  const evidence={action:'readEvidence',sources:['nativeReadiness','contentCounts','contentLibrary','moonReadiness']};
+  const seen = {auth:0,user:0,restrictions:0,terms:0,counts:0,writes:0};
+  const savedUserGet=entities.User.get, savedAuth=client.auth.me;
+  client.auth.me=async()=>{seen.auth++;return savedAuth();};
+  entities.User.get=async id=>{seen.user++;return savedUserGet(id);};
+  entities.OwnerRestriction.filter=async query=>{if(query.$or)seen.restrictions++;return [];};
+  entities.UserTermsAcceptance.filter=async query=>{if(query.user_id)seen.terms++;return originalTermsRead(query);};
+  for(const key of ['UserCalendarAction','PrivacyRecoveryReceipt','InternalHealthRun'])entities[key]={filter:async()=>[]};
+  for(const key of ['MessagePair','MessageCategoryMapping','MessageCategoryLookup'])entities[key]={count:async()=>{seen.counts++;return 0;}};
+  for(const repo of Object.values(entities)) for(const key of ['create','update','delete','updateMany','bulkCreate','bulkUpdate','deleteMany'])repo[key]=async()=>{seen.writes++;throw Error('READ_ONLY_MUST_NOT_WRITE');};
+  const bundle=await healthCall(evidence), bundleBody=await bundle.json();
+  assert.equal(bundle.status,200);assert.equal(Object.keys(bundleBody.results).length,4);
+  assert.ok(bundleBody.results.nativeReadiness.data.schemas.every(row=>row.readable));
+  assert.deepEqual(seen,{auth:1,user:1,restrictions:1,terms:1,counts:3,writes:0});
+  assert.equal((await healthCall({action:'readEvidence',sources:['applyBatch']})).status,400);
+  role='user';assert.equal((await healthCall(evidence)).status,403);role='admin';
+  token=false;assert.equal((await healthCall(evidence)).status,401);token=true;
+  const storedTerms=termsRows.splice(0);assert.equal((await healthCall(evidence)).status,403);termsRows.push(...storedTerms);
+  entities.OwnerRestriction.filter=async()=>{throw {status:429,headers:{'retry-after':'60'},message:'PRIVATE_SDK'};};
+  const quota=await healthCall(evidence), quotaBody=await quota.json();
+  assert.equal(quota.status,429);assert.equal(quota.headers.get('retry-after'),'60');
+  assert.equal(quotaBody.diagnostic.stage,'LIFECYCLE_PRIVACY_READ');assert.equal(quotaBody.diagnostic.httpStatus,429);
+  assert.ok(!JSON.stringify(quotaBody).includes('PRIVATE'));
+  entities.OwnerRestriction.filter=async()=>({invalid:true});
+  const invalid=await healthCall(evidence);assert.equal(invalid.status,503);assert.equal((await invalid.json()).diagnostic.code,'INVALID_RESPONSE');
+  assert.equal(seen.counts,3);assert.equal(seen.writes,0);
+  return { scope: 'LOCAL_PLATFORM_IMPORT_SUBSTITUTION', sessionChecks: 13, termsEntryChecks:8, cycleClientChecks:3, nativeRoutes: 5, patternEntryChecks: 3, artifactEntryChecks: 2, internalHealthEntryChecks:14, healthEvidenceAdmission:{auth:1,exactUser:1,restrictions:1,terms:1,writes:0}, legalConfigurationReads: secretReads, otherLoginSecretReads:0, hostedVerified: false, passed: true };
 }

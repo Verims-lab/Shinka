@@ -2,14 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-156
+**Current BuildMarker:** Buildmarker-157
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-150.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-151.0. Repository, synthetic and external evidence have separate results.
 
-## HC-150.0 execution plan
+## HC-151.0 execution plan
+
+H07-006 keeps A05/O23/O30/OF01/NA37/O148 and adds OF05 for zero-write retired reset denial. Health Center uses one request-scoped, freshly admitted evidence read for the native contract, workbooks, exact independent counts, verified source/relations and Moon readiness, with narrower sources for selected suites. Results and failures are shared only within the run. On proven 429 at most one repeat is allowed by the existing client controller, and only with a wait that fits. Record elapsed time, remaining budget, required wait, and request ID; no raw response. Native sample rows or count rows with transient failures are reported without rerunning successful siblings. Denied/malformed/conflicting evidence fails; temporary unavailability stays blocked. HD20–HD22, the actual server entry fixture and the existing content hash and conflict regressions cover this contract. The 193 case registrations are unchanged. [157 evidence](reports/SHINKA_HEALTH_READS_157.md).
+
+## HC-150.0 historical execution plan
 
 All 193 catalog registrations retain their execution locations. H16-005 keeps exact plan and report membership. H04-019, H08-005, H09-004 and H12-031 now require `native-continuation/6` and `RETIRED_READ_ONLY`. H06-006, H12-033 and H12-047 require old resets to block without writes, not to progress. NA18/19/27, AT13/15, O34 and AR06 replace retired progression expectations while retaining admission, revocation and persisted-data invariants. The opt-in measurement checks were standalone, not Health cases: the three Node suites and browser fixture are retired because the feature is gone. SDK measurement now uses local counters; run `node scripts/measureOnboardingJourney.mjs --with-calendar --access-flows` and the separate `--recover-daily` / `--reopen-daily` runs. `node scripts/verifySchemaExport.mjs --local` tests the final private schema, including both allocation fields and the four-field quota. [156 evidence and open live checks](reports/SHINKA_FINAL_STORAGE_156.md).
 

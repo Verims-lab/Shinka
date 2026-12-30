@@ -35,7 +35,11 @@ export function healthReadDiagnostic(error, { stage = 'FUNCTION_INVOKE', duratio
   if (isDailyContractFailure(rawCode)) {
     return sanitizeHealthDiagnostic({code: rawCode, httpStatus: httpStatus ?? saved?.httpStatus, stage: saved?.stage ?? data?.stage ?? stage, durationMs: saved?.durationMs ?? durationMs, requestId: data?.request_id ?? saved?.requestId});
   }
-  if (saved) return sanitizeHealthDiagnostic({ ...saved, durationMs: saved.durationMs ?? durationMs, requestId: data?.request_id ?? saved.requestId });
+  const legacyThrottle = (httpStatus === 503 && ['TEST_LIFECYCLE_UNAVAILABLE','SESSION_UNAVAILABLE','TERMS_STATE_UNAVAILABLE'].includes(rawCode)) ||
+    (httpStatus === 502 && rawCode === 'ARTIFACT_DOWNLOAD_FAILED' && saved?.stage === 'ARTIFACT_DOWNLOAD');
+  if (saved && (saved.code !== 'RATE_LIMITED' || ((httpStatus === null || httpStatus === 429 || legacyThrottle) && saved.httpStatus === 429))) {
+    return sanitizeHealthDiagnostic({ ...saved, durationMs: saved.durationMs ?? durationMs, requestId: data?.request_id ?? saved.requestId });
+  }
   // HTTP status is evidence of a failure class, not proof of the underlying
   // schema/policy/deployment cause. In particular, a 404 is only NOT_FOUND.
   const code = ADMISSION_CODES.has(rawCode) ? rawCode
@@ -60,6 +64,7 @@ export function healthReadFailureStatus(diagnostic) {
 }
 export function healthReadAttempt(error) {
   const value = error?.readAttempt;
-  return value && [0,1,2].includes(value.attempts) && ['NOT_RETRYABLE','EXHAUSTED','BUDGET_EXHAUSTED','CANCELLED'].includes(value.state) && Number.isFinite(value.elapsedMs) && value.elapsedMs >= 0 && value.elapsedMs <= 3600000
-    ? { attempts: value.attempts, state: value.state, elapsedMs: value.elapsedMs } : null;
+  const ms = n => Number.isSafeInteger(n) && n >= 0 && n <= 3600000 ? n : null;
+  return value && [0,1,2].includes(value.attempts) && ['NOT_RETRYABLE','EXHAUSTED','BUDGET_EXHAUSTED','CANCELLED','RETRY_AFTER_UNKNOWN','PREVIOUS_IN_FLIGHT','COMPLETED'].includes(value.state) && ms(value.elapsedMs) !== null
+    ? { attempts: value.attempts, state: value.state, elapsedMs: value.elapsedMs, ...(Object.hasOwn(value,'remainingMs') ? {remainingMs:ms(value.remainingMs),retryAfterMs:ms(value.retryAfterMs),requiredMs:ms(value.requiredMs)} : {}) } : null;
 }

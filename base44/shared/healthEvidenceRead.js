@@ -1,5 +1,6 @@
 import { assertAdmin, InternalError } from './internalAuthorization.js';
 import { healthReadDiagnostic, healthReadError, sanitizeHealthDiagnostic } from './healthReadDiagnostics.js';
+import { retryAfterMs } from './healthReadRetry.js';
 
 export const HEALTH_EVIDENCE_KEYS = Object.freeze(['nativeReadiness', 'contentCounts', 'contentLibrary', 'moonReadiness', 'artifacts']);
 
@@ -25,10 +26,13 @@ export async function readHealthEvidence(body, principal, readers, requestId) {
     try {
       const data = await readers[key]();
       if (!data || typeof data !== 'object' || Array.isArray(data)) throw healthReadError('INVALID_RESPONSE');
+      const rows = key === 'nativeReadiness' ? data.schemas : key === 'contentCounts' ? data.results : null;
+      if (Array.isArray(rows)) for (const row of rows) if (row.diagnostic) row.diagnostic = sanitizeHealthDiagnostic({ ...row.diagnostic, requestId });
       results[key] = { data };
     } catch (error) {
       const diagnostic = sanitizeHealthDiagnostic({ ...healthReadDiagnostic(error, {stage:'OPERATION', durationMs: Date.now()-start}), requestId });
-      results[key] = { diagnostic };
+      const wait = diagnostic.code === 'RATE_LIMITED' && diagnostic.httpStatus === 429 ? (error.retryAfterMs ?? retryAfterMs(error)) : null;
+      results[key] = { diagnostic, ...(Number.isSafeInteger(wait) && wait >= 0 ? { retryAfterMs:wait } : {}) };
       console.warn('SHINKA_HEALTH_EVIDENCE_SOURCE', JSON.stringify({ source:key, ...diagnostic }));
     }
   }

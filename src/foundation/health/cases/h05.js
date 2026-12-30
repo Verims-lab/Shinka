@@ -1,21 +1,24 @@
 import { categoryIntegrity, mappingIntegrity } from "../../../../base44/shared/contentArtifactValidator.ts";
 import { CLASS, RUNNER } from "../constants";
 import { BUILD_MARKER } from '@/foundation/buildMarker';
-import { evaluateContentState, contentStatePolicy } from '../../../../base44/shared/contentStateContract.js';
+import { evaluateContentState, contentStatePolicy, CONTENT_ENTITY_NAMES } from '../../../../base44/shared/contentStateContract.js';
 import { contentCountEvidence, contentReadinessEvidence } from '../contentReadinessEvidence';
-import { ev, verdict, blockedResult } from "../evidence";
+import { ev, verdict } from "../evidence";
 import { makeCase } from "../caseFactory";
-import { healthReadDiagnostic, healthReadFailureStatus, healthReadAttempt } from '../../../../base44/shared/healthReadDiagnostics.js';
+import { healthReadDiagnostic, healthReadFailureStatus, healthReadAttempt, healthReadError } from '../../../../base44/shared/healthReadDiagnostics.js';
 
 const c = makeCase("H05", { runnerType: RUNNER.BACKEND, classification: CLASS.LIVE_RUNTIME });
 const SRC = "validateContentArtifacts (live, read-only)";
 
 const withArtifacts = (fn) => async (ctx) => {
-  let a;
-  try { a = await ctx.artifacts(); } catch (e) {
-    return blockedResult(ev(CLASS.LIVE_RUNTIME, SRC, { state: 'UNAVAILABLE', diagnostic: healthReadDiagnostic(e) }, "200 OK", "Backend artifact validation unavailable; no content inconsistency inferred"));
+  try {
+    const a = await ctx.artifacts();
+    if (a?.importPerformed !== false || !a.content260 || !a.mapping192 || !a.mapping240 || !a.relation) throw healthReadError('INVALID_RESPONSE');
+    try { return fn(a); } catch { throw healthReadError('INVALID_RESPONSE'); }
+  } catch (e) {
+    const diagnostic = healthReadDiagnostic(e);
+    return verdict(false, ev(CLASS.LIVE_RUNTIME, SRC, { state: 'UNAVAILABLE', diagnostic, readAttempt:healthReadAttempt(e) }, "validated workbook result", "Workbook evidence unavailable or invalid"), healthReadFailureStatus(diagnostic));
   }
-  return fn(a);
 };
 const check = (ok, actual, expected, reason) => verdict(ok, ev(CLASS.LIVE_RUNTIME, SRC, actual, expected, reason));
 
@@ -48,9 +51,20 @@ export const H05_CASES = [
   c("H05-009", "Content import stage and exact verified readiness", "Verify the original workbook and OD-008 effective source hashes, native identities and relations, and independent live counts. Report per-entity create/same/conflict counts and bounded safe source keys, reasons and field names. HD11–HD13/HD19 exercise one shared verification and reject conflicting data at the correct counts.", async (ctx) => {
     let counts=null;
     const diagnostics = {}, readAttempts = {};
-    try { counts=await ctx.contentCounts(); } catch (error) { diagnostics.counts = healthReadDiagnostic(error); readAttempts.counts=healthReadAttempt(error); }
+    try {
+      counts=await ctx.contentCounts();
+      if (counts?.source!=='LIVE_BASE44_COUNT' || !Number.isFinite(Date.parse(counts.measuredAt)) || !Array.isArray(counts.results) || counts.results.length!==CONTENT_ENTITY_NAMES.length || !CONTENT_ENTITY_NAMES.every(name=>counts.results.filter(row=>row?.entity===name).length===1)) throw healthReadError('INVALID_RESPONSE');
+      for (const row of counts.results) {
+        if (row.state==='MEASURED' && Number.isSafeInteger(row.count) && row.count>=0) continue;
+        if (row.state!=='INCONCLUSIVE' || row.count!==null || !row.diagnostic) throw healthReadError('INVALID_RESPONSE');
+        diagnostics[row.entity]=healthReadDiagnostic({diagnostic:row.diagnostic});
+      }
+    } catch (error) { diagnostics.counts = healthReadDiagnostic(error); readAttempts.counts=healthReadAttempt(error); }
     let importPerformed = null;
-    try { importPerformed = (await ctx.artifacts()).importPerformed; } catch (error) { diagnostics.artifacts = healthReadDiagnostic(error); }
+    try {
+      importPerformed = (await ctx.artifacts()).importPerformed;
+      if (importPerformed !== false) throw healthReadError('INVALID_RESPONSE');
+    } catch (error) { diagnostics.artifacts = healthReadDiagnostic(error); readAttempts.artifacts=healthReadAttempt(error); }
     let verification=null;
     if(contentStatePolicy(BUILD_MARKER)==='VERIFIED_CONTENT_IMPORT_STAGES')try{verification=await ctx.contentLibrary();}catch(error){diagnostics.verification=healthReadDiagnostic(error);readAttempts.verification=healthReadAttempt(error);}
     const result=evaluateContentState(BUILD_MARKER,counts,importPerformed,verification);

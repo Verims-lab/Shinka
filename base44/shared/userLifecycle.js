@@ -3,7 +3,7 @@ import { testToolError } from './adminTestPolicy.js';
 import { requireCurrentTerms } from './termsAcceptance.js';
 import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
 import { retryAfterMs } from './healthReadRetry.js';
-import { healthReadDiagnostic } from './healthReadDiagnostics.js';
+import { healthReadDiagnostic, healthReadError } from './healthReadDiagnostics.js';
 
 // Fresh actor admission; completed DELETE remains a permanent target tombstone.
 // Per-write target admission is separate and is not a distributed fence.
@@ -51,7 +51,8 @@ export function withUserLifecycle(client, { calendar = false, sessionPrivacy = n
         return { id: user.id, role: user.role };
       } catch (error) {
         const failure = error instanceof InternalError ? error : new InternalError('TEST_LIFECYCLE_UNAVAILABLE', 503);
-        failure.diagnostic ??= healthReadDiagnostic(error, { stage, durationMs: Date.now() - stageStarted });
+        const malformedRestriction = stage === 'LIFECYCLE_PRIVACY_READ' && ['TEST_READ_UNCONFIRMED','TEST_PAGINATION_CONFLICT','TEST_OPERATION_STATE_INVALID'].includes(error?.code);
+        failure.diagnostic ??= healthReadDiagnostic(malformedRestriction ? healthReadError('INVALID_RESPONSE') : error, { stage, durationMs: Date.now() - stageStarted });
         failure.retryAfterMs ??= retryAfterMs(error);
         throw failure;
       }

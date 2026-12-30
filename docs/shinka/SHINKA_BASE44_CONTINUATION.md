@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BASE44_CONTINUATION.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-156
+**Current BuildMarker:** Buildmarker-157
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** User's Base44 architecture replacement instruction and explicit “Hayır, hiçbir SQL kurulumu veya veri aktarımı yapılmadı” reply; canonical product sources and OD-012; official Base44 references below.
 **Purpose:** Current implementation, accepted failure behavior, evidence and deployment handoff.
@@ -13,7 +13,7 @@
 [156 evidence and final inventory](reports/SHINKA_FINAL_STORAGE_156.md). The production schema already has the 25 final definitions. Do not expand from 153/154, restore the old journals, or use the retired migration generators. No old test counts, data copy or exhaustive historical backup are prerequisites for this deployment. The private 155 preflight snapshot remains historical, not an instruction to restore.
 
 - The single GeoNames row was updated by ID/scope/revision/window to unset only two obsolete keys. Exact and singleton readback confirmed they are absent and the same counter and credits remain. There is no temporary schema, maintenance endpoint or second writer. Two visible profiles already lacked the removed profile key. The six retired names are absent from both schema sets; production SDK 404 does not prove physical deletion. Do not recreate them to manufacture that proof.
-- Match the saved main source and the 14-function graph with the editor, then use the editor's **Publish** control to make Buildmarker-156 / HC-150.0 live as one package. Last verified publication remains 153. Avoid preview product writers while the old publication is reachable. The scheduler was not activated. No platform-wide writer drain is attested; do not downgrade to 153/154 against new records.
+- Buildmarker-156 / HC-150.0 was published on 30 Dec 2026 (17:03:48 UTC). The owner supplied the published run summary: 148 PASS, 1 FAIL, 13 BLOCKED. Buildmarker-157 / HC-151.0 addresses only this Health follow-up; no database migration or product writer changes. The owner publishes 157, reruns Full Health and performs Security Scan. [Evidence and remaining checks](reports/SHINKA_HEALTH_READS_157.md).
 - After publication, verify matching frontend and `/6` native contract, fresh administrator and standard-user admission, onboarding and reopen, same-ID daily recovery, Calendar add/move/delete, and owner-bound privacy. Use real declarations in authenticated screens, never synthetic acceptances or consent in Production. Platform storage purge and live flow status must remain separate from source, local and active record results.
 
 For a local schema contract check run `node scripts/verifySchemaExport.mjs --local`. For a separately obtained full export run `node scripts/verifySchemaExport.mjs "$independent_export"`. Only the final layout is tested. Historical 153/154 expansion procedures remain in their tagged Git versions and delivery reports; they are not active instructions.

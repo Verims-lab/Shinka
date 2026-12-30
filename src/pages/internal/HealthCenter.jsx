@@ -1,5 +1,6 @@
 import ShinkaButton from '@/components/shinka/ShinkaButton';
 import { useLocation } from 'react-router-dom';
+import { useAuth } from '@/lib/AuthContext';
 import { internalLanguage } from '@/foundation/internalNavigation';
 import { healthCopy } from '@/foundation/i18n/healthCopy';
 import PageContainer from "@/components/shinka/PageContainer";
@@ -18,6 +19,11 @@ import { pendingCase } from "@/foundation/health/reportExport";
 import { resolveEnvironment } from "@/foundation/environment";
 
 export default function HealthCenter() {
+  const { user } = useAuth();
+  return <HealthCenterSession key={user?.id ?? 'unverified'} />;
+}
+
+function HealthCenterSession() {
   const language=internalLanguage(useLocation().state);
   const { report, running, progress, saveError, saveState, checkSaved, history, run, loadHistory, retrySave } = useHealthRunner();
   const cases = report ? report.cases : IN_APP_HEALTH_CASES.map(pendingCase);

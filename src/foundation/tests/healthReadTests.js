@@ -96,7 +96,8 @@ export const HEALTH_READ_TESTS = [
   }],
   ['HD05','SDK data, Axios response and nested original error carry only closed diagnostic fields to Health',async()=>{
     const diagnostic={code:'RATE_LIMITED',httpStatus:429,stage:'ARTIFACT_DOWNLOAD',durationMs:12,requestId:'8ac5d21a-5124-41de-9312-b1a44f3df321',message:'PRIVATE'};
-    const data={diagnostic,request_id:diagnostic.requestId,token:'PRIVATE'};
+    const data={error_code:'ARTIFACT_DOWNLOAD_FAILED',diagnostic,request_id:diagnostic.requestId,token:'PRIVATE'};
+    check(healthReadDiagnostic({status:502,data:{...data,error_code:'UNRELATED_FAILURE'}}).code==='SERVICE_UNAVAILABLE');
     for(const error of [{status:502,data},{response:{status:502,data}},{originalError:{response:{status:502,data}}}]){
       const e=await rejected(()=>invokeHealthRead('validateContentArtifacts',{},async()=>{throw error;}));
       check(e.diagnostic.code==='RATE_LIMITED'&&e.diagnostic.requestId===diagnostic.requestId);safe(e);
@@ -126,7 +127,7 @@ export const HEALTH_READ_TESTS = [
     const error=await rejected(()=>artifactOperation(null,{mode:'live'},{fetchImpl:async()=>new Response('PRIVATE not a workbook')}));
     check(error.diagnostic.stage==='ARTIFACT_PARSE'&&error.diagnostic.code==='ARTIFACT_PARSE_FAILED');safe(error);
     const result=await H05_CASES[0].run({artifacts:async()=>{throw error;}});
-    check(result.status==='BLOCKED'&&result.evidence.actual.diagnostic.stage==='ARTIFACT_PARSE');
+    check(result.status==='FAIL'&&result.evidence.actual.diagnostic.stage==='ARTIFACT_PARSE');
   }],
   ['HD08','Valid synthetic workbook rows pass actual H05 runners; content inconsistency remains FAIL',async()=>{
     const value=await artifactResult();safe(value);
@@ -146,7 +147,8 @@ export const HEALTH_READ_TESTS = [
       const body=await response.json();safe(body);
       check(response.status===502&&body.stage===stage&&body.diagnostic.stage===stage&&body.diagnostic.requestId===body.request_id);
       const error={response:{status:response.status,data:body}};
-      for(const c of H05_CASES.slice(0,8))check((await c.run({artifacts:async()=>{throw error;}})).status==='BLOCKED');
+      for(const c of H05_CASES.slice(0,8))check((await c.run({artifacts:async()=>{throw error;}})).status===(stage==='ARTIFACT_DOWNLOAD'?'BLOCKED':'FAIL'));
+      for(const c of H05_CASES.slice(0,8))check((await c.run({artifacts:async()=>({})})).status==='FAIL');
     }
   }],
   ['HD10','H05-009 exposes count invocation diagnostics while preserving unavailable versus zero',async()=>{

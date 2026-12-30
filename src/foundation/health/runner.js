@@ -61,7 +61,7 @@ export async function executeCase(def, ctx, parentSignal = undefined) {
 export async function runHealth({ suiteId = null, onProgress, signal } = {}) {
   const scope = suiteId ? `SUITE:${suiteId}` : "FULL";
   const started = new Date();
-  const ctx = createHealthContext();
+  const ctx = createHealthContext({}, {suiteId});
   const selected = IN_APP_HEALTH_CASES.filter((c) => !suiteId || c.suiteId === suiteId);
   if (!selected.length) throw new Error('HEALTH_RUN_EMPTY_PLAN');
   const ordered = [...selected.filter((c) => c.runnerType !== RUNNER.META), ...selected.filter((c) => c.runnerType === RUNNER.META)];

@@ -12,6 +12,7 @@ import { handleContentLibraryRequest, contentLibraryOperation } from '../../../b
 import { withUserLifecycle } from '../../../base44/shared/userLifecycle.js';
 import { healthReadDiagnostic } from '../../../base44/shared/healthReadDiagnostics.js';
 import { retryAfterMs } from '../../../base44/shared/healthReadRetry.js';
+import { loadHealthEvidence } from '../../services/internal/healthEvidenceService';
 const check = (ok, detail = 'Bounded Health read regression') => { if (!ok) throw new Error(detail); };
 const rejected = async work => { try { await work(); } catch (error) { return error; } throw new Error('Expected rejection'); };
 const uuid = '9b688272-cd41-4202-ade3-9b1ff83ae1f0';
@@ -21,6 +22,7 @@ const clock = () => { let now=0; const waits=[]; return {waits, clock:()=>now, w
 const ready = async () => ({nativeReadiness:async()=>nativeReadiness(nativeFixture().client('adminA')),contentCounts:async()=>verifiedCounts(),artifacts:async()=>({importPerformed:false}),contentLibrary:async()=>verifiedLibrary(),moonReadiness:async()=>verifiedMoon()});
 const safe = value => check(!JSON.stringify(value).includes('PRIVATE'),'raw error escaped');
 const h05 = () => H05_CASES.find(c=>c.id==='H05-009');
+const partialRate = { diagnostic:{code:'RATE_LIMITED',httpStatus:429,stage:'LIFECYCLE_PRIVACY_READ',durationMs:12,requestId:uuid},retryAfterMs:1000 };
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const HEALTH_READ_RETRY_TESTS = [
@@ -111,7 +113,10 @@ export const HEALTH_READ_RETRY_TESTS = [
    check(a.status==='BLOCKED'&&b.status==='BLOCKED');
    check(calls===(mode==='persistent'?2:1)&&time.waits.length===(mode==='persistent'?1:0));
    check(b.evidence.actual.diagnostics.contentLibrary.requestId===uuid&&b.evidence.actual.diagnostics.contentLibrary.httpStatus===429);
-   check(b.evidence.actual.readAttempts.contentLibrary.state===(mode==='persistent'?'EXHAUSTED':'BUDGET_EXHAUSTED'));safe(b);
+   const attempt=b.evidence.actual.readAttempts.contentLibrary;
+   check(attempt.state===(mode==='persistent'?'EXHAUSTED':'BUDGET_EXHAUSTED'));
+   if (mode!=='persistent') check(attempt.attempts===1&&attempt.retryAfterMs===(mode==='long-wait'?30000:1000)&&attempt.requiredMs>attempt.remainingMs);
+   safe(b);
   }
  }],
  ['HD13','Authorization, client errors, malformed content/schema and mutation requests cannot acquire access through retry',async()=>{
@@ -212,6 +217,61 @@ export const HEALTH_READ_RETRY_TESTS = [
    check(r.status===503&&r.headers.get('retry-after')==='2'&&body.diagnostic.stage===stage&&body.diagnostic.httpStatus===429);safe(body);
    check(healthReadDiagnostic({response:{status:r.status,data:body}}).code==='RATE_LIMITED');
   }
+ }],
+ ['HD20','Bundled evidence shares one transport; retry only temporarily failed sources without rereading other evidence',async()=>{
+  const time=clock();const seen=[];
+  const invoke=async(_name,body)=>{seen.push(body.sources);return {data:{results:Object.fromEntries(body.sources.map(key=>[key,
+   key==='contentLibrary'&&seen.length===1 ? partialRate : {data:key==='contentLibrary'?verifiedLibrary():verifiedMoon()},
+  ]))}};};
+  const values=await loadHealthEvidence(['contentLibrary','moonReadiness'],{...time,invoke});
+  check(JSON.stringify(seen)==='[["contentLibrary","moonReadiness"],["contentLibrary"]]'&&time.waits.join()==='1000');
+  check(values.contentLibrary.data.ready&&values.moonReadiness.data.ready&&values.contentLibrary.readAttempt.attempts===2);
+  const calls=[];
+  const ctx=createHealthContext({}, {suiteId:'H09',invoke:async(_name,body)=>{calls.push(body.sources);return {data:{results:{
+   nativeReadiness:{data:await nativeReadiness(nativeFixture().client('adminA'))}, contentLibrary:{data:verifiedLibrary()}, moonReadiness:{data:verifiedMoon()},
+  }}};}});
+  const a=await Promise.all(Array.from({length:4},()=>firstShinkaPrerequisite(ctx)));
+  check(a.every(row=>row.status==='PASS')&&calls.length===1&&calls[0].length===3&&!calls[0].includes('artifacts'));
+ }],
+ ['HD21','A settled retry cannot gain access or hide bad data; a timed-out transport blocks overlap across new runs',async()=>{
+  for(const mode of ['403','malformed','long-wait','missing-hint']){
+   const time=clock();let calls=0;
+   const read=()=>loadHealthEvidence(['contentLibrary','moonReadiness'],{...time,invoke:async()=>{
+    if(++calls>1){if(mode==='403')throw {status:403};return {data:{results:{}}};}
+    return {data:{results:{moonReadiness:{data:verifiedMoon()},contentLibrary:{...partialRate,retryAfterMs:mode==='long-wait'?60000:mode==='missing-hint'?null:1000}}}};
+   }});
+   if(mode==='403'){check((await rejected(read)).diagnostic.code==='ACCESS_DENIED'&&calls===2);continue;}
+   const value=await read();check(value.moonReadiness.data.ready);
+   if(mode==='malformed')check(value.contentLibrary.diagnostic.code==='INVALID_RESPONSE'&&calls===2);
+   else check(calls===1&&value.contentLibrary.readAttempt.state===(mode==='long-wait'?'BUDGET_EXHAUSTED':'RETRY_AFTER_UNKNOWN'));
+  }
+  /** @type {() => void} */
+  let finish=()=>{throw Error('Fixture transport not started');};
+  let calls=0;
+  const invoke=async()=>{if(++calls===1)await new Promise(resolve=>{finish=()=>resolve(undefined);});return {data:{results:{moonReadiness:{data:verifiedMoon()}}}};};
+  const read=options=>loadHealthEvidence(['moonReadiness'],{invoke,...options});
+  const timeout=await read({remainingMs:()=>270});
+  check(timeout.moonReadiness.diagnostic.code==='TIMEOUT'&&calls===1);
+  const blocked=await read({});check(blocked.moonReadiness.readAttempt.state==='PREVIOUS_IN_FLIGHT'&&calls===1);
+  finish();for(let i=0;i<5;i++)await Promise.resolve();
+  check((await read({})).moonReadiness.data.ready&&calls===2);
+ }],
+ ['HD22','Account-scope cancellation discards its late result and admits no overlapping or stale read in a fresh run',async()=>{
+  const old = new AbortController();
+  let finish=()=>{}, calls=0;
+  const invoke=async()=>{
+   const call=++calls;
+   if(call===1)await new Promise(resolve=>{finish=()=>resolve(undefined);});
+   return {data:{results:{moonReadiness:{data:{accountScope:call}}}}};
+  };
+  const read=signal=>loadHealthEvidence(['moonReadiness'],{signal,invoke});
+  const awaiting=read(old.signal);
+  await Promise.resolve();old.abort();
+  check((await rejected(()=>awaiting)).readAttempt.state==='CANCELLED');
+  const whileOld=(await read(new AbortController().signal)).moonReadiness;
+  check(whileOld.readAttempt.state==='PREVIOUS_IN_FLIGHT'&&!whileOld.data&&calls===1);
+  finish();for(let i=0;i<5;i++)await Promise.resolve();
+  check((await read(new AbortController().signal)).moonReadiness.data.accountScope===2&&calls===2);
  }],
  ['HD17','Entity probe preserves full coverage and safe results with at most three simultaneous SDK reads',async()=>{
   let active=0,maxActive=0,calls=0;
