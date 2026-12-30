@@ -2,15 +2,29 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-151
-**Last Updated:** 2026-12-18
+**Current BuildMarker:** Buildmarker-152
+**Last Updated:** 2026-12-30
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
 **Scope:** Whole Shinka project (greenfield). Does not replace the uploaded source files.
-**Open Decisions:** OD-001 … OD-012 (see register below)
-**External Verification Required:** Live Apple/Google sign-in (EXTERNAL_RELEASE)
+**Decision register:** OD-001 … OD-012. OD-004 and OD-009 still require external verification.
+**External Verification Required:** Live sign-in, deployed enforcement and device evidence. See the [release scope](SHINKA_RELEASE_HEALTH_CHECK.md).
 
+## Decision precedence at 152
 
+The ten logical sources and decision register remain in force. Apply the latest approved decision for the specific surface. Use the [change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md) for implementation and evidence. A passing fixture cannot approve a new product rule.
+
+| Topic | Governing decision and limit |
+|---|---|
+| Entry | 076 keeps one shared provider entry. 111 supersedes its age-only start. 121 and 124–130 refine the presentation and bind the return to the staged declaration. Native identity and current legal acceptance still precede personal data. |
+| Health | Opt-in is separate from Terms. Saving health data requires versioned consent. The Profile withdrawal shortcut opens confirmation only. Calendar keeps one start record per operation and the existing spacing and OD-012 rules. |
+| Completion | 140 permits temporary display after transient or uncertain first assignment. It does not authorize saving the fallback or declaring onboarding complete. The diagnostic scope of other errors remains a separate finding. |
+| Recovery | 128/141/147/149 require independent verification of the original action. A receipt, acknowledgement, timeout or pending projection alone cannot establish success. |
+| Retirements | 064 and 145 retain deletion fences for historical resets. 120 hides notification controls. 142/143 leave consolidated User state blocked. OD-008 governs the corrected source edition. OD-004 and OD-009 remain open. |
+
+Historical authorizations apply to their named operations only. Current acceptance requires separate local, hosted and device evidence.
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 140 — First Shinka temporary fallback
 
@@ -378,7 +392,7 @@ Authority: explicit user request in attachment `d425bafc-2da2-4a48-9edc-a7e39dc5
 The light brand remains; secondary text darkens from #87757D to #77636C and interactive boundaries use #95848D for contrast. Separate dark semantic values live in designTokens/dark.css; primary labels have their own on-primary token. No notification delivery, new theme setting, external infrastructure, native project or store build is authorized. Existing 025 timeout/cancellation/progress behavior remains. [Single mobile evidence report](reports/SHINKA_ANDROID_IOS_COMPATIBILITY.md) separates executed browser evidence from native/device acceptance.
 
 
-## Current privacy decision — 023 (2026-10-21)
+## Historical privacy decision — 023 (2026-10-21)
 
 The explicit owner request (attachment `ea5c5169-9fba-4e63-9d4e-527f9f20dca9`, SHA-256 `e256b56eac98d7ef50010c63eff06284fdd9dfea7652a2af90fec343cbcf565c`) supersedes the original SRC-01/SRC-03 **Delete Account → INACTIVE with all records retained** product decision. Self-service Delete Account now means a durable owner-confirmed request, denial of new target activity, bounded removal of active personal records and native User, followed by separately pending platform/provider erasure. INACTIVE alone is never completion. Historical source text and delivery evidence are preserved below; their deactivation and admin-test retention descriptions do not govern the new self-service flow.
 

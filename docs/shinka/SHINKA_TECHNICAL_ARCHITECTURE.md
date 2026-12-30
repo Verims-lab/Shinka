@@ -1,9 +1,9 @@
 # SHINKA — Technical Architecture
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
-**Status:** ACTIVE — foundation architecture
-**Current BuildMarker:** Buildmarker-151
-**Last Updated:** 2026-12-18
+**Status:** ACTIVE — native Base44 operations and Health framework
+**Current BuildMarker:** Buildmarker-152
+**Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
 **Scope:** Client, backend, data, integrations, internal tooling, Health framework.
@@ -11,7 +11,21 @@
 **Not Implemented:** permanent platform/provider erasure and production notification scheduler/push bindings (local core implemented in 029). Native daily/Calendar had partial hosted 016 evidence; current-build acceptance remains separate.
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
+## Active request boundaries
 
+| Boundary | Contract in the reviewed tree |
+|---|---|
+| Welcome | `SignIn` / `useWelcomeIntent` stage a short-lived receipt. `authService` targets `/auth-return/<receipt>?terms_intent=<receipt>` for the ordinary provider path. `useProviderReturn` verifies return context. The normal destination is `/login` after handoff. A bare URL grants nothing. `termsAcceptance` separates policy, stageWelcome, cancelWelcome, completeWelcome and persisted acceptance. |
+| Progress | `applicationSession` supplies current admission. `onboarding.initialize` can reuse the verified preferences only after rechecking admission and absence of a profile. Otherwise hydrate fresh progress or deny. `saveProfile` resolves the selected place on the server. `saveCycle` and `hydrate` with `cycle_intent` separate writes from evidence after timeout. |
+| Daily | `dailyMessage.today` may create. `existing` is read-only. `FirstShinka` reserves a same-tab owner fence before dispatch. `Home` checks a fallback only by reading. `retryDailyReadback` retries the final read once on eligible 429/503, waiting 1–2 seconds within deadline, never shortening a longer hint. Re-admit and read the durable winner. |
+| Calendar | `calendarController` retains the original action and revision. `useCalendar` schedules up to two status-only observations for an uncertain in-memory save, honoring cooldown. Restoring PENDING gives no new automatic budget. `nativeCalendarGrant` and `nativeCalendarPersistence` verify intent, peers, owner, consent event, period and projection. Status reads cannot finalize a receipt. |
+| Access | `nativeWriteChecks` and `readExactEntity` verify direct-owner writes. Same-request reuse is bounded to a successful Terms check for that owner/version. Identity, privacy and lifecycle remain fresh. Natural-key queries still need duplicate detection. No consolidated User authority is deployed. |
+
+The four instrumented entries are `termsAcceptance`, `applicationSession`, `onboarding` and `dailyMessage`. Calendar has separate mutation tracing. See [data ownership](SHINKA_DATA_MODEL.md) and [security](SHINKA_SECURITY_PRIVACY.md).
+
+[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 128 — Calendar save and readback
 
@@ -151,14 +165,14 @@ AuthContext keeps deletion restriction distinct from an anonymous session. Accou
 
 ## 076 — Shared provider validation
 
-SignIn and authService share validateProviderDeclarations. TermsGate retains validateAuthDeclarations for explicit acceptance. The existing applicationSession/App legal boundary and Onboarding hydrate resolver select admission and progress. LegalDeclarations shares its declaration typography with Privacy information. The mandatory browser Terms suite invokes the unified callback matrix with isolated SDK IO. [076 implementation and execution](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md)
+[076](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md) retired account-mode selection. The 111 decision superseded age-only dispatch. Require both declarations and the ready policy. The staged return and fresh authenticated admission are described in the [current contract](SHINKA_SOURCE_OF_TRUTH.md#decision-precedence-at-152).
 
 ## 075 — Bounded legal recovery on the existing boundary
 
 termsService retains the SDK transport with a 15s bounded wait and AbortSignal for scope cleanup (not a claim of network/server cancellation). TermsGate coalesces local actions, retains unknown intent, clears drafts on confirmed version changes, and reads on external-document return. After verified acceptance it rechecks the existing AuthProvider session without resetting/remounting the application; contradictory old session evidence stays gated. termsAcceptance preserves safe transport distinctions on read failures; lifecycle, owner, append/readback, native secret API and current-version write guards are unchanged. [075 evidence and execution](reports/SHINKA_ONBOARDING_RECOVERY_075.md).
 
 
-## 074 — Legal admission boundary
+## 074 — Historical Legal admission boundary
 
 App lazily mounts TermsGate before any authenticated product/admin route unless applicationSession verifies CURRENT Terms. Owner privacy routes stay independent. Native identity/lifecycle is established before legal history lookup; createNativeClient adds fresh legal admission inside per-write guards. Session and narrow termsAcceptance are intentional authentication-only exceptions; internal Health/Test Tools also enforce legal admission. The disabled notification entry stays disabled. termsAcceptance exposes only public policy metadata and authenticated owner status/append. Runtime SHINKA_TERMS_VERSION has no default; one-use OAuth version/nonce intent is not authority. Server timestamp/history/readback and 15s client unknown-outcome/status/same-intent handling preserve Base44 as the only backend. No dependency is added. [074 contract, source review and execution](reports/SHINKA_ONBOARDING_TERMS_074.md).
 
@@ -294,7 +308,7 @@ The 045 logical ID model and compatible physical schema remain distinct. Final r
 `dailyReferenceMigration` is operator-only behind the closed `internalHealth` action introduced in 049, and uses current native admin/ACTIVE admission, lifecycle/privacy checks, reviewed digest, <=25-row keyset pages, literal-ID/assignment predicates and `$unset` readback. Partial/lost responses are verified from durable field absence, with a fresh dry-run before retry. It does not grant general update rights or claim multi-record transactions; single operator and old-writer drain are rollout prerequisites. Native updated_date may change on cleanup; generated_at/native ID/assignment cannot. Scope excludes workflow, provider and scheduler enablement.
 
 
-## 044 — Reuse of You and notification boundaries
+## 044 — Historical Reuse of You and notification boundaries
 
 `You`/`NotificationStatus` render saved preference, draft/busy/unknown and localized phone/settings guidance using the existing `youController` → `youService` → `youOperation`/repository path. Controller/backend contracts are unchanged: VERIFIED readback alone accepts a save, check/retry retains the same revision and payload, and generation invalidation blocks obsolete responses. Error/recovery and success for preferences now sit beside that form. No new bridge, provider access or browser Notification API is added; production device observation remains UNKNOWN.
 
@@ -338,7 +352,7 @@ resolveLanguage(saved, locale) is the shared pure TR/EN authority; Onboarding in
 
 BirthTimeField owns only visibility; parent owns committed time. The modal's disposable uncontrolled hour/minute draft cannot persist until explicit Set, and is rendered through a same-document portal outside the outer form. useModalSurface includes input/select focus and consumes its history entry before explicit dismissal, preventing rapid reopen from racing cleanup. Daily service keeps its 20s budget, injectable fixture timers, cleared deadlines and fresh retries. Safe codes are allowlisted; raw provider exceptions remain hidden. Existing hook generation/owner mounting protects late responses; no global cache or transaction claim. Full backend shared graph (including HC plan) must sync before the matching frontend; no schema push required. [036 single delivery report](reports/SHINKA_ONBOARDING_CLOSURE_036.md).
 
-## Current onboarding architecture — 035
+## Historical onboarding architecture — 035
 
 Onboarding.jsx retains AuthProvider/router hydration and owner-bound snapshots; it checks the generation again after initialization. OnboardingScreen retains the sole form state, serializes actions, validates explicit progress envelopes and discards completion after unmount/session end. SignIn keeps a pending lock, disables Back via its parent and sanitizes cancellation/failure. No parallel onboarding state framework is added. FieldError is a small shared presentation module, removing the Forms↔FramedDateField import cycle.
 
@@ -457,7 +471,7 @@ HEALTH_CASES retains the catalog; IN_APP_HEALTH_CASES now excludes all non-curre
 
 Admin tools separate command submission from read-only outcome reconciliation. A pending target/operation pointer survives tab reload; no auth tokens or health data are stored. status/lookup recheck native User plus all operational scopes for a completed delete; a residual means PARTIAL without silent mutation. Resuming reuses that operation. Guarded SDK writes still revalidate actor and target. Existing stage/audit checkpoints are read rather than redundantly rewritten. The first cleanup-write budget and per-stage elapsed yield bound admission, not server execution time or transaction semantics. Health saveStatus validates the same report digest and reads metadata only; saved vs unknown is visible separately from history loading.
 
-## Current corrective responsibilities — 017
+## Historical corrective responsibilities — 017
 
 `healthPersistence` owns normalized report digest, existing-run lookup, private upload capability, row creation and readback. `internalAuthorization` adds safe stage/request identity; lifecycle failure is separate from upload/save. `useHealthRunner` retains report/recovery state and provides retrySave without run; per-run AbortController/generation prevents obsolete UI progress. Completed records are immutable. Optional InternalHealthRun.report_digest is the sole schema addition; closed CRUD policies remain. Existing server preview key signs upload receipts with a distinct health-upload namespace and 24h TTL; preview tokens retain 5min. No key in browser source or reports; recovery capability stays in caller memory.
 
@@ -474,37 +488,37 @@ Responsibilities: nativeDailyPersistence (bounded immutable-candidate reconcilia
 ## Responsibilities
 - **Client (React):** presentation, local UX validation only, device IANA timezone detection. No business engine in JSX.
 - **Backend (Base44 functions):** all calculation engines, validation, ownership from authenticated context (never from client-supplied ids), idempotency.
-- **Data (Base44 entities):** 20 physical repository domain schemas (deployed verification pending) + Internal* tooling storage.
+- **Data (Base44 entities)** — 20 domain and nine operational schemas plus native User. Verify deployed state separately.
 
 ## Boundaries
-| Boundary | Location (planned) | Notes |
+| Boundary | Current location or limitation | Notes |
 |---|---|---|
-| Auth | Base44 auth; provider config per OD-003 | Backend age check. |
+| Auth | Native Apple/Google identity and server Terms gate | Both declarations before dispatch, backend DOB and fresh owner checks. |
 | GeoNames | authenticated searchPlaces + request-scoped secret | Own-name literal A/P search, 50 candidates/page and at most 200 candidates, explicit selected-ID resolve; old list actions are rejected. |
-| Astronomy Engine | backend function + scheduled rolling job | ≥2 years UTC lookup, [start,end). |
-| Scheduler / jobs | Base44 workflows (scheduled) | 06:00 local generation, retries. |
+| Moon reference | Stored UTC intervals | Verify coverage separately. Monthly maintenance is owner-controlled. |
+| Scheduler / jobs | Disabled production entry | Isolated scheduling logic only. |
 | Content engine | single backend module | Pair selection + immutable assignment/current text. |
 | Cycle engine | shared pure backend module | Current native actual-date/read-time OD-012 projection; historical atomic protocol is not a native guarantee. |
-| Notification | backend + Base44 native push | Bounded ordinary-SDK reconciliation; production binding blocked; no provider idempotency proven. |
+| Notification | Hidden settings and synthetic SDK checks | No active push binding or proven provider idempotency. |
 | Internal tooling | `src/foundation/**`, `src/services/internal/**`, `/internal/*`, `Internal*` entities | Admin-only. |
 
 ## Health framework
-`src/foundation/health/` — constants (catalog version), suites, cases (h01…h16 + future), runner (bounded timeouts, META cases last), aggregate (summary + gate), integrity (self-tests), report (schema + redaction), context (memoized evidence loaders). See SHINKA_RELEASE_HEALTH_CHECK.md.
+`src/foundation/health/` defines 17 suites, local and in-app cases, external requirements, evidence and the bounded runner. `base44/shared/healthPlan.js` defines server membership. `healthExecutionScope.js` lists local requirements. The saved report keeps both execution and separate evidence requirements. See [Release Health](SHINKA_RELEASE_HEALTH_CHECK.md).
 
 ## Error / logging
-Machine codes in `src/foundation/errors.js` (AUTH_REQUIRED, FORBIDDEN, NOT_FOUND, TIMEOUT, NETWORK, BACKEND_FAILED, UNEXPECTED) with safe copy. Backend returns `error_code` only. Future system_error_log dedupes retries; no health data, message bodies or keys in logs.
+Use localized messages for stable error codes. Approved failure envelopes can also include a safe diagnostic stage, HTTP status, request identifier, retry information and explicit pre-write evidence. Never expose credentials, raw exceptions, identity, payloads or free-form product data in diagnostics.
 
 ## Base44 capability register
 Canonical list: `src/foundation/capabilityRegister.js` (24 items after Buildmarker-007). Historical counts at Buildmarker-001: VERIFIED 1 (backend function execution), PARTIALLY_VERIFIED 4 (field types, auth providers, RLS, admin role), UNVERIFIED 15, UNSUPPORTED 0. Items: field types, UNIQUE, compound UNIQUE, indexes, FK, transaction/rollback, conditional update, concurrency, auth providers, row/owner security, admin role, backend execution, scheduler, secrets, GeoNames proxy, Astronomy library, push, backup, restore, deployment rollback.
 
-## Future package boundaries
+## Implementation boundaries
 H04/H12 foundation and H06/H07 onboarding contracts are present; GeoNames and onboarding consent are scoped current work. H08 Calendar and H09 content/Home are implemented under native continuation. H11 withdrawal/account is implemented in 023; H14 local notification core in 029, with production binding pending. H15 executable resilience is active in 019; field performance remains external. Live verification remains separate.
 
 ## Repository hardening boundaries
 - `scripts/staticEvidence.mjs` reads repository files only during Vite build/dev on the host. The virtual module exports safe findings, counts, paths and SHA-256 hashes. Raw source and canonical document bodies are not imported with `?raw` or shipped as a source/document registry. H01/H02/H03/H04/H13 declare build-time inspection, not live server inspection.
 - Canonical gate/evidence/constants, report privacy/history validation and internal authorization live in `base44/shared/`; frontend Foundation modules re-export shared contracts. H05 and tests call the same content validator/decision helpers.
 - Both internal backend entries create the SDK client from the incoming request and call `auth.me()` before operations. Anonymous → 401; non-admin (including forged body roles) → 403. Only the authenticated admin operation can access `asServiceRole`.
-- `internalHealth` owns list/save/report/probe operations. Direct entity create/update/delete is denied by RLS; read is admin-only. Product entity probes return presence metadata only. Artifact validation remains read-only.
+- `internalHealth` owns list, save, saveStatus, report and probe operations. All direct InternalHealthRun CRUD is denied. Authorized administrators read through the backend. Product entity probes return presence metadata only. Artifact validation remains read-only.
 - Health save recomputes summary/gate, redacts the report, uploads a private JSON artifact, then stores a bounded compact index. Report readback selects the URI from the stored record and issues a 300-second signed link. Synthetic tests prove repository behavior; deployed RLS/functions/private-file enforcement requires live two-user verification.
 - The CLI builds an isolated temporary harness using actual internal/auth components and canonical tests. Only its test configuration substitutes the SDK; network requests outside loopback are blocked. This is not the Base44 deployment or an authenticated live session.
 
@@ -645,7 +659,7 @@ Reviewed SDK 0.8.54 and current official Entity/Actor/CLI documentation. Entity 
 OD-012 is implemented once in `dailyCycle`, consumed by Home and `calendarCalculation`. Window selection precedes filtering. Calendar returns `calculationNotice=CYCLE_ESTIMATE_UNAVAILABLE` separately from technical `calculationError`; its service rejects contradictory notice/predicted-day responses. Missing schema never bypasses lifecycle checks. `prepareSchemaStage.mjs` produces a full hashed schema inventory and a schema-only delta; `base44ReleaseReadiness.ts` is a read-only official-CLI operator script. Neither introduces a product endpoint or starts deployment.
 
 ## Current birthplace search (2026-10-26, supersedes hierarchy picker notes above)
-`BirthplaceCombobox` + `birthplaceSearch.js` controller replace BirthplacePicker/birthplaceSelection. Single `searchPlaces` onboarding action (≥3 chars, debounced, stale responses dropped, bounded paging, A+P feature classes, server-side substring filter) and `resolvePlace` on explicit selection only. listPlaceCountries/Regions/Settlements are retired; historical sections above describe earlier builds.
+`BirthplaceCombobox` and `birthplaceSearch.js` issue `onboarding.searchPlaces` after three characters with debounce, stale-response rejection and bounded paging. The GeoNames adapter requests population order, filters A/P records by their own names and prioritizes exact settlement matches. Selection supplies a numeric ID to the profile save. Resolution is internal. There is no public `resolvePlace` action or country → region → settlement cascade.
 
 ## Mobile navigation and back (2026-10-28)
 - The bottom tabs are flat routes (`/`, `/calendar`, `/pattern`). `ProductTabs` keeps visited tabs mounted (scroll position, Calendar month, drafts and pending operations survive). Re-pressing the active tab (`reselectTab`) scrolls to the top without pushing history. No sub-routes or second router were added.

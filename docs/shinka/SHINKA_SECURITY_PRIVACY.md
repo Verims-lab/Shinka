@@ -2,13 +2,23 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-151
+**Current BuildMarker:** Buildmarker-152
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
-**Last Updated:** 2026-12-11
+**Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
 **Purpose:** Separate PRODUCT REQUIREMENT from BASE44 VERIFIED CAPABILITY.
 **Scope:** Auth, ownership, admin, health data, logs, secrets, restore.
 **External Verification Required:** All rows marked UNVERIFIED.
+
+## Current admission and evidence boundaries
+
+- Require 18+, Terms, a ready server policy and a staged receipt before a real provider launch. `SHINKA_TERMS_VERSION` supplies the approved version without a client default. The claim expires in ten minutes and can be cancelled. Match return evidence and authenticated owner. A URL, fragment, local draft or display name cannot grant access. Reconcile a lost reply for the same owner against current evidence without duplicating acceptance.
+- Direct WelcomeTermsIntent CRUD is denied. Keep legal acceptance, separate health consent and privacy recovery distinct. Validate the expected owner, version, active account, lifecycle and privacy before guarded operations. Post-write Terms reuse is confined to the verified owner/version in the same sequence. Throttle, logout, owner switch or stale version cannot authorize reuse.
+- Treat late acknowledgements as uncertain until readback. Suppress access-restricted fallback, stale account results and automatic write replay. Legacy operation reads still protect deletion. The proposed User-state authority remains blocked pending independently verified platform guarantees.
+- Onboarding metrics are opt-in. A tab-local random fragment is removed from the URL. Collection also requires a bounded server window of at most 30 minutes. Use only the four instrumented entries and redacted counters. Calendar trace stages record diagnostic outcomes separately. Neither trace grants access or proves persistence. [Current measurement scope](reports/SHINKA_ONBOARDING_PHONE_METRICS_137.md).
+- The 152 dependency gate failed on the locked tree. See the [local findings and limits](reports/SHINKA_HEALTH_ALIGNMENT_152.md). Hosted enforcement, provider erasure, device proof and the owner's Security Scan are separate.
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 140 — Temporary first daily fallback
 
@@ -70,14 +80,14 @@ Only real verified administrators with current legal admission can open the simu
 
 ## 076 — Unified OAuth entry and existing acceptance
 
-Age is checked before either provider. A Terms checkbox supplies only a bounded callback intent. Without that intent, authenticated users require current server acceptance or explicit confirmation at the existing legal gate before product access. Account type, email and local storage never establish identity, acceptance or onboarding completion. Reusing verified current acceptance appends no extra event. Keep the backend, version authority, privacy exceptions and 075 recovery safeguards. [076 implementation and execution](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md)
+[076](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md) retired account-mode selection. The 111 decision superseded age-only dispatch. Require both declarations and the ready policy. The staged return and fresh authenticated admission are described in the [current contract](SHINKA_SOURCE_OF_TRUTH.md#decision-precedence-at-152).
 
 ## 075 — Legal readiness remains a server boundary
 
 Owner approval on 2026-11-20 identifies `terms-v1.0` for the current Terms page; it is not an independent legal review or any user's acceptance. No legal default, client authority, broad recovery privilege, schema change or consent replacement is introduced. Read errors distinguish 401/403, 429 and service failures with fixed safe codes; no raw provider exception/PII is returned. Read-only status and external-return checks cannot write. SDK waits are bounded/cancelled at the UI scope; cancellation discards late replies and does not claim server rollback. A changed policy invalidates the checked draft; the new acceptance still requires owner/time persistence, readback and fresh session admission. [075 evidence and execution](reports/SHINKA_ONBOARDING_RECOVERY_075.md).
 
 
-## 074 — Versioned legal admission, distinct health consent
+## 074 — Historical Versioned legal admission, distinct health consent
 
 Native authentication is necessary but not sufficient for product/admin access. Fresh current-owner/current-version acceptance is required by frontend routing and backend/per-write guards. No pre-auth identity inference, custom User legal flag or browser timestamp is trusted. Public policy exposes no user data. Strict payload rejects owner/role/time; backend generates UTC time, appends history and verifies readback. Unknown/failed/timeout state stays closed; only explicit status can confirm, and only a successful absent read enables an explicit same-intent retry. Missing SHINKA_TERMS_VERSION is CONFIGURATION_REQUIRED. Owner privacy/erasure remains independently available. Health consent is optional and separate; withdrawal retains Terms, owner erasure removes its history. Deployed direct-access enforcement remains an external acceptance requirement. [074 contract, source review and execution](reports/SHINKA_ONBOARDING_TERMS_074.md).
 
@@ -173,7 +183,7 @@ Daily assignments remain owner-scoped, ACTIVE/lifecycle/consent guarded and immu
 Offline operator cleanup is the only new daily-field mutation: freshly verified native admin + ACTIVE profile, actor/target lifecycle/privacy, reviewed digest, exact native ID and original assignment predicate, four-key `$unset`, independent readback. No new persistent audit/snapshot table or retention change. Operator output includes IDs/status/count/digest only; no message/profile/health values, token or SDK raw errors. No live execution in 045. Existing withdrawal/admin-test retention and owner-erasure manifests remain exact; shared reference content survives those actions.
 
 
-## 044 — Preference and session boundary verification
+## 044 — Historical Preference and session boundary verification
 
 Notification UI saves retain the existing native identity/owner, ACTIVE, lifecycle and open deletion/reset guards. The preference is not health consent. No profile, consent, period, daily or delivery write is authorized by changing it. Synthetic tests call the real You backend and demonstrate fresh opt-out refusal before provider dispatch; an already-dispatched provider call may finish and retains its truthful acceptance receipt. No remote cancellation promise.
 
@@ -513,7 +523,7 @@ HMAC preview tokens bind actor/target/operation/app/scope and expire after five 
 Early guards reread User and durable deletion tombstone on every hosted function's authenticated path. This prevents a stale token from recreating profile/data through those paths, but neither instantaneous platform token revocation nor cross-worker exclusion is claimed. Direct SDK product CRUD remains denied. Deployment, existing-token behavior and all-writer fencing require explicit live proof before enabling mutations. New tooling schema must be deployed before lifecycle-aware functions; absence fails closed. Audit/job start must persist before destructive steps. A final audit failure leaves the actual partial/completed deletion state visible as retry/unconfirmed, never success.
 
 
-## Current dependency and authority evidence — 014 (2026-10-20)
+## Historical dependency and authority evidence — 014 (2026-10-20)
 
 Fresh `npm audit --json` completed on the unchanged lockfile (SHA-256 `98542fb2ec2004ccd54f48ac07eef9ccd40fb50baf69735479e93606f8b52436`): **0 Critical, 0 High, 2 Moderate, 0 Low** affected packages. `npm run security:deps` exits 0 at its native High threshold; standalone JSON audit exits 1 for Moderate findings. This is a new measurement, not the earlier 011 count. Path: root → react-router-dom@6.30.6 → react-router@6.30.6. Advisories GHSA-wrjc-x8rr-h8h6 and GHSA-337j-9hxr-rhxg and the documented fixed-navigation/declarative-no-SSR exposure assessment above remain applicable; npm proposes the breaking 7.18.4 upgrade. No dependency or lockfile changed, no issue is described as patched.
 

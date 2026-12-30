@@ -1,25 +1,42 @@
 # SHINKA — Data Model
 
 **Document:** SHINKA_DATA_MODEL.md
-**Status:** ACTIVE — 20 domain schemas, eight private schemas and native User. Deployed coverage is partial.
-**Current BuildMarker:** Buildmarker-151
-**Last Updated:** 2026-12-06
+**Status:** ACTIVE — 20 domain schemas, nine private schemas and native User. Deployed coverage is partial.
+**Current BuildMarker:** Buildmarker-152
+**Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-05 DB v1.2, SRC-07 Entity_Iliskiler v1.2 (SRC-06 v1.1 superseded)
 **Purpose:** Authoritative 20-entity product contract and its Base44 dependencies.
 **Scope:** Product domain entities + separately listed internal tooling storage.
-**Implemented:** 20 JSONC schemas in `base44/entities/`, canonical definitions in `base44/shared/domainSchemas.js`, source field receipt, validation and guarded backend access.
+**Implemented:** 20 domain JSONC schemas in `base44/entities/`, canonical definitions in `base44/shared/domainSchemas.js`, source field receipt, validation and guarded backend access.
 **Open Decisions:** OD-004, OD-009; OD-002 RESOLVED_BY_PRODUCT_DECISION
 **External Verification Required:** Base44 native UNIQUE is unsupported; no multi-record transaction/CAS guarantee is claimed. Native handler tests use synthetic transport; hosted schema/authorization/mutation recovery remains pending.
 
 Common: every user entity owns `user_id` → Base44 User.id (owner from auth context). Date = local YYYY-MM-DD; instant = UTC; time = local HH:mm; timezone = IANA. Optional user inputs stay NULL. 5/28 are cycle calculation defaults; the approved Sun rule uses only birth_date and has no time fallback.
 
+## Repository inventory at 152
 
+`base44/entities` contains 30 JSONC definitions. The 20 domain schemas below use `domainSchemas.js` and the source field receipt. The other ten are native User and nine operational schemas. The 109 and 094 inventories predate Welcome handoff.
+
+| Operational schema | Purpose |
+|---|---|
+| WelcomeTermsIntent | Required `receipt_hash` (SHA-256 hex), `version`, `expires_at` (ten-minute expiry) and `binding` (OPEN, CANCELLED or digest). Direct CRUD denied. |
+| UserTermsAcceptance | Owner/version legal evidence, separate from UserHealthConsent and its event. |
+| UserCalendarAction | Same-action intent, revision and recovery evidence. No success from an acknowledgement alone. |
+| UserPrivacyRequest, PrivacyRecoveryReceipt | Owner request lifecycle and bounded recovery. |
+| AdminTestOperation | Deletion state and legacy operation fences. New resets remain retired. |
+| GeoNamesDailyQuota, InternalHealthRun, NotificationSchedule | Provider budget, private Health records and inactive scheduling infrastructure. |
+
+UserProfile adds optional `birthplace_region_name`. Older records may omit it. A display enrichment during You read is not a migration. Neither the temporary Home pair nor the session fence adds a domain row. The User-state prototype introduces no production field.
+
+[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 129 — Welcome Terms handoff
 
 WelcomeTermsIntent is the ninth operational schema. Its four fields hold a receipt digest, Terms version, expiry and claim binding for the OAuth handoff. The backend records legal acceptance separately in UserTermsAcceptance. The schema denies direct create, read, update and delete operations.
 
-## 109 — Entity inventory and SDK decisions
+## 109 — Historical entity inventory and SDK decisions
 
 The [29-entity ownership, relationships, growth and query inventory](reports/SHINKA_MOBILE_RELEASE_AUDIT_109.md#veri-envanteri) distinguishes the 20 product entities, eight private operational schemas and native User. Daily history now rejects malformed, foreign and non-advancing pages and detects overflow above 4,000 with one sentinel row. No schema, data cleanup, index, transaction, snapshot duplications or external data platform was added. The uniqueness and index labels from the logical source below describe intent, not deployed Base44 constraints.
 
@@ -31,7 +48,7 @@ AdminTestOperation ve UserPrivacyRequest farklı silme iş akışlarının kayı
 
 An add followed by an edit and deletion can return to an earlier business revision. A new receipt records evidence of already completed peers in its existing fingerprint field when it encounters that revision. Before finishing, the backend independently checks the intent, competing receipts, native period and resulting revision. An older unversioned pending add can reuse its original action when an owner-scoped completed chain proves the retired native period and reproduces the base and all intermediate revisions. Business instants require explicit zones. Incomplete histories block the write. The schema and existing native IDs are preserved. [095 evidence](reports/SHINKA_CONTENT_CALENDAR_095.md)
 
-## 094 — Schema and read projections
+## 094 — Historical schema and read projections
 
 The inventory covers 29 repository schemas including native User, 20 domain entities and eight private entities. Calendar projects profile identity and status plus the owner’s timezone. Legal acceptance reads project the evidence fields used by admission. New daily assignments continue to reference native content IDs. Empty or filtered entity samples provide inconclusive evidence of deployed schema readability. [Entity-by-entity inventory](reports/core-audit-094/entities.json) [094 audit and execution](reports/SHINKA_CORE_AUDIT_094.md).
 
@@ -185,7 +202,7 @@ AdminTestOperation COMPLETED is persisted historical progress. execute, resume, 
 
 Native User is distinct from UserProfile and retained consent/event/daily/audit/protection histories. Target lookup uses asServiceRole.entities.User.filter({id: target}) with exact-ID/role/cardinality validation. Empty profile or failed login alone is insufficient. The result verifies active-store removal, not physical erasure, trash emptiness, backup removal or all retained history. SDK 0.8.54 delete(id) has no separately exposed trash-purge option; no undocumented endpoint or credential was added. See the official-source distinction and sanitized selected-target observation in the [020 report](reports/SHINKA_TARGETED_CLOSURE_020.md).
 
-## Current data contract — 019 audit
+## Historical data contract — 019 audit
 
 No entity, field, RLS or retention change in 019. Base44 native data remains authoritative; 016/017 schema deployment evidence stays historical. AdminTestOperation persists the same actor/target/operation identity, stage, checkpoints and sanitized error_code. A checkpoint is prior verified progress, not permission to skip residual cleanup. RETRY_REQUIRED/TEST_CLEANUP_MORE_REQUIRED is acknowledged bounded progress; a missing response is unknown. COMPLETED requires native User absence plus all operational scopes and notification disposition, followed by final audit/status readback. Retained consent/event/daily/protection/audit rows are not deleted.
 
@@ -199,7 +216,7 @@ No entity schema changes. Existing AdminTestOperation retains permanent target l
 
 InternalHealthRun adds optional `report_digest` (SHA-256 of the normalized redacted full report) for immutable same-run retry identity. No product field or policy changes. Older rows lacking it remain readable/immutable; new save cannot overwrite them. Private file URI remains server-selected. Duplicate runId observations fail closed; there is no native UNIQUE guarantee. AdminTestOperation and UserCalendarAction schemas stay unchanged; completed DELETE tombstones remain and all cleanup stages are rechecked on retry. Audit/user/history retention is unchanged.
 
-## Current physical contract — Base44 016
+## Historical physical contract — Base44 016
 
 The original 20 product Entity schemas, native User extension and five internal/operational schemas (including two from 023) are the active Base44 model. Native metadata id/created_date/updated_date is not redeclared; normalization is not consent-time authority. Consent granted_at and event occurred_at remain persisted backend business instants, validated and preserved on retry; no timezone suffix is invented. Optional durations stay null/absent, 5/28 calculation-only.
 
@@ -211,7 +228,7 @@ UserDailyMessage may have multiple physical candidates; ordering and conflict no
 | # | Entity | Purpose | Owner | Lifecycle | Uniqueness / index | Deletion |
 |---|---|---|---|---|---|---|
 | 1 | user_profile | Profile + account_status | user | editable | UNIQUE(user_id) | 023 owner erasure removes; INACTIVE only during cleanup |
-| 2 | user_preferences | language, notifications, notification_time 06:00, timezone | user | editable | UNIQUE(user_id) | withdrawal retains; owner erasure removes |
+| 2 | user_preferences | language, optional theme, timezone, retained notifications and 06:00 time | user | editable | UNIQUE(user_id) | withdrawal retains; owner erasure removes |
 | 3 | user_health_consent | current consent state | user | editable state | UNIQUE(user_id) | withdrawal retains WITHDRAWN metadata; owner erasure removes |
 | 4 | user_health_consent_event | GRANTED/WITHDRAWN history | user | append-only | — | ordinary/admin immutable; owner erasure removes |
 | 5 | user_cycle_settings | entered duration/length (NULL if not entered) | user | editable | UNIQUE(user_id) | withdrawal / owner erasure |
@@ -221,10 +238,10 @@ UserDailyMessage may have multiple physical candidates; ordering and conflict no
 | 9 | cycle_phase_lookup | length × duration × day → phase | system | reference | UNIQUE(cycle_length_days, period_duration_days, cycle_day) | not deletable |
 | 10 | message_category_lookup | six categories | system | reference | UNIQUE(category_code) | not deletable |
 | 11 | message_category_mapping | 240 mappings | system | reference | UNIQUE(sun_sign_code, moon_phase_code, cycle_phase_code) | not deletable |
-| 12 | message_pair | 260+ TR/EN pairs, is_active "Active" | system | editable text | INDEX(category_id, is_active) | no delete function |
+| 12 | message_pair | 260 approved TR/EN pairs, is_active "Active" | system | editable text | INDEX(category_id, is_active) | no delete function |
 | 13 | user_daily_message | immutable assignment candidates per user/local day | user | immutable | UNIQUE(user_id, shinka_date); INDEX(user_id, generated_at) | ordinary/admin immutable; owner erasure removes all candidates |
 | 14 | notification_delivery | push job per message | user | stateful | UNIQUE(daily_message_id, notification_type) | withdrawal retains history; owner erasure removes |
-| 15 | user_pattern_summary | single current summary | user | derived single row | UNIQUE(user_id) | legacy cache ignored; owner erasure removes |
+| 15 | user_pattern_summary | legacy summary | user | derived single row | UNIQUE(user_id) | legacy cache ignored; owner erasure removes |
 | 16 | moon_phase_lookup | UTC phase intervals | system | rolling reference | INDEX(start_at_utc) | not user-deletable |
 | 17 | admin_audit_log | admin VIEW/UPDATE/DELETE | system | append-only | INDEX(admin_user_id, performed_at) | ordinary/admin immutable; owner-related rows removed on owner erasure |
 | 18 | system_error_log | deduplicated errors | system | stateful | — | retained |
@@ -235,12 +252,18 @@ Relationships: 25 logical links (see domainContract.js): 24 from `21_Iliskiler`,
 
 **Base44 dependency:** native UNIQUE is unsupported; remaining INDEX/FK capabilities are unverified. The single atomic adapter contract below fails closed until a durable implementation is proven.
 
-## INTERNAL TOOLING STORAGE (excluded from the 20)
+## Operational storage and access (excluded from the 20)
 | Entity | Purpose | Access |
 |---|---|---|
 | AdminTestOperation | Test-operation journal, restart state, deletion tombstone | All direct CRUD denied |
 | InternalHealthRun | Health run history (redacted report JSON, counts) | All direct CRUD denied; current admin backend read |
-| UserCalendarAction | Owner-scoped health intent/result receipt for Calendar recovery | All direct CRUD denied; backend only |
+| UserCalendarAction | Owner-scoped health intent/result receipt for Calendar recovery | Backend only |
+| WelcomeTermsIntent | Expiring provider handoff | Backend only |
+| UserTermsAcceptance | Versioned legal acceptance | Backend only |
+| UserPrivacyRequest | Withdrawal and erasure lifecycle | Backend only |
+| PrivacyRecoveryReceipt | Bounded request recovery | Backend only |
+| NotificationSchedule | Scheduling state | Backend only |
+| GeoNamesDailyQuota | Provider quota accounting | Backend only |
 
 Build Ledger is SOURCE-based (`src/foundation/buildLedger.js`), not an entity.
 
@@ -291,7 +314,9 @@ Semantic created_at → native created_date; semantic updated_at → native upda
 
 Historical 007 atomic protocol: no native atomic adapter was proven; calls to that protocol return ATOMIC_CAPABILITY_REQUIRED. The current 016 entry paths use approved sequential reconciliation/recovery instead. Synthetic concurrent tests use an isolated map and prove helper protocol behavior only. Future daily generation, singleton writes, deletion scheduling and multi-record cycle recomputation stay disabled until durable cross-instance contention/crash/retry proof exists. Multi-record atomicity additionally needs a verified transaction or an approved durable coordinator with fenced ownership, a recoverable commit journal, atomic publication and failure recovery; no journal entity or rollback engine is introduced here. Native transaction/rollback/index support is not claimed.
 
-### Schema field dictionary
+## Current domain field dictionary
+
+All 125 domain properties are listed below. The legacy text projection row describes removed storage fields. The schema sources retain the full validation constraints.
 Required fields are listed in each JSONC; optional fields are marked NULL below. Native id/created_date/updated_date are omitted from the product property dictionaries.
 
 **user_profile**
@@ -304,7 +329,8 @@ Required fields are listed in each JSONC; optional fields are marked NULL below.
 | birth_time | string | NULL / omitted |
 | birthplace_geonames_id | number | NULL / omitted |
 | birthplace_name | string | NULL / omitted |
-| birthplace_country_code | string; maxLength=2 | NULL / omitted |
+| birthplace_country_code | string, minLength=2, maxLength=2 | NULL / omitted |
+| birthplace_region_name | string, minLength=1, maxLength=200 | NULL / omitted |
 | birthplace_latitude | number; minimum=-90; maximum=90 | NULL / omitted |
 | birthplace_longitude | number; minimum=-180; maximum=180 | NULL / omitted |
 | sun_sign_code | string; enum=['ARIES', 'TAURUS', 'GEMINI', 'CANCER', 'LEO', 'VIRGO', 'LIBRA', 'SCORPIO', 'SAGITTARIUS', 'CAPRICORN', 'AQUARIUS', 'PISCES'] | NULL / omitted |
@@ -319,6 +345,7 @@ Required fields are listed in each JSONC; optional fields are marked NULL below.
 | notifications_enabled | boolean; default=False | required |
 | notification_time | string; enum=['06:00']; default=06:00 | required |
 | timezone | string | required |
+| theme_code | string, enum=['light', 'dark'] | NULL / omitted |
 
 **user_health_consent**
 
@@ -438,6 +465,11 @@ Required fields are listed in each JSONC; optional fields are marked NULL below.
 | last_attempt_at | string; format=date-time | NULL / omitted |
 | sent_at | string; format=date-time | NULL / omitted |
 | error_code | string | NULL / omitted |
+| shinka_date | string, format=date | NULL / omitted |
+| dispatch_state | string, enum=['READY', 'IN_FLIGHT', 'RETRYABLE', 'ACCEPTED', 'PERMANENT', 'UNKNOWN', 'INELIGIBLE'] | NULL / omitted |
+| next_attempt_at | string, format=date-time | NULL / omitted |
+| claim_id | string, minLength=1 | NULL / omitted |
+| error_stage | string, enum=['ADMISSION', 'PROVIDER', 'PROVIDER_ACCEPTANCE'] | NULL / omitted |
 
 **user_pattern_summary**
 
@@ -560,9 +592,9 @@ Canonical validation normalizes absent values to logical NULL. The production on
 
 ## Current birthplace persistence invariant
 
-035 supersedes the historical P-only/cascade rule. A country/administrative A record or populated P record may be a selected birthplace. Continue sends only its numeric ID; the backend resolves and validates birthplace_geonames_id, birthplace_name, birthplace_country_code, birthplace_latitude and birthplace_longitude together. Explicit clearing writes five NULLs. Existing saved values display without provider access; text editing invalidates the old ID. Native hosted NULL/readback and real provider availability remain external acceptance.
+A selected administrative A record or populated P record has five core values, `birthplace_geonames_id`, `birthplace_name`, `birthplace_country_code`, `birthplace_latitude` and `birthplace_longitude`. The region label is optional. Send the selected numeric ID to the profile save. The backend resolves and validates the group. Explicit clearing removes the region with the five core values. Editing the query invalidates the old selection. Provider availability, deployed schema and NULL readback need external verification.
 
-## Maintenance data impact
+## Historical maintenance data impact (009)
 
 The initial package 009 maintenance changed no product schema, field or persistence contract; its ON-05 correction below reconciles consent timestamp authority without changing the schema. Read-only place actions skip the unused preferences read after owner/profile checks. Public list cache is memory-only, per picker and bounded; no selected path/cache is stored in entities. Internal Build's five-package policy affects generated repository history only. InternalHealthRun, protected audit/history and user rows are not deleted or subject to that policy. New package 009 remains pre-content; H05-009 still requires real zero counts and no import.
 

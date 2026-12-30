@@ -5,7 +5,7 @@ import { normalizeDomainRead } from '../../base44/shared/domainValidation.js';
 import { withUserLifecycle } from '../../base44/shared/userLifecycle.js';
 import { clearProviderAttempt, markProviderReturn, providerReturn } from '@/services/termsIntent';
 
-let authFirstLab;
+let authFirstLab, loseDailyReply = false;
 async function loadAuthFirstLab() {
  if(!authFirstLab) authFirstLab=import('@/foundation/tests/dailyFixture').then(async({dailyFixture})=>{
   const f=dailyFixture();f.rows.user_preferences[0].language_code=params.get('language')==='tr'?'tr':'en';
@@ -80,7 +80,8 @@ globalThis.__sdkLabCalls = calls; // CLI-only action-name counters; never reques
 let releaseHydration;
 let nextHydrationResponse;
 let dailyAttempts = 0, placeAttempts = 0;
-let calendarLab;
+let calendarLab, deleteCheck;
+const deleteChecks = [];
 let patternLab;
 let testToolsLab;
 const healthRuns=[];
@@ -142,6 +143,8 @@ export const authFixture = {
   startupStarted:{settings:0,session:0},
   holdStartup,
   settleStartup(name,index,value,refused=false) { const gate=startupGates[name][index]; if(refused)gate.reject({status:403,data:{extra_data:{reason:'user_not_registered'}}}); else gate.resolve(value); },
+  deleteChecks,
+  loseDailyReply() { loseDailyReply = true; },
   holdOperation(name) { let resolve; const promise=new Promise(done=>{resolve=done;});operationGates.set(name,{promise,resolve}); },
   releaseOperation(name) { const gate=operationGates.get(name);operationGates.delete(name);gate?.resolve(); },
   failOperation(name, error = new Error('SYNTHETIC_NETWORK_FAILURE')) { operationFailures.set(name,error); },
@@ -171,6 +174,14 @@ export const base44 = {
   functions: { invoke: async (name, body) => {
     const actor = session;
     calls.push({ name, action: body.action }); // Action names only; no user payload.
+    if (params.has('calendarRecovery090') && name === 'calendar') {
+      if (body.action === 'delete') {
+        const { action_id, revision } = body;
+        deleteChecks.length = 0;
+        deleteCheck = read => !!action_id && !!revision && read.status_only === true &&
+          read.action_id === action_id && read.revision === revision;
+      } else if (deleteCheck && body.action === 'read') deleteChecks.push(deleteCheck(body));
+    }
     const operationGate=operationGates.get(name+'.'+body.action)||operationGates.get(name);
     if(operationGate)await operationGate.promise;
     const failureKey=operationFailures.has(name+'.'+body.action)?name+'.'+body.action:name;
@@ -228,7 +239,12 @@ export const base44 = {
         return {data:await onboardingOperation(f.client,body,{now:f.dependencies.now})};
       }
       const {dailyMessageOperation}=await import('../../base44/shared/dailyMessageOperation.js');
-      return {data:await dailyMessageOperation(f.client,body,f.dependencies)};
+      const data = await dailyMessageOperation(f.client,body,f.dependencies);
+      if (loseDailyReply && body.action === 'today') {
+        loseDailyReply = false;
+        throw new Error('SYNTHETIC_DAILY_ACK_LOST');
+      }
+      return {data};
     }
     if (name === 'adminTestTools') {
       if (!testToolsLab) testToolsLab = import('@/foundation/tests/nativeFixture').then(({nativeFixture})=>{const fixture=nativeFixture();fixture.state.time=new Date().toISOString();Object.assign(fixture.tables.User.find(row=>row.id==='ownerA'),{full_name:'Synthetic Target',email:'target@example.invalid'});return fixture;});
@@ -286,7 +302,8 @@ export const base44 = {
       if(params.has('homePresentation') && globalThis.__dailyFixture)return {data:structuredClone(globalThis.__dailyFixture)};
       if(youLab)return {data:await(await loadYouLab()).today()};
       dailyAttempts++;
-      if (params.get('dailyScenario') === 'notReady' || params.get('dailyScenario') === 'retry' && dailyAttempts === 1) return { data: { error_code: 'DAILY_ATOMIC_CAPABILITY_REQUIRED' } };
+      if (params.get('dailyScenario') === 'uncertain' && dailyAttempts === 1) return { data: { error_code: 'DAILY_OPERATION_FAILED' } };
+      if (params.get('dailyScenario') === 'notReady') return { data: { error_code: 'DAILY_ATOMIC_CAPABILITY_REQUIRED' } };
       const fixture = globalThis.__dailyFixture;
       if (fixture) return { data: structuredClone(fixture) };
       return { data: { error_code: 'DAILY_ATOMIC_CAPABILITY_REQUIRED' } };

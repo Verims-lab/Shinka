@@ -106,9 +106,12 @@ export async function checkCalendarMonthRecovery(page, origin) {
       assert.equal(await stored(),records);
       const sdk = await page.evaluate(n => {
         const calls = window.__nativeCalendarLab.state.calls.slice(n);
-        return {reads:calls.filter(row=>row.method==='filter').length,writes:calls.filter(row=>row.method!=='filter').length};
+        const filters = calls.filter(row => row.method === 'filter').length;
+        const ownerGets = calls.filter(row => row.method === 'get' && row.name === 'User' &&
+          row.args.length === 1 && row.args[0] === 'ownerA').length;
+        return {reads: filters + ownerGets, filters, ownerGets, writes: calls.length - filters - ownerGets};
       },physicalStart);
-      assert(sdk.reads>0 && sdk.writes===0);
+      assert(sdk.filters > 0 && sdk.ownerGets > 0 && sdk.writes === 0, JSON.stringify(sdk));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       results.push({scenario:'calendar-month-recovery-'+failure+'-'+language,width,revisit,readInvocations:trace.length,sdk,
         passed:true,scope:'LOCAL_REAL_APP_NATIVE_SYNTHETIC'});

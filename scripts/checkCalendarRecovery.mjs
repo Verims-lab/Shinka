@@ -127,15 +127,22 @@ async function checkRecoveryCooldown(page, url, language) {
   await limit('delete');
   await confirm.click();await dialog.waitFor({state:'detached'});await notice.waitFor();
   await cooldown(beforeDelete, 'delete');
-  // An ambiguous write gets one paced background read. Verified ABSENT alone
-  // does not clear it, because a reply may be lost while a request is in flight.
+  // UNCONFIRMED also covers a throttled delete. Neither ABSENT read
+  // authorizes a write or proves that the original operation finished.
   await page.clock.fastForward(2000);
   await page.waitForFunction(n => window.__authFixture.calls.filter(call => call.name === 'calendar').length === n + 2, beforeDelete);
   await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
   assert.deepEqual((await calls()).slice(beforeDelete), ['delete','read']);
   assert.equal(await notice.count(), 1);assert.equal(await page.locator('[data-calendar-delete],[data-calendar-feedback=success]').count(), 0);
+  await page.clock.fastForward(1999);
+  assert.deepEqual((await calls()).slice(beforeDelete), ['delete','read'], 'second check was too early');
+  await page.clock.fastForward(1);
+  await page.waitForFunction(n => window.__authFixture.calls.filter(call => call.name === 'calendar').length === n + 3, beforeDelete);
+  await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
   await page.clock.fastForward(5000);
-  assert.deepEqual((await calls()).slice(beforeDelete), ['delete','read'], 'Calendar replayed or kept polling this write');
+  assert.deepEqual((await calls()).slice(beforeDelete), ['delete','read','read'], 'Calendar replayed or kept polling this write');
+  assert.deepEqual(await page.evaluate(() => window.__authFixture.deleteChecks), [true, true]);
+  assert.equal(await page.locator('[data-calendar-delete],[data-calendar-feedback=success]').count(), 0);
   assert.equal(await page.evaluate(() => window.__nativeCalendarLab.tables.UserPeriodRecord.filter(r => r.period_start_date === '2026-11-11').length),1);
   await assertNormalCalendar(page);
 }

@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_CODE_STANDARDS.md
 **Status:** ACTIVE — enforceable
-**Current BuildMarker:** Buildmarker-151
-**Last Updated:** 2026-12-06
+**Current BuildMarker:** Buildmarker-152
+**Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-04 §14, SRC-05 §2
 **Purpose:** Engineering rules every package must satisfy.
 **Scope:** All source (client, backend, internal tooling).
@@ -36,7 +36,15 @@
 - **W. Capability honesty:** schema text is not live enforcement. Do not add ignored unique_fields/index/FK declarations, simulate transactions with check-then-insert, or label a local mutex as distributed atomicity. Unsupported guarantees must not be claimed; use the explicitly approved native reconciliation/retry contract. Add exact source-field and negative-access regressions to the existing test runner and H04/H12.
 - **X. Repository data health:** run `npm run health:repo` along with existing required checks. Preserve exactly 20 product entities, one logical/physical mapping, only explicitly allowlisted guarded content-import writers and no duplicate timestamp fields. Synthetic fixtures must remain isolated and must not write live product rows.
 
+## Evidence for changing workflows
 
+Use a synthetic transport around the real operation, component or entry under test. Exercise both the verified result and an ambiguous reply. Assert the original owner, request identity, expected fields and independent readback. Check the exact number and type of subsequent calls. A canceled client wait cannot roll back a remote write. Status reads must remain read-only.
+
+For time-dependent UI, install test clocks before mount, hold a specific dispatch and measure the boundary before and after the deadline. Wait for route motion to settle before comparing focus geometry. Keep locale, accessibility, late settlement and privacy assertions. A screenshot or source match alone cannot establish backend success.
+
+[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 120 — Reuse same-phase You data
 
@@ -130,7 +138,7 @@ Keep system-safe padding in the shared navigation's transparent outer container.
 
 ## 076 — Provider and product admission boundaries
 
-Provider validation requires age and validates an explicitly checked Terms intent. Authenticated legal validation requires both declarations and a current version. Reuse the existing Terms service and server admission guards. UI account modes and browser account-status heuristics must not select a route. The shared declaration style also renders Privacy information. Test computed typography and both provider callbacks with current, missing, outdated and unavailable acceptance. [076 implementation and execution](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md)
+[076](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md) retired account-mode selection. The 111 decision superseded age-only dispatch. Require both declarations and the ready policy. The staged return and fresh authenticated admission are described in the [current contract](SHINKA_SOURCE_OF_TRUTH.md#decision-precedence-at-152).
 
 ## 065 — Shared backdrop
 
@@ -199,7 +207,7 @@ Use the existing appTheme resolver, not a second theme source or OS listener. It
 Do not write daily text copies or introduce a replacement version/cache store. Validate native IDs/owner and all assignment fields, resolve current Pair text through bounded projected ID batches, fail closed on broken links, and preserve Pattern/history projections. Response `_snapshot` names are a transitional DTO contract only. The four physical-only optional legacy fields were the migration bridge; 051 full hosted verification now permits their removal from Test. D23 requires their absence and unchanged required fields/RLS, while D01 still compares the full generated schema. No new text writes or blanket mismatch whitelist. Use request-local reuse only. Old source receipt remains an original artifact; explicit removed-field decisions are separate. Maintenance is an offline reviewed tool, no generic update endpoint. Test legacy rows, text edits, inactive eligibility, partial/lost-response unset, exact IDs and ownership with real domain functions; synthetic SDK fixtures are not hosted enforcement. Original immutable-text instructions are superseded only for the 045 approved behavior.
 
 
-## 044 — Functional notification settings evidence
+## 044 — Historical Functional notification settings evidence
 
 Use centralized scoped TR/EN notification copy, real forms and existing save controller; do not add diagnostic jargon, permission mocks as product facts or a second save/delivery route. A synthetic device prop can exercise denied/unknown rendering; production default must remain UNKNOWN without a verified bridge. Success requires backend VERIFIED, and unknown retry/check must retain the original revision/payload. Controlled wait injection tests auth retry timing and actual cleanup without reducing timeout/assertions. DOM tests wait for committed state, not merely an invoked callback. No live SDK/provider traffic in these tests.
 
@@ -228,7 +236,7 @@ The historical 037 decision replaced the earlier system-theme requirement; 048 n
 
 Keep one parent-owned time value and a disposable selection draft; portal dialog forms outside profile forms and stop submit bubbling. Editable modal controls participate in focus traversal; consume layer history before closing/reopening. Keep original daily deadline and generation checks; safe error codes only. Test device locale via browser context or pure resolver inputs, never invisible language buttons. No live cause inferred from generic error copy.
 
-## Current onboarding engineering contract — 035
+## Historical onboarding engineering contract — 035
 
 Use existing OnboardingScreen form state and backend resolver; generation/session checks guard async UI completion. No new large screen/state framework. Reuse FieldError across fields without circular imports. A/P combobox replaces the historical cascade standard below; query is ≥3 characters, matching is displayed-name literal substring, and only explicit provider ID selection can save. Worker public-data guards remain; no browser hierarchy cache, fuzzy match or complete-world claim. Actual handler/component regressions and registry/Health execution are required. [035 audit, execution and evidence](reports/SHINKA_ONBOARDING_AUDIT_035.md).
 
@@ -304,7 +312,7 @@ This supersedes the 017 normal-Health JSON measurement workflow. Local tests ret
 
 Use a single deletion verification helper for executor and read-only lookup/status. Completed checkpoint/audit metadata is not rewritten on every resume, but every cleanup scope is reread for late residuals. Do not cache role/target authorization. Stage passes yield after bounded elapsed work; an in-flight SDK call is not physically aborted. Internal request errors preserve sanitized code/stage/request ID; a client timeout remains unknown. Unknown responses never trigger automatic destructive retry; only acknowledged partial progress permits bounded continuation of the same operation under 019. Normal Health report reads/writes retain immutable runId/digest behavior.
 
-## Current probe/history/deletion standard — 017
+## Historical probe/history/deletion standard — 017
 
 This section supersedes old N/O and maintenance deletion wording below. Use one browser measurement contract with actual top-level viewport, exact build/source/environment and freshness binding. Unmeasured => BLOCKED, never PASS/N/A. Do not weaken frame security or raise timeouts to hide failures. Close measurement pages in finally; abort runners at deadlines/navigation and reject stale UI completions.
 

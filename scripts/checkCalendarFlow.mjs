@@ -1,4 +1,4 @@
-import { assertNormalCalendar, refreshCalendar } from './testHarness/calendarPresentation.mjs';
+import { assertNormalCalendar } from './testHarness/calendarPresentation.mjs';
 import assert from 'node:assert/strict';
 import { checkCalendarMonthRecovery } from './checkCalendarMonthRecovery.mjs';
 import { checkCalendarCache } from './checkCalendarCache.mjs';
@@ -112,21 +112,30 @@ export async function checkCalendarContinuity(page, origin) {
     await page.locator('nav a:visible').nth(1).click();await page.locator('[data-calendar-feedback="pending"]:visible').waitFor();assert.equal(await writes(),1);
     // Read-only tab return coalesces during an in-flight edit.
     await page.locator('[data-calendar-root] [data-refresh-control][aria-busy=false]').waitFor({state:'attached'});
-    await page.evaluate(()=>window.__authFixture.releaseOperation('calendar.edit'));
-    const unconfirmed=page.locator('[data-calendar-feedback=failed]');await unconfirmed.waitFor();
-    assert.equal(await unconfirmed.textContent(),language==='tr'?'Kayıt doğrulanamadı. Tekrar deneyin.':"We couldn't confirm your entry. Please try again.");
+    // A lost edit reply with a readable APPLIED receipt is confirmed automatically.
+    // Hold that read to assert the pending UI before allowing a success message.
+    const offset=await page.evaluate(()=>{
+      window.__authFixture.holdOperation('calendar.read');
+      window.__authFixture.releaseOperation('calendar.edit');
+      return window.__authFixture.calls.length;
+    });
+    await page.waitForFunction(n=>window.__authFixture.calls.slice(n).some(c=>c.name==='calendar'&&c.action==='read'),offset);
+    assert.equal(await page.locator('[data-calendar-feedback=pending]').count(),1);
+    assert.equal(await page.locator('[data-calendar-feedback=failed],[data-calendar-retry-entry],[data-calendar-save]').count(),0);
     await assertNormalCalendar(page);assert.equal(await page.locator('[data-calendar-feedback]').count(),1);assert.equal(await page.locator('[data-calendar-date][data-draft]').count(),0);
     assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-09-01');
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);
     assert.equal(await page.getByText(language==='tr'?'Kaydedildi':'Saved',{exact:true}).count(),0);
-    await page.evaluate(()=>window.__calendarLab.fault(null));
-    await refreshCalendar(page);
+    await page.evaluate(()=>window.__authFixture.releaseOperation('calendar.read'));
     await page.getByText(language==='tr'?'Kaydedildi':'Saved',{exact:true}).waitFor();
+    assert.deepEqual(await page.evaluate(n=>window.__authFixture.calls.slice(n).filter(c=>c.name==='calendar').map(c=>c.action),offset),['read']);
+    assert.equal(await page.locator('[data-calendar-date="2026-09-01"]').getAttribute('data-start'),'true');
+    await page.evaluate(()=>window.__calendarLab.fault(null));
     assert.equal(await page.evaluate(()=>window.__calendarLab.rows.user_period_record.length),1);assert.equal(await writes(),1);
     await page.locator('[data-calendar-delete]').click();await page.locator('dialog[open]').waitFor();
     const before=page.url();await page.goBack();await page.locator('dialog').waitFor({state:'detached'});
     assert.equal(page.url(),before);assert.equal(await writes(),1);assert.equal(await page.locator('[data-calendar-selection]').getAttribute('data-selected-date'),'2026-09-01');
-    rows.push({scenario:`calendar-scroll-month-draft-unknown-refresh-layer-back-${language}`,passed:true,scroll,scope:'LOCAL_REAL_APP_SYNTHETIC_PROTOCOL_TRANSPORT'});
+    rows.push({scenario:`calendar-scroll-month-draft-auto-readback-layer-back-${language}`,passed:true,scroll,scope:'LOCAL_REAL_APP_SYNTHETIC_PROTOCOL_TRANSPORT'});
   }
   return rows;
 }

@@ -2,13 +2,21 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-151
-**Last Updated:** 2026-12-08
+**Current BuildMarker:** Buildmarker-152
+**Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
 
+## 152 delivery scope
 
+This package uses Test by explicit instruction. Package-specific branch or live permissions in older entries are historical. No product behavior, schema migration, dependency upgrade or live action belongs to this alignment.
+
+Changes to executable Health expectations require one marker and catalog update with `recordBuild.mjs` and the current content contract registration. Reuse an ID when the requirement survives. Record the reason and previous ID for any retirement. Compare the registry, server plan, local-only exclusions, companion tests, suite totals and saved report. Run the [local checks](../../README.md#foundation-regression-no-base44-deployment-required) and preserve failures and skipped environments in the delivery record. The owner controls main, sync, publication, live Health and Security Scan.
+
+[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 149 — Calendar first-consent quota reads
 
@@ -170,14 +178,14 @@ Record Buildmarker-077 / HC-076.0 with 073–077 retained. Use the existing titl
 
 ## 076 — Unified ON-02 provider flow
 
-The current owner instruction delivers only to AydanTest and supersedes the preceding branch assignments. Generate Buildmarker-076 / HC-075.0 once, retaining 072–076. Update the existing legal, auth-first and mobile regression gates. Keep server identity, acceptance, progress and optional-field authority. Run the unified provider and exact typography checks in both browsers, with local transport isolated. Record failures and hosted limitations. [076 implementation and execution](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md)
+[076](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md) retired account-mode selection. The 111 decision superseded age-only dispatch. Require both declarations and the ready policy. The staged return and fresh authenticated admission are described in the [current contract](SHINKA_SOURCE_OF_TRUTH.md#decision-precedence-at-152).
 
 ## 075 — Focused onboarding recovery
 
 Current explicit request delivers to Test; it overrides AGENTS.md's prior GizemTest assignment for this task. Preserve main and both developer branches. Advance once to Buildmarker-075 / HC-074.0 using recordBuild; retain 071–075. Run the existing mandatory local gates plus legal recovery/auth-first E2E in both engines; no assertion or budget relaxation. Public policy reads and the specifically authorized missing server setting are separate from publish or user acceptance. No live Full Health, Security scan, user operations, import or notification dispatch. [075 evidence and execution](reports/SHINKA_ONBOARDING_RECOVERY_075.md).
 
 
-## 074 — ON-02 legal acceptance delivery
+## 074 — Historical ON-02 legal acceptance delivery
 
 Work exclusively on existing GizemTest. Fetch both refs; integrate missing main commits without discarding history. This request authorizes commit/delivery to GizemTest, never main/publish/live mutation. Generate Buildmarker-074 / HC-073.0 once with recordBuild, retaining 070–074. Preserve five-step/DOB/health/domain rules and original PNG. Require both-engine Foundation including checkTermsAcceptance and prior auth-first/presentation gates; retain hosted/device limits and failed attempts. Validate the 29-schema complete release-artifact preparation separately; do not deploy it. [074 contract, source review and execution](reports/SHINKA_ONBOARDING_TERMS_074.md).
 
@@ -296,11 +304,11 @@ This supersedes the initial 051 partial-maintenance and compatibility-only state
 
 Fast-forward clean Test from 41820e0 to main f5856bc, preserving 049 and Base44 changes. Advance once to Buildmarker-050 / HC-049.0 through recordBuild; retain 046–050. Strengthen four existing Health cases, no new/deleted IDs. Preserve Base44 browser NOT_RUN as historical evidence and record fresh local results separately. Mandatory quality/performance and Chromium/WebKit run locally with synthetic transport. Do not execute hosted DB cleanup, Full Health, Security scan, publish or main merge; disabled notification/native and deferred backend work remain unchanged.
 
-## Current 049 — opening stability and authorized 045 cleanup only
+## Historical 049 — opening stability and authorized 045 cleanup only
 
 Preserve 048 theme, section artwork and ID model. Advance once to Buildmarker-049 / HC-048.0 with recordBuild, keeping 045–049. Six existing Health cases change; no new/deleted case IDs. The owner authorizes normal hosted app diagnosis and four-field maintenance through the web session; missing CLI login is not a blocker and is not requested. Published maintenance dispatch is missing, so prepare its smallest guarded Test integration, retain compatibility fields and report NOT_RUN rather than claiming cleanup. Main merge/publish remains owner-controlled. No hosted Full Health/Security scan, deletion/reset/profile/consent/cycle mutation, send/scheduler or deferred twelve-finding work. Full local Chromium/WebKit and unchanged quality/performance gates remain mandatory.
 
-## Current 048 — theme and 045 cleanup only
+## Historical 048 — theme and 045 cleanup only
 
 Preserve main/Test and Base44 visuals/onboarding/ID model. Advance once to Buildmarker-048 / HC-047.0 with recordBuild; retain 044–048. Seven existing Health cases change; no new case is needed. The owner explicitly authorizes only four-field cleanup on the named existing app/prod after app/admin/published-version/drain checks, complete dryRun, reviewed ≤25-ID sequential batches and full before/after verify. If real access or publication blocks cleanup, retain the optional compatibility schema and deliver independent theme work. No new general audit, main merge/publish, live Full Health/Security scan, sending/scheduler or deferred twelve-finding work. Execute both local browser engines and unchanged quality/performance gates; historical failures remain evidence.
 
@@ -313,7 +321,7 @@ The owner accepted local 045 and requests its actual compatible Test commit, not
 Preserve main e602a65 (theme/kept tabs/greeting) and 044 notification preferences. Increment once to Buildmarker-045 / HC-044.0 through recordBuild, retaining 041–045. No general UI/security audit, live migration/Full Health/Security scan/provider call, scheduler enablement or main publish. Run full Chromium/WebKit and required quality/performance gates; retain baseline and intermediate failures alongside final evidence. Deliver Test only; operator main/sync/publish and hosted migration acceptance remain separate. [Single 045 delivery](reports/SHINKA_ID_MODEL_045.md).
 
 
-## 044 — Notification preference step 1 delivery
+## 044 — Historical Notification preference step 1 delivery
 
 Preserve main's 043 changes; new focused package is 044 and Health advances once from HC-042.0 to HC-043.0. Generate ledger/history with `recordBuild.mjs`, retaining 040–044. Update five existing Health cases without new/deleted IDs; preserve old failures and external native/workflow prerequisites. Run complete local Chromium/WebKit, server fixtures and unchanged quality/performance gates. This scope excludes workflows, native keys/builds, live user changes, live Full Health/Security scan, content import and main merge/publish. Only Test is pushed; owner performs publishing and next-stage device acceptance.
 
@@ -323,7 +331,7 @@ Preserve main's 043 changes; new focused package is 044 and Health advances once
 The owner's 2026-10-28 request authorizes lossless main→Test integration despite divergence, preserving Test's 040 receipts. No reset/force, new general audit, live mutation/Health/scan/workflow/push/store setup/main merge/publish. Generate Buildmarker-042 with recordBuild; retain 038–042. HC-040.0 advances once to HC-041.0 because seven case descriptions/semantics change (041 retained HC-040.0), not to match the package number. Preserve previous FAIL/NOT_RUN, user-reported hosted acceptance and deferred 12 findings. Run final Chromium/WebKit, AR/session/entry checks and existing quality/budget gates. [Single 042 record](reports/SHINKA_CORE_AUDIT_042.md).
 
 
-## Current package — 040 deletion stabilization
+## Historical package — 040 deletion stabilization
 
 039 is preserved. Fetch/compare main/Test before work and delivery; commit/push only Test. One 040 package, last five 036–040. Local regression/quality verification precedes matching published-source verification and the explicitly authorized cleanup. Owner retains main/publish; no routine hosted Health/security scan, import, notification/scheduler or 12 deferred finding work. Pending publication/access does not block local deliverables and is not permission to bypass the real application deletion flow. Record cleanup NOT_RUN/PENDING until actual inventory, protected-admin checks, per-target mutation/readbacks and final active count exist. [040 single report](reports/SHINKA_TEST_DELETION_STABILIZATION_040.md).
 
@@ -418,7 +426,7 @@ The explicit You request advances 021 → 022 and HC-021.0 → HC-022.0 once. In
 
 Explicit request advances Buildmarker-020 → 021 and HC-020.0 → HC-021.0 once. H10-001 moves from future to executable, targeted H12/H13/H15 coverage joins existing suites, and Internal Build retains 017–021 through recordBuild. Prior Health/audit/Git evidence and ON-05/live acceptances remain. Local mandatory gates, both browser engines and byte budgets precede Test-only push. No live Full Health, content import, user mutation, main merge/publish or new service. Source states/date metadata are not silently altered to make a check pass.
 
-## Current package governance — 020 targeted fix
+## Historical package governance — 020 targeted fix
 
 Advance once to Buildmarker-020 / HC-020.0; retain packages 016–020 in Internal Build. Scope is the four readiness type failures and selected-target removal/result consistency, not a repeated general audit. The user permits only targeted read-only live diagnosis; no agent-run hosted Health, delete, resume, reset or permanent deletion. Required local quality/regression gates remain; the user owns main merge/publish and in-app acceptance. [020 handoff](reports/SHINKA_TARGETED_CLOSURE_020.md).
 

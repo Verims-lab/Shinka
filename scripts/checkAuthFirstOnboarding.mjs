@@ -9,6 +9,8 @@ export async function checkAuthFirstOnboarding(browser, origin) {
  const results=[];
  for(const language of ['tr','en'])for(const width of [360,390]) {
   const context=await browser.newContext({locale:language==='tr'?'tr-TR':'en-US',viewport:{width,height:844}}),page=await context.newPage();
+  // Install before mounting. Replacing Date.now mid-request changes the hook dependency.
+  if(width===390)await page.clock.install();
   await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   await page.addInitScript(() => {
    const attr = 'data-onboarding-state', selector = `[${attr}]`;
@@ -54,7 +56,17 @@ export async function checkAuthFirstOnboarding(browser, origin) {
    const age=page.locator('#age-declaration');
    assert.equal(await page.locator('#display_name,#birth_date').count(),0);
    assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='onboarding').length),0);
-   const providerCalls = () => page.evaluate(() => window.__authFixture.providerCalls.map(call=>({...call,returnTo:new URL(call.returnTo,location.origin).pathname})));
+   const providerCalls = async () => {
+    const calls = await page.evaluate(() => window.__authFixture.providerCalls);
+    return calls.map(({provider,returnTo})=>{
+     const url = new URL(returnTo,origin), receipt = url.searchParams.get('terms_intent');
+     assert.equal(url.origin,origin);
+     assert.match(receipt,/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+     assert.equal(url.pathname,'/auth-return/'+receipt);
+     assert.deepEqual([...url.searchParams.keys()],['terms_intent']);
+     return {provider,returnTo:'/auth-return/:receipt'};
+    });
+   };
    const providerButton = provider => page.locator(`[data-provider="${provider}"]`);
    for (const provider of welcome.providers) assert(await providerButton(provider).isDisabled());
    await age.check();
@@ -65,29 +77,30 @@ export async function checkAuthFirstOnboarding(browser, origin) {
    for (const provider of welcome.providers) {
     await providerButton(provider).click();
     await page.locator('[data-error-code="AUTH_PROVIDER_FAILED"]').waitFor();
-    expectedCalls.push({ provider, returnTo: '/login' });
+    expectedCalls.push({ provider, returnTo: '/auth-return/:receipt' });
     assert.deepEqual(await providerCalls(), expectedCalls);
    }
    await page.evaluate(()=>window.__authFixture.providerMode('redirect'));
-   await providerButton('google').click();expectedCalls.push({provider:'google',returnTo:'/login'});
-   // Model the provider's /login return entry with the real App admission path.
+   await providerButton('google').click();expectedCalls.push({provider:'google',returnTo:'/auth-return/:receipt'});
+   assert.deepEqual(await providerCalls(),expectedCalls);
    await page.evaluate(async()=>{
-    const callback=new URL(location.href);
-    callback.pathname='/login';
-    callback.searchParams.set('terms_intent',new URL(window.__authFixture.providerCalls.at(-1).returnTo,location.origin).searchParams.get('terms_intent'));
+    const callback=new URL(window.__authFixture.providerCalls.at(-1).returnTo,location.origin);
+    callback.searchParams.set('appFixture','1');
     history.pushState(history.state,'',callback);
     window.dispatchEvent(new PopStateEvent('popstate'));
     window.__authFixture.setSession('user');
     await window.__appAuth.checkAppState();
    });
    await state(nameStep);
+   assert.equal(new URL(page.url()).pathname,'/login');
+   assert(!new URL(page.url()).searchParams.has('terms_intent'));
    assert.equal(await page.evaluate(()=>window.__authFixture.termsEvents.length),1,'new account legal acceptance precedes name');
    await page.evaluate(()=>{window.__seenOnboarding.length=0;});
    await page.goBack();
    await page.waitForURL(url=>url.pathname==='/');
    await state(nameStep);
    assert(await back.isDisabled(),'no earlier authenticated step before name');
-   assert.equal(await page.getByRole('button',{name:language==='tr'?'Çıkış yap':'Sign out',exact:true}).count(),0);
+   assert.equal(await page.getByRole('button',{name:language==='tr'?'Çıkış yap':'Sign Out',exact:true}).count(),0);
    await doubleText(page);
    const name=page.getByRole('textbox',{name:language==='tr'?'Adın':'Name',exact:true});
    await name.fill('Shinka Ada');await next().click();await state(profileStep);
@@ -104,12 +117,32 @@ export async function checkAuthFirstOnboarding(browser, origin) {
    const grant=width===390;
    if(grant){
     await page.locator('#period_start_date').fill('2026-10-18');await page.locator('#health_consent').check();
-    await page.evaluate(()=>window.__authFixture.failOperation('dailyMessage'));await page.locator('[data-onboarding-state] form button[type=submit]').click();
+    await page.evaluate(()=>window.__authFixture.loseDailyReply());
+    await page.locator('[data-onboarding-state] form button[type=submit]').click();
    }else await page.getByRole('button',{name:language==='tr'?'Şimdilik geç':'Skip for now',exact:true}).click();
    await state(preparation);
    assert.equal(await back.count(),0,'preparation must not send a signed-in user back to Welcome or cycle');
+   if(grant){
+    const start = await page.evaluate(()=>Date.now());
+
+    await page.clock.pauseAt(new Date(start+1000));
+   }
    await page.evaluate(()=>window.__authFixture.releaseOperation('dailyMessage'));
-   if(grant){await page.locator('[data-daily-state]:not([data-daily-state=loading]) button').click();}
+   if(grant){
+    const temporary = page.locator('[data-home-root][data-daily-state=fallback]');
+    await temporary.waitFor();
+    const actions = () => page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.name==='dailyMessage').map(c=>c.action));
+    assert.equal(await home.count(),0);
+    const savedId=await page.evaluate(()=>window.__authFirstLab.rows.user_daily_message[0].id);
+    await page.clock.fastForward(299999);
+    assert(await temporary.isVisible());
+    assert.deepEqual(await actions(),['today']);
+    await page.clock.fastForward(1);
+    await page.clock.resume();
+    await home.waitFor();
+    assert.equal(await home.getAttribute('data-daily-id'),savedId);
+    assert.deepEqual(await actions(),['today','existing']);
+   }
    await home.waitFor();
    assert.deepEqual(await page.evaluate(()=>{
     const rows=window.__authFirstLab.rows;
@@ -119,7 +152,7 @@ export async function checkAuthFirstOnboarding(browser, origin) {
    assert.deepEqual(await observed(),[nameStep,profileStep,cycleStep,preparation]);
    assert.deepEqual(await providerCalls(),expectedCalls);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-   results.push({language,width,textScale:2,scenario:grant?'intro-oauth-accept-name-profile-health-grant-first-daily-retry-home':'intro-oauth-accept-history-back-optional-name-cycle-skip-home-reopen',
+   results.push({language,width,textScale:2,scenario:grant?'intro-oauth-accept-name-profile-health-grant-lost-reply-fallback-readback':'intro-oauth-accept-history-back-optional-name-cycle-skip-home-reopen',
     providerDispatch:expectedCalls,passed:true});
 
    const openVerified=(route,scenario)=>page.goto(`${origin}${route}?appFixture=1&sdkSession=user&authFirst=${scenario}&language=${language}&holdHydration=1${scenario==='preparation'?'&holdDaily=1':''}`);

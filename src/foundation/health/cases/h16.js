@@ -10,7 +10,9 @@ import { SUITES } from "../suites";
 import { CLASS, RUNNER, STATUS, APPLICABILITY } from "../constants";
 import { ev, verdict } from "../evidence";
 import { makeCase, futureCase } from "../caseFactory";
-import { expectedHealthIds } from '../../../../base44/shared/healthPlan.js';
+import { checkExecutionScope } from '../integrity';
+import { HEALTH_SCOPE_TRANSFERS } from '../../../../base44/shared/healthExecutionScope.js';
+import { expectedHealthIds, HEALTH_SERVER_PLAN } from '../../../../base44/shared/healthPlan.js';
 import { HEALTH_CATALOG_VERSION } from '../constants';
 import { checkExecutionResults } from '../../../../base44/shared/healthExecutionEvidence.js';
 import { AUDIT019_INTEGRITY_TESTS } from '../../tests/audit019Tests';
@@ -37,13 +39,14 @@ export const H16_CASES = [
     const r = checkSuiteCoverage(SUITES, await catalog());
     return verdict(r.ok, ev(CLASS.STATIC, "suites × cases", r, { emptyActive: [], currentInInactive: [] }, "Coverage self-test"));
   }, { classification: CLASS.STATIC }),
-  c("H16-005", "Acceptance requirements stay outside active execution", "Future, local and external IDs remain tracked without fake execution statuses.", async (ctx) => {
+  c("H16-005", "Acceptance requirements stay outside active execution", "Match each server suite to its executable IDs and every local-only registration to exactly one transfer. Keep separate acceptance outside dispatched results.", async (ctx) => {
     const {ACCEPTANCE_REQUIREMENTS,IN_APP_HEALTH_CASES}=await import('../catalog');
     const fake = ctx.results.filter(r=>r.applicability!==APPLICABILITY.CURRENT).map(r=>r.id);
     const overlap=ACCEPTANCE_REQUIREMENTS.filter(r=>IN_APP_HEALTH_CASES.some(c=>c.id===r.id)).map(r=>r.id);
     const plan=expectedHealthIds('FULL',HEALTH_CATALOG_VERSION);
-    const planAligned=plan.length===IN_APP_HEALTH_CASES.length && plan.every(id=>IN_APP_HEALTH_CASES.some(c=>c.id===id));
-    return verdict(planAligned && fake.length===0 && overlap.length===0 && ACCEPTANCE_REQUIREMENTS.length>0,ev(CLASS.SYNTHETIC_RUNTIME,'execution/acceptance inventories',{fake,overlap,planAligned,tracked:ACCEPTANCE_REQUIREMENTS.map(r=>r.id)},'disjoint and retained','No N/A placeholders dispatched'));
+    const scope = checkExecutionScope(await catalog(), HEALTH_SCOPE_TRANSFERS, HEALTH_SERVER_PLAN);
+    const planAligned=scope.ok && plan.length===IN_APP_HEALTH_CASES.length && plan.every(id=>IN_APP_HEALTH_CASES.some(c=>c.id===id));
+    return verdict(planAligned && fake.length===0 && overlap.length===0 && ACCEPTANCE_REQUIREMENTS.length>0,ev(CLASS.SYNTHETIC_RUNTIME,'execution/acceptance inventories',{fake,overlap,planAligned,scopeIssues:scope.issues,tracked:ACCEPTANCE_REQUIREMENTS.map(r=>r.id)},'disjoint and retained','No N/A placeholders dispatched'));
   }),
   c('H16-007','Negative evidence integrity regressions','HD11–HD19 exercise shared reads, retry, deadline, cancellation and admission. H05/H09 reject stale or absent effective source receipts, preserve bounded conflict details and report Moon independently. Missing runners/assertions/results/measurements, wrong builds and incorrect supplied totals cannot pass. CQ09 rejects empty, duplicated, partially missing and failed helper selections before accepting evidence. Timeout, cleanup, progress and completed-only cache integrity; private report cancellation/target validation are verified without real windows.',syntheticProbe([...AUDIT019_INTEGRITY_TESTS, ...CLOSURE020_READINESS_TESTS, ...HEALTH_READ_TESTS, ...HEALTH_TIMING_TESTS, ...selectTestsById(CORE_QUALITY_TESTS, ['CQ09']), ...selectTestsById(QUALITY_MILESTONE_TESTS, ['QM02','QM03','QM04'])])),
   c("H16-006", "Gate reflects only applicable cases", "Gate is unchanged when future cases are removed or a synthetic future FAIL is injected.", async (ctx) => {

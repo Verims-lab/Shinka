@@ -2,12 +2,26 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-151
-**Last Updated:** 2026-12-18
+**Current BuildMarker:** Buildmarker-152
+**Last Updated:** 2026-12-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-145.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-146.0. Repository, synthetic and external evidence have separate results.
+
+## HC-146.0 execution plan
+
+The [152 trace and results](reports/SHINKA_HEALTH_ALIGNMENT_152.md) cover 17 suites and 193 unique registrations. 178 are current. Dispatch 162 in-app and keep 16 local-only. The remaining 15 require external evidence. There are zero future entries. Derive membership from applicability and execution location before looking at runner type.
+
+| Suite | H01 | H02 | H03 | H04 | H05 | H06 | H07 | H08 | H09 | H10 | H11 | H12 | H13 | H14 | H15 | H16 | H17 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Planned in-app | 6 | 8 | 9 | 16 | 10 | 8 | 13 | 8 | 6 | 3 | 6 | 36 | 14 | 3 | 5 | 7 | 4 |
+
+`localRegressionRequirements` has 31 unique entries. Sixteen replace in-app execution and fifteen describe additional local checks for in-app IDs. Never add these totals to the plan. H12-045 through H12-048 stay local. H04-006 remains external. E01 and H16-005 guard missing, duplicate, misplaced and orphaned scope. Verify the exact submitted report and totals, including the gate, against server expectations. An unknown upload is recoverable only for the same run.
+
+Chromium and WebKit each run the same 955 canonical Foundation IDs. Standalone scripts, app journeys, SDK loopbacks and repeated case helpers do not increase that total. Local Full simulation has 13 backend prerequisites BLOCKED. This does not certify hosted readiness. Historical counts, IDs and outcomes below are scoped to their named packages. In particular, the old SQL H08-007 retirement predates reuse of that ID for native Calendar browsing and recovery.
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 149 — Calendar first-consent quota reads
 
@@ -285,14 +299,14 @@ Buildmarker-077 / HC-076.0 retains 188 cases. H13-012 maps the mandatory checkOn
 
 ## 076 — Unified authentication regression gate
 
-Buildmarker-076 / HC-075.0 retains 188 cases. Five existing cases change, H05-009, H06-002, H06-009, H13-012 and H13-021. The required checkTermsAcceptance matrix includes checkUnifiedAuthentication. Both providers must resume new, incomplete and complete owners from fresh server progress and reuse current acceptance without another write. Missing, outdated and unavailable acceptance must block product routes. TR/EN mobile checks compare exact font family, size, weight and line-height for Privacy, both checkbox labels and legal links, with no account-mode buttons. Keep the 075 recovery, 071 auth-first and existing backend Terms regressions. [076 implementation and execution](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md)
+H06-001/002/006/008/009 and H13-021 keep the unified entry and replace the earlier age-only expectation with the dual-declaration and verified handoff checks. Preserve [076 results](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md). H06-007 still requires live callback evidence.
 
 ## 075 — Targeted onboarding admission recovery
 
 Buildmarker-075 / HC-074.0 retains 188 cases: 0 added, 4 updated (H05-009, H06-008, H06-009, H13-012), 0 removed. H06-008 adds executable TA17 safe backend read diagnostics; H06-009 adds TA15/TA16 transport classification and cancellation/late-reply checks. H13-012 and localRegressionRequirements map checkTermsRecovery (real App) and the extended intro/OAuth → legal acceptance → optional-name/profile/cycle → Home journey. Preserve 074's failed WebKit attempt and all external gates. Public CONFIGURATION_REQUIRED is a real configuration blocker, not PASS; synthetic legal versions and transport are not hosted acceptance. Execution and remaining configuration/device requirements: [075 evidence and execution](reports/SHINKA_ONBOARDING_RECOVERY_075.md).
 
 
-## 074 — Legal acceptance regression and release gate
+## 074 — Historical Legal acceptance regression and release gate
 
 Local execution: Chromium full Foundation passed; both engines passed all 817 core tests and the 26-case ON-02 matrix. Full WebKit remains open at H08-004/RC06 with TEST_TIMEOUT under the unchanged 5-second Health helper budget. Hosted/device acceptance remains NOT_RUN.
 
@@ -354,7 +368,7 @@ The obsolete requirement that all enlarged labels remain simultaneously inside t
 
 Final local result: Chromium/WebKit 805/805 each, 150/150 mobile and 42/42 Pattern scenarios per engine; real Arrow/End/Home plus negative geometry controls pass. Quality/performance/history PASS, npm advisories 0. Local synthetic Health 147 PASS / 13 expected prerequisite BLOCKED / 0 FAIL, save/list/open verified. See the 063 execution receipt for prior failures and the unchanged source hashes.
 
-## 062 — Calendar grid regression scope
+## 062 — Historical Calendar grid regression scope
 
 Buildmarker-062 / HC-061.0 strengthens four existing cases: H08-007 (read-only status vs explicit continuation, shared budget/late guards), H13-015 (CU01–CU11, FX02 and real-App grid/continuity/correction browser matrices), H13-012 (new mobile editor mapping), and H05-009 (062 allowlist metadata; exact content verification unchanged). Added 0, removed 0. CU11 is a real new local regression; no fixed PASS case. H08-004 retains native receipt/operation tests; H08-901 and H14-901/H16-901 remain external acceptance. The old native-date geometry expectation is retired because that input is removed; dialog/focus/geometry, no visible Refresh, gesture Retry and recovery assertions are preserved on the replacement controls. Serialized localRegressionRequirements matches the new interaction.
 
@@ -675,7 +689,7 @@ Adds H11-007 (profile/preferences only), H12-038 (authority/conflict/retry) and 
 
 Registered count is 166: 141 in-app executable and 25 separate acceptance (9 local, 12 external, 4 future). Existing failures and historical plan identities remain unchanged. Hosted two-owner/native predicate/null behavior, Health save/list/open, physical H13-013 and original ON-05 H11-006 stay manual. [Results and acceptance](reports/SHINKA_YOU_022.md); [current case audit](reports/you-022/case-audit.md).
 
-## Current HC-021.0 — Pattern
+## Historical HC-021.0 — Pattern
 
 H10-001 is activated from FUTURE under its existing ID; no historical failure is deleted. Add H12-037 and local-only H13-017, update H15-004 and H13-008/010/011's inspected source boundary to include Pattern. No new suite. Registered total: 163, in-app executable: 139; separate acceptance: 24 (8 local, 12 external, 4 future). Server healthPlan includes new executable IDs; private reports retain exact catalog/plan identity. Historical artifacts keep their original catalog/results.
 
@@ -751,7 +765,7 @@ CLI output includes executable regression and current onboarding Health evidence
 H02-003 counts LOGICAL sources (must be 10). H02-004 requires every logical source and every physical part READ. H02-007 verifies the split UI/UX source: 4 parts, expected names, order 1→2→3→4, no gap/duplicate, continuity recorded, sole UI/UX authority, machine-readable companion present as supporting artifact (not a logical source), and documentation in SHINKA_SOURCE_OF_TRUTH.md. Artifacts are validated by role, never by a fixed physical total. H02-008 verifies all 11 UI/UX tables (design = tokens, icons = nav contract, 5 copy groups, QA checklist) and OD-010 closed. H03-008 verifies repository auth syntax plus the recorded Apple/Google policy; H03-009 exercises the actual server-admin request guard with injected anonymous/user/admin principals. Neither is LIVE_ENFORCEMENT.
 
 ## UI/UX contract cases (H13)
-001 token module · 002 44×44 rendered · 003 font families rendered · 004 actual current Health viewport overflow (responsive Build/mobile acceptance is local) · 005 accessible names · 006 rendered CSS colors = active semantic palette · 007 Medium headings / Inter-500 labels · 008 nav + Lucide icons · 009 primary ≥52 rendered · 010 current system theme · 011 centralized EN/TR localization · 012 mobile form/long-list regression · 013 physical Android/iOS external acceptance · 014 admin navigation/localized inventory.
+001 token module · 002 44×44 rendered · 003 font families rendered · 004 actual current Health viewport overflow (responsive Build/mobile acceptance is local) · 005 accessible names · 006 rendered CSS colors = active semantic palette · 007 Medium headings / Inter-500 labels · 008 nav + Lucide icons · 009 primary ≥52 rendered · 010 verified app theme with light default · 011 centralized EN/TR localization · 012 mobile form/long-list regression · 013 physical Android/iOS external acceptance · 014 admin navigation/localized inventory.
 
 ## Case schema
 `{ id, suiteId, title, description, severity, blocker, runnerType, applicability, status, attempted, executed, durationMs, evidence, assertion, execution }`; evidence `{ classification, source, actual, expected, reason, timestamp }`.
@@ -766,10 +780,10 @@ PASS (evidence satisfies expected) · FAIL · WARNING · BLOCKED (current check 
 READY only if all applicable blocker cases have 0 FAIL, 0 WARNING, 0 BLOCKED, all applicable cases attempted and executed, every PASS has valid classification/source/actual/expected/reason/timestamp evidence, and catalog integrity (H16-001…004) passes. Otherwise NOT_READY (fail/warning/integrity), BLOCKED, or INCOMPLETE. Single-suite runs yield SCOPE_PASS at best. Future/external cases never affect the gate.
 
 ## Runner
-Sequential; META (H16) cases run last over collected results; every case bounded (20 s default, 90 s tests); timeout ⇒ BLOCKED, never PASS.
+The runner keeps META checks last. A case uses its explicit timeout or the 20-second default. Timeout produces BLOCKED with execution incomplete.
 
 ## Report JSON (`shinka.health.report/1`)
-executionContract, plannedCaseIds, schemaVersion, runId, appName, buildMarker, healthCatalogVersion, sourceSetVersion, environment, scope, startedAt, completedAt, durationMs, suites, cases, summary, gate, externalRequirements, futureRequirements, openDecisions. Redacted before copy/export/storage.
+executionContract, plannedCaseIds, schemaVersion, runId, appName, buildMarker, healthCatalogVersion, sourceSetVersion, environment, scope, startedAt, completedAt, durationMs, suites, cases, summary, gate, localRegressionRequirements, externalRequirements, futureRequirements, openDecisions. Redacted before copy/export/storage.
 
 ## History
 Completed measurements remain displayed even when persistence fails (`HEALTH_HISTORY_PERSIST_FAILED`). Admin-guarded `internalHealth.save` verifies counts/gate and uploads a private redacted full report; `report_json` is valid compact JSON bounded to 15,000 UTF-8 bytes without truncation. `list` and stored-record `report` provide admin readback; signed links expire after 300 seconds. BuildMarker comes from the canonical module. Live persistence/readback for this package has not been measured.

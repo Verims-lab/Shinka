@@ -313,15 +313,36 @@ export const CALENDAR_UI_TESTS = [
  ['CU08','Selection, pending, uncertain and confirmed starts are distinct; matched receipt clears all recovery UI without a rewrite',async()=>probe(async(root,host)=>{
    for(const language of ['tr','en']){
      const f=nativeFixture(),calls=[];let release=()=>{},first=true;const gate=new Promise(resolve=>{release=()=>resolve(undefined);});
-     const request=async(action,body={})=>{if(action==='read')return f.cal({action,...body});calls.push({action,...body});if(first){first=false;await gate;await f.cal({action,...body});throw {code:'NETWORK'};}return f.cal({action,...body});};
+     const checks=[];
+     const request=async(action,body={})=>{
+       if(action==='read'){
+         if(body.action_id){
+           checks.push(body);
+           // The mutation committed, but both automatic status reads lose their replies.
+           if(checks.length<=2)throw {code:'NETWORK'};
+         }
+         return f.cal({action,...body});
+       }
+       calls.push({action,...body});
+       if(first){first=false;await gate;await f.cal({action,...body});throw {code:'NETWORK'};}
+       return f.cal({action,...body});
+     };
      try{
        root.render(createElement(Calendar,{key:language,language,request}));await until(()=>host.querySelector('[data-calendar-root]')?.getAttribute('lang')===language&&day(host,'2026-10-01'));check(!host.querySelector('[data-calendar-feedback]'));
        await choose(host,'2026-10-01');check(!f.tables.UserPeriodRecord.length&&day(host,'2026-10-01').dataset.start==='false');host.querySelector('[data-calendar-add]').click();await until(()=>calls.length===1);await pause();
        const pending=host.querySelector('[data-calendar-feedback=pending]');
        check(pending?.getAttribute('role')==='status'&&pending.textContent===(language==='tr'?'Kaydınız tamamlanıyor…':'Your entry is being saved…')&&!pending.closest('[aria-busy=true]')&&host.querySelectorAll('[data-calendar-feedback]').length===1&&!host.querySelector('[data-calendar-day-status]:not([hidden]),[data-calendar-add],[data-calendar-move],[data-calendar-delete]'));
        await choose(host,'2026-10-05');check(host.querySelector('[data-calendar-selection]').dataset.selectedDate==='2026-10-05'&&calls[0].date==='2026-10-01','in-flight add replaced inspection or intent');
-       release();await until(()=>host.querySelector('[data-calendar-feedback=failed]'));check(f.tables.UserPeriodRecord.length===1&&!day(host,'2026-10-01').disabled&&!host.querySelector('[data-calendar-add],[data-calendar-feedback=success]'));ordinary(host);
-       pull(host);await until(()=>host.textContent.includes(language==='tr'?'Kaydedildi':'Saved'));
+       release();
+       await until(()=>checks.length===1,'first status read');
+       check(host.querySelector('[data-calendar-feedback=pending]')&&!host.querySelector('[data-calendar-feedback=success],[data-calendar-add]'));
+       await until(()=>host.querySelector('[data-calendar-feedback=failed]'),'second status read');
+       check(checks.length===2&&checks.every(read=>read.status_only===true),'expected two read-only checks');
+       check(host.querySelector('[data-calendar-feedback=failed]').textContent===calendarCopy('entryUnconfirmed',language));
+       check(f.tables.UserPeriodRecord.length===1&&!day(host,'2026-10-01').disabled&&!host.querySelector('[data-calendar-add],[data-calendar-feedback=success]'));ordinary(host);
+       pull(host);await until(()=>host.textContent.includes(language==='tr'?'Kaydedildi':'Saved'),'pull readback');
+       check(checks.length===3&&checks.every(read=>read.action_id===calls[0].action_id&&read.revision===calls[0].revision));
+       check(f.tables.UserCalendarAction.length===1&&f.tables.UserCalendarAction[0].status==='APPLIED'&&f.tables.UserPeriodRecord.length===1);
        check(calls.length===1&&f.tables.UserCalendarAction[0].action_id===calls[0].action_id&&day(host,'2026-10-01').dataset.start==='true'&&host.querySelector('[data-calendar-selection]').dataset.selectedDate==='2026-10-05'&&!host.querySelector('[data-calendar-error],[data-calendar-feedback=pending],[data-calendar-feedback=refresh]')&&host.querySelector('[data-calendar-feedback=success]')?.getAttribute('role')==='status');ordinary(host);
      }finally{release();}
    }

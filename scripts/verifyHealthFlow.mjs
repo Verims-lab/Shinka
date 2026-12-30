@@ -1,4 +1,10 @@
 import assert from 'node:assert/strict';
+import { HEALTH_SCOPE_TRANSFERS } from '../base44/shared/healthExecutionScope.js';
+import { HEALTH_SERVER_PLAN } from '../base44/shared/healthPlan.js';
+import { HEALTH_CATALOG_VERSION } from '../base44/shared/healthConstants.js';
+import { BUILD_MARKER } from '../src/foundation/buildMarker.js';
+import { summarize, computeGate } from '../base44/shared/healthAggregate.js';
+
 export async function checkInAppHealth(page, origin) {
   await page.goto(`${origin}/internal/health`);
   await page.evaluate(()=>sessionStorage.removeItem('shinka.browser-evidence.v1'));
@@ -23,6 +29,22 @@ export async function checkInAppHealth(page, origin) {
   await popup.waitForURL('https://health-report.example.invalid/synthetic-report.json');
   assert.equal(await popup.evaluate(()=>window.opener),null);
   await popup.close();
+  // Validate the submitted report, independently of the post-save UI.
+  const report = await page.evaluate(() => window.__savedHealthReport);
+  const expected = Object.values(HEALTH_SERVER_PLAN).flat().sort();
+  assert.equal(report.buildMarker, BUILD_MARKER);
+  assert.equal(report.healthCatalogVersion, HEALTH_CATALOG_VERSION);
+  assert.deepEqual(report.plannedCaseIds.slice().sort(), expected);
+  assert.deepEqual(report.cases.map(c => c.id).sort(), expected);
+  assert.deepEqual(report.localRegressionRequirements, HEALTH_SCOPE_TRANSFERS);
+  assert.deepEqual(report.summary, summarize(report.cases));
+  assert.deepEqual(report.gate, computeGate(report.cases));
+  assert.deepEqual(report.suites.map(s => s.id).sort(), Object.keys(HEALTH_SERVER_PLAN).sort());
+  for (const suite of report.suites) {
+    const rows = report.cases.filter(c => c.suiteId === suite.id);
+    assert.deepEqual(rows.map(c => c.id).sort(), [...HEALTH_SERVER_PLAN[suite.id]].sort());
+    assert.deepEqual(suite.counts, summarize(rows));
+  }
   const result=await page.evaluate(()=>{
     const r=window.__savedHealthReport;
     return {scope:r.assessmentScope,runIdPresent:!!r.runId,transfers:r.localRegressionRequirements.map(x=>x.id),cases:r.cases.map(c=>({id:c.id,status:c.status,reason:c.evidence?.reason,actual:c.id==='H13-004'||c.status==='FAIL'?c.evidence.actual:undefined})),frames:document.querySelectorAll('[data-onboarding-fixture]').length};

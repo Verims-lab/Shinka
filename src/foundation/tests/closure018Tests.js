@@ -1,3 +1,6 @@
+import { checkExecutionScope } from '../health/integrity';
+import { HEALTH_SCOPE_TRANSFERS } from '../../../base44/shared/healthExecutionScope.js';
+import { HEALTH_SERVER_PLAN } from '../../../base44/shared/healthPlan.js';
 import { executeTest, testDelay } from '../testExecution';
 import { syntheticProbe } from '../health/cases/domainProbe';
 import { adminTestRequest, testToolsError } from '@/services/internal/adminTestTools';
@@ -16,6 +19,19 @@ export const CLOSURE018_TESTS=[
    const {HEALTH_CATALOG_VERSION}=await import('../../../base44/shared/healthConstants.js');
    const plan=expectedHealthIds('FULL',HEALTH_CATALOG_VERSION), ids=IN_APP_HEALTH_CASES.map(c=>c.id);
    check(plan.length===ids.length&&plan.every(id=>ids.includes(id)),'server and in-app plans must match');
+   const scope = (transfers, server = HEALTH_SERVER_PLAN) => checkExecutionScope(HEALTH_CASES, transfers, server);
+   check(scope(HEALTH_SCOPE_TRANSFERS).ok, 'all registration scopes must agree');
+   for (const row of HEALTH_SCOPE_TRANSFERS.filter(item => item.localOnly)) {
+     const missing = HEALTH_SCOPE_TRANSFERS.filter(item => item !== row);
+     check(scope(missing).issues.missingTransfers.includes(row.id), row.id);
+     check(!scope([...missing, {...row, localOnly:false}]).ok, row.id);
+   }
+   const first = HEALTH_SCOPE_TRANSFERS[0];
+   check(!scope([...HEALTH_SCOPE_TRANSFERS, first]).ok, 'duplicate transfer');
+   check(!scope([...HEALTH_SCOPE_TRANSFERS, {...first, id:'H99-999'}]).ok, 'orphan transfer');
+   const {H01, H02} = HEALTH_SERVER_PLAN;
+   check(!scope(HEALTH_SCOPE_TRANSFERS, {...HEALTH_SERVER_PLAN, H01:[H01[1], ...H01.slice(1)]}).ok, 'same-size plan with duplicate');
+   check(!scope(HEALTH_SCOPE_TRANSFERS, {...HEALTH_SERVER_PLAN, H01:H02, H02:H01}).ok, 'wrong suite with same global IDs');
    const old=sessionStorage.getItem('shinka.browser-evidence.v1');sessionStorage.removeItem('shinka.browser-evidence.v1');
    try{const result=await IN_APP_HEALTH_CASES.find(c=>c.id==='H13-004').run({});check(result.status==='PASS'&&result.evidence.actual.width===document.documentElement.clientWidth);}
    finally{if(old)sessionStorage.setItem('shinka.browser-evidence.v1',old);}
