@@ -1,15 +1,15 @@
 # Shinka
 
-**Buildmarker-154 / HC-148.0** · [DB model, measurements and staged cutover](docs/shinka/reports/SHINKA_DB_AUDIT_FIX_154.md) · [Three fixes, measurements and release steps](docs/shinka/reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](docs/shinka/reports/SHINKA_HEALTH_ALIGNMENT_152.md) · [Generated package history](docs/shinka/SHINKA_BUILD_HISTORY.md)
+**Buildmarker-155 / HC-149.0** · [Daily recovery and evidence](docs/shinka/reports/SHINKA_DAILY_RECOVERY_155.md) · [DB model, measurements and staged cutover](docs/shinka/reports/SHINKA_DB_AUDIT_FIX_154.md) · [Three fixes, measurements and release steps](docs/shinka/reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](docs/shinka/reports/SHINKA_HEALTH_ALIGNMENT_152.md) · [Generated package history](docs/shinka/SHINKA_BUILD_HISTORY.md)
 
 Shinka uses Base44 for identity, roles and product data. The browser invokes guarded backend functions. The repository contains 16 domain schemas, eight operational schemas, the native User definition and 14 function entries. It needs no SQL setup or second login.
 
-The 154 schema cutover has separate expansion and retirement steps. Read the [handoff](docs/shinka/SHINKA_BASE44_CONTINUATION.md) before synchronizing entities. A branch name does not establish an isolated data environment.
+The 155 schema cutover has separate expansion and retirement steps. Read the [handoff](docs/shinka/SHINKA_BASE44_CONTINUATION.md) before synchronizing entities. A branch name does not establish an isolated data environment.
 
 ## Current behavior
 
 - Welcome requires both declarations and the current policy before Apple or Google. The provider return, authenticated Terms acceptance, and optional health consent have separate checks.
-- After verified progress, a new user can enter a name, complete the profile and choose whether to supply cycle data. Temporary Home is limited to transient access or uncertain assignment. Permanent content and schema failures stop preparation with the existing localized empty state. Only a verified daily assignment establishes durable completion.
+- After verified progress, a new user can enter a name, complete the profile and choose whether to supply cycle data. Temporary Home is limited to transient access or uncertain assignment. Permanent content and schema failures stop preparation with the existing localized empty state. Only a verified daily assignment establishes durable completion. A fresh entry can finish an interrupted binding on the same row. Status reads never assign it.
 - Calendar confirms the original start-date change by independent readback. Pattern reads assigned categories and Moon intervals. Profile manages language and appearance. The withdrawal shortcut opens a confirmation. Notifications are hidden, push is disabled and new administrator resets are retired.
 - [Source and decisions](docs/shinka/SHINKA_SOURCE_OF_TRUTH.md) · [Business flow](docs/shinka/SHINKA_BUSINESS_FLOW.md) · [UX](docs/shinka/SHINKA_UI_UX_STANDARDS.md) · [Architecture](docs/shinka/SHINKA_TECHNICAL_ARCHITECTURE.md) · [Data](docs/shinka/SHINKA_DATA_MODEL.md) · [Content](docs/shinka/SHINKA_CONTENT_MODEL.md)
 - [Development rules](docs/shinka/SHINKA_DEVELOPMENT_RULES.md) · [Code standards](docs/shinka/SHINKA_CODE_STANDARDS.md) · [Development notes](docs/shinka/SHINKA_DEVELOPMENT_NOTES.md) · [Security](docs/shinka/SHINKA_SECURITY_PRIVACY.md) · [Release Health](docs/shinka/SHINKA_RELEASE_HEALTH_CHECK.md)
@@ -102,6 +102,8 @@ node scripts/measureDailyReferences.mjs
 node scripts/measureNotifications.mjs /tmp/shinka-notifications
 ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar
 ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar --trace-costs --access-flows
+ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --recover-daily
+ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --reopen-daily
 ONBOARDING_JOURNEY_HEALTH=1 node scripts/measureOnboardingJourney.mjs
 node scripts/measureTransitions.mjs /tmp/shinka-transitions
 node scripts/measureCoreData.mjs

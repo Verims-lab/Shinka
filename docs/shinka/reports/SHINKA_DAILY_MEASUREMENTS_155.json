@@ -1,0 +1,357 @@
+{
+  "scope": "LOCAL_SYNTHETIC_HANDLERS_NO_PROVIDER_OR_HOSTED_EVIDENCE",
+  "reference": "413bdb3eb9aa81aaa980c783d03f559798b1b17a",
+  "base": "123676530fee463b78f4a90458206aa071d388b5",
+  "target": {
+    "quotaReads": 90,
+    "windowSeconds": 60,
+    "combinedAboveTarget": 78,
+    "status": "OPEN"
+  },
+  "conditions": "Synthetic single window. Onboarding without health, First Shinka and Calendar first consent. Exact GET, auth and writes count as SDK calls. JSON byte estimates exclude HTTP framing. Separate access flows and recovery are excluded from combined results.",
+  "before": {
+    "build": "Buildmarker-154",
+    "combined": {
+      "functions": 12,
+      "entityReads": 194,
+      "quotaReads": 165,
+      "get": 29,
+      "auth": 33,
+      "writes": 12,
+      "sdkCalls": 239
+    },
+    "stages": {
+      "onboarding": {
+        "quotaReads": 50,
+        "get": 9,
+        "auth": 14,
+        "writes": 5,
+        "sdkCalls": 78,
+        "responseBytes": 2678,
+        "sdkInputBytes": 9917,
+        "sdkOutputBytes": 7198
+      },
+      "firstShinka": {
+        "quotaReads": 25,
+        "get": 6,
+        "auth": 5,
+        "writes": 2,
+        "sdkCalls": 38,
+        "responseBytes": 815,
+        "sdkInputBytes": 4990,
+        "sdkOutputBytes": 74434
+      },
+      "calendar": {
+        "quotaReads": 90,
+        "get": 14,
+        "auth": 14,
+        "writes": 5,
+        "sdkCalls": 123,
+        "responseBytes": 904,
+        "sdkInputBytes": 17409,
+        "sdkOutputBytes": 11832
+      }
+    },
+    "separateAccessFlows": [
+      {
+        "flow": "returning user",
+        "quotaReads": 5,
+        "get": 1,
+        "auth": 1,
+        "writes": 0,
+        "sdkCalls": 7
+      },
+      {
+        "flow": "Home",
+        "quotaReads": 9,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 13
+      },
+      {
+        "flow": "Calendar read",
+        "quotaReads": 22,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 26
+      },
+      {
+        "flow": "Pattern themes",
+        "quotaReads": 11,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 13
+      },
+      {
+        "flow": "Pattern lunar",
+        "quotaReads": 9,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 11
+      },
+      {
+        "flow": "Profile",
+        "quotaReads": 11,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 13
+      },
+      {
+        "flow": "Privacy",
+        "quotaReads": 3,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 5
+      }
+    ]
+  },
+  "after": {
+    "build": "Buildmarker-155",
+    "combined": {
+      "functions": 12,
+      "entityReads": 198,
+      "quotaReads": 168,
+      "get": 30,
+      "auth": 34,
+      "writes": 13,
+      "sdkCalls": 245
+    },
+    "stages": {
+      "onboarding": {
+        "quotaReads": 50,
+        "get": 9,
+        "auth": 14,
+        "writes": 5,
+        "sdkCalls": 78,
+        "responseBytes": 2678,
+        "sdkInputBytes": 9928,
+        "sdkOutputBytes": 7198
+      },
+      "firstShinka": {
+        "quotaReads": 28,
+        "get": 7,
+        "auth": 6,
+        "writes": 3,
+        "sdkCalls": 44,
+        "responseBytes": 815,
+        "sdkInputBytes": 6159,
+        "sdkOutputBytes": 74805
+      },
+      "calendar": {
+        "quotaReads": 90,
+        "get": 14,
+        "auth": 14,
+        "writes": 5,
+        "sdkCalls": 123,
+        "responseBytes": 904,
+        "sdkInputBytes": 17409,
+        "sdkOutputBytes": 11832
+      }
+    },
+    "separateAccessFlows": [
+      {
+        "flow": "returning user",
+        "quotaReads": 5,
+        "get": 1,
+        "auth": 1,
+        "writes": 0,
+        "sdkCalls": 7
+      },
+      {
+        "flow": "Home",
+        "quotaReads": 9,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 13
+      },
+      {
+        "flow": "Calendar read",
+        "quotaReads": 22,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 26
+      },
+      {
+        "flow": "Pattern themes",
+        "quotaReads": 11,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 13
+      },
+      {
+        "flow": "Pattern lunar",
+        "quotaReads": 9,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 11
+      },
+      {
+        "flow": "Profile",
+        "quotaReads": 11,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 13
+      },
+      {
+        "flow": "Privacy",
+        "quotaReads": 3,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 5
+      }
+    ],
+    "measuredAllocation": {
+      "operations": {
+        "UserDailyMessage.create": 1,
+        "AUTH.me": 1,
+        "User.get": 1,
+        "UserTermsAcceptance.filter": 1,
+        "OwnerRestriction.filter": 1,
+        "UserProfile.filter": 1
+      },
+      "quotaReads": 3,
+      "sdkCalls": 6,
+      "writes": 1
+    }
+  },
+  "separateRecovery": [
+    {
+      "scope": "SYNTHETIC_POST_BINDING_LOSS_ONLY",
+      "route": "pull",
+      "build": "Buildmarker-155",
+      "steps": [
+        {
+          "step": "interrupted today",
+          "quotaReads": 18,
+          "get": 4,
+          "auth": 3,
+          "writes": 2,
+          "sdkCalls": 27
+        },
+        {
+          "step": "observe missing",
+          "quotaReads": 8,
+          "get": 2,
+          "auth": 2,
+          "writes": 0,
+          "sdkCalls": 12
+        },
+        {
+          "step": "explicit resume",
+          "quotaReads": 22,
+          "get": 5,
+          "auth": 4,
+          "writes": 1,
+          "sdkCalls": 32
+        },
+        {
+          "step": "verify assigned",
+          "quotaReads": 9,
+          "get": 2,
+          "auth": 2,
+          "writes": 0,
+          "sdkCalls": 13
+        }
+      ],
+      "physical": 1,
+      "assigned": 1,
+      "toSuccess": {
+        "quotaReads": 48,
+        "get": 11,
+        "auth": 9,
+        "writes": 3,
+        "sdkCalls": 71
+      },
+      "afterInterruption": {
+        "quotaReads": 30,
+        "get": 7,
+        "auth": 6,
+        "writes": 1,
+        "sdkCalls": 44
+      },
+      "additionalVerification": {
+        "step": "verify assigned",
+        "quotaReads": 9,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 13
+      }
+    },
+    {
+      "scope": "SYNTHETIC_POST_BINDING_LOSS_ONLY",
+      "route": "reopen",
+      "build": "Buildmarker-155",
+      "steps": [
+        {
+          "step": "interrupted today",
+          "quotaReads": 18,
+          "get": 4,
+          "auth": 3,
+          "writes": 2,
+          "sdkCalls": 27
+        },
+        {
+          "step": "fresh hydrate",
+          "quotaReads": 6,
+          "get": 1,
+          "auth": 1,
+          "writes": 0,
+          "sdkCalls": 8
+        },
+        {
+          "step": "reopen today",
+          "quotaReads": 22,
+          "get": 5,
+          "auth": 4,
+          "writes": 1,
+          "sdkCalls": 32
+        },
+        {
+          "step": "verify assigned",
+          "quotaReads": 9,
+          "get": 2,
+          "auth": 2,
+          "writes": 0,
+          "sdkCalls": 13
+        }
+      ],
+      "physical": 1,
+      "assigned": 1,
+      "toSuccess": {
+        "quotaReads": 46,
+        "get": 10,
+        "auth": 8,
+        "writes": 3,
+        "sdkCalls": 67
+      },
+      "afterInterruption": {
+        "quotaReads": 28,
+        "get": 6,
+        "auth": 5,
+        "writes": 1,
+        "sdkCalls": 40
+      },
+      "additionalVerification": {
+        "step": "verify assigned",
+        "quotaReads": 9,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "sdkCalls": 13
+      }
+    }
+  ]
+}

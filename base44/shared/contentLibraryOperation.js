@@ -3,7 +3,7 @@ import { withAdminAudit } from './domainAudit.js';
 import { inspectContentLibrary, librarySummary, applyContentBatch } from './base44ContentLibrary.js';
 import { contentSourceReceipt } from './contentImportPlan.js';
 import { inspectMoonImport, applyMoonBatch } from './moonImport.js';
-const DAILY_PERSISTENCE = { strategy: 'PROFILE_CLAIM_AND_IMMUTABLE_CANDIDATES', transaction: false, duplicates: 'RECONCILE_AND_RETAIN', hostedMutationVerified: false };
+const DAILY_PERSISTENCE = { strategy: 'BOUND_DAILY_SLOT_CAS', transaction: false, duplicates: 'RECONCILE_AND_RETAIN', hostedMutationVerified: false };
 
 export async function contentLibraryOperation(client, body, { astronomy = null, source = null, decision = null } = {}, admittedPrincipal = null) {
   // Only these readonly actions reuse this request's trusted admission. Mutations

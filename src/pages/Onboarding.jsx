@@ -17,7 +17,7 @@ import { sanitizeHealthDiagnostic } from '../../base44/shared/healthReadDiagnost
 import ProductTabs from '@/components/shinka/ProductTabs';
 import { createYouReadScope } from '@/features/you/youReadScope';
 import { dailyCopy } from '@/foundation/i18n/dailyCopy';
-import { firstFallbackFailure, stopFirstFallback, getFirstFallback, showFirstFallback, holdFirstFallback, clearFirstFallback } from '@/features/daily/firstFallbackSession';
+import { admitFirstDailyResume, firstFallbackFailure, stopFirstFallback, getFirstFallback, showFirstFallback, holdFirstFallback, clearFirstFallback } from '@/features/daily/firstFallbackSession';
 const You = lazy(() => import('./You'));
 const Pattern = lazy(() => import('./Pattern'));
 const Calendar = lazy(() => import('./Calendar'));
@@ -57,7 +57,10 @@ export default function Onboarding({clock=undefined,initialEntry='UNAUTHENTICATE
         value=assertOnboardingSnapshot(initialized?.snapshot === undefined ? await request('hydrate') : initialized.snapshot);
         if(needsInitialization(value))throw new OnboardingError('ONBOARDING_READBACK_CONFLICT');
       }
-      if(ticket===generation.current)setSnapshot({...value,ownerSession:user.id});
+      if (ticket === generation.current) {
+        admitFirstDailyResume(user.id, value);
+        setSnapshot({...value,ownerSession:user.id});
+      }
     }catch(e){
       if(ticket===generation.current){
         setError(e.code || 'ONBOARDING_OPERATION_FAILED');

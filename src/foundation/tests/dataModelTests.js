@@ -30,11 +30,12 @@ export function atomicFixture() {
 }
 /** @type {import('./testTypes').FoundationTest[]} */
 export const DATA_MODEL_TESTS = [
- ['D23','Final ID-only physical schema excludes legacy text; required assignments/RLS stay intact; source inspection is not hosted proof',async()=>{
+ ['D23','Final ID-only physical schema excludes legacy text; logical assignments and closed RLS stay intact; source inspection is not hosted proof',async()=>{
    const keys=['message_tr_snapshot','suggestion_tr_snapshot','message_en_snapshot','suggestion_en_snapshot'];
    const physical=base44Schema('user_daily_message'),domain=DOMAIN_SCHEMAS.user_daily_message;
-   check(JSON.stringify(Object.keys(physical.properties).sort())===JSON.stringify(Object.keys(domain.properties).sort()));
-   check(JSON.stringify(physical.required)===JSON.stringify(domain.required));
+   check(JSON.stringify(Object.keys(physical.properties).sort())===JSON.stringify([...Object.keys(domain.properties),`slot_key`].sort()));
+   check(physical.required.length===0 && domain.required.length===6);
+   for(const key of domain.required)await rejects(()=>validateDomainRecord('user_daily_message',dailyFixture({[key]:null})),'INVALID_DOMAIN_RECORD');
    for(const key of keys){check(!Object.hasOwn(physical.properties,key)&&!physical.required.includes(key)&&!Object.hasOwn(domain.properties,key));await rejects(()=>validateDomainRecord('user_daily_message',{...dailyFixture(),[key]:'not a new-write field'}),'INVALID_DOMAIN_RECORD');}
    check(['create','read','update','delete'].every(op=>physical.rls[op]===false)&&!Object.hasOwn(physical.properties,'id'));
    const evidence=(await loadStaticEvidence()).domain.dailyCompatibility;
@@ -58,8 +59,14 @@ export const DATA_MODEL_TESTS = [
  ['D15','Unsupported atomic primitives fail closed before any write',async()=>{await rejects(()=>createOnce('user_daily_message',dailyFixture(),S.DAILY_MESSAGE,null),'ATOMIC_CAPABILITY_REQUIRED');}],
  ['D16','Conditional mutation detects stale revision and identity changes',async()=>{const store=atomicFixture();const {record}=await createOnce('user_preferences',{user_id:'ownerA',language_code:'tr',timezone:'UTC'},S.PROFILE,store);await mutateConditionally('user_preferences',record,{language_code:'en'},'1',S.PROFILE,store);await rejects(()=>mutateConditionally('user_preferences',record,{language_code:'tr'},'1',S.PROFILE,store),'WRITE_CONFLICT');await rejects(()=>mutateConditionally('user_preferences',record,{user_id:'ownerB'},'2',S.PROFILE,store),'IDENTITY_CHANGE_DENIED');}],
  ['D17','Unsafe readback cannot report idempotent success',async()=>{const store=atomicFixture();store.read=async()=>({id:'fixture1',user_id:'ownerB',shinka_date:'2026-10-19'});await rejects(()=>createOnce('user_daily_message',dailyFixture(),S.DAILY_MESSAGE,store),'ATOMIC_READBACK_CONFLICT');}],
- ['D24','Operational schemas remain closed and separate from the sixteen product entities',async()=>{const d=(await loadStaticEvidence()).domain;const profile=base44Schema('user_profile');check(profile.properties.daily_claims.maxLength===32&&!profile.required.includes('daily_claims'));
-   check(!Object.hasOwn(normalizeDomainRead('user_profile',{id:'profile',daily_claims:'2026-10-20'}),'daily_claims'));
+ ['D24','Operational schemas remain closed and separate from the sixteen product entities',async()=>{const d=(await loadStaticEvidence()).domain;const slots=base44Schema('user_daily_message');
+   check(slots.required.length===0 && slots.properties.slot_key.pattern==='^[0-9a-f]{64}$' && DOMAIN_SCHEMAS.user_daily_message.required.length===6);
+   for(const row of [{slot_key:'a'.repeat(64)},{...dailyFixture(),slot_key:'a'.repeat(64)}]){
+     await rejects(()=>normalizeDomainRead('user_daily_message',row),'INVALID_DOMAIN_RECORD');
+     await rejects(()=>validateDomainRecord('user_daily_message',row),'INVALID_DOMAIN_RECORD');
+   }
+   const profile=base44Schema('user_profile');check(profile.properties.daily_slots.maxLength===1536&&!profile.required.includes('daily_slots'));
+   check(!Object.hasOwn(normalizeDomainRead('user_profile',{id:'profile',daily_slots:'private'}),'daily_slots'));
    check(d.geoNamesQuotaPolicy&&d.termsPolicy&&d.welcomeIntentPolicy&&d.internal===8&&d.expected===16&&d.unexpected.length===0);}],
  ['D22','Repository seed tripwire detects direct and guarded writers outside their approved scope',async()=>{
    check((await loadStaticEvidence()).domain.writeSurface.ok);

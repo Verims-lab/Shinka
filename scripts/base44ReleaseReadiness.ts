@@ -9,7 +9,7 @@ const report: Record<string, unknown> = {
   schema: 'shinka.release-readiness/1', measuredAt: new Date().toISOString(),
   evidence: 'LIVE_SCHEMA_AND_IMPORT_READS_ONLY', appId: base44.getConfig().appId,
   // Readiness is deliberately separate from permission to enable writers.
-  repositoryExpectation: { home: 'PROFILE_CLAIM_AND_IMMUTABLE_CANDIDATES', calendar: 'NATIVE_OBSERVATIONS_RECEIPTS', reset: 'LEGACY_PROGRESS_ONLY', deletion: 'TEST_OPERATOR_MAINTENANCE' },
+  repositoryExpectation: { home: 'BOUND_DAILY_SLOT_CAS', calendar: 'NATIVE_OBSERVATIONS_RECEIPTS', reset: 'LEGACY_PROGRESS_ONLY', deletion: 'TEST_OPERATOR_MAINTENANCE' },
 };
 try {
   const rows = await base44.entities.OwnerRestriction.filter({}, 'id', 1, 0, ['id']);

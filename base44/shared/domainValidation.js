@@ -45,6 +45,7 @@ function validateShape(entity, input, spec) {
 export function normalizeDomainRead(entity, row) {
   const spec=DOMAIN_SCHEMAS[entity];
   if(!spec || !row) throw new InternalError('INVALID_DOMAIN_RECORD',400);
+  if (entity === 'user_daily_message' && (row.slot_key != null || spec.required.some(key => row[key] == null))) invalid();
   // Do not leak platform created_by email, internal fields, or undeclared payloads.
   return {id:row.id, ...Object.fromEntries(Object.keys(spec.properties).map(k=>[k,row[k]??null])),created_at:row.created_date??null,updated_at:row.updated_date??null};
 }

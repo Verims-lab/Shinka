@@ -1,3 +1,4 @@
+import { dailySlot } from './dailyClaim.js';
 import { retryDailyReadback } from './dailyReadbackRetry.js';
 import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 import { responseRetryDelay } from './healthReadRetry.js';
@@ -46,7 +47,8 @@ async function normalDailyMessageOperation(client, body, { now = () => new Date(
 export async function produceDailyForOwner(client, owner, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, syncTimezone = false, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null, exactContentRead = false } = {}, admit) {
   const admitted = await admit();
   const readExisting = body.action === 'existing';
-  if ((!readExisting && body.action !== 'today') || Object.keys(body).some(key => !['action', 'timezone'].includes(key))) fail('INVALID_REQUEST', 400);
+  const resume = body.action === 'resume';
+  if ((!readExisting && !resume && body.action !== 'today') || Object.keys(body).some(key => !['action', 'timezone'].includes(key))) fail('INVALID_REQUEST', 400);
   const store = client.asServiceRole.entities;
   const read = async (entity, limit, filter = {}, sort = '-created_date', fields = domainFields(entity)) => {
     const rows = await store[physicalName(entity)].filter({ user_id: owner, ...filter }, sort, limit, 0, ['id', 'user_id', ...fields]);
@@ -65,11 +67,11 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     return rows[0] ? normalizeDomainRead(entity, rows[0]) : null;
   };
   trace('DAILY_PROFILE');
-  const profile = await singleton('user_profile', admitted?.profile, [...domainFields('user_profile'), 'daily_claims']);
+  const profile = await singleton('user_profile', admitted?.profile, [...domainFields('user_profile'), 'daily_slots']);
   assertActiveAccount(owner, profile);
   let preferences = await singleton('user_preferences', admitted?.preferences);
   const timezone = resolveTimezone(body.timezone, preferences?.timezone);
-  if (!readExisting && syncTimezone && preferences && preferences.timezone !== timezone) {
+  if (!readExisting && !resume && syncTimezone && preferences && preferences.timezone !== timezone) {
     await admit();
     trace('DAILY_TIMEZONE_WRITE');
     await store.UserPreferences.updateMany({ id:preferences.id,user_id:owner,timezone:preferences.timezone }, { $set:{ timezone } });
@@ -78,7 +80,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     await admit();
   }
   const instant = now(), day = serverLocalDate(instant, timezone);
-  const persistence = native ? nativeDailyPersistence(client, owner, { profile: claimProfile, onCreate: assignmentStarted, selfWrite: !resetFlow && syncTimezone ? client.shinkaJourneyWrite : null }) : null;
+  const persistence = native ? nativeDailyPersistence(client, owner, { profile: claimProfile, onCreate: assignmentStarted, selfWrite: !resetFlow ? client.shinkaAssignDaily : null }) : null;
   if (resetFlow && !isOnboardingProfileReady(profile, preferences, day)) fail('PROFILE_COMPLETION_REQUIRED');
   trace('DAILY_EXISTING');
   const reconciled = persistence ? await persistence.existing(day) : null;
@@ -93,18 +95,20 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     return { state: 'ACTIVE_EXISTING_USER', persisted: true, created: false, notice: reconciled?.notice || null, daily, profile: { display_name: profile.display_name }, timezone };
   }
   if (!isOnboardingProfileReady(profile, preferences, day)) fail('PROFILE_COMPLETION_REQUIRED');
-  if (readExisting) {
+  const slot = persistence ? dailySlot(claimProfile, day) : null;
+  if (readExisting || (resume && !slot)) {
     const current = await admit();
     assertActiveAccount(owner, await singleton('user_profile', current?.profile, ['account_status']));
-    return { state: 'NO_CURRENT_DAILY', persisted: false };
+    return { state: 'NO_CURRENT_DAILY', persisted: false, ...(persistence ? {pendingDaily: !!slot} : {}) };
   }
   if (!atomic && !persistence) fail('DAILY_ATOMIC_CAPABILITY_REQUIRED', 503);
   if (typeof library !== 'function') fail('CONTENT_NOT_READY', 503);
   trace('DAILY_SELECTION');
+  const selectionTime = slot ? new Date(slot.at) : instant;
   const content = await library(client);
   if (!content.plan.ready) fail('CONTENT_NOT_READY', 503);
   const moonRows = await store.MoonPhaseLookup.filter({}, 'start_at_utc', 1201, 0, ['phase_code', 'start_at_utc', 'end_at_utc']);
-  const moon = resolveMoonPhase(moonRows, instant);
+  const moon = resolveMoonPhase(moonRows, selectionTime);
   const consent = await singleton('user_health_consent');
   if (consent) validateDomainRecord('user_health_consent', Object.fromEntries(domainFields('user_health_consent').map(key => [key, consent[key]])));
   let cycle = 'UNKNOWN';
@@ -127,15 +131,17 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
   if (mappings.length !== 1) fail('CONTENT_MAPPING_CONFLICT');
   const history = persistence ? await persistence.history(repeatWindowStart(day), day) : await read('user_daily_message', 41, { shinka_date: { $gte: repeatWindowStart(day), $lte: day } }, '-shinka_date', ['shinka_date', 'message_pair_id']);
   if (!persistence && (history.length > 40 || new Set(history.map(row => row.shinka_date)).size !== history.length)) fail('DUPLICATE_DAILY_MESSAGE');
-  const { pair } = selectDailyPair({ pairs: content.actual.message_pair, history, categoryId: mappings[0].category_id, day, random });
+  const draw = slot?.draw ?? random();
+  const { pair } = selectDailyPair({ pairs: content.actual.message_pair, history, categoryId: mappings[0].category_id, day, random: () => draw });
   trace('DAILY_CONTENT_REFERENCE');
   const currentTexts = await readMessageTextMap(client, [pair.id], { exact: exactContentRead });
-  const record = dailyAssignment({ owner, day, timezone, pair, now: instant });
+  const record = dailyAssignment({ owner, day, timezone: slot?.zone ?? timezone, pair, now: selectionTime });
   const guard = async (alreadyAdmitted = false) => {
     const current = alreadyAdmitted ? null : await admit();
     const latestProfile = await singleton('user_profile', current?.profile, ['account_status']);
     assertActiveAccount(owner, latestProfile);
     if (latestProfile.id !== profile.id) fail('DAILY_READBACK_CONFLICT');
+    if (native && serverLocalDate(now(), timezone) !== day) fail('DAILY_CONTEXT_CHANGED');
     if (healthGuard) {
       if (native) await assertPrivacyAccess(client, owner, { health: true });
       const latest = await singleton('user_health_consent');
@@ -147,7 +153,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     }
   };
   trace('DAILY_PERSISTENCE');
-  const outcome = persistence ? await persistence.save(record, guard) : await createOnce('user_daily_message', record, SYSTEM_AUTHORITIES.DAILY_MESSAGE, {
+  const outcome = persistence ? await persistence.save(record, guard, draw) : await createOnce('user_daily_message', record, SYSTEM_AUTHORITIES.DAILY_MESSAGE, {
     read: (entity, id) => atomic.read(entity, id),
     createIfAbsent: request => atomic.createIfAbsent({ ...request, requirements: { ...request.requirements, healthInput: healthGuard } }),
   });
@@ -177,7 +183,7 @@ export async function dailyMessageOperation(client, body, dependencies = {}) {
   const reset = entry ? entry.lifecycle : await readUserLifecycle(client, principal.id);
   if (!reset || reset.operation !== 'RESET_ONBOARDING') return normalDailyMessageOperation(client, body, dependencies, principal);
   if (reset.status !== 'RESET_ACTIVE') fail('TEST_TARGET_BUSY', 409);
-  if (body.action === 'existing') fail('ONBOARDING_RESTART_REQUIRED', 409);
+  if (body.action !== 'today') fail('ONBOARDING_RESTART_REQUIRED', 409);
   return resetOnboardingStep({ client, reset, owner: principal.id, body, coordinator: dependencies.lifecycleCoordinator,
     perform: context => normalDailyMessageOperation(client, body, { ...dependencies, ...context, resetFlow: true }),
   });

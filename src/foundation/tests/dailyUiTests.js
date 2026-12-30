@@ -1,3 +1,4 @@
+import { recoveryFixture } from './dailyRecoveryTests';
 import { REOPEN_DAILY_TESTS } from './reopenDailyTests';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -7,7 +8,7 @@ import { dailyFixture } from './dailyFixture';
 import { dailyMessageOperation } from '../../../base44/shared/dailyMessageOperation.js';
 import { check } from './dataModelTests';
 import { useDailyMessage } from '@/features/daily/useDailyMessage';
-import { firstFallbackFailure, reserveFirstDaily, showFirstFallback, holdFirstFallback, getFirstFallback, clearFirstFallback } from '@/features/daily/firstFallbackSession';
+import { admitFirstDailyResume, firstFallbackFailure, reserveFirstDaily, showFirstFallback, holdFirstFallback, getFirstFallback, clearFirstFallback } from '@/features/daily/firstFallbackSession';
 const pause = () => new Promise(resolve => setTimeout(resolve, 30));
 async function eventually(predicate) { for (let i = 0; i < 60; i++) { if (predicate()) return; await pause(); } throw new Error('DAILY_UI_TIMEOUT'); }
 async function renderProbe(run) {
@@ -17,6 +18,46 @@ async function renderProbe(run) {
 /** @type {import('./testTypes').FoundationTest[]} */
 export const DAILY_UI_TESTS = [
  ...REOPEN_DAILY_TESTS,
+ ['DU155','First reopen and Home pull resume a bound row; passive confirmation never fills it',async()=>renderProbe(async(root,host)=>{
+   for (const mode of ['first','bound','unbound']) {
+     const first = mode === 'first';
+     const f = recoveryFixture(), calls = [], ready = [], owner = 'ownerA';
+     if (mode !== 'unbound') await f.interrupt();
+     const snapshot = await f.hydrate(), now = Date.now(), id = f.tables.UserDailyMessage[0]?.id;
+     const request = options => {
+       const action = options.readExisting ? 'existing' : options.resume ? 'resume' : 'today';
+       calls.push(action);
+       return f.run(action);
+     };
+     clearFirstFallback(owner);
+     try {
+       check(reserveFirstDaily(owner));
+       showFirstFallback(owner, now-300001, now+5000);
+       admitFirstDailyResume(owner, snapshot, now);
+       check(!!getFirstFallback(owner));
+       admitFirstDailyResume(owner, {...snapshot,pendingDaily:false}, now+6000);
+       check(!!getFirstFallback(owner));
+       if (first) {
+         admitFirstDailyResume(owner,snapshot,now+6000);
+         check(!getFirstFallback(owner));
+         root.render(createElement(FirstShinka,{owner,language:'tr',request,onReady:value=>ready.push(value)}));
+       } else {
+         root.render(createElement(Home,{key:mode,language:'tr',request,fallback:{shownAt:now-300001},onFallbackVerified:value=>ready.push(value)}));
+         await eventually(()=>calls.length === 1 && host.querySelector('[data-refresh-control][aria-busy=false]'));
+         check(calls[0] === 'existing' && !ready.length && !host.querySelector('[data-daily-id]'));
+         check(!f.tables.UserDailyMessage[0]?.user_id && (mode !== 'unbound' || f.tables.UserDailyMessage.length === 0));
+         const surface = host.querySelector('[data-home-root]');
+         for (const [type,y] of [['touchstart',10],['touchmove',92],['touchend',null]]) {
+           surface.dispatchEvent(Object.assign(new Event(String(type),{bubbles:true}),{touches:y===null?[]:[{clientX:10,clientY:y}]}));
+         }
+       }
+       await eventually(()=>ready.length===1);
+       check(calls.join() === (first ? 'today' : mode === 'bound' ? 'existing,resume' : 'existing,today'));
+       check(ready[0].persisted && ready[0].daily.id===(id ?? f.tables.UserDailyMessage[0].id) && f.tables.UserDailyMessage.length===1);
+       check(f.tables.UserDailyMessage[0].user_id===owner && (await f.hydrate()).completionReady);
+     } finally { clearFirstFallback(owner); }
+   }
+ })],
  ['DU12','First fallback is temporary, localized and uses only read-only confirmation',async()=>renderProbe(async(root,host)=>{
   for(const language of ['tr','en']){
    const seen=[],calls=[];let fail=true;

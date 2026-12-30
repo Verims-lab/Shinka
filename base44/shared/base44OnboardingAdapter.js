@@ -37,7 +37,7 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
   };
   const unfinished=async()=>{
     if(allowReadyProfile)return null; // Only the existing guarded reset adapter opts in.
-    const daily=await store.UserDailyMessage.filter({user_id:owner},'-created_date',1,0,['id',...FIELDS.user_daily_message]);
+    const daily=await store.UserDailyMessage.filter({user_id:owner},'-created_date',1,0,['id','slot_key',...FIELDS.user_daily_message]);
     if(!Array.isArray(daily))fail('ONBOARDING_READ_FAILED',503);
     if(daily.length){assertOwner(principal,daily[0]);verifiedDailyRecord(daily[0],owner);fail('ONBOARDING_ALREADY_SAVED');}
     return daily;

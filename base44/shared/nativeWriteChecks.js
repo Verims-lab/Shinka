@@ -3,8 +3,7 @@ import { DOMAIN_SCHEMAS, physicalName } from './domainSchemas.js';
 import { createTestRepository } from './adminTestRepository.js';
 import { HEALTH_CLEANUP } from './privacyPolicy.js';
 
-const dailyCreateCapabilities = new WeakMap();
-export const guardedDailyCreate = client => dailyCreateCapabilities.get(client);
+import { dailySlotWriter } from './dailyClaim.js';
 
 const mutations = new Set(['create', 'update', 'updateMany', 'upsert', 'delete', 'deleteMany', 'bulkCreate', 'bulkUpdate', 'importEntities']);
 const productNames = new Set([...Object.keys(DOMAIN_SCHEMAS).map(physicalName), 'UserCalendarAction']);
@@ -62,7 +61,7 @@ export function withNativeWriteChecks(client) {
     if (owner !== actor.id && !await repository.user(owner)) throw new InternalError('AUTH_REQUIRED', 401);
     return actor;
   };
-  const mutate = async (name, handler, method, args, beforeWrite = null) => {
+  const mutate = async (name, handler, method, args) => {
             if (!hasDirectOwner(name, method, args)) await check();
             let owners = [];
             const health = HEALTH_CLEANUP.includes(String(name)) || name === 'UserHealthConsent';
@@ -86,7 +85,6 @@ export function withNativeWriteChecks(client) {
                 await check(owner, health);
               }
             }
-            beforeWrite?.();
             const result = await handler[method](...args);
             const confirm = async authenticate => {
               for (const owner of new Set(owners)) {
@@ -110,8 +108,10 @@ export function withNativeWriteChecks(client) {
       });
     },
   });
-  const guarded = { ...client, shinkaNative: true, auth: client.auth, asServiceRole: { ...client.asServiceRole, entities }, shinkaAssertWritable: check };
-  // Only this exact guarded client can use the same checks with a pre-SDK hook.
-  dailyCreateCapabilities.set(guarded, (record, beforeWrite) => mutate('UserDailyMessage', client.asServiceRole.entities.UserDailyMessage, 'create', [record], beforeWrite));
-  return guarded;
+  const shinkaGuardedDaily = dailySlotWriter(client.asServiceRole.entities, async owner => {
+    const actor = await check(owner);
+    if (actor.id !== owner) throw new InternalError('OWNER_REQUIRED', 403);
+  }, true);
+  return { ...client, shinkaNative: true, auth: client.auth, asServiceRole: { ...client.asServiceRole, entities },
+    shinkaAssertWritable: check, shinkaGuardedDaily };
 }

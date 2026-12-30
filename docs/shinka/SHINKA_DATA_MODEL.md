@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_DATA_MODEL.md
 **Status:** ACTIVE — 16 domain schemas, eight private schemas and native User. Deployed coverage is partial.
-**Current BuildMarker:** Buildmarker-154
+**Current BuildMarker:** Buildmarker-155
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-05 DB v1.2, SRC-07 Entity_Iliskiler v1.2 (SRC-06 v1.1 superseded)
 **Purpose:** Authoritative 16-entity product contract and its Base44 dependencies.
@@ -13,7 +13,7 @@
 
 Common: every user entity owns `user_id` → Base44 User.id (owner from auth context). Date = local YYYY-MM-DD; instant = UTC; time = local HH:mm; timezone = IANA. Optional user inputs stay NULL. 5/28 are cycle calculation defaults; the approved Sun rule uses only birth_date and has no time fallback.
 
-## Repository inventory at 154
+## Repository inventory at 155
 
 The final quota schema has exactly `scope`, `revision`, `window_hour` and `buckets`. Old `quota_date` and `count` are never used as credit evidence. Verify their physical absence before contraction.
 
@@ -21,7 +21,9 @@ The 25 JSONC files describe 16 product records, eight private operational record
 
 - `User.id` authenticates a person. Product IDs identify records. A Calendar `action_id`, admin `operation_id` or privacy `request_key` identifies work and grants no access. Profile and preferences remain separate because either setup or a later settings write can occur without a complete profile. Server progress derives from validated records and the first durable daily assignment.
 - `OwnerRestriction` stores disjoint variants. Admin records use `target_id` plus `actor_id`, operation/request IDs, operation, preview hash, status, stage, checkpoints, time fields, optional error code and historical step digests. Privacy records use `user_id`, `request_key`, `kind`, status, request/completion instants and optional grant/version metadata. Status is common. The backend validates each shape and rejects mixed authority. Completed account deletion remains a barrier. Ordinary access excludes completed withdrawal history. Session revisions and recovery read it explicitly.
-- `UserProfile.daily_claims` is a private optional physical string of up to three sorted local dates (32 characters). It is absent from the 99 business fields, profile DTO, user edit whitelist and completion test. A conditional update on the existing active profile must win before each new daily create. A loser rereads the winner or returns a conflict. No cross-record transaction or uniqueness guarantee is inferred. Clearing a claim on timeout would allow a second dispatch.
+- `UserProfile.daily_slots` is private optional JSON encoded as a string (maximum 1,536 characters). Up to three ascending distinct local dates carry `day`, the allocated native `id`, a per-binding random `key`, the selection instant `at`, original `zone` and `draw`. An older day cannot displace that window. Only an active profile matching the observed value may bind. This field never appears in editable data or a response. Retire the earlier `daily_claims` only via the [handoff](SHINKA_BASE44_CONTINUATION.md).
+- `UserDailyMessage` has two physical states. Allocation stores only a 64-hex `slot_key` derived from the profile ID, owner ID, date and secret. It has no business owner, date, content or completion value. Assignment sets all six required business fields together and unsets the slot key. The physical schema therefore uses `required: []`, closed RLS and a guarded backend writer. The logical schema still requires every field in its dictionary. Reject partial or mixed records. Both private fields are outside the 99 product fields.
+- Before binding, interrupted allocation can leave an inert row. Count it separately. Never use it for history, notifications, completion or a new allocation. Only a binding miss plus a fresh read of a different binding for this date permits removal of that caller's unpublished allocation. A lost acknowledgement does not. No automatic cleanup by age. Existing assigned records and their reference IDs need no rewrite.
 - `user_cycle_prediction`, `user_cycle_phase_day` and `user_pattern_summary` are calculated response shapes. `validateProjection` uses `DERIVED_SHAPES`. The phase algorithm replaces `cycle_phase_lookup`. The original workbook receipt remains historical. Calendar receipts, settings, periods, grant events, withdrawal and daily history retain their separate semantics.
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.

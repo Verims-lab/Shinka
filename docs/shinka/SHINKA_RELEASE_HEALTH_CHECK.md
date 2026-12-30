@@ -2,14 +2,14 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-154
+**Current BuildMarker:** Buildmarker-155
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-148.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-149.0. Repository, synthetic and external evidence have separate results.
 
-## HC-148.0 execution plan
+## HC-149.0 execution plan
 
 The [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) preserves the [152 registration map](reports/SHINKA_HEALTH_ALIGNMENT_152.md) with 17 suites and 193 unique registrations. 178 are current. Dispatch 162 in-app and keep 16 local-only. The remaining 15 require external evidence. There are zero future entries. Derive membership from applicability and execution location before looking at runner type.
 
@@ -19,9 +19,15 @@ The [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) preserves the [152 regis
 
 `localRegressionRequirements` has 32 unique entries. Sixteen replace in-app execution and sixteen describe additional local checks for in-app IDs. Never add these totals to the plan. H12-045 through H12-048 stay local. H04-006 remains external. E01 and H16-005 guard missing, duplicate, misplaced and orphaned scope. Verify the exact submitted report and totals, including the gate, against server expectations. An unknown upload is recoverable only for the same run.
 
-Chromium and WebKit each run the same 962 canonical Foundation IDs. Standalone scripts, app journeys, SDK loopbacks and repeated case helpers do not increase that total. Local Full simulation has 13 backend prerequisites BLOCKED. This does not certify hosted readiness. Historical counts, IDs and outcomes below are scoped to their named packages. In particular, the old SQL H08-007 retirement predates reuse of that ID for native Calendar browsing and recovery.
+Chromium and WebKit each run the same 968 canonical Foundation IDs. Standalone scripts, app journeys, SDK loopbacks and repeated case helpers do not increase that total. Local Full simulation has 13 backend prerequisites BLOCKED. This does not certify hosted readiness. Historical counts, IDs and outcomes below are scoped to their named packages. In particular, the old SQL H08-007 retirement predates reuse of that ID for native Calendar browsing and recovery.
 
-### Changed evidence at 154
+### Changed evidence at 155
+
+[155 recovery evidence](reports/SHINKA_DAILY_RECOVERY_155.md) preserves registrations, suites and evidence locations. H09-001 and H09-006 distinguish neutral allocation, binding, conditional assignment, legacy reconciliation and final readback. H12-046 includes owner changes, consent, Terms, interruption and concurrency. NA154B/C, NA03/05, NT12, OF04 and DM31–33 inject failures at the appropriate allocation or assignment boundary. Five new engine tests NA155A–E count physical and assigned rows, delayed conditional fills, lost readback, restart and context changes. H07-013 adds DU155 for First Shinka re-entry and explicit Home pull. H04-007 uses D23/D24 to verify the two physical states and strict logical records. No case retired or added.
+
+H04-019, H08-005, H09-004 and H12-031 require `native-continuation/5`. SDK02 and DH01–03 check transport locally. Separate hosted null matching, competing updates, RLS, deployment identity and device checks remain open. Use the [runbook](SHINKA_BASE44_CONTINUATION.md) for release gates.
+
+### Changed evidence at 154 (historical)
 
 - H04-001/002/004/006/007/015 cover the 16 product definitions, 18 links, eight private schemas and native User. D24 checks the four-field quota contract and excludes the private dispatch field from profile DTOs. H04-018 adds NA154A for mixed authorities and closed deletion. H04-019, H08-005, H09-004 and H12-031 require `native-continuation/4` and the reviewed probe set. An empty sample cannot establish live enforcement.
 - H08-004 tightens CG01 to 79 quota, 12 exact User and 12 auth reads with five writes. CG154 interrupts each of the five on both sides of dispatch under 429, 503 and timeout. The original operation identity and read-only checks must survive. H08-007 expects 26 SDK calls for the granted CM19 fixture.

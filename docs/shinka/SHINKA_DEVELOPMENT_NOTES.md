@@ -2,13 +2,17 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-154
+**Current BuildMarker:** Buildmarker-155
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md, source history and linked delivery records
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Local alignment and retained release evidence.
 
-## 154 storage implementation
+## 155 daily recovery
+
+Use [the targeted report](reports/SHINKA_DAILY_RECOVERY_155.md) and [the release sequence](SHINKA_BASE44_CONTINUATION.md). Set `ONBOARDING_JOURNEY_SOURCE` to a 413bdb3 extraction for the 154 comparison, then unset it for the current tree. Repeat the combined command with and without `--trace-costs`. Run `--recover-daily` and `--reopen-daily` separately. Preserve the 90-read target. One extra admission and one neutral allocation bring the normal combined journey to 168 quota reads, 245 SDK calls and 13 writes. A profile claim alone could previously strand an interrupted day.
+
+## 154 storage implementation (historical)
 
 From the approved 153 merge, combined quota reads fell from 196 to 165 and total SDK operations from 267 to 239. The 90-read target is still open. The extra write is the daily dispatch claim. Drop the previous route animation controller on cleanup so a retained tab without a fresh data render does not hold the old finish callback. Preserve the zero-growth test and the WebKit page error gate.
 

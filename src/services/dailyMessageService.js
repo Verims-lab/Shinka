@@ -41,8 +41,8 @@ function dailyFailure(error) {
 }
 /** @param {{functions:{invoke:(name:string,payload:object)=>Promise<{data:any}>}}} client
  * @param {{set: Function, clear: Function}} timers
- * @param {{readExisting?:boolean,signal?:AbortSignal,timeoutMs?:number,now?:()=>number,onLateFailure?:Function}} options */
-export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIMERS, { readExisting = false, onLateFailure = undefined, ...options } = {}) {
+ * @param {{readExisting?:boolean,resume?:boolean,signal?:AbortSignal,timeoutMs?:number,now?:()=>number,onLateFailure?:Function}} options */
+export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIMERS, { readExisting = false, resume = false, onLateFailure = undefined, ...options } = {}) {
   let timezone = null;
   /** @type {Promise<number|null>|null} */
   let settlement = null;
@@ -53,7 +53,7 @@ export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIME
     // read-only auto-retry policy. Share only its deadline/cancellation boundary.
     const response = await productTransport(async () => {
       try {
-        const invocation=client.functions.invoke('dailyMessage', { action: readExisting ? 'existing' : 'today', timezone });
+        const invocation=client.functions.invoke('dailyMessage', { action: readExisting ? 'existing' : resume ? 'resume' : 'today', timezone });
         // A browser deadline releases only our wait, not the remote write. A
         // payload-free notification lets preparation check the durable result.
         const done=error=>{
@@ -80,7 +80,7 @@ export async function dailyMessageRequest(client = base44, timers = PRODUCT_TIME
       }
     }, { accepts, fallback:'DAILY_OPERATION_FAILED', stage:'DAILY_REQUEST', timers, ...options, readOnly:false });
     const result = response.data, row = result?.daily;
-    if (readExisting && result?.state === 'NO_CURRENT_DAILY' && result.persisted === false && !row) return result;
+    if ((readExisting || resume) && result?.state === 'NO_CURRENT_DAILY' && result.persisted === false && !row) return result;
     if (!result?.persisted || result.state !== 'ACTIVE_EXISTING_USER' || !row?.id || !row.shinka_date || ['message_tr_snapshot', 'suggestion_tr_snapshot', 'message_en_snapshot', 'suggestion_en_snapshot'].some(key => typeof row[key] !== 'string' || !row[key].trim())) throw Object.assign(new Error(), { code: 'DAILY_READBACK_CONFLICT', diagnostic:{ code:'INVALID_RESPONSE', stage:'DAILY_READBACK' } });
     return result;
   } catch (error) {

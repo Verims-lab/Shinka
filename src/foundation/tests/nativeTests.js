@@ -1,3 +1,4 @@
+import { DAILY_RECOVERY_TESTS } from './dailyRecoveryTests';
 import { journeyBoundaries } from '../../../base44/shared/journeyAdmission.js';
 import { dailyMessageOperation, handleDailyMessageRequest } from '../../../base44/shared/dailyMessageOperation.js';
 import { seedLegacyReset } from './historicalResetFixture';
@@ -5,7 +6,6 @@ import { ONBOARDING_CYCLE_ACCESS_TESTS } from './onboardingCycleAccessTests';
 import { nativeFixture, barrier } from './nativeFixture';
 import { check } from './dataModelTests';
 import { reconcileDailyRows } from '../../../base44/shared/nativeDailyPersistence.js';
-import { guardedDailyCreate } from '../../../base44/shared/nativeWriteChecks.js';
 import { onboardingOperation } from '../../../base44/shared/onboardingOperations.js';
 import { withUserLifecycle } from '../../../base44/shared/userLifecycle.js';
 import { withTermsAdmission, TERMS_URL } from '../../../base44/shared/termsAcceptance.js';
@@ -17,6 +17,7 @@ const request = async (f, action, extra = {}) => ({ action, action_id: crypto.ra
 /** @type {import('./testTypes').FoundationTest[]} */
 export const NATIVE_TESTS = [
  ...ONBOARDING_CYCLE_ACCESS_TESTS,
+ ...DAILY_RECOVERY_TESTS,
  ['NA154A','Combined owner restrictions deny mixed rows, closed deletion, concurrent reset and withdrawal',async()=>{
   const f=nativeFixture(), now=f.now().toISOString(), raw=f.raw();
   const privacy={id:'privacy',user_id:'ownerA',kind:'WITHDRAW_HEALTH',request_key:'key',requested_at:now,status:'IN_PROGRESS'};
@@ -37,23 +38,30 @@ export const NATIVE_TESTS = [
   await rejects(client,'PRIVACY_STATE_UNCONFIRMED');
   check(f.state.calls.every(c=>c.method==='filter'));
  }],
- ['NA154B','Daily claim failures and lost replies never authorize duplicate creates or read-only repair',async()=>{
+ ['NA154B','Interrupted binding and assignment resume the same physical row without read-only repair',async()=>{
   for(const edge of ['before','after'])for(const status of [429,503,504])for(const target of ['UserProfile','UserDailyMessage']){
-   const f=nativeFixture({granted:false}), raw=f.raw(), version='terms-v1';
+   const f=nativeFixture({granted:false}), version='terms-v1';
    f.tables.UserTermsAcceptance.push({id:'terms',user_id:'ownerA',terms_version:version,status:'ACCEPTED',document_url:TERMS_URL,intent_id:crypto.randomUUID(),accepted_at:f.now().toISOString()});
-   const run=action=>dailyMessageOperation({...f.client(),...journeyBoundaries(raw,()=>version,false)},
+   const run=action=>dailyMessageOperation({...f.client(),...journeyBoundaries(f.raw(),()=>version,false)},
     {action,timezone:'Europe/Istanbul'},{native:true,now:f.now,random:()=>0,library:f.library});
-   const claim=c=>c.name==='UserProfile'&&c.method==='updateMany', create=c=>c.name==='UserDailyMessage'&&c.method==='create';
    let hit=false;
-   f.state[edge]=c=>{if(!hit&&(target==='UserProfile'?claim(c):create(c))){hit=true;throw Object.assign(new Error('synthetic loss'),{status});}};
+   f.state[edge]=c=>{if(!hit&&c.name===target&&c.method==='updateMany'){hit=true;throw Object.assign(new Error('synthetic loss'),{status});}};
    await rejects(()=>run('today'));check(hit);
    const before=f.state.calls.length, observed=await run('existing');
-   check(observed.persisted===(edge==='after'&&target==='UserDailyMessage'));
+   const committed=edge==='after'&&target==='UserDailyMessage';
+   const bound=target==='UserDailyMessage'||edge==='after';
+   check(observed.persisted===committed);
    check(f.state.calls.slice(before).every(c=>['filter','get'].includes(c.method)));
-   if((edge==='before'&&target==='UserProfile')||observed.persisted)check((await run('today')).persisted);
-   else await rejects(()=>run('today'),'DAILY_READBACK_CONFLICT');
-   check(f.state.calls.filter(create).length===(edge==='after'&&target==='UserProfile'?0:1));
-   check(f.tables.UserDailyMessage.length===(edge==='before'&&target==='UserProfile'||observed.persisted?1:0));
+   const id=f.tables.UserDailyMessage[0].id;
+   check(f.tables.UserDailyMessage.length===1&&!!f.tables.UserDailyMessage[0].user_id===committed);
+   const restored=await run('today');
+   check(restored.persisted&&restored.created===!committed);
+   check(!bound||restored.daily.id===id);
+   check(f.tables.UserDailyMessage.length===(bound?1:2));
+   check(f.tables.UserDailyMessage.filter(row=>row.user_id==='ownerA'&&row.shinka_date===restored.daily.shinka_date).length===1);
+   check(f.tables.UserDailyMessage.filter(row=>!row.user_id).every(row=>row.slot_key&&!row.shinka_date&&!row.message_pair_id));
+   const after=f.state.calls.length;
+   check((await run('today')).daily.id===restored.daily.id&&f.state.calls.slice(after).every(c=>['get','filter'].includes(c.method)));
   }
  }],
  ['NA154C','Claim does not authorize a later write after owner, Terms, grant or deletion changes',async()=>{
@@ -71,7 +79,7 @@ export const NATIVE_TESTS = [
    };
    await rejects(()=>dailyMessageOperation({...f.client(),...journeyBoundaries(raw,()=>version,false)},
      {action:'today',timezone:'Europe/Istanbul'},{native:true,now:f.now,random:()=>0,library:f.library}));
-   check(f.tables.UserProfile[0].daily_claims&&!f.state.calls.some(c=>c.name==='UserDailyMessage'&&c.method==='create'));
+   check(f.tables.UserProfile[0].daily_slots&&!f.state.calls.some(c=>c.name==='UserDailyMessage'&&c.method==='updateMany'));
   }
  }],
  ['NA146','Post-write Terms reuse is owner/version scoped and expires at the boundary',async()=>{
@@ -135,12 +143,12 @@ export const NATIVE_TESTS = [
    const f=nativeFixture({granted:mode==='consent'}),version='synthetic-terms',waits=[];let clock=0,created=false,readback=false,failures=0;
    f.tables.UserTermsAcceptance.push({id:'terms',user_id:'ownerA',terms_version:version,status:'ACCEPTED',document_url:TERMS_URL,intent_id:crypto.randomUUID(),accepted_at:'2026-10-20T10:00:00.000Z'});
    const client=withNativeWriteChecks(withTermsAdmission(withUserLifecycle(f.raw()),()=>version));
-   f.state.after=async c=>{if(c.name==='UserDailyMessage'&&c.method==='create')created=true;else if(created&&c.name==='UserDailyMessage'&&c.method==='filter')readback=true;};
+   f.state.after=async c=>{if(c.name==='UserDailyMessage'&&c.method==='updateMany')created=true;else if(created&&c.name==='UserDailyMessage'&&c.method==='filter')readback=true;};
    f.state.before=async c=>{if(readback&&c.name==='OwnerRestriction'&&c.method==='filter'&&(!failures||mode==='repeat')){failures++;throw {response:{status:mode==='503'?503:429,headers:{'retry-after':mode==='long'?'3':'1'}}};}};
    const opts={native:true,now:f.now,library:f.library,random:()=>0,readbackRetry:{now:()=>clock,deadline:mode==='deadline'?500:10000,sleep:async ms=>{waits.push(ms);clock+=ms;if(mode==='logout')f.state.signedOut=true;if(mode==='privacy')f.tables.OwnerRestriction.push({id:'privacy',user_id:'ownerA',request_key:'fixture',kind:'DELETE_ACCOUNT',status:'IN_PROGRESS',requested_at:'2026-10-20T12:00:00.000Z'});if(mode==='terms')f.tables.UserTermsAcceptance=[];if(mode==='reset')seedLegacyReset(f);if(mode==='consent')f.tables.UserHealthConsent[0].consent_status='WITHDRAWN';if(mode==='competitor')f.tables.UserDailyMessage.push({...structuredClone(f.tables.UserDailyMessage[0]),id:'earlier',generated_at:'2026-10-20T11:00:00.000Z'});if(mode==='missing')f.tables.UserDailyMessage=[];}}};
    const request=new Request('https://fixture.invalid/daily',{method:'POST',body:JSON.stringify({action:'today',timezone:'Europe/Istanbul'})});
    const response=await handleDailyMessageRequest(request,()=>client,opts),body=await response.json();
-   check(f.tables.UserDailyMessage.length===(mode==='competitor'?2:mode==='missing'?0:1)&&f.state.calls.filter(c=>c.name==='UserDailyMessage'&&c.method==='create').length===1,'retry caused a second daily write');
+   check(f.tables.UserDailyMessage.length===(mode==='competitor'?2:mode==='missing'?0:1)&&f.state.calls.filter(c=>c.name==='UserDailyMessage'&&c.method==='updateMany').length===1,'retry caused a second daily write');
    if(['429','503'].includes(mode))check(response.status===200&&waits.length===1&&waits[0]>=1000&&body.persisted,'paced retry did not recover');
    else if(mode==='competitor')check(response.status===200&&body.daily.id==='earlier','durable winner was not rechecked');
    else if(mode==='missing')check(response.status===409&&!body.assignment_not_attempted,'missing durable row accepted');
@@ -150,14 +158,14 @@ export const NATIVE_TESTS = [
    else check(response.status!==200&&waits.length===1&&!body.assignment_not_attempted,'changed authority was ignored');
   }
  }],
- ['NA138','Daily guarded create proves pre-write 429 and keeps lost write ambiguous',async()=>{
-  const source=nativeFixture();await source.today();const row=structuredClone(source.tables.UserDailyMessage[0]);
+ ['NA138','Pre-allocation rejection is distinct from a lost assignment acknowledgement',async()=>{
   for(const mode of ['before','after']){
-   const f=nativeFixture(),client=f.client(),create=guardedDailyCreate(client);let attempted=false;
-   check(typeof create==='function'&&!guardedDailyCreate(f.raw()),'capability must be guarded');
-   if(mode==='before')f.state.before=async c=>{if(c.name==='OwnerRestriction'&&c.method==='filter'){f.state.before=null;throw Object.assign(new Error('rate limit'),{status:429});}};
-   else f.once('after',c=>c.name==='UserDailyMessage'&&c.method==='create');
-   await rejects(()=>create(row,()=>{attempted=true;}));
+   const f=nativeFixture(),client=f.client();let attempted=false;
+   check(typeof client.shinkaGuardedDaily==='function'&&!Object.hasOwn(f.raw(),'shinkaGuardedDaily'));
+   if(mode==='before')f.once('before',c=>c.name==='OwnerRestriction'&&c.method==='filter');
+   else f.once('after',c=>c.name==='UserDailyMessage'&&c.method==='updateMany');
+   await rejects(()=>dailyMessageOperation(client,{action:'today',timezone:'Europe/Istanbul'},
+    {native:true,now:f.now,library:f.library,assignmentStarted:()=>{attempted=true;}}));
    check(attempted===(mode==='after')&&f.tables.UserDailyMessage.length===(mode==='after'?1:0),'unsafe write outcome');
    await f.today();check(f.tables.UserDailyMessage.length===1,'retry duplicated daily record');
   }
@@ -170,13 +178,13 @@ export const NATIVE_TESTS = [
   const f=nativeFixture(), first=await f.today(); f.tables.UserProfile[0].birth_date='1991-02-01'; f.tables.MessagePair.find(p=>p.id===first.daily.message_pair_id).message_tr='changed catalog';
   const second=await f.today(); check(first.daily.id===second.daily.id&&first.daily.message_pair_id===second.daily.message_pair_id&&second.daily.message_tr_snapshot==='changed catalog'&&f.tables.UserDailyMessage.length===1);
  }],
- ['NA03','Two independent clients race one profile predicate, only the winner dispatches a create',async()=>{
+ ['NA03','Two independent clients race the binding and only one physical daily is assigned',async()=>{
   const f=nativeFixture(), wait=barrier(2);
   const claim=c=>c.name==='UserProfile'&&c.method==='updateMany';
   f.state.before=async c=>{if(claim(c))await wait();};
   const outcomes=await Promise.allSettled([f.today(),f.today()]);
   check(f.state.calls.filter(claim).length===2&&f.tables.UserDailyMessage.length===1);
-  check(f.state.calls.filter(c=>c.name==='UserDailyMessage'&&c.method==='create').length===1);
+  check(f.state.calls.filter(c=>c.name==='UserDailyMessage'&&c.method==='updateMany').length===1);
   check(outcomes.filter(r=>r.status==='fulfilled'&&r.value.created).length===1);
   const saved=f.tables.UserDailyMessage[0];
   check(outcomes.every(r=>r.status==='fulfilled'?r.value.daily.id===saved.id:r.reason.code==='DAILY_READBACK_CONFLICT'));
@@ -187,8 +195,8 @@ export const NATIVE_TESTS = [
   f.tables.UserDailyMessage.push(b); const value=await f.today(); check(value.daily.id==='earlier'&&value.notice==='DAILY_DUPLICATE_RECONCILED'); check(f.tables.UserDailyMessage[0].message_pair_id===a.message_pair_id);
   check(reconcileDailyRows([b,a],'ownerA',a.shinka_date).record.id===reconcileDailyRows([a,b],'ownerA',a.shinka_date).record.id);
  }],
- ['NA05','Lost daily create response recovered by reconstructed client with no extra write',async()=>{
-  const f=nativeFixture(); f.once('after',c=>c.name==='UserDailyMessage'&&c.method==='create'); await rejects(f.today); const value=await f.today(); check(value.persisted&&!value.created&&f.tables.UserDailyMessage.length===1);
+ ['NA05','Lost daily assignment response recovered by reconstructed client with no extra write',async()=>{
+  const f=nativeFixture(); f.once('after',c=>c.name==='UserDailyMessage'&&c.method==='updateMany'); await rejects(f.today); const value=await f.today(); check(value.persisted&&!value.created&&f.tables.UserDailyMessage.length===1);
  }],
  ['NA06','Every daily candidate counts toward the 40-day repeat exclusion',async()=>{
   const f=nativeFixture(), a=await f.today(); f.state.time='2026-10-21T12:00:00Z'; const b=await f.today(); check(a.daily.message_pair_id!==b.daily.message_pair_id);
@@ -243,8 +251,8 @@ export const NATIVE_TESTS = [
  ['NA21','Deletion staged failure resumes with fresh client and retains consent/audit evidence',async()=>{
   const f=nativeFixture();await add(f);const grant=JSON.stringify(f.tables.UserHealthConsent);f.once('after',c=>c.name==='UserPeriodRecord'&&c.method==='delete');await rejects(()=>f.preview('DELETE_USER').then(f.execute));check(f.tables.OwnerRestriction[0].status==='RETRY_REQUIRED');const result=await f.complete(await f.tools({action:'resume',target_id:'ownerA',operation_id:f.tables.OwnerRestriction[0].operation_id}));check(result.job.status==='COMPLETED'&&!f.tables.User.some(r=>r.id==='ownerA')&&!f.tables.UserCalendarAction.length&&JSON.stringify(f.tables.UserHealthConsent)===grant);await rejects(()=>f.today(),'AUTH_REQUIRED');
  }],
- ['NA22','Post-write identity re-check rejects sign-out after SDK create; the persisted daily row remains',async()=>{
-  const f=nativeFixture();f.state.after=async c=>{if(c.name==='UserDailyMessage'&&c.method==='create')f.state.signedOut=true;};await rejects(f.today);check(f.tables.UserDailyMessage.length===1);
+ ['NA22','Post-write identity re-check rejects sign-out after SDK assignment; the persisted daily row remains',async()=>{
+  const f=nativeFixture();f.state.after=async c=>{if(c.name==='UserDailyMessage'&&c.method==='updateMany')f.state.signedOut=true;};await rejects(f.today);check(f.tables.UserDailyMessage.length===1);
  }],
  ['NA23','Fresh admin role revocation stops destructive stages',async()=>{
   const f=nativeFixture();const view=await f.preview('DELETE_USER');f.state.after=async c=>{if(c.name==='OwnerRestriction'&&c.method==='create')f.tables.User.find(row=>row.id==='adminA').role='user';};await rejects(()=>f.execute(view));check(f.tables.User.some(r=>r.id==='ownerA')&&f.tables.UserProfile.length===1);

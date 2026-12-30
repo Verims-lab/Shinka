@@ -47,3 +47,12 @@ export function clearFirstFallback(owner) {
   memory.delete(owner);const store=storage();if(!store)return;
   try {const all=JSON.parse(store.getItem(KEY)||'{}');delete all[owner];store.setItem(KEY,JSON.stringify(all));} catch { /* A stale fence only blocks a future write. */ }
 }
+
+// Only a fresh, authenticated hydrate can identify a pending assignment.
+// A missing row or elapsed cooldown alone never releases a tab fence.
+export function admitFirstDailyResume(owner, snapshot, now = Date.now()) {
+  if (snapshot.state === 'FIRST_SHINKA_DEPENDENCY' && snapshot.pendingDaily === true &&
+      !firstFallbackFailure(owner) && !(getFirstFallback(owner)?.retryAt > now)) {
+    clearFirstFallback(owner);
+  }
+}

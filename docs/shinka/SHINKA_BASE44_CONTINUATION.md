@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BASE44_CONTINUATION.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-154
+**Current BuildMarker:** Buildmarker-155
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** User's Base44 architecture replacement instruction and explicit “Hayır, hiçbir SQL kurulumu veya veri aktarımı yapılmadı” reply; canonical product sources and OD-012; official Base44 references below.
 **Purpose:** Current implementation, accepted failure behavior, evidence and deployment handoff.
@@ -10,23 +10,57 @@
 
 ## Current handoff
 
-154 contains 14 function entries, 16 product and eight private operational schemas plus native User. The working deployment still needs its original schemas. Review the [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) before any CLI operation. Schema generation and privileged verification are distinct. No automatic deployment runs in the generator.
+**155 release runbook · owner controlled · no hosted change made.** See the [daily recovery tests and costs](reports/SHINKA_DAILY_RECOVERY_155.md) and [154 inventory](reports/SHINKA_DB_AUDIT_FIX_154.md). Git does not describe which schema is deployed. A Preview or branch name does not isolate a database. Stop at the first unverified step.
 
-1. Verify the exact **Shinka** application and data environment, native owner admin and sign-in, credentials, OAuth callbacks, inactive scheduler and current schema export. Preserve the export privately. Prevent new writes during the authority change. Git branches and Preview cannot certify a separate database.
-2. Generate the additive and final directories below outside the repository. Compare all remote definitions. The expansion retains the six exact former schemas and adds `OwnerRestriction` plus optional `UserProfile.daily_claims`. An unexpected remote entity or policy change blocks synchronization.
-3. Apply only the reviewed expansion first. Run its read-only `check-storage.ts` with the [CLI](https://docs.base44.com/developers/references/cli/commands/exec) in the explicitly verified environment. Require `EMPTY_SOURCES_RECONFIRMED` or the single additional review result `REVIEW_QUOTA_METADATA`. Different counts, changed keys, duplicate profiles, outstanding privacy receipts, missing admin or unreadable sources block the empty-source transition. Never clear new records to satisfy the check.
-4. While writers are quiet, switch backend and frontend together. The owner controls main and publish. Confirm strategy `native-continuation/4`, owner login and actual deployed schema. Repeat the same read gate against the still-expanded schema **before** mutation testing. An empty cutover copies zero records. There is no dual read or dual write.
-5. If the gate reports `REVIEW_QUOTA_METADATA`, review the one active APP_CREDITS_V1 counter in the same environment after publication. Use the generated **write** script `cleanup-quota.ts` only for that authorized target while old fields still exist. It checks the inventory again, conditionally unsets only `quota_date` and `count` by existing ID, scope, revision, window and old values, then compares the unchanged buckets and revision. A lost reply requires a new read gate. An empty second run writes nothing. A missing or legacy-only counter must never be treated as unused credit.
-6. Only after the published switch and a final `EMPTY_SOURCES_RECONFIRMED` result, reconcile the final directory. Re-export the schema, compare the 25 definitions and check direct access denials. Removal from schema does not delete stored rows. The old six must already be empty. Archive the redacted evidence. Use an approved isolated test subject for concurrency, 401/403, CAS with absent and present previous claims and independent readback. Live Full Health, Security Scan and physical device acceptance remain external.
-7. Before any new write, rollback can restore the previous code on the expanded inventory. After a new write, stop and reconcile authoritative restrictions and claims before any rollback. The previous release cannot see the new fences.
+### 1. Establish the source and preserve rollback
+
+Confirm Shinka app `6ad5190f4845d4e3af03b420`, selected data environment, owner/admin sign-in, OAuth callbacks, legal configuration, disabled scheduler and an independently restorable private backup. Export full schema definitions, RLS and field inventory, owner keys, restrictions and recovery records, quota state and existing assignment IDs with their immutable references. Never commit exports or credentials. Repeat after freezing writes. Block old clients and stop all publishers including scheduled and administrative paths. Obtain evidence that earlier calls and retries have drained. A timer, missing daily row or zero visible workers on one client cannot establish this. Do not mix 154 create with 155 assignment.
+
+| Independently verified source | Git baseline for generation | Expansion | Final |
+|---|---|---|---|
+| Complete 153 inventory including six retiring entities and old quota properties | `e1316d4f2896b39848926159f8869ccb177eb4e7` | 31 definitions, preserve six and quota fields, add OwnerRestriction | 25 |
+| Complete 154 inventory, including `daily_claims` and no retired entities | `413bdb3eb9aa81aaa980c783d03f559798b1b17a` or identical entity tree such as `1236765` | 25 definitions, preserve `daily_claims` | 25 |
+
+Counts include the native User extension. A partially applied 154 expansion, different RLS, missing field, new entity, different inventory or unexpected activity requires a separately reconciled snapshot. Never take a union by guessing or use the narrower source against it. The 154 path never reinstates the retired entities.
+
+### 2. Prepare and qualify off production
+
+Generate new directories from the reviewed 155 source. Set `base` to the verified full commit above and `out` to a new private, absolute directory outside the checkout. These commands only prepare and test files.
 
 ```sh
-base=e1316d4f2896b39848926159f8869ccb177eb4e7
-node scripts/prepareSchemaStage.mjs /private/tmp/shinka-expand-154 "$base" expand
-node scripts/prepareSchemaStage.mjs /private/tmp/shinka-final-154 "$base" final
+node scripts/verifyDailyCompatibilityStage.mjs
+node scripts/prepareSchemaStage.mjs "$out-expand" "$base" expand
+node scripts/prepareSchemaStage.mjs "$out-final" "$base" final
 ```
 
-Directories must be new. The CLI [synchronizes the complete entity set](https://docs.base44.com/developers/references/cli/commands/entities-push). Neither directory is a functions deployment. Run the generated script through `base44 exec --privileged --app-id <reviewed-id> --data-env <verified-env> < /private/tmp/shinka-expand-154/check-storage.ts` after verifying both identifiers. The script checks the application ID. It cannot independently infer the CLI environment or verify the protected person's identity.
+Compare all files, hashes, patch, environment and RLS. Each patch is relative to its declared Git baseline. Compare the full expansion directly with the full final snapshot to review contraction. The [entity CLI](https://docs.base44.com/developers/references/cli/commands/entities-push) synchronizes the complete set. Omission can remove remote schema access while data remains. Never deploy functions from a schema-only directory. Both stages retain all six logical daily fields, add private `daily_slots` and `slot_key` and relax the physical daily required list for allocation only. Confirm all four direct CRUD operations remain denied.
+
+Before touching production, exercise the exact expanded definitions and functions in a separately verified disposable environment with synthetic data. Require two independent clients, an interrupted binding, late fill and relaunch. Verify that absent fields match `null`, returned IDs and hashes survive projection, one plain-ID conditional update wins, the other updates zero rows, and `$set` of all six fields with `$unset` of `slot_key` is one operation. Verify negative RLS and an owner/day scan of **all** rows including empty allocations. Confirm that no profile DTO or log exposes either secret. Verify conditional removal of only a never-published blank. No local SDK transport test proves these hosted properties. Failure blocks production expansion.
+
+### 3. Expand, inspect and switch
+
+1. With the old writers drained and the source rechecked, apply only the reviewed expansion. Export independently and compare again. Run `check-storage.ts` and `check-daily.ts` from the expansion twice, in separate privileged [CLI exec](https://docs.base44.com/developers/references/cli/commands/exec) sessions. Specify the exact app and data environment on every call. Check owner, access controls and independent inventory separately. The scripts use the injected client and return no authorization to publish.
+2. The bounded gate is for the recorded cutover inventory only. It requires two unique profile and preference owners, three assigned dailies, two Terms rows, 6/240/260 content rows, 112 Moon rows, an admin, one valid quota counter and no new restrictions or privacy receipts. The 153 path additionally requires zero rows in **each** retiring entity. No data is copied from an empty source. Any legacy deletion, withdrawal, tombstone, unfinished operation, cache or changed count blocks this path. Preserve it and reconcile its authority before a revised migration. Never clear records to pass.
+3. Require `EMPTY_SOURCES_RECONFIRMED` or the single reviewed quota exception `REVIEW_QUOTA_METADATA` on the old inventory. Require `DAILY_CHECKED` or, for 154, `REVIEW_MATCHED_CLAIMS`. Each old claimed day must have exactly one verified same-owner assignment with consistent instant, local date and category/pair. Keep the assignment unchanged. A claim alone lacks a physical ID and cannot become a 155 binding. A missing match, bad key, duplicate, active new binding or drift blocks the old-release transition. Preserve evidence and drain and reconcile the old writer from authoritative records before proceeding. Never clear it by age, rerun the old create, fabricate an assignment or backfill a guessed draw.
+4. While writes remain stopped, the owner merges and publishes the matching backend and client together. Include all 14 function entries and shared code. Confirm Buildmarker-155, HC-149.0, `native-continuation/5`, `BOUND_DAILY_SLOT_CAS` and the five existing operational read probes with `readiness.ts`. Verify owner login, access restrictions, references, feature flags and version identity. A successful sample read cannot establish mutation safety. Re-run both expansion checks after publication before any removal.
+
+### 4. Remove only after publication and independently confirm absence
+
+| Scope | What can be removed | Order and required evidence |
+|---|---|---|
+| From 153 | `GeoNamesDailyQuota.quota_date` and `.count` | Only on reviewed legacy metadata use expansion `cleanup-quota.ts`. Its conditional unset preserves the same ID, scope, revision, window and credit buckets. |
+| From 154 | `UserProfile.daily_claims` | Only on `REVIEW_MATCHED_CLAIMS` use expansion `cleanup-claims.ts`. It rechecks inventory and all matches, then unsets only the unchanged old field by ID, owner, account state, original claim and absent new slots. Never write `daily_slots` from dates. |
+| From 153 | `AdminTestOperation`, `UserPrivacyRequest`, `UserCyclePhaseDay`, `UserCyclePrediction`, `UserPatternSummary`, `CyclePhaseLookup` | Prove all six empty twice before contraction. Keep `OwnerRestriction` as the shared authority. No derived cache, history copy or scheduled cleanup is needed. |
+| Both | No other product records, fields or tables | Preserve User, profiles, preferences, daily records, permissions, Calendar receipts, health data, historical evidence and the credit counter. `slot_key` is unset per successful assignment, never dropped from the schema. |
+
+1. Each cleanup is a privileged **write**, never part of checking or generating a package. A conflict, partial execution, lost reply or changed inventory stops further writes. Re-read independently before resuming. An already absent field causes zero writes. Compare all protected IDs, values, counts and references with the private backup. Before hiding fields, require `EMPTY_SOURCES_RECONFIRMED` and `DAILY_CHECKED` in two fresh expansion runs plus an independent privileged export showing no old field keys, including null-valued keys. Do not accept a filtered projection alone.
+2. Only now apply the complete final 25 definitions. Re-export from the target into a **separate** directory of full per-entity JSON objects named `*.jsonc`. Run `node scripts/verifySchemaExport.mjs "$independent_export"` and compare policy and field inventory independently in another authorized session. Re-run final `check-storage.ts` and `check-daily.ts` before reopening. They never query inaccessible retired schemas. A local manifest, SDK error, missing projection or a definition match cannot certify physical deletion.
+3. Obtain storage-level absence evidence for all six names and the obsolete fields from an independent privileged inventory or platform confirmation. Record separate statuses for source emptiness, exported schema absence and physical deletion. If the platform cannot attest physical deletion, keep that status **UNVERIFIED**. Never recreate an entity to test absence. Keep unexplained residual data blocked for owner review.
+4. Before releasing traffic verify the actual published build and functions, admin and normal owner access, current Terms and health withdrawal, read-only status, assignment by independent readback and the owner-run Full Health and Security Scan. Retain hosted and physical-device evidence separately. Restore writes only after the applicable checks pass. Keep the scheduler disabled.
+
+### 5. Rollback boundaries
+
+Before new writes and cleanup, restore old code against its matching preserved inventory under the freeze. After any 155 binding, assignment, new restriction, unset or contraction, keep writers stopped. Preserve the post-failure snapshot and compare by ID with the backup. Restore reviewed schema access before data reconciliation if necessary. Recover missing metadata only from verified private evidence, preserving live credits, new restrictions and daily IDs. A 154 writer cannot see 155 bindings. Prefer a forward repair. A downgrade requires a verified compatible authority for every new binding and restriction and a fresh no-in-flight proof. Never re-enable competing generations, bulk overwrite newer records or replay daily creation.
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 

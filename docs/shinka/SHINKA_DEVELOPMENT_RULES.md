@@ -2,11 +2,15 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-154
+**Current BuildMarker:** Buildmarker-155
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
+
+## 155 recovery evidence
+
+Measure a normal first assignment separately from an interrupted binding. Preserve the physical row count, assigned count, exact native ID and write count across clients. A shared UI winner alone cannot establish storage safety. Follow the [release runbook](SHINKA_BASE44_CONTINUATION.md) for source-specific expansion, publication, removal evidence and rollback. [155 targeted delivery](reports/SHINKA_DAILY_RECOVERY_155.md).
 
 ## 154 storage changes
 

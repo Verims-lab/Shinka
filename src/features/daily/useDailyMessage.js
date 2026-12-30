@@ -8,19 +8,21 @@ const localContext = () => {
   let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* Backend resolves persisted fallback. */ }
   return `${new Date().toDateString()}/${zone}`;
 };
-export function useDailyMessage(request = dailyMessageInvoke, initial = null, readContext = localContext, active = true, now = Date.now, passive = true) {
+export function useDailyMessage(request = dailyMessageInvoke, initial = null, readContext = localContext, active = true, now = Date.now, passive = true, observeOnly = false) {
   const [value, setValue] = useState(initial), [error, setError] = useState(null), [loading, setLoading] = useState(!initial);
   const [diagnostic, setDiagnostic] = useState(null), [settlement, setSettlement] = useState(null);
   const [assignmentNotAttempted, setAssignmentNotAttempted] = useState(false);
   const retryAt=useRef(-Infinity), passiveAt=useRef(-Infinity), offline=useRef(false);
   const profileReadStartedAt=useRef(-Infinity);
+  // Observation only. It never schedules a write or releases the assignment fence.
+  const observedUnbound = useRef(null);
   const renderContext = readContext();
   const generation = useRef(0), pending = useRef(null), context = useRef(renderContext);
   const [assignment] = useState(() => createDailyAssignmentRecovery(initial ? renderContext : null));
   const [recovery, setRecovery] = useState(null);
   const ended = useRef(false), needsRead = useRef(false), attempted = useRef(false);
   needsRead.current = !value || !!error;
-  const reload = useCallback(async ({ background = false } = {}) => {
+  const reload = useCallback(async ({ background = false, resume = false } = {}) => {
     const dayChanged = context.current !== readContext();
     if (dayChanged) setValue(null);
     if (ended.current || offline.current || now() < retryAt.current) return;
@@ -40,15 +42,19 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
         requestedContext = readContext();
         const requestedAt = performance.now();
         attempt = assignment.begin(requestedContext);
-        const readExisting = attempt?.readExisting === true;
-        const result = await request({readExisting,signal:task.abort.signal,timeoutMs:Math.max(1,PRODUCT_READ_MS-(now()-task.started))});
+        const manual = resume && pass === 0 && !background && !dayChanged && attempt.readExisting;
+        const newAttempt = manual && observedUnbound.current === requestedContext;
+        observedUnbound.current = null;
+        const readExisting = !manual && (observeOnly || attempt.readExisting);
+        const result = await request({readExisting,...(manual && !newAttempt ? {resume:true} : {}),signal:task.abort.signal,timeoutMs:Math.max(1,PRODUCT_READ_MS-(now()-task.started))});
         if (ticket !== generation.current) return;
         if(now()-task.started>=PRODUCT_READ_MS)throw Object.assign(new Error(),{code:'TIMEOUT'});
         if (requestedContext !== readContext()) {
           if (!passive) break;
           continue;
         }
-        if (readExisting && result?.state === 'NO_CURRENT_DAILY' && result.persisted === false && !result.daily) {
+        if ((readExisting || manual) && result?.state === 'NO_CURRENT_DAILY' && result.persisted === false && !result.daily) {
+          if (result.pendingDaily === false) observedUnbound.current = requestedContext;
           context.current = requestedContext; setValue(null);
           if (!passive) setError('DAILY_OPERATION_FAILED');
           return;
@@ -68,7 +74,7 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
       setError(e.code || 'DAILY_OPERATION_FAILED');
     } }
     finally { if (ticket === generation.current) { pending.current = null; if (passive) passiveAt.current=now(); setLoading(false); } }
-  }, [request, readContext, now, passive, assignment]);
+  }, [request, readContext, now, passive, assignment, observeOnly]);
   const { visible } = useTabVisibility(active, () => { if (!ended.current) void reload({background:true}); });
   useEffect(() => {
     if (!active || !recovery) return;
@@ -91,7 +97,7 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     const observeDay = () => {
       if (visible() && ((dayChanged() && !assignment.hasSeen(readContext())) || expired())) void reload({background:true});
     };
-    const invalidate = () => { generation.current++; pending.current?.abort.abort(); pending.current = null; passiveAt.current=-Infinity;setRecovery(null);setValue(null); setError(null); setDiagnostic(null);setSettlement(null);setAssignmentNotAttempted(false);setLoading(false); };
+    const invalidate = () => { observedUnbound.current=null; generation.current++; pending.current?.abort.abort(); pending.current = null; passiveAt.current=-Infinity;setRecovery(null);setValue(null); setError(null); setDiagnostic(null);setSettlement(null);setAssignmentNotAttempted(false);setLoading(false); };
     const endSession = () => { ended.current = true; invalidate(); setError('AUTH_REQUIRED'); };
     const privacy = () => { invalidate(); if (passive && visible()) void reload(); };
     const online = () => {offline.current=false;checkDay();};

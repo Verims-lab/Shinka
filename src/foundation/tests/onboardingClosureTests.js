@@ -41,7 +41,11 @@ export const ONBOARDING_CLOSURE_TESTS = [
  ['OF04','Consent path and partial daily create response loss reconcile one immutable day without another health write',async()=>{
   const f=await closureFixture();await f.request('saveProfile',auditProfile);await f.request('saveCycle',auditCycle);
   const health=JSON.stringify([f.rows.user_health_consent,f.rows.user_health_consent_event,f.rows.user_period_record]);
-  f.failWrite('user_daily_message',true);await rejects(()=>f.daily(),'DAILY_OPERATION_FAILED');
+  const store=f.backendClient.asServiceRole.entities.UserDailyMessage, assign=store.updateMany;
+  store.updateMany=async(...args)=>{await assign(...args);throw Error('LOST_ASSIGNMENT_ACK');};
+  await rejects(()=>f.daily(),'DAILY_OPERATION_FAILED');
+  store.updateMany=assign;
+  check(f.rows.user_daily_message[0].user_id==='ownerA'&&!f.rows.user_daily_message[0].slot_key);
   check(f.rows.user_daily_message.length===1,'fixture did not write before losing response');
   const row=JSON.stringify(f.rows.user_daily_message[0]);f.fail(null);
   const a=await f.daily(),b=await f.daily();check(a.daily.id===b.daily.id&&JSON.stringify(f.rows.user_daily_message[0])===row&&f.rows.user_daily_message.length===1);
