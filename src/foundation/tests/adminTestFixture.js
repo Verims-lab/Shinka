@@ -23,9 +23,9 @@ export function adminTestFixture() {
   const daily = dailyFixture();
   const tables = Object.fromEntries(Object.keys(DOMAIN_SCHEMAS).map(name => [physicalName(name), clone(daily.rows[name])]));
   tables.User = [{ id: 'adminA', role: 'admin' }, { id: 'adminB', role: 'admin' }, { id: 'ownerA', role: 'user' }, { id: 'ownerB', role: 'user' }];
-  tables.AdminTestOperation = [];
+  tables.OwnerRestriction = [];
   tables.UserCalendarAction = [];
-  tables.UserPrivacyRequest = [];
+  tables.OwnerRestriction = [];
   tables.PrivacyRecoveryReceipt = [];
   const state = { tables, actor: 'adminA', fail: null, time: DAILY_NOW, calls: [], audit: [], serial: Promise.resolve(), resetReceipts: new Map() };
   const fault = name => { if (state.fail === name) { state.fail = null; throw new Error('synthetic hidden exception'); } };
@@ -58,24 +58,24 @@ export function adminTestFixture() {
   function journal() {
     return {
       async begin(input) {
-        let job = tables.AdminTestOperation.find(row => row.operation_id === input.request_id);
+        let job = tables.OwnerRestriction.find(row => row.operation_id === input.request_id);
         if (job) return clone(job);
         fault('start');
         job = { id: input.request_id, operation_id: input.request_id, ...input, status: 'RUNNING', stage: 'START', progressed_at: state.time, completed_at: null, checkpoints: [], error_code: null };
-        tables.AdminTestOperation.push(job);
+        tables.OwnerRestriction.push(job);
         state.audit.push({ actor: input.actor_id, target: input.target_id, operation: input.operation, operationId: job.operation_id, status: 'STARTED', time: state.time });
         return clone(job);
       },
-      async isDone(job, stage) { return tables.AdminTestOperation.find(row => row.id === job.id).checkpoints.includes(stage); },
+      async isDone(job, stage) { return tables.OwnerRestriction.find(row => row.id === job.id).checkpoints.includes(stage); },
       async checkpoint(job, values) {
         for(const stage of values.checkpoints)fault(`checkpoint:${stage}`);
-        const saved = tables.AdminTestOperation.find(row => row.id === job.id);
+        const saved = tables.OwnerRestriction.find(row => row.id === job.id);
         Object.assign(saved,{...values,checkpoints:[...new Set([...saved.checkpoints,...values.checkpoints])]});
         return clone(saved);
       },
       async finish(job, patch, audit) {
         fault('finish');
-        const saved = tables.AdminTestOperation.find(row => row.id === job.id);
+        const saved = tables.OwnerRestriction.find(row => row.id === job.id);
         Object.assign(saved, patch);
         tables.AdminAuditLog.push({ id: `tool-audit-${state.audit.length}`, ...clone(audit) });
         state.audit.push({ actor: saved.actor_id, target: saved.target_id, operation: saved.operation, operationId: saved.operation_id, status: patch.status, time: state.time });
@@ -84,7 +84,7 @@ export function adminTestFixture() {
       },
       async failed(job, code, audit) {
         fault('failure');
-        Object.assign(tables.AdminTestOperation.find(row => row.id === job.id), { status: 'RETRY_REQUIRED', error_code: code });
+        Object.assign(tables.OwnerRestriction.find(row => row.id === job.id), { status: 'RETRY_REQUIRED', error_code: code });
         tables.AdminAuditLog.push({ id: `tool-failure-${tables.AdminAuditLog.length}`, ...clone(audit) });
       },
     };
@@ -98,7 +98,7 @@ export function adminTestFixture() {
     contract: 'shinka.target-lifecycle/1',
     run: (_input, callback) => exclusive(() => callback(journal())),
     resetStep: (input, callback) => exclusive(async () => {
-      const job = tables.AdminTestOperation.find(row => row.operation_id === input.operationId);
+      const job = tables.OwnerRestriction.find(row => row.operation_id === input.operationId);
       const profile = tables.UserProfile.find(row => row.user_id === input.owner);
       if (!tables.User.some(row => row.id === input.owner) || profile?.account_status === 'INACTIVE' || tables.HealthDataDeletionJob.some(row => row.user_id === input.owner && row.job_status !== 'COMPLETED')) testToolError('ACTIVE_ACCOUNT_REQUIRED');
       const key = `${input.operationId}:${input.expectedStage}:${input.body.action}`;

@@ -5,7 +5,7 @@ import { sanitizeHealthDiagnostic } from './healthReadDiagnostics.js';
 // response body, SDK error, request header or record. No retries or writes.
 const allowedFunctions = new Set(['onboarding','dailyMessage','termsAcceptance','applicationSession']);
 const actions = new Set(['policy','stageWelcome','completeWelcome','status','accept','hydrate','initialize','saveProfile','saveCycle','skipCycle','today','existing']);
-const entities = new Set(['User','UserProfile','UserPreferences','UserPrivacyRequest','UserTermsAcceptance','WelcomeTermsIntent','AdminTestOperation','UserDailyMessage','UserHealthConsent','UserHealthConsentEvent','HealthDataDeletionJob','UserPeriodRecord','UserCycleSettings','MoonPhaseLookup','MessageCategoryLookup','MessageCategoryMapping','MessagePair','GeoNamesDailyQuota']);
+const entities = new Set(['User','UserProfile','UserPreferences','OwnerRestriction','UserTermsAcceptance','WelcomeTermsIntent','UserDailyMessage','UserHealthConsent','UserHealthConsentEvent','HealthDataDeletionJob','UserPeriodRecord','UserCycleSettings','MoonPhaseLookup','MessageCategoryLookup','MessageCategoryMapping','MessagePair','GeoNamesDailyQuota']);
 const reads = new Set(['filter','list','get','count']);
 const methods = new Set(['filter','list','get','count','me','create','upsert','update','updateMany','delete','deleteMany']);
 const statusOf = error => error?.status ?? error?.response?.status ?? error?.originalError?.response?.status ?? error?.diagnostic?.httpStatus;

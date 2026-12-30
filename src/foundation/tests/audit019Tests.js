@@ -15,7 +15,7 @@ import { syntheticProbe } from '../health/cases/domainProbe';
 const check = (ok, message = 'contract') => { if (!ok) throw new Error(message); };
 const rejects = async (work, code) => { try { await work(); } catch (error) { check(error.code === code, `${error.code} != ${code}`); return error; } throw new Error(`Expected ${code}`); };
 const identity = { buildMarker: BUILD_MARKER, healthCatalogVersion: HEALTH_CATALOG_VERSION, sourceSetVersion: SOURCE_SET_VERSION };
-const resume = f => ({ action: 'resume', target_id: 'ownerA', operation_id: f.tables.AdminTestOperation[0].operation_id });
+const resume = f => ({ action: 'resume', target_id: 'ownerA', operation_id: f.tables.OwnerRestriction[0].operation_id });
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const AUDIT019_DELETION_TESTS = [
@@ -29,7 +29,7 @@ export const AUDIT019_DELETION_TESTS = [
     await f.start(view);
     const error = await rejects(()=>f.tools(resume(f),'adminA',{diagnostics}),'TEST_STORAGE_ACCESS_DENIED');
     check(error.stage === 'USER_PROFILE');
-    const job = f.tables.AdminTestOperation[0];
+    const job = f.tables.OwnerRestriction[0];
     check(job.stage === 'user_profile' && job.error_code === error.code && job.status === 'RETRY_REQUIRED');
     check(f.tables.User.some(row=>row.id==='ownerA'));
     check(logs.some(row=>row.event==='SDK_FAILURE' && row.sdk==='UserProfile.delete'));
@@ -39,13 +39,13 @@ export const AUDIT019_DELETION_TESTS = [
     const done = await f.tools(resume(f),'adminA',{diagnostics:testOperationDiagnostics({emit:row=>logs.push(row)})});
     const reads = f.state.calls.filter(row=>row.method==='filter').length;
     check(done.result_state==='PARTIAL'&&done.job.checkpoints.includes('VERIFY'),'verification checkpoint not acknowledged');
-    check((await f.complete(done)).result_state==='COMPLETED' && f.tables.AdminTestOperation.length===1);
+    check((await f.complete(done)).result_state==='COMPLETED' && f.tables.OwnerRestriction.length===1);
     check(reads <= 160, `resumed SDK reads ${reads} exceed 160`);
     return { evidence: { resumedSdkReads: reads, failure, stages:logs.filter(row=>row.event==='STAGE_END'), baselineIntent:'late partial job with seven verified stages; no health payload' } };
   }],
   ['AD02','Bounded cleanup of shrinking pages resumes without skipped rows or lost retention',async()=>{
     const f=nativeFixture();
-    f.tables.UserPatternSummary=Array.from({length:205},(_,i)=>({id:`pattern-${String(i).padStart(3,'0')}`,user_id:'ownerA'}));
+    f.tables.UserCycleSettings=Array.from({length:205},(_,i)=>({id:`pattern-${String(i).padStart(3,'0')}`,user_id:'ownerA'}));
     f.tables.UserDailyMessage.push({id:'retained-day',user_id:'ownerA'});
     f.tables.NotificationDelivery=Array.from({length:105},(_,i)=>({id:`notice-${i}`,user_id:'ownerA',daily_message_id:'retained-day',delivery_status:'PENDING'}));
     f.tables.UserCalendarAction=Array.from({length:105},(_,i)=>({id:`receipt-${i}`,user_id:'ownerA'}));
@@ -54,21 +54,21 @@ export const AUDIT019_DELETION_TESTS = [
     let result=await f.tools(resume(f)), passes=1;
     check(result.result_state==='PARTIAL' && result.job.error_code==='TEST_CLEANUP_MORE_REQUIRED');
     while(result.result_state==='PARTIAL' && passes++<8) result=await f.tools(resume(f));
-    check(result.result_state==='COMPLETED' && !f.tables.UserPatternSummary.length && !f.tables.UserCalendarAction.length && f.tables.AdminTestOperation.length===1);
+    check(result.result_state==='COMPLETED' && !f.tables.UserCycleSettings.length && !f.tables.UserCalendarAction.length && f.tables.OwnerRestriction.length===1);
     check(JSON.stringify(f.tables.UserHealthConsentEvent)===retained);
     check(f.tables.NotificationDelivery.length===105 && f.tables.NotificationDelivery.every(row=>row.delivery_status==='SKIPPED'));
     check(f.tables.UserDailyMessage.some(row=>row.id==='retained-day'));
-    return { evidence: { passes, deletedPatternRows:205,deletedCalendarReceipts:105,retainedNotifications:105,retainedHistory:true } };
+    return { evidence: { passes, deletedSettingsRows:205,deletedCalendarReceipts:105,retainedNotifications:105,retainedHistory:true } };
   }],
   ['AD03','Concurrent missing-row delete is idempotent only after successful absence read',async()=>{
     const {createTestRepository}=await import('../../../base44/shared/adminTestRepository.js');
     for(const status of [404,403,503]) {
       let rows=[{id:'same',user_id:'ownerA'}], deletes=0;
-      const repository=createTestRepository({asServiceRole:{entities:{UserPatternSummary:{
+      const repository=createTestRepository({asServiceRole:{entities:{UserCycleSettings:{
         filter:async()=>structuredClone(rows),delete:async()=>{deletes++;if(status===404)rows=[];throw {response:{status}};},
       }}}});
-      if(status===404)await repository.cleanup('user_pattern_summary','ownerA');
-      else {let failed=false;try{await repository.cleanup('user_pattern_summary','ownerA');}catch{failed=true;}check(failed && rows.length===1);}
+      if(status===404)await repository.cleanup('user_cycle_settings','ownerA');
+      else {let failed=false;try{await repository.cleanup('user_cycle_settings','ownerA');}catch{failed=true;}check(failed && rows.length===1);}
       check(deletes===1);
       const userRepo=createTestRepository({asServiceRole:{entities:{User:{filter:async()=>[],delete:async()=>{throw {response:{status}};}}}}});
       if(status===404)await userRepo.deleteUser('ownerA');else {let failed=false;try{await userRepo.deleteUser('ownerA');}catch{failed=true;}check(failed);}
@@ -90,12 +90,12 @@ export const AUDIT019_DELETION_TESTS = [
     await rejects(()=>f.preview('DELETE_USER').then(f.execute),'TEST_STORAGE_UNAVAILABLE');
     const both=barrier(2);f.state.before=async call=>{if(call.name==='UserProfile'&&call.method==='delete')await both();};
     const replies=await Promise.allSettled([f.tools(resume(f)),f.tools(resume(f))]);f.state.before=null;
-    check(f.tables.AdminTestOperation.length===1,'new operation created on resume');
+    check(f.tables.OwnerRestriction.length===1,'new operation created on resume');
     const status=await f.tools({action:'lookup',target_id:'ownerA'});
     if(status.result_state==='COMPLETED')check(!f.tables.User.some(row=>row.id==='ownerA')&&!f.tables.UserProfile.some(row=>row.user_id==='ownerA'));
     for(const result of replies)if(result.status==='fulfilled'&&result.value.result_state==='COMPLETED')check(status.result_state==='COMPLETED');
     else if(result.status==='rejected')check(['TEST_JOB_STATUS_UNCONFIRMED','TEST_AUDIT_UNCONFIRMED','TEST_STORAGE_UNAVAILABLE'].includes(result.reason.code),result.reason.code);
-    return {evidence:{responses:replies.map(r=>r.status==='fulfilled'?r.value.result_state:r.reason.code),lookup:status.result_state,operationCount:f.tables.AdminTestOperation.length,scope:'ordinary CRUD race; no distributed exactly-once claim'}};
+    return {evidence:{responses:replies.map(r=>r.status==='fulfilled'?r.value.result_state:r.reason.code),lookup:status.result_state,operationCount:f.tables.OwnerRestriction.length,scope:'ordinary CRUD race; no distributed exactly-once claim'}};
   }],
   ['AD05','Password regeneration is detected in every named slot without a filename exemption',()=>{
     for(const name of ['Register','ForgotPassword','ResetPassword']) {

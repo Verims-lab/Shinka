@@ -1,0 +1,1380 @@
+{
+  "scope": "SYNTHETIC_LOCAL_ONLY",
+  "baseline": "e1316d4f2896b39848926159f8869ccb177eb4e7",
+  "node": "26.0.0",
+  "clock": "2026-10-20T12:00:00.000Z",
+  "data": "Alternating builds, one traced handler run for SDK argument + response JSON bytes, seven untraced samples for timing. Six independent loopback samples for Cycle, bytes count SDK response bodies only. No hosted traffic, delay, headers, pacing or OAuth.",
+  "measurements": {
+    "153": {
+      "Onboarding": {
+        "functions": 9,
+        "quotaReads": 64,
+        "get": 9,
+        "auth": 14,
+        "writes": 5,
+        "responseBytes": 2678,
+        "physical": 92,
+        "methodCounts": {
+          "WelcomeTermsIntent.count": 1,
+          "WelcomeTermsIntent.create": 1,
+          "WelcomeTermsIntent.filter": 2,
+          "AUTH.me": 14,
+          "User.filter": 5,
+          "AdminTestOperation.filter": 14,
+          "UserPrivacyRequest.filter": 14,
+          "UserTermsAcceptance.filter": 13,
+          "WelcomeTermsIntent.updateMany": 1,
+          "UserTermsAcceptance.create": 1,
+          "User.get": 9,
+          "UserProfile.filter": 8,
+          "UserPreferences.filter": 5,
+          "UserPreferences.upsert": 1,
+          "UserDailyMessage.filter": 2,
+          "UserProfile.upsert": 1
+        },
+        "sdkBytes": 16749,
+        "medianMs": 50.433,
+        "samplesMs": [
+          86.282,
+          80.272,
+          37.194,
+          49.699,
+          43.508,
+          50.433,
+          88.807
+        ]
+      },
+      "İlk Shinka": {
+        "functions": 1,
+        "quotaReads": 26,
+        "get": 5,
+        "auth": 4,
+        "writes": 1,
+        "responseBytes": 815,
+        "physical": 36,
+        "methodCounts": {
+          "AUTH.me": 4,
+          "User.get": 4,
+          "UserTermsAcceptance.filter": 4,
+          "AdminTestOperation.filter": 4,
+          "UserPrivacyRequest.filter": 4,
+          "UserProfile.filter": 4,
+          "UserPreferences.filter": 1,
+          "UserDailyMessage.filter": 4,
+          "MessageCategoryLookup.filter": 1,
+          "MessageCategoryMapping.filter": 1,
+          "MessagePair.filter": 1,
+          "MoonPhaseLookup.filter": 1,
+          "UserHealthConsent.filter": 1,
+          "MessagePair.get": 1,
+          "UserDailyMessage.create": 1
+        },
+        "sdkBytes": 77982,
+        "medianMs": 13.239,
+        "samplesMs": [
+          16.502,
+          22.141,
+          7.597,
+          13.239,
+          11.553,
+          8.776,
+          15.187
+        ]
+      },
+      "Calendar ilk açılış": {
+        "functions": 1,
+        "quotaReads": 13,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 404,
+        "physical": 17,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "User.get": 2,
+          "UserTermsAcceptance.filter": 2,
+          "AdminTestOperation.filter": 2,
+          "UserPrivacyRequest.filter": 2,
+          "UserProfile.filter": 2,
+          "UserHealthConsent.filter": 2,
+          "HealthDataDeletionJob.filter": 2,
+          "UserCalendarAction.filter": 1
+        },
+        "sdkBytes": 2790,
+        "medianMs": 3.835,
+        "samplesMs": [
+          5.606,
+          12.799,
+          3.047,
+          3.768,
+          3.835,
+          2.897,
+          7.638
+        ]
+      },
+      "Calendar ilk onamlı ekleme": {
+        "functions": 1,
+        "quotaReads": 93,
+        "get": 12,
+        "auth": 12,
+        "writes": 5,
+        "responseBytes": 500,
+        "physical": 122,
+        "methodCounts": {
+          "AUTH.me": 12,
+          "User.get": 12,
+          "UserTermsAcceptance.filter": 12,
+          "AdminTestOperation.filter": 12,
+          "UserPrivacyRequest.filter": 15,
+          "UserCalendarAction.filter": 7,
+          "UserProfile.filter": 10,
+          "UserHealthConsent.filter": 11,
+          "HealthDataDeletionJob.filter": 10,
+          "UserCalendarAction.create": 1,
+          "UserHealthConsentEvent.filter": 7,
+          "UserCycleSettings.filter": 3,
+          "UserPeriodRecord.filter": 4,
+          "UserCyclePrediction.filter": 1,
+          "UserCyclePhaseDay.filter": 1,
+          "UserHealthConsent.create": 1,
+          "UserHealthConsentEvent.create": 1,
+          "UserPeriodRecord.create": 1,
+          "UserCalendarAction.updateMany": 1
+        },
+        "sdkBytes": 25890,
+        "medianMs": 10.826,
+        "samplesMs": [
+          40.414,
+          31.929,
+          8.893,
+          10.826,
+          7.216,
+          8.956,
+          22.14
+        ]
+      },
+      "Birleşik yolculuk": {
+        "functions": 12,
+        "quotaReads": 196,
+        "get": 28,
+        "auth": 32,
+        "writes": 11,
+        "responseBytes": 4397,
+        "physical": 267,
+        "methodCounts": {
+          "WelcomeTermsIntent.count": 1,
+          "WelcomeTermsIntent.create": 1,
+          "WelcomeTermsIntent.filter": 2,
+          "AUTH.me": 32,
+          "User.filter": 5,
+          "AdminTestOperation.filter": 32,
+          "UserPrivacyRequest.filter": 35,
+          "UserTermsAcceptance.filter": 31,
+          "WelcomeTermsIntent.updateMany": 1,
+          "UserTermsAcceptance.create": 1,
+          "User.get": 27,
+          "UserProfile.filter": 24,
+          "UserPreferences.filter": 6,
+          "UserPreferences.upsert": 1,
+          "UserDailyMessage.filter": 6,
+          "UserProfile.upsert": 1,
+          "MessageCategoryLookup.filter": 1,
+          "MessageCategoryMapping.filter": 1,
+          "MessagePair.filter": 1,
+          "MoonPhaseLookup.filter": 1,
+          "UserHealthConsent.filter": 14,
+          "MessagePair.get": 1,
+          "UserDailyMessage.create": 1,
+          "HealthDataDeletionJob.filter": 12,
+          "UserCalendarAction.filter": 8,
+          "UserCalendarAction.create": 1,
+          "UserHealthConsentEvent.filter": 7,
+          "UserCycleSettings.filter": 3,
+          "UserPeriodRecord.filter": 4,
+          "UserCyclePrediction.filter": 1,
+          "UserCyclePhaseDay.filter": 1,
+          "UserHealthConsent.create": 1,
+          "UserHealthConsentEvent.create": 1,
+          "UserPeriodRecord.create": 1,
+          "UserCalendarAction.updateMany": 1
+        },
+        "sdkBytes": 123411,
+        "medianMs": 77.532,
+        "samplesMs": [
+          148.804,
+          147.142,
+          56.73,
+          77.532,
+          66.112,
+          71.061,
+          133.773
+        ]
+      },
+      "returning user": {
+        "functions": 1,
+        "quotaReads": 6,
+        "get": 1,
+        "auth": 1,
+        "writes": 0,
+        "responseBytes": 736,
+        "physical": 8,
+        "methodCounts": {
+          "AUTH.me": 1,
+          "User.get": 1,
+          "UserTermsAcceptance.filter": 1,
+          "AdminTestOperation.filter": 1,
+          "UserPrivacyRequest.filter": 1,
+          "UserProfile.filter": 1,
+          "UserPreferences.filter": 1,
+          "UserDailyMessage.filter": 1
+        },
+        "sdkBytes": 1895,
+        "medianMs": 1.431,
+        "samplesMs": [
+          3.108,
+          1.623,
+          0.551,
+          0.96,
+          0.523,
+          1.431,
+          1.709
+        ]
+      },
+      "Home": {
+        "functions": 1,
+        "quotaReads": 11,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 816,
+        "physical": 15,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "User.get": 2,
+          "UserTermsAcceptance.filter": 2,
+          "AdminTestOperation.filter": 2,
+          "UserPrivacyRequest.filter": 2,
+          "UserProfile.filter": 2,
+          "UserPreferences.filter": 1,
+          "UserDailyMessage.filter": 1,
+          "MessagePair.filter": 1
+        },
+        "sdkBytes": 3747,
+        "medianMs": 1.983,
+        "samplesMs": [
+          3.678,
+          2.316,
+          0.685,
+          1.404,
+          0.689,
+          2.327,
+          1.983
+        ]
+      },
+      "Calendar read": {
+        "functions": 1,
+        "quotaReads": 24,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 749,
+        "physical": 28,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "User.get": 2,
+          "UserTermsAcceptance.filter": 2,
+          "AdminTestOperation.filter": 2,
+          "UserPrivacyRequest.filter": 3,
+          "UserProfile.filter": 3,
+          "UserHealthConsent.filter": 3,
+          "HealthDataDeletionJob.filter": 3,
+          "UserHealthConsentEvent.filter": 3,
+          "UserPeriodRecord.filter": 2,
+          "UserCycleSettings.filter": 2,
+          "UserCalendarAction.filter": 1
+        },
+        "sdkBytes": 5250,
+        "medianMs": 3.108,
+        "samplesMs": [
+          6.321,
+          3.144,
+          1.073,
+          2.059,
+          1.075,
+          3.108,
+          3.847
+        ]
+      },
+      "Pattern themes": {
+        "functions": 1,
+        "quotaReads": 13,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 538,
+        "physical": 15,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "UserTermsAcceptance.filter": 2,
+          "UserPrivacyRequest.filter": 2,
+          "AdminTestOperation.filter": 2,
+          "User.filter": 2,
+          "UserProfile.filter": 2,
+          "UserDailyMessage.filter": 2,
+          "MessageCategoryLookup.filter": 1
+        },
+        "sdkBytes": 4145,
+        "medianMs": 2.546,
+        "samplesMs": [
+          5.792,
+          2.546,
+          1.234,
+          2.592,
+          1.197,
+          2.405,
+          3.555
+        ]
+      },
+      "Pattern lunar": {
+        "functions": 1,
+        "quotaReads": 11,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 238,
+        "physical": 13,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "UserTermsAcceptance.filter": 2,
+          "UserPrivacyRequest.filter": 2,
+          "AdminTestOperation.filter": 2,
+          "User.filter": 2,
+          "UserProfile.filter": 2,
+          "MoonPhaseLookup.filter": 1
+        },
+        "sdkBytes": 2825,
+        "medianMs": 0.76,
+        "samplesMs": [
+          1.859,
+          0.76,
+          0.405,
+          0.579,
+          0.546,
+          1.135,
+          1.582
+        ]
+      },
+      "Profile": {
+        "functions": 1,
+        "quotaReads": 19,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 629,
+        "physical": 21,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "User.filter": 4,
+          "UserPrivacyRequest.filter": 4,
+          "AdminTestOperation.filter": 4,
+          "UserTermsAcceptance.filter": 2,
+          "UserProfile.filter": 2,
+          "UserPreferences.filter": 1,
+          "UserDailyMessage.filter": 1,
+          "UserHealthConsent.filter": 1
+        },
+        "sdkBytes": 4136,
+        "medianMs": 3.395,
+        "samplesMs": [
+          6.795,
+          2.246,
+          1.39,
+          3.395,
+          1.743,
+          4.153,
+          8.54
+        ]
+      },
+      "Privacy": {
+        "functions": 1,
+        "quotaReads": 4,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 106,
+        "physical": 6,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "User.filter": 1,
+          "AdminTestOperation.filter": 1,
+          "UserPrivacyRequest.filter": 1,
+          "UserHealthConsent.filter": 1
+        },
+        "sdkBytes": 827,
+        "medianMs": 0.775,
+        "samplesMs": [
+          2.475,
+          0.775,
+          0.474,
+          0.505,
+          0.509,
+          0.922,
+          1.932
+        ]
+      },
+      "Bağımsız Cycle Bitir": {
+        "functions": 1,
+        "quotaReads": 64,
+        "get": 10,
+        "auth": 10,
+        "writes": 4,
+        "physical": 88,
+        "sdkBytes": 6755,
+        "medianMs": 155.8,
+        "samplesMs": [
+          186.5,
+          244.5,
+          131.6,
+          136.6,
+          72.6,
+          175
+        ],
+        "methodCounts": {
+          "AUTH.me": 10,
+          "User.get": 10,
+          "UserTermsAcceptance.filter": 10,
+          "AdminTestOperation.filter": 10,
+          "UserPrivacyRequest.filter": 10,
+          "UserProfile.filter": 7,
+          "UserDailyMessage.filter": 7,
+          "UserPreferences.filter": 1,
+          "HealthDataDeletionJob.filter": 6,
+          "UserHealthConsent.filter": 5,
+          "UserHealthConsentEvent.filter": 3,
+          "UserCycleSettings.filter": 3,
+          "UserPeriodRecord.filter": 2,
+          "UserHealthConsent.create": 1,
+          "UserHealthConsentEvent.upsert": 1,
+          "UserCycleSettings.create": 1,
+          "UserPeriodRecord.upsert": 1
+        }
+      }
+    },
+    "154": {
+      "Onboarding": {
+        "functions": 9,
+        "quotaReads": 50,
+        "get": 9,
+        "auth": 14,
+        "writes": 5,
+        "responseBytes": 2678,
+        "physical": 78,
+        "methodCounts": {
+          "WelcomeTermsIntent.count": 1,
+          "WelcomeTermsIntent.create": 1,
+          "WelcomeTermsIntent.filter": 2,
+          "AUTH.me": 14,
+          "User.filter": 5,
+          "OwnerRestriction.filter": 14,
+          "UserTermsAcceptance.filter": 13,
+          "WelcomeTermsIntent.updateMany": 1,
+          "UserTermsAcceptance.create": 1,
+          "User.get": 9,
+          "UserProfile.filter": 8,
+          "UserPreferences.filter": 5,
+          "UserPreferences.upsert": 1,
+          "UserDailyMessage.filter": 2,
+          "UserProfile.upsert": 1
+        },
+        "sdkBytes": 17115,
+        "medianMs": 65.534,
+        "samplesMs": [
+          71.756,
+          53.393,
+          54.202,
+          57.319,
+          65.534,
+          91.472,
+          68.649
+        ]
+      },
+      "İlk Shinka": {
+        "functions": 1,
+        "quotaReads": 25,
+        "get": 6,
+        "auth": 5,
+        "writes": 2,
+        "responseBytes": 815,
+        "physical": 38,
+        "methodCounts": {
+          "AUTH.me": 5,
+          "User.get": 5,
+          "UserTermsAcceptance.filter": 5,
+          "OwnerRestriction.filter": 5,
+          "UserProfile.filter": 5,
+          "UserPreferences.filter": 1,
+          "UserDailyMessage.filter": 4,
+          "MessageCategoryLookup.filter": 1,
+          "MessageCategoryMapping.filter": 1,
+          "MessagePair.filter": 1,
+          "MoonPhaseLookup.filter": 1,
+          "UserHealthConsent.filter": 1,
+          "MessagePair.get": 1,
+          "UserProfile.updateMany": 1,
+          "UserDailyMessage.create": 1
+        },
+        "sdkBytes": 79424,
+        "medianMs": 15.384,
+        "samplesMs": [
+          14.089,
+          22.844,
+          15.265,
+          13.653,
+          15.384,
+          23.474,
+          21.238
+        ]
+      },
+      "Calendar ilk açılış": {
+        "functions": 1,
+        "quotaReads": 11,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 404,
+        "physical": 15,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "User.get": 2,
+          "UserTermsAcceptance.filter": 2,
+          "OwnerRestriction.filter": 2,
+          "UserProfile.filter": 2,
+          "UserHealthConsent.filter": 2,
+          "HealthDataDeletionJob.filter": 2,
+          "UserCalendarAction.filter": 1
+        },
+        "sdkBytes": 2866,
+        "medianMs": 5.087,
+        "samplesMs": [
+          5.149,
+          10.22,
+          5.087,
+          3.162,
+          4.048,
+          4.209,
+          6.489
+        ]
+      },
+      "Calendar ilk onamlı ekleme": {
+        "functions": 1,
+        "quotaReads": 79,
+        "get": 12,
+        "auth": 12,
+        "writes": 5,
+        "responseBytes": 500,
+        "physical": 108,
+        "methodCounts": {
+          "AUTH.me": 12,
+          "User.get": 12,
+          "UserTermsAcceptance.filter": 12,
+          "OwnerRestriction.filter": 15,
+          "UserCalendarAction.filter": 7,
+          "UserProfile.filter": 10,
+          "UserHealthConsent.filter": 11,
+          "HealthDataDeletionJob.filter": 10,
+          "UserCalendarAction.create": 1,
+          "UserHealthConsentEvent.filter": 7,
+          "UserCycleSettings.filter": 3,
+          "UserPeriodRecord.filter": 4,
+          "UserHealthConsent.create": 1,
+          "UserHealthConsentEvent.create": 1,
+          "UserPeriodRecord.create": 1,
+          "UserCalendarAction.updateMany": 1
+        },
+        "sdkBytes": 26375,
+        "medianMs": 11.433,
+        "samplesMs": [
+          37.65,
+          23.732,
+          8.926,
+          10.016,
+          11.883,
+          10.868,
+          11.433
+        ]
+      },
+      "Birleşik yolculuk": {
+        "functions": 12,
+        "quotaReads": 165,
+        "get": 29,
+        "auth": 33,
+        "writes": 12,
+        "responseBytes": 4397,
+        "physical": 239,
+        "methodCounts": {
+          "WelcomeTermsIntent.count": 1,
+          "WelcomeTermsIntent.create": 1,
+          "WelcomeTermsIntent.filter": 2,
+          "AUTH.me": 33,
+          "User.filter": 5,
+          "OwnerRestriction.filter": 36,
+          "UserTermsAcceptance.filter": 32,
+          "WelcomeTermsIntent.updateMany": 1,
+          "UserTermsAcceptance.create": 1,
+          "User.get": 28,
+          "UserProfile.filter": 25,
+          "UserPreferences.filter": 6,
+          "UserPreferences.upsert": 1,
+          "UserDailyMessage.filter": 6,
+          "UserProfile.upsert": 1,
+          "MessageCategoryLookup.filter": 1,
+          "MessageCategoryMapping.filter": 1,
+          "MessagePair.filter": 1,
+          "MoonPhaseLookup.filter": 1,
+          "UserHealthConsent.filter": 14,
+          "MessagePair.get": 1,
+          "UserProfile.updateMany": 1,
+          "UserDailyMessage.create": 1,
+          "HealthDataDeletionJob.filter": 12,
+          "UserCalendarAction.filter": 8,
+          "UserCalendarAction.create": 1,
+          "UserHealthConsentEvent.filter": 7,
+          "UserCycleSettings.filter": 3,
+          "UserPeriodRecord.filter": 4,
+          "UserHealthConsent.create": 1,
+          "UserHealthConsentEvent.create": 1,
+          "UserPeriodRecord.create": 1,
+          "UserCalendarAction.updateMany": 1
+        },
+        "sdkBytes": 125780,
+        "medianMs": 107.808,
+        "samplesMs": [
+          128.644,
+          110.19,
+          83.48,
+          84.15,
+          96.849,
+          130.022,
+          107.808
+        ]
+      },
+      "returning user": {
+        "functions": 1,
+        "quotaReads": 5,
+        "get": 1,
+        "auth": 1,
+        "writes": 0,
+        "responseBytes": 736,
+        "physical": 7,
+        "methodCounts": {
+          "AUTH.me": 1,
+          "User.get": 1,
+          "UserTermsAcceptance.filter": 1,
+          "OwnerRestriction.filter": 1,
+          "UserProfile.filter": 1,
+          "UserPreferences.filter": 1,
+          "UserDailyMessage.filter": 1
+        },
+        "sdkBytes": 1961,
+        "medianMs": 1.205,
+        "samplesMs": [
+          2.529,
+          0.834,
+          1.623,
+          1.532,
+          0.689,
+          1.205,
+          0.674
+        ]
+      },
+      "Home": {
+        "functions": 1,
+        "quotaReads": 9,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 816,
+        "physical": 13,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "User.get": 2,
+          "UserTermsAcceptance.filter": 2,
+          "OwnerRestriction.filter": 2,
+          "UserProfile.filter": 2,
+          "UserPreferences.filter": 1,
+          "UserDailyMessage.filter": 1,
+          "MessagePair.filter": 1
+        },
+        "sdkBytes": 3866,
+        "medianMs": 1.334,
+        "samplesMs": [
+          5.633,
+          0.907,
+          2.843,
+          2.091,
+          0.978,
+          1.334,
+          0.866
+        ]
+      },
+      "Calendar read": {
+        "functions": 1,
+        "quotaReads": 22,
+        "get": 2,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 749,
+        "physical": 26,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "User.get": 2,
+          "UserTermsAcceptance.filter": 2,
+          "OwnerRestriction.filter": 3,
+          "UserProfile.filter": 3,
+          "UserHealthConsent.filter": 3,
+          "HealthDataDeletionJob.filter": 3,
+          "UserHealthConsentEvent.filter": 3,
+          "UserPeriodRecord.filter": 2,
+          "UserCycleSettings.filter": 2,
+          "UserCalendarAction.filter": 1
+        },
+        "sdkBytes": 5361,
+        "medianMs": 2.243,
+        "samplesMs": [
+          8.967,
+          1.637,
+          1.645,
+          3.9,
+          1.475,
+          2.641,
+          2.243
+        ]
+      },
+      "Pattern themes": {
+        "functions": 1,
+        "quotaReads": 11,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 538,
+        "physical": 13,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "UserTermsAcceptance.filter": 2,
+          "OwnerRestriction.filter": 2,
+          "User.filter": 2,
+          "UserProfile.filter": 2,
+          "UserDailyMessage.filter": 2,
+          "MessageCategoryLookup.filter": 1
+        },
+        "sdkBytes": 4277,
+        "medianMs": 2.332,
+        "samplesMs": [
+          11.779,
+          1.436,
+          4.165,
+          3.131,
+          1.595,
+          2.332,
+          1.487
+        ]
+      },
+      "Pattern lunar": {
+        "functions": 1,
+        "quotaReads": 9,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 238,
+        "physical": 11,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "UserTermsAcceptance.filter": 2,
+          "OwnerRestriction.filter": 2,
+          "User.filter": 2,
+          "UserProfile.filter": 2,
+          "MoonPhaseLookup.filter": 1
+        },
+        "sdkBytes": 2957,
+        "medianMs": 0.803,
+        "samplesMs": [
+          4.311,
+          0.436,
+          1.514,
+          0.959,
+          0.64,
+          0.803,
+          0.705
+        ]
+      },
+      "Profile": {
+        "functions": 1,
+        "quotaReads": 11,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 629,
+        "physical": 13,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "UserTermsAcceptance.filter": 2,
+          "OwnerRestriction.filter": 2,
+          "User.filter": 2,
+          "UserProfile.filter": 2,
+          "UserPreferences.filter": 1,
+          "UserDailyMessage.filter": 1,
+          "UserHealthConsent.filter": 1
+        },
+        "sdkBytes": 3446,
+        "medianMs": 4.524,
+        "samplesMs": [
+          10.243,
+          3.741,
+          7.514,
+          4.584,
+          4.524,
+          3.061,
+          2.524
+        ]
+      },
+      "Privacy": {
+        "functions": 1,
+        "quotaReads": 3,
+        "get": 0,
+        "auth": 2,
+        "writes": 0,
+        "responseBytes": 106,
+        "physical": 5,
+        "methodCounts": {
+          "AUTH.me": 2,
+          "User.filter": 1,
+          "OwnerRestriction.filter": 1,
+          "UserHealthConsent.filter": 1
+        },
+        "sdkBytes": 782,
+        "medianMs": 1.163,
+        "samplesMs": [
+          2.721,
+          1.163,
+          3.855,
+          0.965,
+          1.142,
+          3.003,
+          0.925
+        ]
+      },
+      "Bağımsız Cycle Bitir": {
+        "functions": 1,
+        "quotaReads": 54,
+        "get": 10,
+        "auth": 10,
+        "writes": 4,
+        "physical": 78,
+        "sdkBytes": 6735,
+        "medianMs": 218.1,
+        "samplesMs": [
+          417.9,
+          208.3,
+          275.3,
+          147.2,
+          227.9,
+          154.2
+        ],
+        "methodCounts": {
+          "AUTH.me": 10,
+          "User.get": 10,
+          "UserTermsAcceptance.filter": 10,
+          "OwnerRestriction.filter": 10,
+          "UserProfile.filter": 7,
+          "UserDailyMessage.filter": 7,
+          "UserPreferences.filter": 1,
+          "HealthDataDeletionJob.filter": 6,
+          "UserHealthConsent.filter": 5,
+          "UserHealthConsentEvent.filter": 3,
+          "UserCycleSettings.filter": 3,
+          "UserPeriodRecord.filter": 2,
+          "UserHealthConsent.create": 1,
+          "UserHealthConsentEvent.upsert": 1,
+          "UserCycleSettings.create": 1,
+          "UserPeriodRecord.upsert": 1
+        }
+      }
+    }
+  },
+  "quotaTarget": 90,
+  "aboveTarget": 75,
+  "hostedAtomicityVerified": false,
+  "dataMigrationExecuted": false,
+  "followUp": "Same alternating run after Foundation processes finished. Same call counts and bytes, times in milliseconds. Original samples retained.",
+  "followUpTiming": {
+    "153": {
+      "Onboarding": {
+        "medianMs": 19.337,
+        "samplesMs": [
+          19.059,
+          19.934,
+          18.739,
+          20.206,
+          18.816,
+          19.337,
+          19.473
+        ]
+      },
+      "İlk Shinka": {
+        "medianMs": 4.559,
+        "samplesMs": [
+          4.594,
+          4.549,
+          5.209,
+          4.559,
+          4.918,
+          4.519,
+          4.476
+        ]
+      },
+      "Calendar ilk açılış": {
+        "medianMs": 1.673,
+        "samplesMs": [
+          1.629,
+          1.662,
+          1.741,
+          1.639,
+          1.715,
+          1.673,
+          1.684
+        ]
+      },
+      "Calendar ilk onamlı ekleme": {
+        "medianMs": 4.339,
+        "samplesMs": [
+          4.181,
+          4.518,
+          4.109,
+          4.301,
+          4.339,
+          4.656,
+          4.626
+        ]
+      },
+      "Birleşik yolculuk": {
+        "medianMs": 30.185,
+        "samplesMs": [
+          29.463,
+          30.663,
+          29.799,
+          30.705,
+          29.788,
+          30.185,
+          30.259
+        ]
+      },
+      "returning user": {
+        "medianMs": 0.327,
+        "samplesMs": [
+          0.313,
+          0.346,
+          0.327,
+          0.325,
+          0.326,
+          0.341,
+          0.343
+        ]
+      },
+      "Home": {
+        "medianMs": 0.44,
+        "samplesMs": [
+          0.629,
+          0.44,
+          0.431,
+          0.423,
+          0.427,
+          0.477,
+          0.454
+        ]
+      },
+      "Calendar read": {
+        "medianMs": 0.743,
+        "samplesMs": [
+          0.804,
+          0.699,
+          0.685,
+          0.783,
+          0.743,
+          0.787,
+          0.722
+        ]
+      },
+      "Pattern themes": {
+        "medianMs": 0.766,
+        "samplesMs": [
+          0.796,
+          0.766,
+          0.753,
+          0.803,
+          0.813,
+          0.762,
+          0.765
+        ]
+      },
+      "Pattern lunar": {
+        "medianMs": 0.254,
+        "samplesMs": [
+          0.258,
+          0.251,
+          0.247,
+          0.287,
+          0.254,
+          0.248,
+          0.316
+        ]
+      },
+      "Profile": {
+        "medianMs": 0.859,
+        "samplesMs": [
+          0.844,
+          0.913,
+          0.889,
+          0.874,
+          0.803,
+          0.816,
+          0.859
+        ]
+      },
+      "Privacy": {
+        "medianMs": 0.277,
+        "samplesMs": [
+          0.312,
+          0.273,
+          0.307,
+          0.267,
+          0.261,
+          0.287,
+          0.277
+        ]
+      },
+      "Bağımsız Cycle Bitir": {
+        "medianMs": 54.6,
+        "samplesMs": [
+          54.6,
+          54.4,
+          54.6,
+          54.4,
+          55.3,
+          55.3
+        ]
+      }
+    },
+    "154": {
+      "Onboarding": {
+        "medianMs": 19.276,
+        "samplesMs": [
+          21.126,
+          19.276,
+          20.143,
+          18.505,
+          19.085,
+          19.228,
+          19.512
+        ]
+      },
+      "İlk Shinka": {
+        "medianMs": 4.86,
+        "samplesMs": [
+          4.86,
+          4.879,
+          5.555,
+          5.153,
+          4.84,
+          4.744,
+          4.606
+        ]
+      },
+      "Calendar ilk açılış": {
+        "medianMs": 1.639,
+        "samplesMs": [
+          1.633,
+          1.809,
+          1.636,
+          1.71,
+          1.715,
+          1.639,
+          1.602
+        ]
+      },
+      "Calendar ilk onamlı ekleme": {
+        "medianMs": 4.58,
+        "samplesMs": [
+          4.735,
+          4.58,
+          4.852,
+          3.877,
+          4.681,
+          4.162,
+          4.383
+        ]
+      },
+      "Birleşik yolculuk": {
+        "medianMs": 30.322,
+        "samplesMs": [
+          32.355,
+          30.544,
+          32.186,
+          29.246,
+          30.322,
+          29.774,
+          30.101
+        ]
+      },
+      "returning user": {
+        "medianMs": 0.334,
+        "samplesMs": [
+          0.525,
+          0.327,
+          0.405,
+          0.336,
+          0.334,
+          0.317,
+          0.32
+        ]
+      },
+      "Home": {
+        "medianMs": 0.434,
+        "samplesMs": [
+          0.854,
+          0.434,
+          0.52,
+          0.548,
+          0.429,
+          0.417,
+          0.424
+        ]
+      },
+      "Calendar read": {
+        "medianMs": 0.796,
+        "samplesMs": [
+          1.01,
+          0.757,
+          0.845,
+          0.823,
+          0.795,
+          0.708,
+          0.796
+        ]
+      },
+      "Pattern themes": {
+        "medianMs": 0.804,
+        "samplesMs": [
+          0.875,
+          0.784,
+          0.889,
+          0.781,
+          0.804,
+          0.739,
+          0.856
+        ]
+      },
+      "Pattern lunar": {
+        "medianMs": 0.264,
+        "samplesMs": [
+          0.273,
+          0.257,
+          0.277,
+          0.294,
+          0.255,
+          0.239,
+          0.264
+        ]
+      },
+      "Profile": {
+        "medianMs": 0.816,
+        "samplesMs": [
+          0.834,
+          0.751,
+          0.986,
+          1.392,
+          0.757,
+          0.816,
+          0.816
+        ]
+      },
+      "Privacy": {
+        "medianMs": 0.317,
+        "samplesMs": [
+          0.317,
+          0.288,
+          0.343,
+          0.323,
+          0.296,
+          0.333,
+          0.298
+        ]
+      },
+      "Bağımsız Cycle Bitir": {
+        "medianMs": 53.4,
+        "samplesMs": [
+          52.2,
+          55.1,
+          52.5,
+          59,
+          54.3,
+          52.1
+        ]
+      }
+    }
+  },
+  "verification": {
+    "build": "Buildmarker-154",
+    "catalog": "HC-148.0",
+    "scope": "Local only, no hosted or physical acceptance",
+    "foundation": {
+      "chromium": 962,
+      "webkit": 962,
+      "sameTestIds": true,
+      "pageErrors": []
+    },
+    "health": {
+      "registrations": 193,
+      "inApp": 162,
+      "pass": 149,
+      "fail": 0,
+      "blocked": [
+        "H04-019",
+        "H05-001",
+        "H05-002",
+        "H05-003",
+        "H05-004",
+        "H05-005",
+        "H05-006",
+        "H05-007",
+        "H05-008",
+        "H05-009",
+        "H08-005",
+        "H09-004",
+        "H12-031"
+      ],
+      "localOnly": 16,
+      "external": 15
+    },
+    "changesVerified": {
+      "H04-018": [
+        "NA154A"
+      ],
+      "H08-004": [
+        "CG154"
+      ],
+      "H09-006": [
+        "NA154B",
+        "NA154C"
+      ],
+      "H11-001": [
+        "PR02"
+      ]
+    },
+    "transitions": {
+      "beforeControllerCleanupParallel": {
+        "exitStatus": 1,
+        "transitions": 180,
+        "errors": [
+          "RETAINED_LISTENER_OR_DOCUMENT_GROWTH",
+          "RETAINED_LISTENER_OR_DOCUMENT_GROWTH"
+        ],
+        "blockedOrigins": [
+          "https://fonts.googleapis.com"
+        ],
+        "documents": [
+          1
+        ],
+        "nodes": [
+          659
+        ],
+        "listenersAt12_24_36PerSample": [
+          276,
+          276,
+          277,
+          276,
+          276,
+          277,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276
+        ]
+      },
+      "beforeControllerCleanupAlone": {
+        "exitStatus": 0,
+        "transitions": 180,
+        "errors": [],
+        "blockedOrigins": [
+          "https://fonts.googleapis.com"
+        ],
+        "documents": [
+          1
+        ],
+        "nodes": [
+          659
+        ],
+        "listenersAt12_24_36PerSample": [
+          276,
+          277,
+          276,
+          276,
+          277,
+          276,
+          276,
+          277,
+          276,
+          276,
+          277,
+          276,
+          276,
+          277,
+          276
+        ]
+      },
+      "afterControllerCleanup": {
+        "exitStatus": 0,
+        "transitions": 180,
+        "errors": [],
+        "blockedOrigins": [
+          "https://fonts.googleapis.com"
+        ],
+        "documents": [
+          1
+        ],
+        "nodes": [
+          659
+        ],
+        "listenersAt12_24_36PerSample": [
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276,
+          276
+        ]
+      }
+    },
+    "initialJS": {
+      "raw": 485615,
+      "gzip": 163711
+    },
+    "css": {
+      "raw": 67619,
+      "gzip": 14813
+    }
+  }
+}

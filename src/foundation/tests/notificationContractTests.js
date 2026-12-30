@@ -5,7 +5,7 @@ import { handleNotificationSchedule } from '../../../base44/shared/notificationS
 import { base44PushProvider, validateReportedPushInput } from '../../../base44/shared/base44PushProvider.js';
 const call = (f, {owner='adminA',body=/** @type {Record<string,unknown>} */({action:'tick'}),headers={},enabled=true,raw=()=>f.raw(owner),createProvider=()=>f.provider}={}) => handleNotificationSchedule(new Request('https://fixture.invalid/schedule',{method:'POST',body:JSON.stringify(body),headers}),{createClient:raw,enabled,createProvider,library:f.library,now:f.now});
 const mutations = f => f.state.calls.filter(c=>c.method!=='filter');
-const workReads = f => f.state.calls.filter(c=>!['User','UserPrivacyRequest','AdminTestOperation'].includes(c.name));
+const workReads = f => f.state.calls.filter(c=>!['User','OwnerRestriction'].includes(c.name));
 /** @type {import('./testTypes').FoundationTest[]} */
 export const NOTIFICATION_CONTRACT_TESTS = [
  ['NC01','Missing/failed identity stops before service role, job IO or provider construction',async()=>{

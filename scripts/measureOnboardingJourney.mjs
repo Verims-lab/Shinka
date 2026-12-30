@@ -16,7 +16,7 @@ const plugin={name:'synthetic-onboarding-measure',resolveId(id){
 },load(id){
  if(id==='\0virtual:shinka-static-evidence')return 'export default {};';
  if(id==='\0synthetic:platform')return `const clients=new WeakMap(),tasks=[];export const bind=(r,c)=>clients.set(r,c);export const createClientFromRequest=r=>clients.get(r);export const secrets={get:k=>k==='SHINKA_TERMS_VERSION'?'test-terms-v1':k==='SHINKA_ONBOARDING_METRICS'&&${metricTest}?'2026-10-20T12:00:00Z|2026-10-20T12:25:00Z|0123456789abcdef0123456789abcdef':undefined};export const waitUntil=p=>tasks.push(p);export const drain=async()=>{while(tasks.length)await Promise.all(tasks.splice(0));};`;
- if(id==='\0synthetic:entry')return `export {default as onboarding} from ${JSON.stringify(path.join(source,'base44/functions/onboarding/entry.ts'))};export {default as dailyMessage} from ${JSON.stringify(path.join(source,'base44/functions/dailyMessage/entry.ts'))};export {default as calendar} from ${JSON.stringify(path.join(source,'base44/functions/calendar/entry.ts'))};export {default as applicationSession} from ${JSON.stringify(path.join(source,'base44/functions/applicationSession/entry.ts'))};export {default as termsAcceptance} from ${JSON.stringify(path.join(source,'base44/functions/termsAcceptance/entry.ts'))};export {nativeFixture} from ${JSON.stringify(path.join(source,'src/foundation/tests/nativeFixture.js'))};export {contentBlueprint} from ${JSON.stringify(path.join(source,'base44/shared/contentImportPlan.js'))};export {FIRST_CONTENT_SOURCE} from ${JSON.stringify(path.join(source,'base44/shared/firstContentSource.js'))};export {CONTENT_CATEGORY_DECISION} from ${JSON.stringify(path.join(source,'base44/shared/contentCategoryDecision.js'))};export {BUILD_MARKER} from ${JSON.stringify(path.join(source,'src/foundation/buildMarker.js'))};export {bind,drain} from 'synthetic:platform';`;
+ if(id==='\0synthetic:entry')return `export {default as onboarding} from ${JSON.stringify(path.join(source,'base44/functions/onboarding/entry.ts'))};export {default as dailyMessage} from ${JSON.stringify(path.join(source,'base44/functions/dailyMessage/entry.ts'))};export {default as calendar} from ${JSON.stringify(path.join(source,'base44/functions/calendar/entry.ts'))};export {default as applicationSession} from ${JSON.stringify(path.join(source,'base44/functions/applicationSession/entry.ts'))};export {default as termsAcceptance} from ${JSON.stringify(path.join(source,'base44/functions/termsAcceptance/entry.ts'))};export {default as pattern} from ${JSON.stringify(path.join(source,'base44/functions/pattern/entry.ts'))};export {default as you} from ${JSON.stringify(path.join(source,'base44/functions/you/entry.ts'))};export {default as privacy} from ${JSON.stringify(path.join(source,'base44/functions/accountPrivacy/entry.ts'))};export {nativeFixture} from ${JSON.stringify(path.join(source,'src/foundation/tests/nativeFixture.js'))};export {contentBlueprint} from ${JSON.stringify(path.join(source,'base44/shared/contentImportPlan.js'))};export {FIRST_CONTENT_SOURCE} from ${JSON.stringify(path.join(source,'base44/shared/firstContentSource.js'))};export {CONTENT_CATEGORY_DECISION} from ${JSON.stringify(path.join(source,'base44/shared/contentCategoryDecision.js'))};export {BUILD_MARKER} from ${JSON.stringify(path.join(source,'src/foundation/buildMarker.js'))};export {bind,drain} from 'synthetic:platform';`;
 }};
 const traceCosts=process.argv.includes('--trace-costs'), originalRandom=Math.random;
 try {
@@ -102,10 +102,34 @@ try {
  total.sdkCalls=total.entityReads+total.auth+total.writes;
  assert.equal(Object.values(stages).reduce((n,v)=>n+v.sdkCalls,0),total.sdkCalls);
  if(withCalendar && source===root){
-  for(const [stage,limit] of Object.entries({onboarding:64,firstShinka:26,calendar:106}))
+  for(const [stage,limit] of Object.entries({onboarding:50,firstShinka:25,calendar:90}))
    assert.ok(stages[stage].quotaReads<=limit,stage+' quota regression');
-  assert.equal(total.writes,11);
-  assert.ok(total.sdkCalls<=267,'combined SDK call regression');
+  const claims=fixture.state.calls.filter(c=>c.name==='UserProfile'&&c.method==='updateMany'&&c.args[1].$set.daily_claims);
+  assert.equal(claims.length,1);
+  assert.equal(total.writes-claims.length,11);
+  assert.ok(total.sdkCalls<=239,'combined SDK call regression');
  }
- console.log(JSON.stringify({scope:'SYNTHETIC_IN_MEMORY_NO_PROVIDER_OR_NETWORK',build:rt.BUILD_MARKER,rows:results,stages,total,methods,comparison,topOperations:sorted,first429:null,limitations:['JSON payload bytes exclude headers and HTTP framing. Untraced handler timings include parsing and draining local tasks.','No Google or Base44 platform traffic','Direct production handler invocation, not full browser interactions','Simulated fixed clock; all calls counted in one window, no hosted rate limit or real user pacing measured']},null,2));
+ // Additional read-only journeys remain outside the combined window above.
+ const accessFlows=[];
+ if(process.argv.includes('--access-flows')){
+  assert(withCalendar,'Use --with-calendar for the exact same completed account');
+  const timezone='Europe/Istanbul', before=JSON.stringify(fixture.tables);
+  for(const [step,handler,body] of [
+   ['returning user',rt.onboarding,{action:'hydrate'}],
+   ['Home',rt.dailyMessage,{action:'existing',timezone}],
+   ['Calendar read',rt.calendar,{action:'read',month:'2026-10',timezone}],
+   ['Pattern themes',rt.pattern,{action:'themes',timezone}],
+   ['Pattern lunar',rt.pattern,{action:'lunar',timezone}],
+   ['Profile',rt.you,{action:'read'}],
+   ['Privacy',rt.privacy,{action:'read'}],
+  ]){
+   const response=await call(step,handler,body);
+   const row=results.pop();assert.equal(row.writes,0);assert.equal(JSON.stringify(fixture.tables),before);
+   if(step==='Privacy')assert.equal(response.canWithdraw,true);
+   if(step==='Home')assert.equal(response.daily.id,daily.daily.id);
+   if(step==='Calendar read')assert.equal(response.starts.length,1);
+   accessFlows.push(row);
+  }
+ }
+ console.log(JSON.stringify({accessFlows,scope:'SYNTHETIC_IN_MEMORY_NO_PROVIDER_OR_NETWORK',build:rt.BUILD_MARKER,rows:results,stages,total,methods,comparison,topOperations:sorted,first429:null,limitations:['JSON payload bytes exclude headers and HTTP framing. Untraced handler timings include parsing and draining local tasks.','No Google or Base44 platform traffic','Direct production handler invocation, not full browser interactions','Simulated fixed clock; all calls counted in one window, no hosted rate limit or real user pacing measured']},null,2));
 } finally {Math.random=originalRandom;globalThis.Date=originalDate;globalThis.fetch=originalFetch;console.info=originalInfo;await rm(scratch,{recursive:true,force:true});}

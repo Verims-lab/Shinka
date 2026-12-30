@@ -61,16 +61,16 @@ export const CLOSURE017_TESTS=[
  ['CL07','Completed deletion rechecks late rows on explicit resume without clearing tombstone',async()=>{
   const f=nativeFixture(),done=await f.execute(await f.preview('DELETE_USER'));
   f.tables.UserPeriodRecord.push({id:'late',user_id:'ownerA',period_start_date:'2026-10-01'});
-  const resumed=await f.complete(await f.tools({action:'resume',target_id:'ownerA',operation_id:done.job.operation_id}));assert(resumed.job.status==='COMPLETED'&&!f.tables.UserPeriodRecord.length&&f.tables.AdminTestOperation.length===1);
+  const resumed=await f.complete(await f.tools({action:'resume',target_id:'ownerA',operation_id:done.job.operation_id}));assert(resumed.job.status==='COMPLETED'&&!f.tables.UserPeriodRecord.length&&f.tables.OwnerRestriction.length===1);
  }],
  ['CL08','Cleanup is bounded; reconstructed request resumes and verifies remaining rows',async()=>{
-  const f=nativeFixture();f.tables.UserPatternSummary=Array.from({length:102},(_,i)=>({id:'pattern-'+i,user_id:'ownerA'}));
+  const f=nativeFixture();f.tables.UserCycleSettings=Array.from({length:102},(_,i)=>({id:'pattern-'+i,user_id:'ownerA'}));
   const started=await f.start(await f.preview('DELETE_USER'));const partial=await f.tools({action:'resume',target_id:'ownerA',operation_id:started.job.operation_id});assert(partial.result_state==='PARTIAL' && partial.job.error_code==='TEST_CLEANUP_MORE_REQUIRED');assert(f.tables.User.some(r=>r.id==='ownerA'));
-  const result=await f.complete(await f.tools({action:'resume',target_id:'ownerA',operation_id:f.tables.AdminTestOperation[0].operation_id}));assert(result.job.status==='COMPLETED'&&!f.tables.UserPatternSummary.length);
+  const result=await f.complete(await f.tools({action:'resume',target_id:'ownerA',operation_id:f.tables.OwnerRestriction[0].operation_id}));assert(result.job.status==='COMPLETED'&&!f.tables.UserCycleSettings.length);
   let time=0;const rows=[{id:'slow-a',user_id:'ownerA'},{id:'slow-b',user_id:'ownerA'}];
-  const repo=createTestRepository({asServiceRole:{entities:{UserPatternSummary:{filter:async query=>structuredClone(rows.filter(row=>Object.entries(query).every(([key,value])=>row[key]===value))),delete:async id=>{rows.splice(rows.findIndex(r=>r.id===id),1);time+=9000;}}}}},{clock:()=>time});
+  const repo=createTestRepository({asServiceRole:{entities:{UserCycleSettings:{filter:async query=>structuredClone(rows.filter(row=>Object.entries(query).every(([key,value])=>row[key]===value))),delete:async id=>{rows.splice(rows.findIndex(r=>r.id===id),1);time+=9000;}}}}},{clock:()=>time});
   time=30000; // Preparation already took 30s: allow progress, then enforce the write budget.
-  await rejected(()=>repo.cleanup('user_pattern_summary','ownerA'),'TEST_CLEANUP_MORE_REQUIRED');assert(rows.length===1&&rows[0].id==='slow-b');
+  await rejected(()=>repo.cleanup('user_cycle_settings','ownerA'),'TEST_CLEANUP_MORE_REQUIRED');assert(rows.length===1&&rows[0].id==='slow-b');
  }],
  ['CL09','Unmeasured viewport stays blocked and wrong build evidence cannot be imported',async()=>{
   assert((await browserMeasurement('layout','/missing',360)).state==='BLOCKED');
@@ -85,7 +85,7 @@ export const CLOSURE017_TESTS=[
  }],
  ['CL12','Ambiguous target operations stop service-role writes and destructive resume',async()=>{
   const f=nativeFixture();f.once('before',c=>c.name==='UserProfile'&&c.method==='delete');await rejected(()=>f.preview('DELETE_USER').then(f.execute),'TEST_STORAGE_UNAVAILABLE');
-  const job=f.tables.AdminTestOperation[0];f.tables.AdminTestOperation.push({...job,id:'conflict',operation_id:'conflicting-operation',request_id:'conflicting-operation'});
+  const job=f.tables.OwnerRestriction[0];f.tables.OwnerRestriction.push({...job,id:'conflict',operation_id:'conflicting-operation',request_id:'conflicting-operation'});
   await rejected(()=>f.tools({action:'resume',target_id:'ownerA',operation_id:job.operation_id}),'TEST_OPERATION_STATE_INVALID');
   await rejected(()=>f.client('adminA').asServiceRole.entities.UserPreferences.create({user_id:'ownerA'}),'TEST_OPERATION_STATE_INVALID');assert(f.tables.User.some(r=>r.id==='ownerA'));
  }],

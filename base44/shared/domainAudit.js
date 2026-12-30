@@ -1,5 +1,5 @@
 import { InternalError, assertAdmin } from './internalAuthorization.js';
-import { DOMAIN_SCHEMAS, physicalName } from './domainSchemas.js';
+import { DOMAIN_SCHEMAS, DERIVED_SHAPES, physicalName } from './domainSchemas.js';
 import { validateDomainRecord } from './domainValidation.js';
 const token = value => typeof value==='string' && /^[a-zA-Z0-9_-]{1,100}$/.test(value);
 const code = value => typeof value==='string' && /^[A-Z][A-Z0-9_]{0,79}$/.test(value);
@@ -8,7 +8,7 @@ export function createAdminAuditEntry(principal, metadata, now=new Date().toISOS
   assertAdmin(principal);
   const allowed=['target_user_id','target_entity','target_record_id','action_type','action_status','error_code'];
   if(Object.keys(metadata).some(k=>!allowed.includes(k))) invalid();
-  if(!Object.hasOwn(DOMAIN_SCHEMAS,metadata.target_entity) || !token(principal.id)) invalid();
+  if((!Object.hasOwn(DOMAIN_SCHEMAS,metadata.target_entity) && !Object.hasOwn(DERIVED_SHAPES,metadata.target_entity)) || !token(principal.id)) invalid();
   for(const key of ['target_user_id','target_record_id']) if(metadata[key]!=null && !token(metadata[key])) invalid();
   if(metadata.error_code!=null && !code(metadata.error_code)) invalid();
   return validateDomainRecord('admin_audit_log',{...metadata,admin_user_id:principal.id,performed_at:now});

@@ -5,7 +5,7 @@ import { sanitizeHealthDiagnostic } from '../base44/shared/healthReadDiagnostics
 const logVersion=process.argv.includes('--legacy')?1:2;
 const allowedFunctions=new Set(['onboarding','dailyMessage','termsAcceptance','applicationSession']);
 const actions=new Set(['policy','stageWelcome','completeWelcome','status','accept','hydrate','initialize','saveProfile','saveCycle','skipCycle','today','existing','other']);
-const entities=new Set(['AUTH','User','UserProfile','UserPreferences','UserPrivacyRequest','UserTermsAcceptance','WelcomeTermsIntent','AdminTestOperation','UserDailyMessage','UserHealthConsent','UserHealthConsentEvent','HealthDataDeletionJob','UserPeriodRecord','UserCycleSettings','MoonPhaseLookup','MessageCategoryLookup','MessageCategoryMapping','MessagePair','GeoNamesDailyQuota','other','unknown']);
+const entities=new Set(['AUTH','User','UserProfile','UserPreferences','OwnerRestriction','UserTermsAcceptance','WelcomeTermsIntent','UserDailyMessage','UserHealthConsent','UserHealthConsentEvent','HealthDataDeletionJob','UserPeriodRecord','UserCycleSettings','MoonPhaseLookup','MessageCategoryLookup','MessageCategoryMapping','MessagePair','GeoNamesDailyQuota','other','unknown']);
 const methods=new Set(['filter','list','get','count','me','create','upsert','update','updateMany','delete','deleteMany','other']);
 const n=value=>Number.isSafeInteger(value)&&value>=0&&value<=100000?value:null;
 let rows;try{rows=JSON.parse(readFileSync(0,'utf8'));}catch{console.error('Expected Base44 logs as JSON on stdin.');process.exit(1);}

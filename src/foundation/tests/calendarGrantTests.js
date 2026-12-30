@@ -35,6 +35,35 @@ function fixture() {
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const CALENDAR_GRANT_TESTS = [
+  ['CG154','All five first-consent write boundaries preserve a single action across transport failure',async()=>{
+    for(const status of [429,503,504])for(const when of ['before','after'])for(let at=1;at<=5;at++){
+      const b=fixture(), intent=await b.start();
+      const add={action:'add',date:'2026-10-01',health_consent:true,...intent};
+      let step=0;
+      b.f.state[when]=call=>{
+        if(!['filter','get'].includes(call.method)&&++step===at)
+          throw Object.assign(new Error('synthetic interrupted write'),{status,headers:{'retry-after':'1'}});
+      };
+      await rejects(()=>b.run(add));
+      check(step===at,'write failure not reached or implicitly retried');
+      b.f.state[when]=null;
+      const tables=b.f.tables, checkpoint=tables.UserCalendarAction[0];
+      const before=b.counts().writes;
+      if(checkpoint){
+        const statusRead=await b.run({action:'read',status_only:true,...intent});
+        check(statusRead.checkedAction.status===checkpoint.status&&b.counts().writes===before);
+        if(checkpoint.status!=='APPLIED')check((await b.run({action:'resume',...intent})).mutationConfirmed);
+      }else{
+        check(at===1&&when==='before');
+        check((await b.run(add)).mutationConfirmed);
+      }
+      const written=b.counts().writes;
+      check((await b.run(add)).mutationConfirmed&&b.counts().writes===written);
+      check(['UserCalendarAction','UserHealthConsent','UserHealthConsentEvent','UserPeriodRecord'].every(name=>tables[name].length===1));
+      const receipt=tables.UserCalendarAction[0];
+      check(receipt.status==='APPLIED'&&receipt.action_id===intent.action_id&&receipt.grant_at===tables.UserHealthConsent[0].granted_at&&receipt.grant_at===tables.UserHealthConsentEvent[0].occurred_at);
+    }
+  }],
   ['CG12','A new receipt acknowledgement cannot authorize consent without current intent and peer evidence',async()=>{
     for (const scenario of ['changed','cancelled','deleted','duplicate','lost reply']) {
       const b=fixture(), intent=await b.start();
@@ -134,9 +163,9 @@ export const CALENDAR_GRANT_TESTS = [
  ['CG01','Initial Calendar grant keeps fresh admission and independent readback within the physical read ceiling',async()=>{
    const b=fixture(),intent=await b.start(),before=b.counts();
    const result=await b.run({action:'add',date:'2026-10-01',health_consent:true,...intent}),after=b.counts();
-   check(after.auth-before.auth+after.reads-before.reads<=117,'first grant physical read ceiling');
+   check(after.auth-before.auth+after.reads-before.reads<=103,'first grant physical read ceiling');
    check(after.auth-before.auth===12,'entry, final response and both sides of five writes need fresh auth');
-   check(after.get-before.get===12 && after.quotaReads-before.quotaReads<=93,'first grant list/filter/count budget');
+   check(after.get-before.get===12 && after.quotaReads-before.quotaReads<=79,'first grant list/filter/count budget');
    check(!b.f.state.calls.some(c=>c.name==='User'&&c.method==='filter'),'identity used list/filter/count');
    check(after.writes-before.writes===5&&result.mutationConfirmed&&b.f.tables.UserCalendarAction[0].status==='APPLIED');
    check(b.f.tables.UserHealthConsentEvent.length===1&&b.f.tables.UserPeriodRecord.length===1);
@@ -148,7 +177,7 @@ export const CALENDAR_GRANT_TESTS = [
      if(reason==='consent')Object.assign(consent,{consent_status:'WITHDRAWN',withdrawn_at:b.f.now().toISOString()});
      if(reason==='job')b.f.tables.HealthDataDeletionJob.push({id:'job',user_id:'ownerA',job_status:'PROCESSING'});
      if(reason==='profile')b.f.tables.UserProfile[0].account_status='INACTIVE';
-     if(reason==='privacy')b.f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',request_key:'fixture',status:'IN_PROGRESS',kind:'WITHDRAW_HEALTH',requested_at:b.f.now().toISOString()});
+     if(reason==='privacy')b.f.tables.OwnerRestriction.push({id:'privacy',user_id:'ownerA',request_key:'fixture',status:'IN_PROGRESS',kind:'WITHDRAW_HEALTH',requested_at:b.f.now().toISOString()});
      if(reason==='identity')b.f.state.signedOut=true;
      if(reason==='terms')b.f.tables.UserTermsAcceptance.length=0;
      if(reason==='receipt')receipt.desired_date='2026-10-02';
@@ -186,7 +215,7 @@ export const CALENDAR_GRANT_TESTS = [
        if(reason==='consent')Object.assign(b.f.tables.UserHealthConsent[0],{consent_status:'WITHDRAWN',withdrawn_at:b.f.now().toISOString()});
        if(reason==='profile')b.f.tables.UserProfile[0].account_status='INACTIVE';
        if(reason==='job')b.f.tables.HealthDataDeletionJob.push({id:'job',user_id:'ownerA',job_status:'PROCESSING'});
-       if(reason==='privacy')b.f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',request_key:'fixture',status:'IN_PROGRESS',kind:'DELETE_ACCOUNT',requested_at:b.f.now().toISOString()});
+       if(reason==='privacy')b.f.tables.OwnerRestriction.push({id:'privacy',user_id:'ownerA',request_key:'fixture',status:'IN_PROGRESS',kind:'DELETE_ACCOUNT',requested_at:b.f.now().toISOString()});
        if(reason==='rival')b.f.tables.UserCalendarAction.push({...receipt,id:'rival',action_id:crypto.randomUUID(),base_revision:'b'.repeat(64)});
        if(reason==='event')b.f.tables.UserHealthConsentEvent.push({id:'other',user_id:'ownerA',event_type:'GRANTED',consent_version:'health-consent-v1.0',occurred_at:receipt.grant_at});
      };
@@ -230,7 +259,7 @@ export const CALENDAR_GRANT_TESTS = [
        b.f.state.after = call => {
          if (changed || stage !== at || call.name !== entity || call.method !== 'filter') return;
          changed = true;
-         if (reason === 'privacy') tables.UserPrivacyRequest.push({
+         if (reason === 'privacy') tables.OwnerRestriction.push({
            id: 'deletion', user_id: 'ownerA', kind: 'DELETE_ACCOUNT',
            request_key: 'fixture', status: 'IN_PROGRESS', requested_at: b.f.now().toISOString(),
          });
@@ -276,7 +305,7 @@ export const CALENDAR_GRANT_TESTS = [
        if (reason === 'event') tables.UserHealthConsentEvent.push({ ...event, id: 'duplicate' });
        if (reason === 'profile') tables.UserProfile[0].account_status = 'INACTIVE';
        if (reason === 'job') tables.HealthDataDeletionJob.push({ id: 'job', user_id: 'ownerA', job_status: 'PROCESSING' });
-       if (reason === 'privacy') tables.UserPrivacyRequest.push({
+       if (reason === 'privacy') tables.OwnerRestriction.push({
          id: 'withdrawal', user_id: 'ownerA', kind: 'WITHDRAW_HEALTH',
          request_key: 'fixture', status: 'IN_PROGRESS', requested_at: b.f.now().toISOString(),
        });

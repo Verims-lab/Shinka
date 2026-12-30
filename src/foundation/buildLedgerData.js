@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-149",
-    "package_name": "Calendar first-consent quota reads",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-29T20:16:35.000Z",
-    "health_catalog_version": "HC-143.0",
-    "short_summary": "Keep fresh Calendar identity/admission and receipt verification while shifting exact User reads to get and merging first-receipt verification.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Fixed-clock combined quota reads 256 to 241 (151 above target); first consent save 112 to 99. Existing 260 pairs and domain schemas unchanged. No publication or live combined quota claim."
-  },
-  {
     "build_marker": "Buildmarker-150",
     "package_name": "Calendar read method type guard",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Patch dependency advisories, reduce duplicate journey reads and distinguish temporary First Shinka from permanent failures.",
     "full_health_status": "NOT_RUN",
     "notes": "See SHINKA_TARGETED_FIXES_153.md for synthetic costs, SDK gates and external acceptance. No schema change, live run or deployment."
+  },
+  {
+    "build_marker": "Buildmarker-154",
+    "package_name": "Owner restrictions and daily dispatch",
+    "package_type": "MAINTENANCE",
+    "created_at": "2026-12-30T14:41:32.000Z",
+    "health_catalog_version": "HC-148.0",
+    "short_summary": "Consolidate restriction checks, retire four derived tables and serialize daily dispatch on the owner profile.",
+    "full_health_status": "NOT_RUN",
+    "notes": "SHINKA_DB_AUDIT_FIX_154.md records the staged cutover, synthetic costs and pending hosted checks. No deployment."
   }
 ];

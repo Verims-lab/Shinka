@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-153
+**Current BuildMarker:** Buildmarker-154
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -13,6 +13,10 @@
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
 ## Active screens and feedback
+
+The withdrawal sheet names cycle settings, period records and Calendar actions as the cleanup scope in both languages. Predictions and phases disappear when the inputs are cleared. Consent history, the account and prior daily assignments remain.
+
+Keep initial bottom navigation alignment synchronous. Changes detected by the resize observer share a single next-frame alignment so the inset probe does not resize during observer delivery. Cancel the pending frame on unmount. Verify both edge-to-edge and occupied bottom insets on Home, Calendar and Pattern, including history navigation. Keep page errors visible in both engines.
 
 - TR/EN Welcome has one entry with two unchecked declarations. Provider launch shows a localized status spinner. After 20 seconds the pending provider attempt exposes recovery without claiming completion. Loading alone never implies success. Preserve title announcement, visible keyboard rings, legal links, text scaling and the uncluttered wordmark backdrop.
 - At Profile setup and in You, an empty time is valid. Confirming two blank selectors clears it, one blank is invalid, Cancel preserves the original and 00:00 is real. Birth-date validation focuses the error without reopening the picker. Search shows localized place, region when available and country. Keyboard selection binds an ID. Editing invalidates it.

@@ -67,7 +67,7 @@ export const NOTIFICATION_PERFORMANCE_TESTS = [
   },releaseLock:()=>{}})}});
   const response=await handleNotificationSchedule(request,{createClient:()=>f.raw('adminA'),enabled:true,createProvider:()=>{providers++;return f.provider;},library:f.library,now:f.now});
   check(response.status===403&&consumed&&providers===0&&!mutations(f).length);
-  check(f.state.calls.every(c=>['User','UserPrivacyRequest','AdminTestOperation'].includes(c.name)));
+  check(f.state.calls.every(c=>['User','OwnerRestriction'].includes(c.name)));
  }],
  ['NP06','Revoked health consent during generation is checked again before daily persistence',async()=>{
   const f=measuredNotificationFixture({current:false,granted:true});let revoked=false;
@@ -88,7 +88,7 @@ export const NOTIFICATION_PERFORMANCE_TESTS = [
    const g=notificationFixture();g.tables.User.find(u=>u.id==='adminA').role='user';
    const client=withUserLifecycle(g.raw('adminA'));
    await rejects(()=>notificationTick(client,{...g.options,admitCaller:async()=>{await requireAdmin(client);}}),'ADMIN_REQUIRED');
-   check(!mutations(g).length&&!g.sent.length&&g.state.calls.every(c=>['User','UserPrivacyRequest','AdminTestOperation'].includes(c.name)));
+   check(!mutations(g).length&&!g.sent.length&&g.state.calls.every(c=>['User','OwnerRestriction'].includes(c.name)));
   } finally {release();await active;}
  }],
 ];

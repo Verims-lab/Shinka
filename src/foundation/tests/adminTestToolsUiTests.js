@@ -74,7 +74,7 @@ export const ADMIN_TEST_UI_TESTS = [
       q('[data-test-preview] [data-variant="secondary"]').click(); await pause();
       assert(!q('[data-test-preview]') && document.activeElement === q('#test-user-id'), 'cancel focus');
     });
-    assert(!f.tables.AdminTestOperation.length && f.state.calls.every(c => c.method === 'filter'), 'cancel mutation');
+    assert(!f.tables.OwnerRestriction.length && f.state.calls.every(c => c.method === 'filter'), 'cancel mutation');
   }],
   ['AU04', 'Retired reset has no controls; active legacy receipt permits status reads only in TR/EN', async () => {
     for(const language of ['tr','en']) for(const status of ['RESET_ACTIVE','RUNNING','RETRY_REQUIRED']) {
@@ -97,8 +97,8 @@ export const ADMIN_TEST_UI_TESTS = [
       assert(!host.textContent.includes(TEST_TOOLS_COPY.en.deletePending),'completed reset became pending deletion');
       q('[data-destructive="true"]').click();await until(()=>q('[data-test-preview]'));q('[data-test-preview] [data-variant="primary"]').click();
       await until(()=>host.textContent.includes(TEST_TOOLS_COPY.en.deletedResult));
-      const current=f.tables.AdminTestOperation.find(row=>row.operation==='DELETE_USER');
-      assert(current.operation_id!==old.operation_id&&f.tables.AdminTestOperation.length===2&&JSON.stringify(old)===saved,'new removal reused or changed old reset receipt');
+      const current=f.tables.OwnerRestriction.find(row=>row.operation==='DELETE_USER');
+      assert(current.operation_id!==old.operation_id&&f.tables.OwnerRestriction.length===2&&JSON.stringify(old)===saved,'new removal reused or changed old reset receipt');
     },true);
   }],
   ['AU05','Native delete shows current identity and needs one confirmation in TR/EN',async()=>{
@@ -111,7 +111,7 @@ export const ADMIN_TEST_UI_TESTS = [
         assert(host.textContent.includes('Synthetic Target')&&host.textContent.includes('target@example.invalid')&&!q('#test-confirmation'),'identity or single confirmation');
         const button=q('[data-test-preview] [data-variant="primary"]');assert(!button.disabled,'native delete unavailable');button.click();button.click();
         await until(()=>host.textContent.includes(TEST_TOOLS_COPY[language].deletedResult));
-        assert(executions===1&&!f.tables.User.some(row=>row.id==='ownerA')&&f.tables.AdminTestOperation.length===1,'native UI did not verify removal');
+        assert(executions===1&&!f.tables.User.some(row=>row.id==='ownerA')&&f.tables.OwnerRestriction.length===1,'native UI did not verify removal');
       });
     }
   }],
@@ -125,7 +125,7 @@ export const ADMIN_TEST_UI_TESTS = [
     await fixture('tr',request,async(q,host)=>{
       await lookup(q);q('[data-destructive="true"]').click();await until(()=>q('[data-test-preview]'));
       q('[data-test-preview] [data-variant="primary"]').click();await until(()=>host.textContent.includes(TEST_TOOLS_COPY.tr.deleting));
-      release();await until(()=>host.textContent.includes(TEST_TOOLS_COPY.tr.deletePending)&&!q('#test-user-id').disabled);q('[data-test-resume]').click();await until(()=>host.textContent.includes(TEST_TOOLS_COPY.tr.deletedResult));operation=f.tables.AdminTestOperation[0].operation_id;
+      release();await until(()=>host.textContent.includes(TEST_TOOLS_COPY.tr.deletePending)&&!q('#test-user-id').disabled);q('[data-test-resume]').click();await until(()=>host.textContent.includes(TEST_TOOLS_COPY.tr.deletedResult));operation=f.tables.OwnerRestriction[0].operation_id;
       assert(executions===1,'timeout restarted delete');
     });
     await fixture('tr',request,async(q,host)=>{await until(()=>host.textContent.includes(TEST_TOOLS_COPY.tr.deletedResult));assert(!q('[data-test-target]')&&host.textContent.includes(operation)&&executions===1,'reload lost operation');},true);
@@ -138,24 +138,24 @@ export const ADMIN_TEST_UI_TESTS = [
       return f.tools({action,...body});
     };
     await fixture('en',request,async(q,host)=>{await lookup(q);q('[data-destructive="true"]').click();await until(()=>q('[data-test-preview]'));q('[data-test-preview] [data-variant="primary"]').click();await until(()=>reads===2);await pause();assert(host.textContent.includes(TEST_TOOLS_COPY.en.unknownResult)&&!host.textContent.includes(TEST_TOOLS_COPY.en.deletedResult),'uncertain result hidden');assert(q('details'),'safe details absent');});
-    const done=await f.execute(await f.preview('DELETE_USER'));f.tables.AdminTestOperation[0].status='RUNNING';
-    await fixture('en',(action,body)=>f.tools({action,...body}),async(q,host)=>{input(q('#test-user-id'),'ownerA');await pause();q('#test-lookup-button').click();await until(()=>host.textContent.includes(TEST_TOOLS_COPY.en.deletePending));const resume=[...host.querySelectorAll('button')].find(b=>b.textContent===TEST_TOOLS_COPY.en.retry);assert(resume&&!resume.disabled,'resume hidden');resume.click();await until(()=>host.textContent.includes(TEST_TOOLS_COPY.en.deletedResult));assert(f.tables.AdminTestOperation[0].operation_id===done.job.operation_id,'new operation');});
+    const done=await f.execute(await f.preview('DELETE_USER'));f.tables.OwnerRestriction[0].status='RUNNING';
+    await fixture('en',(action,body)=>f.tools({action,...body}),async(q,host)=>{input(q('#test-user-id'),'ownerA');await pause();q('#test-lookup-button').click();await until(()=>host.textContent.includes(TEST_TOOLS_COPY.en.deletePending));const resume=[...host.querySelectorAll('button')].find(b=>b.textContent===TEST_TOOLS_COPY.en.retry);assert(resume&&!resume.disabled,'resume hidden');resume.click();await until(()=>host.textContent.includes(TEST_TOOLS_COPY.en.deletedResult));assert(f.tables.OwnerRestriction[0].operation_id===done.job.operation_id,'new operation');});
   }],
   ['AU08','Acknowledged bounded passes continue one approval; no second operation on double click',async()=>{
     const f=nativeFixture();f.state.time=new Date().toISOString();
-    f.tables.UserPatternSummary=Array.from({length:205},(_,i)=>({id:`row-${i}`,user_id:'ownerA'}));
+    f.tables.UserCycleSettings=Array.from({length:205},(_,i)=>({id:`row-${i}`,user_id:'ownerA'}));
     const commands=[];
     await fixture('en',async(action,body)=>{if(['execute','resume'].includes(action))commands.push({action,id:body.request_id||body.operation_id});return f.tools({action,...body});},async(q,host)=>{
       await lookup(q);q('[data-destructive="true"]').click();await until(()=>q('[data-test-preview]'));
       const button=q('[data-test-preview] [data-variant="primary"]');button.click();button.click();
       await until(()=>host.textContent.includes(TEST_TOOLS_COPY.en.deletedResult));
       assert(commands.length>=5&&commands.filter(c=>c.action==='execute').length===1&&new Set(commands.map(c=>c.id)).size===1,'bounded continuation identity');
-      assert(f.tables.AdminTestOperation.length===1&&!f.tables.UserPatternSummary.length,'incomplete deletion');
+      assert(f.tables.OwnerRestriction.length===1&&!f.tables.UserCycleSettings.length,'incomplete deletion');
     });
   }],
   ['AU09','Lost continuation response switches to read-only reconciliation and never resumes again',async()=>{
     const f=nativeFixture();f.state.time=new Date().toISOString();
-    f.tables.UserPatternSummary=Array.from({length:205},(_,i)=>({id:`row-${i}`,user_id:'ownerA'}));
+    f.tables.UserCycleSettings=Array.from({length:205},(_,i)=>({id:`row-${i}`,user_id:'ownerA'}));
     let resumes=0,reads=0;
     await fixture('en',async(action,body)=>{if(action==='resume'){resumes++;throw {code:'TEST_TOOLS_TIMEOUT'};}if(action==='status')reads++;return f.tools({action,...body});},async(q,host)=>{
       await lookup(q);q('[data-destructive="true"]').click();await until(()=>q('[data-test-preview]'));q('[data-test-preview] [data-variant="primary"]').click();
@@ -177,12 +177,12 @@ export const ADMIN_TEST_UI_TESTS = [
         assert(!q('[data-test-target]')&&!host.textContent.includes('prior@example.invalid')&&!host.textContent.includes('Prior Synthetic Identity'),'stale active identity');
         assert(!TEST_TOOLS_COPY[language].deleteDescription.includes(language==='tr'?'Geri alınamaz':'Irreversible'),'unsupported erasure promise');
       });
-      const id=f.tables.AdminTestOperation[0].operation_id,start=f.state.calls.length;
+      const id=f.tables.OwnerRestriction[0].operation_id,start=f.state.calls.length;
       await fixture(language,request,async(q,host)=>{
         await until(()=>host.textContent.includes(TEST_TOOLS_COPY[language].deletedResult));
         assert(!q('[data-test-target]')&&host.textContent.includes(id),'wrong restored operation/identity');
       },true);
-      assert(f.state.calls.slice(start).every(c=>c.method==='filter')&&f.tables.AdminTestOperation.length===1,'reload wrote data');
+      assert(f.state.calls.slice(start).every(c=>c.method==='filter')&&f.tables.OwnerRestriction.length===1,'reload wrote data');
     }
   }],
 ];

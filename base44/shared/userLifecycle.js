@@ -3,7 +3,6 @@ import { testToolError } from './adminTestPolicy.js';
 import { requireCurrentTerms } from './termsAcceptance.js';
 import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
 import { nativeResetStep } from './nativeResetStep.js';
-import { assertPrivacyAccess } from './privacyPolicy.js';
 import { retryAfterMs } from './healthReadRetry.js';
 import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 
@@ -22,11 +21,6 @@ export function withUserLifecycle(client, { calendar = false, sessionPrivacy = n
       try {
         const user = await repository.user(me.id);
         if (!user) testToolError('AUTH_REQUIRED', 401);
-        const checkPrivacy = async () => {
-          stage = 'LIFECYCLE_PRIVACY_READ';
-          stageStarted = Date.now();
-          return assertPrivacyAccess(client, me.id, { health: calendar || journey?.health === true });
-        };
         // One self-service admission. Resolve Terms before the final lifecycle
         // and privacy reads, so a withdrawal during Terms cannot pass the gate.
         // No domain data is fetched until all three have succeeded.
@@ -39,20 +33,22 @@ export function withUserLifecycle(client, { calendar = false, sessionPrivacy = n
             if (!(error instanceof InternalError) || error.status !== 403) throw error;
             termsFailure = error; // disclosure restrictions still take precedence
           }
-        } else if (!sessionPrivacy) await checkPrivacy();
-        stage = 'LIFECYCLE_OPERATION_READ';
+        }
+        stage = 'LIFECYCLE_PRIVACY_READ';
         stageStarted = Date.now();
-        const current = await repository.lifecycle(me.id);
+        const { current, privacy } = await repository.restrictions(me.id, {
+          health: calendar || journey?.health === true, revision: !!sessionPrivacy,
+        });
+        stage = 'LIFECYCLE_OPERATION_READ';
         if (current?.operation === 'DELETE_USER') testToolError('ACCOUNT_DELETION_IN_PROGRESS', 403);
         if (calendar && current) testToolError('ONBOARDING_RESTART_REQUIRED', 409);
         if (journey) {
-          await checkPrivacy();
           if (termsFailure) throw termsFailure;
           journey.observe(current);
         }
         // applicationSession needs the revision of the same verified privacy
         // rows it uses for access. Read them at the end of its lifecycle check.
-        if (sessionPrivacy) sessionPrivacy(user.id, await checkPrivacy());
+        if (sessionPrivacy) sessionPrivacy(user.id, privacy);
         return { id: user.id, role: user.role };
       } catch (error) {
         const failure = error instanceof InternalError ? error : new InternalError('TEST_LIFECYCLE_UNAVAILABLE', 503);

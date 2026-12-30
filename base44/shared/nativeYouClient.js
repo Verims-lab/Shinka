@@ -1,4 +1,3 @@
-import { withUserLifecycle } from './userLifecycle.js';
 import { withTermsAdmission } from './termsAcceptance.js';
 import { assertWriteIdentity, withNativeWriteChecks } from './nativeWriteChecks.js';
 import { InternalError } from './internalAuthorization.js';
@@ -10,7 +9,9 @@ const fieldsByEntity = new Map([['user_profile', profileFields], ['user_preferen
 // A You save can target only its fresh authenticated owner. One full domain
 // admission at the SDK boundary can serve both actor and target in this route.
 export function createYouClient(raw, readVersion) {
-  const client = withTermsAdmission(withUserLifecycle(raw), readVersion);
+  // admitYouOwner performs the fresh persisted role + owner restrictions
+  // immediately after Terms, including for the final write and disclosure.
+  const client = withTermsAdmission(raw, readVersion);
   return {
     ...withNativeWriteChecks(client),
     async shinkaUpdateYou(entity, query, desired) {

@@ -84,7 +84,7 @@ export const ONBOARDING_DECISION_TESTS=[
  }],
  ['C20','Four decisions resolved without new product entity, flag or completion authority',()=>{
    check(Object.keys(ONBOARDING_DECISION_STATUS).length===4&&Object.values(ONBOARDING_DECISION_STATUS).every(v=>v==='RESOLVED_BY_PRODUCT_DECISION'));
-   check(Object.keys(DOMAIN_SCHEMAS).length===20&&!Object.keys(DOMAIN_SCHEMAS).some(k=>k.includes('onboarding')));
+   check(Object.keys(DOMAIN_SCHEMAS).length===16&&!Object.keys(DOMAIN_SCHEMAS).some(k=>k.includes('onboarding')));
    check(!Object.values(DOMAIN_SCHEMAS).some(s=>Object.keys(s.properties).some(k=>/onboarding|completion|progress/.test(k))));
    check(resolveOnboardingState({authenticated:true,cycleStepConfirmed:true})==='AUTHENTICATED_NAME_REQUIRED');
  }],

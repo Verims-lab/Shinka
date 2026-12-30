@@ -26,7 +26,7 @@ export function privacyRepository(client, now = () => new Date(), { clock = () =
     return (await readPrivacyRequests(client, owner)).find(row => row.request_key === key) || null;
   }
   async function patch(row, values) {
-    await store.UserPrivacyRequest.update(row.id, values);
+    await store.OwnerRestriction.update(row.id, values);
     const saved = await request(row.user_id, row.request_key);
     if (!saved || Object.entries(values).some(([key, value]) => saved[key] !== value)) privacyFail('PRIVACY_WRITE_UNCONFIRMED', 503);
     return saved;
@@ -47,8 +47,8 @@ export function privacyRepository(client, now = () => new Date(), { clock = () =
     const tokenHash = await privacyHash(secret);
     const saved = await one('PrivacyRecoveryReceipt', { token_hash: tokenHash });
     if (!saved || saved.token_hash !== tokenHash || !Number.isFinite(Date.parse(saved.expires_at))) privacyFail('PRIVACY_RECOVERY_INVALID', 403);
-    const row = await one('UserPrivacyRequest', { id: saved.request_id });
-    if (!row || row.id !== saved.request_id || row.kind !== 'DELETE_ACCOUNT') privacyFail('PRIVACY_RECOVERY_INVALID', 403);
+    const row = await one('OwnerRestriction', { id: saved.request_id });
+    if (!row || row.id !== saved.request_id || row.target_id != null || row.actor_id != null || row.operation != null || row.kind !== 'DELETE_ACCOUNT') privacyFail('PRIVACY_RECOVERY_INVALID', 403);
     // Expiry never grants authority. Only a freshly admitted native owner can
     // read this exact old request; the receipt is neither renewed nor changed.
     if (authenticatedOwner ? row.user_id !== authenticatedOwner : Date.parse(saved.expires_at) <= now().getTime()) privacyFail('PRIVACY_RECOVERY_INVALID', 403);
@@ -72,8 +72,7 @@ export function privacyRepository(client, now = () => new Date(), { clock = () =
         await admit();
         // Check incoming ownership before removing the referenced parent. A
         // foreign edge is an integrity error, never permission to delete it.
-        const edges = name === 'UserPeriodRecord' ? [['UserCyclePrediction', 'reference_period_id'], ['UserCyclePhaseDay', 'reference_period_id']]
-          : name === 'UserDailyMessage' ? [['NotificationDelivery', 'daily_message_id']]
+        const edges = name === 'UserDailyMessage' ? [['NotificationDelivery', 'daily_message_id']]
           : name === 'DataProtectionEvent' ? [['HealthDataDeletionJob', 'protection_event_id']] : [];
         for (const [child, field] of edges) {
           const foreign = await store[child].filter({ [field]: row.id, user_id: { $ne: owner } }, 'id', 1, 0, ['id']);

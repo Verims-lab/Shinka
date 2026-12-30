@@ -41,7 +41,7 @@ export const CALENDAR_RECOVERY_READ_BUDGET_TESTS = [
       const auth = authReads - startAuth, physicalReads = reads.length + auth;
       check(reads.filter(call => call.name === 'User' && call.method === 'get').length === auth);
       check(physicalReads <= budget, `${action}: ${physicalReads} raw reads exceeds ${budget}`);
-      check(reads.some(call => call.name === 'UserTermsAcceptance') && reads.some(call => call.name === 'AdminTestOperation'));
+      check(reads.some(call => call.name === 'UserTermsAcceptance') && reads.some(call => call.name === 'OwnerRestriction'));
       check(!reads.some(call => call.name === 'UserPreferences'), 'explicit timezone still fetched ignored preferences');
       if (action === 'read') {
         check(calls.length === reads.length && result.checkedAction.status === 'PENDING');

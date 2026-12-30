@@ -3,7 +3,7 @@ import { deleteAndVerifyAbsent } from './ownedCleanup.js';
 
 export async function accountRemovalState(repo, request) {
   const empty = await repo.empty(ACCOUNT_CLEANUP, request.user_id);
-  const remaining = await repo.store.UserPrivacyRequest.filter({ user_id: request.user_id, id: { $ne: request.id } }, 'id', 1, 0, ['id']);
+  const remaining = await repo.store.OwnerRestriction.filter({ user_id: request.user_id, id: { $ne: request.id } }, 'id', 1, 0, ['id']);
   if (!Array.isArray(remaining)) privacyFail('PRIVACY_STATE_UNCONFIRMED');
   const user = await repo.user(request.user_id);
   return { activeRemoved: empty && !remaining.length && !user, userPresent: !!user };
@@ -30,7 +30,7 @@ export async function runAccountDeletion(client, repo, request, admit) {
     }
     if (receipts.length === 20) return;
     if (!repo.takeDelete()) return;
-    await admit(); await deleteAndVerifyAbsent(repo.store, 'UserPrivacyRequest', old.id, { user_id: owner });
+    await admit(); await deleteAndVerifyAbsent(repo.store, 'OwnerRestriction', old.id, { user_id: owner });
   }
   await admit();
   if (!await repo.empty(ACCOUNT_CLEANUP, owner)) privacyFail('PRIVACY_DELETE_UNCONFIRMED');

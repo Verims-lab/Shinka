@@ -2,11 +2,15 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-153
+**Current BuildMarker:** Buildmarker-154
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
+
+## 154 storage changes
+
+The approved redesign changes physical storage and admission cost. Maintain the 16 product and eight operational schemas separately from native User. Count private extensions separately from product fields. Preserve the original source receipts. Require both synthetic contention and independent hosted evidence before claiming deployment guarantees. Review the [staged schema handoff](SHINKA_BASE44_CONTINUATION.md) for release order. Earlier package-specific inventory and cost statements are historical.
 
 ## 153 delivery scope
 

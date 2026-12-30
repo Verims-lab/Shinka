@@ -3,18 +3,18 @@ import { assertActiveAccount, assertHealthConsent } from './domainSecurity.js';
 import { validatedOnboardingGrant, onboardingGrantEvent } from './onboardingConsent.js';
 import { HEALTH_CONSENT_VERSION } from './onboardingDependencies.js';
 import { HEALTH_ENTITIES } from './domainSchemas.js';
-import { readUserLifecycle } from './userLifecycle.js';
-import { assertPrivacyAccess } from './privacyPolicy.js';
 import { createTestRepository } from './adminTestRepository.js';
 
+const needsHealth = name => HEALTH_ENTITIES.includes(name) || ['user_cycle_prediction','user_cycle_phase_day'].includes(name);
 export async function guardDomainOwner(client, owner, entity) {
   const store = client.asServiceRole.entities;
-  await assertPrivacyAccess(client, owner, { health: HEALTH_ENTITIES.includes(entity) });
-  if (await readUserLifecycle(client, owner)) throw new InternalError('ONBOARDING_RESTART_REQUIRED', 409);
+  const { current } = await createTestRepository(client).restrictions(owner, { health: needsHealth(entity) });
+  if (current?.operation === 'DELETE_USER') throw new InternalError('ACCOUNT_DELETION_IN_PROGRESS', 403);
+  if (current) throw new InternalError('ONBOARDING_RESTART_REQUIRED', 409);
   const identities = await store.User.filter({ id: owner }, 'id', 2, 0, ['id']);
   if (identities.length !== 1 || identities[0].id !== owner) throw new InternalError('AUTH_REQUIRED', 401);
   const profile = await activeProfile(client, owner);
-  if (HEALTH_ENTITIES.includes(entity)) {
+  if (needsHealth(entity)) {
     const consents = await store.UserHealthConsent.filter({ user_id: owner }, 'id', 2);
     const consent = consents.length === 1 ? consents[0] : null;
     const jobs = await store.HealthDataDeletionJob.filter({ user_id: owner, job_status: { $ne: 'COMPLETED' } }, 'id', 1);
@@ -33,12 +33,11 @@ async function activeProfile(client, owner) {
   return profile;
 }
 
-// Called after fresh SDK identity and Terms in each Pattern admission. The
+// Called after fresh SDK identity and Terms in each Pattern or You admission. The
 // checks here include the persisted User role and all reset/deletion states.
-export async function guardPatternReadOwner(client, owner) {
+export async function guardSelfReadOwner(client, owner) {
   const repository = createTestRepository(client);
-  await assertPrivacyAccess(client, owner);
-  const lifecycle = await repository.lifecycle(owner);
+  const { current: lifecycle } = await repository.restrictions(owner);
   if (lifecycle?.operation === 'DELETE_USER') throw new InternalError('ACCOUNT_DELETION_IN_PROGRESS', 403);
   if (lifecycle) throw new InternalError('ONBOARDING_RESTART_REQUIRED', 409);
   if (!await repository.user(owner)) throw new InternalError('AUTH_REQUIRED', 401);

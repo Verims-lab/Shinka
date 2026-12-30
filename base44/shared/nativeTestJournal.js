@@ -8,7 +8,7 @@ export function nativeTestJournal(client, guard, now = () => new Date()) {
   const read = job => repository.operation(job.target_id, job.operation_id);
   const patch = async (job, values) => {
     // The supplied client already guards every write before and after.
-    await store.AdminTestOperation.update(job.id, { ...values, progressed_at: now().toISOString() });
+    await store.OwnerRestriction.update(job.id, { ...values, progressed_at: now().toISOString() });
     const saved = await read(job);
     if (!saved || Object.entries(values).some(([key, value]) => JSON.stringify(saved[key]) !== JSON.stringify(value))) testToolError('TEST_JOB_STATUS_UNCONFIRMED', 503);
     return saved;
@@ -27,7 +27,7 @@ export function nativeTestJournal(client, guard, now = () => new Date()) {
       let job = await repository.operation(input.target_id, input.request_id);
       if (!job) {
         if (await repository.lifecycle(input.target_id)) testToolError('TEST_TARGET_BUSY');
-        await store.AdminTestOperation.create({ ...input, operation_id: input.request_id, status: 'RUNNING', stage: 'START', checkpoints: [], progressed_at: input.started_at, completed_at: null, error_code: null });
+        await store.OwnerRestriction.create({ ...input, operation_id: input.request_id, status: 'RUNNING', stage: 'START', checkpoints: [], progressed_at: input.started_at, completed_at: null, error_code: null });
         job = await repository.operation(input.target_id, input.request_id);
       }
       if (!job || (await repository.lifecycle(input.target_id))?.operation_id !== job.operation_id && job.status !== 'COMPLETED') testToolError('TEST_JOB_START_UNCONFIRMED');

@@ -5,7 +5,7 @@ import { createCalendarClient } from '../base44/shared/nativeCalendarClient.js';
 import { onboardingCycleAccess } from '../base44/shared/onboardingCycleAccess.js';
 import { handleCalendarRequest } from '../base44/shared/calendarOperation.js';
 import { handlePatternRequest } from '../base44/shared/patternOperation.js';
-import { guardPatternReadOwner } from '../base44/shared/nativeDomainGuard.js';
+import { guardSelfReadOwner } from '../base44/shared/nativeDomainGuard.js';
 import { createYouClient } from '../base44/shared/nativeYouClient.js';
 import { artifactOperation } from '../base44/shared/contentArtifactOperation.ts';
 // Execute current TS routing/session entry points with platform imports replaced.
@@ -43,8 +43,7 @@ export async function verifyNativeEntries(root) {
         return { id, role };
       },
     },
-    AdminTestOperation: { filter: async () => [] },
-    UserPrivacyRequest: { filter: async () => [] },
+    OwnerRestriction: { filter: async () => [] },
     UserTermsAcceptance: { filter: async query => termsRows.filter(row=>row.user_id===query.user_id&&row.terms_version===query.terms_version), create:async row=>{const saved={id:'new-acceptance',...row};termsRows.push(saved);return saved;} },
   } } };
   const safeLogs=[];
@@ -104,13 +103,12 @@ export async function verifyNativeEntries(root) {
   exists = true; token = false; assert.equal((await call('{}')).status,401);
   token = true; assert.equal((await call('{')).status,400); assert.equal((await call('{"role":"admin"}')).status,400);
   assert.equal((await call(' '.repeat(1001))).status,413);
-  const originalPrivacyRead=client.asServiceRole.entities.UserPrivacyRequest.filter;
-  const originalOperationRead=client.asServiceRole.entities.AdminTestOperation.filter;
+  const originalPrivacyRead=client.asServiceRole.entities.OwnerRestriction.filter;
   const originalTermsRead=client.asServiceRole.entities.UserTermsAcceptance.filter;
-  let lifecycleSeen=false, privacyReads=0, termsReads=0;
-  client.asServiceRole.entities.AdminTestOperation.filter=async()=>{lifecycleSeen=true;return [];};
-  client.asServiceRole.entities.UserPrivacyRequest.filter=async()=>{
-    assert.equal(lifecycleSeen,true);
+  let privacyReads=0, termsReads=0;
+  client.asServiceRole.entities.OwnerRestriction.filter=async query=>{
+    assert.ok(query.$or.some(filter=>filter.target_id==='synthetic-admin'));
+    assert.ok(query.$or.some(filter=>filter.user_id==='synthetic-admin'));
     privacyReads++;
     return [{id:'synthetic-privacy',user_id:'synthetic-admin',request_key:'synthetic-key',kind:'DELETE_ACCOUNT',
       status:'IN_PROGRESS',requested_at:'2026-11-01T12:00:00.000Z'}];
@@ -122,7 +120,7 @@ export async function verifyNativeEntries(root) {
     assert.equal(denied.status,403);assert.equal(blocked.error_code,'ACCOUNT_DELETION_IN_PROGRESS');
     assert.equal(blocked.diagnostic.stage,'LIFECYCLE_PRIVACY_READ');
     assert.equal(privacyReads,1);assert.equal(termsReads,0);
-    client.asServiceRole.entities.UserPrivacyRequest.filter=async()=>{privacyReads++;return [];};
+    client.asServiceRole.entities.OwnerRestriction.filter=async()=>{privacyReads++;return [];};
     client.asServiceRole.entities.UserTermsAcceptance.filter=async()=>{throw {originalError:{response:{status:429,headers:{'Retry-After':'3'},data:{private:'PRIVATE_RAW'}}}};};
     const sessionResponse=await call('{}'),data=await sessionResponse.json();
     assert.equal(privacyReads,2);assert.equal(sessionResponse.status,200);
@@ -139,18 +137,17 @@ export async function verifyNativeEntries(root) {
     assert.equal(malformed.diagnostic.code,'INVALID_RESPONSE');assert.equal(malformed.retry_after_ms,undefined);
     await assert.rejects(native.createNativeClient({}).auth.me(),{status:503,code:'TERMS_STATE_UNAVAILABLE'});
   } finally {
-    client.asServiceRole.entities.AdminTestOperation.filter=originalOperationRead;
     client.asServiceRole.entities.UserTermsAcceptance.filter=originalTermsRead;
-    client.asServiceRole.entities.UserPrivacyRequest.filter=originalPrivacyRead;
+    client.asServiceRole.entities.OwnerRestriction.filter=originalPrivacyRead;
   }
   for(const status of [429,503,504]) {
-    client.asServiceRole.entities.UserPrivacyRequest.filter=async()=>{throw {status,message:'PRIVATE_RAW_ERROR',response:{status,headers:{'retry-after':'2'},data:{private:'PRIVATE_RESPONSE'}}};};
+    client.asServiceRole.entities.OwnerRestriction.filter=async()=>{throw {status,message:'PRIVATE_RAW_ERROR',response:{status,headers:{'retry-after':'2'},data:{private:'PRIVATE_RESPONSE'}}};};
     const response=await call('{}'),data=await response.json();
     assert.equal(response.status,503);assert.equal(data.diagnostic.stage,'LIFECYCLE_PRIVACY_READ');assert.equal(data.retry_after_ms,2000);
     assert.equal(data.diagnostic.code,status===429?'RATE_LIMITED':status===504?'TIMEOUT':'SERVICE_UNAVAILABLE');
     assert.ok(!JSON.stringify(data).includes('PRIVATE'));
   }
-  client.asServiceRole.entities.UserPrivacyRequest.filter=originalPrivacyRead;
+  client.asServiceRole.entities.OwnerRestriction.filter=originalPrivacyRead;
   assert.ok(!JSON.stringify(safeLogs).includes('PRIVATE'));
   assert.ok(secretReads>0, 'Only the explicit server legal version is read; no SQL, provider or maintenance credential');
   const handler = (_req, createClient, deps) => { assert.equal(createClient,native.createNativeClient); assert.equal(deps.native,true); return 'native-route'; };
@@ -186,10 +183,10 @@ export async function verifyNativeEntries(root) {
   const patternEvidence = [];
   const pattern = await load('base44/functions/pattern/entry.ts', {
     '../../shared/nativeClient.ts': native,
-    '../../shared/nativeDomainGuard.js': { guardPatternReadOwner },
+    '../../shared/nativeDomainGuard.js': { guardSelfReadOwner },
     '../../shared/patternOperation.js': { handlePatternRequest: (req, createClient, options) => {
       assert.equal(createClient, native.createNativePatternClient);
-      assert.equal(options.guardOwner, guardPatternReadOwner);
+      assert.equal(options.guardOwner, guardSelfReadOwner);
       return handlePatternRequest(req, createClient, { ...options, emit: row => patternEvidence.push(row) });
     } },
   });
@@ -203,7 +200,7 @@ export async function verifyNativeEntries(root) {
   const patternCall = action => pattern.default(new Request('https://fixture.invalid/pattern', {
     method: 'POST', body: JSON.stringify({ action, timezone: 'UTC' }),
   }));
-  for (const [action, state, reads] of [['themes','EMPTY',14], ['lunar','PARTIAL',13]]) {
+  for (const [action, state, reads] of [['themes','EMPTY',12], ['lunar','PARTIAL',11]]) {
     const response = await patternCall(action);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('X-Shinka-Pattern-Version'), 'pattern-read/118');

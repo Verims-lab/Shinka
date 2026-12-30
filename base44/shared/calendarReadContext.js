@@ -5,7 +5,7 @@ import { calendarNativeFailure } from './productReadDiagnostics.js';
 import { createCalendarMutationTrace } from './calendarMutationTrace.js';
 
 export const CALENDAR_BACKEND_VERSION = 'calendar-readback/149';
-const entities = new Set(['AUTH', 'User', 'UserProfile', 'UserPreferences', 'UserPrivacyRequest', 'UserTermsAcceptance', 'AdminTestOperation', 'UserHealthConsent', 'UserHealthConsentEvent', 'HealthDataDeletionJob', 'UserPeriodRecord', 'UserCycleSettings', 'UserCyclePrediction', 'UserCyclePhaseDay', 'UserCalendarAction']);
+const entities = new Set(['AUTH', 'User', 'UserProfile', 'UserPreferences', 'OwnerRestriction', 'UserTermsAcceptance', 'UserHealthConsent', 'UserHealthConsentEvent', 'HealthDataDeletionJob', 'UserPeriodRecord', 'UserCycleSettings', 'UserCalendarAction']);
 const entityReads = new Set(['list', 'filter', 'count', 'get']);
 const methods = new Set([...entityReads, 'create', 'update', 'updateMany', 'delete', 'deleteMany']);
 function sleepForRetry(ms, signal) {

@@ -1,7 +1,7 @@
 import { InternalError } from './internalAuthorization.js';
 import { DOMAIN_SCHEMAS, physicalName } from './domainSchemas.js';
 import { createTestRepository } from './adminTestRepository.js';
-import { assertPrivacyAccess, HEALTH_CLEANUP } from './privacyPolicy.js';
+import { HEALTH_CLEANUP } from './privacyPolicy.js';
 
 const dailyCreateCapabilities = new WeakMap();
 export const guardedDailyCreate = client => dailyCreateCapabilities.get(client);
@@ -58,9 +58,8 @@ export function withNativeWriteChecks(client) {
     const actor = await authenticate();
     if (!owner) return actor;
     if (owner !== actor.id && actor.role !== 'admin') throw new InternalError('OWNER_REQUIRED', 403);
-    if ((await repository.lifecycle(owner))?.operation === 'DELETE_USER') throw new InternalError('ACCOUNT_DELETION_IN_PROGRESS', 403);
+    if ((await repository.restrictions(owner, { health })).current?.operation === 'DELETE_USER') throw new InternalError('ACCOUNT_DELETION_IN_PROGRESS', 403);
     if (owner !== actor.id && !await repository.user(owner)) throw new InternalError('AUTH_REQUIRED', 401);
-    await assertPrivacyAccess(client, owner, { health });
     return actor;
   };
   const mutate = async (name, handler, method, args, beforeWrite = null) => {

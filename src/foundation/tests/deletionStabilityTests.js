@@ -10,7 +10,7 @@ export const DELETION_STABILITY_TESTS = [
    const passes=f.measure.calls.filter(c=>['execute','resume'].includes(c.action));
    check(passes.every(c=>c.durationMs<30000),`pass exceeded existing 30s service window: ${passes.map(c=>c.durationMs).join(',')}`);
    check(!f.tables.User.some(u=>u.id==='ownerA')&&JSON.stringify(f.tables.User)===before,'actor/other native users changed');
-   check(f.tables.AdminTestOperation.length===1&&new Set(passes.map(c=>c.operationId)).size===1,'operation identity changed');
+   check(f.tables.OwnerRestriction.length===1&&new Set(passes.map(c=>c.operationId)).size===1,'operation identity changed');
  }],
  ['DX02','A different admin can inspect but cannot adopt or automatically resume another actor’s receipt',async()=>{
    const f=deletionFixture();const view=await f.preview();let hit=false;

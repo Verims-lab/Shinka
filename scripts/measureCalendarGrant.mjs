@@ -22,7 +22,9 @@ const baseVersion='103';
 process.setSourceMapsEnabled(true);Error.stackTraceLimit=30;
 const counts=m=>({reads:m.auth+m.entityReads,auth:m.auth,entityReads:m.entityReads,quotaReads:m.quotaReads,get:m.get,writes:m.writes,byGrantStep:m.byGrantStep,byStageCallerEntityMethod:m.byStageCallerEntityMethod});
 const month='2026-11',date='2026-11-16';
-async function exercise(runtime){
+async function exercise(runtime, historical){
+ const restrictionEntity=historical?'AdminTestOperation':'OwnerRestriction';
+ const restrictionStage=historical?'LIFECYCLE_OPERATION_READ':'LIFECYCLE_PRIVACY_READ';
  const results={};
  for(const mode of ['normal','partial','short-read-retry','event-reply-lost','period-reply-lost']){
   const env=await setup(runtime,createClient,0,{granted:false});env.f.state.time='2026-12-01T08:11:34.000Z';
@@ -56,8 +58,8 @@ async function exercise(runtime){
     phases.check=counts(await env.measure(()=>c.retry()));assert.equal(phases.check.writes,0);assert.equal(c.getSnapshot().canContinue,true);
     if(mode==='partial'){
      let blocked=false;
-     env.beforeSdkCall(call=>{if(!blocked&&call.stage.startsWith('CALENDAR_GRANT')&&call.entity==='AdminTestOperation'&&call.method==='filter'){blocked=true;env.provider.denyNextRead('AdminTestOperation',60000);}});
-     phases.blockedContinue=counts(await env.measure(()=>c.continueIntent()));assert.equal(env.http.at(-1).status,429);assert.equal(env.requests.at(-1).data.diagnostic.code,'RATE_LIMITED');assert.equal(env.requests.at(-1).data.diagnostic.stage,'LIFECYCLE_OPERATION_READ');assert.equal(env.http.at(-1).retryAfterHeader,'60');assert.equal(phases.blockedContinue.writes,0);assert.deepEqual(outcome(),partial);
+     env.beforeSdkCall(call=>{if(!blocked&&call.stage.startsWith('CALENDAR_GRANT')&&call.entity===restrictionEntity&&call.method==='filter'){blocked=true;env.provider.denyNextRead(restrictionEntity,60000);}});
+     phases.blockedContinue=counts(await env.measure(()=>c.continueIntent()));assert.equal(env.http.at(-1).status,429);assert.equal(env.requests.at(-1).data.diagnostic.code,'RATE_LIMITED');assert.equal(env.requests.at(-1).data.diagnostic.stage,restrictionStage);assert.equal(env.http.at(-1).retryAfterHeader,'60');assert.equal(phases.blockedContinue.writes,0);assert.deepEqual(outcome(),partial);
      const n=env.dispatched.length;await c.retry();await c.continueIntent();env.clock.advance(59999);env.timer.runDue();await c.retry();assert.equal(env.dispatched.length,n);env.clock.advance(1);env.timer.runDue();assert.equal(env.dispatched.length,n);
      env.beforeSdkCall(()=>{});
     }
@@ -84,12 +86,12 @@ for(const version of process.argv.includes('--baseline-only')?[baseVersion]:[bas
   execFileSync('git',['archive','--format=tar','--output',archive,baseline,'base44','src'],{cwd:root});execFileSync('tar',['-xf',archive,'-C',source]);
   try{await symlink(path.join(root,'node_modules'),path.join(source,'node_modules'),'junction');}catch(error){if(error.code!=='EEXIST')throw error;}
  }
- const runtime=await bundle(root,source,path.join(directory,'build-'+version));report[version]=await exercise(runtime);
+ const runtime=await bundle(root,source,path.join(directory,'build-'+version));report[version]=await exercise(runtime,version===baseVersion);
  console.log(version,Object.fromEntries(Object.entries(report[version]).map(([mode,r])=>[mode,Object.fromEntries(Object.entries(r.phases).map(([name,p])=>[name,[p.reads,p.writes]]))])));
  if(output)await writeFile(output,JSON.stringify(report,null,2)+'\n');
- const expected = version === baseVersion ? [22, 145, 123] : [17, 117, 105];
+ const expected = version === baseVersion ? [22, 145, 123] : [15, 103, 95];
  if (version === 'current') {
-  assert.ok(report[version].normal.phases.save.quotaReads <= 93, 'first-grant list/filter/count budget exceeded');
+  assert.ok(report[version].normal.phases.save.quotaReads <= 79, 'first-grant list/filter/count budget exceeded');
   assert.equal(report[version].normal.phases.save.get, 12, 'expected fresh identity at every admission');
  }
  const measured = [report[version].normal.phases.open, report[version].normal.phases.save, report[version].partial.phases.continue];

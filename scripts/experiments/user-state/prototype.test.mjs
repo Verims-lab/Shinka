@@ -79,7 +79,7 @@ test('same admitted health decision: current guard fixture versus centralized mo
   const f=fixture();await ready(f);await grant(f);let reads=0,auth=0;
   const owner='synthetic-owner';
   const tables={
-    User:[{id:owner,role:'user'}], UserPrivacyRequest:[], AdminTestOperation:[],
+    User:[{id:owner,role:'user'}], OwnerRestriction:[],
     UserTermsAcceptance:[{id:'terms',user_id:owner,terms_version:terms,status:'ACCEPTED',document_url:TERMS_URL,intent_id:crypto.randomUUID(),accepted_at:stamp}],
     UserProfile:[{id:'profile',user_id:owner,account_status:'ACTIVE'}],
     UserHealthConsent:[{id:'consent',user_id:owner,consent_status:'GRANTED',consent_version:health,granted_at:stamp,withdrawn_at:null}],
@@ -93,6 +93,6 @@ test('same admitted health decision: current guard fixture versus centralized mo
   const state=await calendarReader(client,principal).ownerAccess();
   const before=f.store.counts().reads;const actual=await f.service.read(f.request,true);const centralReads=f.store.counts().reads-before;
   assert.equal(state.consent.consent_status,'GRANTED');assert.equal(actual.allowed,true);
-  assert.equal(reads,8);assert.equal(auth,1);assert.equal(centralReads,1);
-  console.log(JSON.stringify({scope:'SYNTHETIC_GUARDS_NOT_SDK_NOT_ONBOARDING',legacyEntityReads:reads,legacyAuth:auth,centralUserReads:centralReads}));
+  assert.equal(reads,7);assert.equal(auth,1);assert.equal(centralReads,1);
+  console.log(JSON.stringify({scope:'SYNTHETIC_GUARDS_NOT_SDK_NOT_ONBOARDING',currentEntityReads:reads,currentAuth:auth,centralUserReads:centralReads}));
 });

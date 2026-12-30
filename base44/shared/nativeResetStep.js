@@ -20,7 +20,7 @@ export async function nativeResetStep({ client, reset, owner, body, perform, exp
   };
   await guard();
   const digest = await hashToolValue(Object.fromEntries(Object.entries(body).filter(([key]) => key !== 'action_id').sort(([a], [b]) => a.localeCompare(b))));
-  const rows = await store.AdminTestOperation.filter({ operation_id: reset.operation_id, target_id: owner }, 'id', 2);
+  const rows = await store.OwnerRestriction.filter({ operation_id: reset.operation_id, target_id: owner }, 'id', 2);
   if (rows.length !== 1 || rows[0].id !== reset.id) testToolError('TEST_RESET_STEP_CONFLICT');
   const receipts = rows[0].step_fingerprints || {};
   const key = body.action === 'initialize' ? 'initialize' : expected;
@@ -32,7 +32,7 @@ export async function nativeResetStep({ client, reset, owner, body, perform, exp
   }
   if (reset.stage !== expected) testToolError('TEST_RESET_STEP_CONFLICT');
   // Durable intent fingerprint, never profile or cycle values in this journal.
-  await store.AdminTestOperation.update(reset.id, { step_fingerprints: { ...receipts, [key]: digest } });
+  await store.OwnerRestriction.update(reset.id, { step_fingerprints: { ...receipts, [key]: digest } });
   const originalSaveCycle = persistence.saveCycle;
   persistence.saveCycle = async input => {
     const snapshot = await calendarReader(client, principal).confirmedSnapshot();
@@ -45,7 +45,7 @@ export async function nativeResetStep({ client, reset, owner, body, perform, exp
   };
   const { result } = await perform({ persistence });
   await guard();
-  const checked = await store.AdminTestOperation.filter({ id: reset.id, target_id: owner }, 'id', 2);
+  const checked = await store.OwnerRestriction.filter({ id: reset.id, target_id: owner }, 'id', 2);
   if (checked.length !== 1 || checked[0].step_fingerprints?.[key] !== digest || checked[0].stage !== expected) testToolError('TEST_RESET_STEP_CONFLICT');
   const completed = nextStage === 'DONE';
   if (completed) {
@@ -54,7 +54,7 @@ export async function nativeResetStep({ client, reset, owner, body, perform, exp
     if (!existing.length) await store.AdminAuditLog.create(audit);
     if ((await store.AdminAuditLog.filter(audit, 'id', 2)).length !== 1) testToolError('TEST_AUDIT_UNCONFIRMED');
   }
-  await store.AdminTestOperation.update(reset.id, { stage: nextStage, status: completed ? 'COMPLETED' : 'RESET_ACTIVE',
+  await store.OwnerRestriction.update(reset.id, { stage: nextStage, status: completed ? 'COMPLETED' : 'RESET_ACTIVE',
     progressed_at: new Date().toISOString(), ...(completed ? { completed_at: new Date().toISOString() } : {}) });
   const saved = await repository.operation(owner, reset.operation_id);
   if (saved?.stage !== nextStage || saved.status !== (completed ? 'COMPLETED' : 'RESET_ACTIVE')) testToolError('TEST_RESET_STEP_UNCONFIRMED');

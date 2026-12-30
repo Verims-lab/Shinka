@@ -8,7 +8,7 @@ import { createGeoNamesGuard } from '../../../base44/shared/geonamesGuard.js';
 // Actual services -> HTTP entries -> shared native adapter -> isolated SDK IO.
 export async function closureFixture(owner = 'ownerA') {
   const f = dailyFixture(); f.rows.user_profile.length = 0; f.rows.user_preferences.length = 0;
-  f.client.asServiceRole.entities.UserPrivacyRequest = {filter:async()=>[]};
+  f.client.asServiceRole.entities.OwnerRestriction = {filter:async()=>[]};
   f.client.auth.me = async () => ({id:owner, role:'user'});
   let providerConstructions = 0;
   const guard = createGeoNamesGuard();

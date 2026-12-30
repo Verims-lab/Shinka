@@ -197,17 +197,17 @@ export const HEALTH_READ_RETRY_TESTS = [
   check(calls===0&&error.diagnostic.code==='TIMEOUT');
  }],
  ['HD16','Readonly content admission runs once per request, retains gates, forwards safe retry delay and identifies lifecycle substage',async()=>{
-  const counters={auth:0,user:0,privacy:0,operations:0};let failStage=null,role='admin';
+  const counters={auth:0,user:0,privacy:0};let failStage=null,role='admin';
   const read=(key,rows)=>async()=>{counters[key]++;if(failStage===key)throw {status:429,headers:{'retry-after':'2'},message:'PRIVATE'};return rows();};
   const client=withUserLifecycle({auth:{me:async()=>{counters.auth++;return {id:'synthetic-admin',role};}},asServiceRole:{entities:{
-   User:{filter:read('user',()=>[{id:'synthetic-admin',role}])},UserPrivacyRequest:{filter:read('privacy',()=>[])},AdminTestOperation:{filter:read('operations',()=>[])},
+   User:{filter:read('user',()=>[{id:'synthetic-admin',role}])},OwnerRestriction:{filter:read('privacy',()=>[])},
   }}});
   const deps={source:contentFixture().source,decision:{status:'PENDING_PRODUCT_DECISION'}};
   const request=()=>new Request('https://fixture.invalid',{method:'POST',body:JSON.stringify({action:'verify'})});
   const response=await handleContentLibraryRequest(request(),()=>client,deps);check(response.status===200&&Object.values(counters).every(n=>n===1));
   role='user';check((await handleContentLibraryRequest(request(),()=>client,deps)).status===403);role='admin';
   await rejected(()=>contentLibraryOperation(client,{action:'verify'},deps,{id:'synthetic-admin',role:'admin'}));
-  for(const [key,stage] of [['user','LIFECYCLE_USER_READ'],['privacy','LIFECYCLE_PRIVACY_READ'],['operations','LIFECYCLE_OPERATION_READ']]){
+  for(const [key,stage] of [['user','LIFECYCLE_USER_READ'],['privacy','LIFECYCLE_PRIVACY_READ']]){
    failStage=key;const r=await handleContentLibraryRequest(request(),()=>client,deps),body=await r.json();
    check(r.status===503&&r.headers.get('retry-after')==='2'&&body.diagnostic.stage===stage&&body.diagnostic.httpStatus===429);safe(body);
    check(healthReadDiagnostic({response:{status:r.status,data:body}}).code==='RATE_LIMITED');

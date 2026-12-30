@@ -4,7 +4,7 @@ const copy = {
   tr: {
     title: 'Hesap ve Gizlilik', back: 'Geri', withdraw: 'Sağlık verisi onamımı geri çek', delete: 'Hesabımı sil',
     withdrawTitle: 'Sağlık verisi onamını geri çekmek istiyor musun?', deleteTitle: 'Hesabını silmek istiyor musun?',
-    withdrawBody: 'Döngü ayarların, regl kayıtların, tahminlerin, hesaplanan evrelerin ve takvim işlem kayıtların temizlenecek. Hesabın, profilin, geçmiş günlük içeriklerin ve onam tarihçen korunacak. Temizlik bitene kadar sağlık verilerin işlenmeyecek',
+    withdrawBody: 'Döngü ayarların, regl kayıtların ve takvim işlem kayıtların temizlenecek. Tahminler ve döngü evreleri artık gösterilmeyecek. Hesabın, profilin, geçmiş günlük içeriklerin ve onam tarihçen korunacak. Temizlik bitene kadar sağlık verilerin işlenmeyecek',
     deleteBody: "Hesabın ve kişisel bilgilerin uygulamadan kaldırılacak ve artık Shinka'ya erişemeyeceksin. Kalıcı silme, doğrulanana kadar beklemede kalacak.",
     cancel: 'Vazgeç', confirmWithdraw: 'Onamı geri çek ve temizle', confirmDelete: 'Hesabımı Sil',
     loading: 'Durum kontrol ediliyor', inProgress: 'Talebin devam ediyor. Henüz tamamlanmadı', unavailable: 'Durum geçici olarak sorgulanamadı. Lütfen tekrar dene', timeout: 'Durum kontrolü zamanında tamamlanamadı. Lütfen tekrar dene', signInRequired: 'Durumu kontrol etmek için mevcut sağlayıcınla yeniden giriş yap. Profilini veya onboarding adımlarını tamamlaman gerekmez', progress: 'Talebin işleniyor', partial: 'Bu cihazda bir talep kayıtlı. Sonucu henüz doğrulanmadı',
@@ -26,7 +26,7 @@ const copy = {
   en: {
     title: 'Account & Privacy', back: 'Back', withdraw: 'Withdraw my health data consent', delete: 'Delete my account',
     withdrawTitle: 'Withdraw health data consent?', deleteTitle: 'Delete your account?',
-    withdrawBody: 'Your cycle settings, period records, predictions, calculated phases and calendar operation records will be cleared. Your account, profile, past daily content and consent history will remain. Health data processing stops while cleanup is pending',
+    withdrawBody: 'Your cycle settings, period records and calendar actions will be cleared. Predictions and cycle phases will no longer appear. Your account, profile, past daily content and consent history will remain. Health data processing stops while cleanup is pending',
     deleteBody: 'Your account and personal information will be removed from the app, and you will no longer be able to access Shinka. Permanent deletion will remain pending until it is verified.',
     cancel: 'Cancel', confirmWithdraw: 'Withdraw consent and clear data', confirmDelete: 'Delete Account',
     loading: 'Checking status', inProgress: 'Your request is in progress. It is not complete yet', unavailable: 'Status is temporarily unavailable. Please try again', timeout: 'The status check did not finish in time. Please try again', signInRequired: 'Sign in again with your existing provider to check the status. You do not need to complete your profile or onboarding', progress: 'Processing your request', partial: 'A request is saved on this device. Its outcome has not yet been verified',

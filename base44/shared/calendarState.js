@@ -1,7 +1,7 @@
 import { InternalError } from './internalAuthorization.js';
 import { assertActiveAccount, assertHealthConsent } from './domainSecurity.js';
-import { DOMAIN_SCHEMAS } from './domainSchemas.js';
-import { validateDomainRecord } from './domainValidation.js';
+import { DERIVED_SHAPES, DOMAIN_SCHEMAS } from './domainSchemas.js';
+import { validateProjection, validateDomainRecord } from './domainValidation.js';
 import { validatedOnboardingGrant, onboardingGrantEvent } from './onboardingConsent.js';
 import { HEALTH_CONSENT_VERSION } from './onboardingDependencies.js';
 import { calculateCalendar, orderedPeriods, validatePeriodChange } from './calendarCalculation.js';
@@ -82,7 +82,7 @@ export function planCalendarChange(state, owner, request, today, instant, newId)
       const record = existing || { id: newId(), ...row, user_id: owner, calculated_at: instant };
       if (!record.id) fail('CALENDAR_DATA_CONFLICT');
       // Validate reused cache rows before publication too, not only on readback.
-      validateDomainRecord(entity, Object.fromEntries(Object.keys(DOMAIN_SCHEMAS[entity].properties).map(field => [field, record[field]])));
+      validateProjection(entity, Object.fromEntries(Object.keys(DERIVED_SHAPES[entity].properties).map(field => [field, record[field]])));
       return record;
     });
   };
@@ -101,7 +101,7 @@ export function verifyCalendarCommit(state, owner, today) {
     expected[key].forEach(row => {
       const saved = byDate.get(row[identity]);
       if (!saved?.id || saved.user_id !== owner || Object.entries(row).some(([field, value]) => saved[field] !== value)) fail('CALENDAR_READBACK_CONFLICT');
-      validateDomainRecord(entity, Object.fromEntries(Object.keys(DOMAIN_SCHEMAS[entity].properties).map(field => [field, saved[field]])));
+      validateProjection(entity, Object.fromEntries(Object.keys(DERIVED_SHAPES[entity].properties).map(field => [field, saved[field]])));
     });
   }
 }

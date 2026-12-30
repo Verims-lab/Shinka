@@ -18,17 +18,21 @@ process.setSourceMapsEnabled(true);
 Error.stackTraceLimit = 35;
 
 // Compare the public response and the nested native failure separately.
-const faults = {
+const faults = isPublished100 => ({
   UserProfile:['ONBOARDING_OPERATION_FAILED',500,'ONBOARDING_HYDRATE',429,'ONBOARDING_PROFILE_READ'],
   UserPreferences:['ONBOARDING_OPERATION_FAILED',500,'ONBOARDING_HYDRATE',429,'ONBOARDING_PREFERENCES_READ'],
   UserDailyMessage:['ONBOARDING_OPERATION_FAILED',500,'ONBOARDING_HYDRATE',429,'ONBOARDING_DAILY_READ'],
   UserTermsAcceptance:['TERMS_RATE_LIMITED',429,'ONBOARDING_HYDRATE',429,'TERMS_READ'],
-  AdminTestOperation:['TEST_LIFECYCLE_UNAVAILABLE',503,'LIFECYCLE_OPERATION_READ',503,'LIFECYCLE_OPERATION_READ'],
-  UserPrivacyRequest:['TEST_LIFECYCLE_UNAVAILABLE',503,'LIFECYCLE_PRIVACY_READ',503,'LIFECYCLE_PRIVACY_READ'],
-};
+  ...(isPublished100 ? {
+    AdminTestOperation:['TEST_LIFECYCLE_UNAVAILABLE',503,'LIFECYCLE_OPERATION_READ'],
+    UserPrivacyRequest:['TEST_LIFECYCLE_UNAVAILABLE',503,'LIFECYCLE_PRIVACY_READ'],
+  } : {
+  OwnerRestriction:['TEST_LIFECYCLE_UNAVAILABLE',503,'LIFECYCLE_PRIVACY_READ',503,'LIFECYCLE_PRIVACY_READ'],
+  }),
+});
 async function measure(runtime, isPublished100) {
-  const observations = [];
-  for (const fault of [null,...Object.keys(faults)]) {
+  const observations = [], expected = faults(isPublished100);
+  for (const fault of [null,...Object.keys(expected)]) {
     const env = await setup(runtime,createClient);
     try {
       await env.f.today(); // Complete the fixture locally, before the measured SDK requests.
@@ -43,7 +47,7 @@ async function measure(runtime, isPublished100) {
       assert.equal(app.outcomes[0].status,200);
       if (fault) {
         assert.equal(env.provider.denials.at(-1).name,fault);
-        const [code,oldStatus,oldStage,status,stage] = faults[fault];
+        const [code,oldStatus,oldStage,status,stage] = expected[fault];
         const actual = app.outcomes[1];
         assert.equal(actual.status,isPublished100 ? oldStatus : status);
         assert.equal(actual.code,code);
@@ -53,8 +57,8 @@ async function measure(runtime, isPublished100) {
         assert.ok(actual.hasRequestId && actual.hasDuration);
       } else {
         assert.equal(app.outcomes[1].status,200);
-        assert.equal(session.auth + session.entityReads,isPublished100 ? 6 : 5);
-        assert.equal(hydrate.auth + hydrate.entityReads,10);
+        assert.equal(session.auth + session.entityReads,isPublished100 ? 6 : 4);
+        assert.equal(hydrate.auth + hydrate.entityReads,isPublished100 ? 10 : 7);
       }
       observations.push({ injected429At:fault, session, hydrate, outcomes:app.outcomes });
     } finally { await env.provider.close(); }

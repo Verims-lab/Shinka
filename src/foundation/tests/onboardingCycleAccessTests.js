@@ -48,7 +48,7 @@ export const ONBOARDING_CYCLE_ACCESS_TESTS = [
       };
       // A profile can appear while the fresh admission is still in flight.
       f.state.after = call => {
-        if (scenario === 'profile' && call.name === 'UserPrivacyRequest') {
+        if (scenario === 'profile' && call.name === 'OwnerRestriction') {
           sdk.rows.user_profile.push(structuredClone(f.tables.UserProfile[0]));
         }
       };
@@ -78,7 +78,7 @@ export const ONBOARDING_CYCLE_ACCESS_TESTS = [
     await write();
     check(state.authReads === 2 && f.tables.UserHealthConsent.length === 1);
     const phases = f.state.calls.map(call => call.name + '.' + call.method);
-    const admission = ['User.filter', 'UserTermsAcceptance.filter', 'AdminTestOperation.filter', 'UserPrivacyRequest.filter'];
+    const admission = ['User.filter', 'UserTermsAcceptance.filter', 'OwnerRestriction.filter'];
     check(JSON.stringify(phases) === JSON.stringify([...admission, 'UserHealthConsent.create', ...admission]));
     for (const args of [
       ['UserProfile', 'create', [{ user_id: 'ownerA' }]],
@@ -111,7 +111,7 @@ export const ONBOARDING_CYCLE_ACCESS_TESTS = [
         if (call.name !== 'UserTermsAcceptance') return;
         f.state.after = null;
         if (change === 'WITHDRAW_HEALTH') {
-          f.tables.UserPrivacyRequest.push({ id: 'request', user_id: 'ownerA', request_key: 'test', kind: change, status: 'IN_PROGRESS', requested_at: f.now().toISOString() });
+          f.tables.OwnerRestriction.push({ id: 'request', user_id: 'ownerA', request_key: 'test', kind: change, status: 'IN_PROGRESS', requested_at: f.now().toISOString() });
         } else {
           seedLegacyReset(f, change === 'DELETE_USER' ? { operation: change, status: 'RUNNING', stage: 'START' } : {});
         }

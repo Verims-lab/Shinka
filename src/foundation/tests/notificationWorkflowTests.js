@@ -49,7 +49,7 @@ export const NOTIFICATION_WORKFLOW_TESTS = [
    const f=notificationFixture();
    if(mode==='removed')f.tables.User=f.tables.User.filter(u=>u.id!=='ownerA');
    if(mode==='inactive')f.tables.UserProfile[0].account_status='INACTIVE';
-   if(mode==='deletion')f.tables.AdminTestOperation.push({id:'synthetic-delete',target_id:'ownerA',operation:'DELETE_USER',status:'RUNNING'});
+   if(mode==='deletion')f.tables.OwnerRestriction.push({id:'synthetic-delete',target_id:'ownerA',operation:'DELETE_USER',status:'RUNNING'});
    if(mode==='preference')f.tables.UserPreferences[0].notifications_enabled=false;
    if(mode==='permission')f.device.permission='DENIED';
    if(mode==='support')f.device.support='UNKNOWN';

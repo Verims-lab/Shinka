@@ -36,7 +36,7 @@ export const DELETION_UI_TESTS=[
     check(host.textContent.includes('Kullanıcı silindi.')&&!q('[data-test-target]'),'unconfirmed success or stale card');
     check(f.measure.calls.filter(c=>c.action==='execute').length===1,'double-click/new operation');
    },context);
-   const count=f.state.calls.length,id=f.tables.AdminTestOperation[0].operation_id;
+   const count=f.state.calls.length,id=f.tables.OwnerRestriction[0].operation_id;
    await mounted(f,f.request,async({until,host})=>{await until(()=>host.textContent.includes(TEST_TOOLS_COPY.tr.deletedResult));check(host.textContent.includes(id),'reload changed operation');},context,true);
    check(f.state.calls.slice(count).every(c=>c.method==='filter'),'reload mutated');
   }finally{if(saved===null)sessionStorage.removeItem(KEY);else sessionStorage.setItem(KEY,saved);}
@@ -64,7 +64,7 @@ export const DELETION_UI_TESTS=[
   await rejects(()=>adminTestRequest('execute',{target_id:'ownerA',operation:'DELETE_USER',confirmation:true,preview_token:view.preview_token,request_id:id},delayed,5),'TEST_TOOLS_TIMEOUT');
   // Await actual admission even if a busy browser delivered the timer first.
   while(!finished)await testEventTurn(context.signal);if(typeof release!=='function')throw new Error('MISSING_ADMISSION');release();
-  check((await f.status(id)).result_state==='PARTIAL'&&f.tables.AdminTestOperation.length===1,'deadline lost receipt');
+  check((await f.status(id)).result_state==='PARTIAL'&&f.tables.OwnerRestriction.length===1,'deadline lost receipt');
   const invalid={functions:{invoke:async()=>({data:{result_state:'COMPLETED',job:{target_id:'ownerB',operation_id:id,status:'COMPLETED'}}})}};
   await rejects(()=>adminTestRequest('status',{target_id:'ownerA',operation_id:id},invalid),'TEST_TOOLS_RESPONSE_INVALID');
   check((await f.client('adminA').auth.me()).id==='adminA','transport failure logged out actor');

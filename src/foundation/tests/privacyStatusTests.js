@@ -24,7 +24,7 @@ export const PRIVACY_STATUS_TESTS = [
     f.once('after', call => call.method === 'delete' && call.name === 'UserCalendarAction');
     await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')));
     check(profile?.account_status === 'INACTIVE', 'profile must remain inactive');
-    check(f.tables.UserPrivacyRequest[0]?.status === 'IN_PROGRESS', 'native removal checkpoint must remain unset');
+    check(f.tables.OwnerRestriction[0]?.status === 'IN_PROGRESS', 'native removal checkpoint must remain unset');
     check(!f.tables.UserCalendarAction.some(row => row.id === 'privacy-receipt'), 'first cleanup write must survive the lost reply');
     check(f.tables.UserPeriodRecord.some(row => row.id === 'privacy-period'), 'later cleanup must not run');
     f.state.time = '2026-10-28T12:00:00.000Z';
@@ -44,15 +44,15 @@ export const PRIVACY_STATUS_TESTS = [
     check((await withUserLifecycle(f.raw()).auth.me()).role === 'admin');
     check((await f.request('status', { kind: 'DELETE_ACCOUNT' })).state === 'IDLE');
     await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')), 'PRIVACY_ADMIN_PROTECTED');
-    check(writes(f) === 0 && f.tables.UserPrivacyRequest.length === 0);
+    check(writes(f) === 0 && f.tables.OwnerRestriction.length === 0);
 
     owner.role = 'user';
     f.once('before', call => call.method === 'delete' && call.name === 'User');
     await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT')));
     owner.role = 'admin';
-    check(f.tables.UserPrivacyRequest[0]?.status === 'NATIVE_REMOVAL_PENDING');
+    check(f.tables.OwnerRestriction[0]?.status === 'NATIVE_REMOVAL_PENDING');
     check(!f.tables.UserProfile.some(row => row.user_id === 'ownerA'));
-    const count = writes(f), saved = JSON.stringify(f.tables.UserPrivacyRequest);
+    const count = writes(f), saved = JSON.stringify(f.tables.OwnerRestriction);
     const c = createPrivacyController(f.request, memoryRecovery(), { deletionRestricted: true, signal: () => {} });
     await rejects(() => withUserLifecycle(f.raw()).auth.me(), 'ACCOUNT_DELETION_IN_PROGRESS');
     await c.load();
@@ -62,7 +62,7 @@ export const PRIVACY_STATUS_TESTS = [
     await rejects(() => f.request('read'), 'PRIVACY_ADMIN_DELETION_REVIEW_REQUIRED');
     await rejects(() => f.request('resume', { kind: 'DELETE_ACCOUNT' }), 'PRIVACY_ADMIN_PROTECTED');
     check((await f.request('status', { kind: 'DELETE_ACCOUNT' }, 'ownerB')).state === 'IDLE');
-    check(writes(f) === count && JSON.stringify(f.tables.UserPrivacyRequest) === saved && owner.role === 'admin');
+    check(writes(f) === count && JSON.stringify(f.tables.OwnerRestriction) === saved && owner.role === 'admin');
     c.dispose();
   }],
   ['PR21', 'Status separates HTTP auth, transient service/network, timeout and malformed success without automatic writes/retries', withTestClock(async clock => {
@@ -85,17 +85,17 @@ export const PRIVACY_STATUS_TESTS = [
     const c = createPrivacyController(async (action, body, options) => { if (action === 'begin') { begins++; await held.promise; } return f.request(action, body, options); }, recovery, { signal: () => {} });
     await c.load(); c.select('DELETE_ACCOUNT'); const first = c.confirm(), second = c.confirm();
     check(first === second); held.resolve(); await first;
-    check(begins === 1 && f.tables.UserPrivacyRequest.length === 1); c.dispose();
-    const operation = f.tables.UserPrivacyRequest[0].id, receipt = JSON.stringify(f.tables.PrivacyRecoveryReceipt), count = writes(f), gate = deferred(); let reads = 0;
+    check(begins === 1 && f.tables.OwnerRestriction.length === 1); c.dispose();
+    const operation = f.tables.OwnerRestriction[0].id, receipt = JSON.stringify(f.tables.PrivacyRecoveryReceipt), count = writes(f), gate = deferred(); let reads = 0;
     const reopened = createPrivacyController(async (action, body) => { check(action === 'status'); reads++; await gate.promise; return f.request(action, body, null); }, recovery, { signal: () => {} });
     const a = reopened.load(), b = reopened.check(); check(a === b); gate.resolve(); await a;
     await reopened.check(); check(reads === 2 && reopened.getSnapshot().value.state === 'PLATFORM_PENDING');
-    check(writes(f) === count && f.tables.UserPrivacyRequest[0].id === operation && JSON.stringify(f.tables.PrivacyRecoveryReceipt) === receipt); reopened.dispose();
+    check(writes(f) === count && f.tables.OwnerRestriction[0].id === operation && JSON.stringify(f.tables.PrivacyRecoveryReceipt) === receipt); reopened.dispose();
   }],
   ['PR23', 'Expired recovery is denied anonymously; current owner can only reread its existing request without renewing or replacing the receipt', async () => {
     const f = privacyFixture(), recovery = memoryRecovery(); f.once('before', c => c.method === 'delete');
     await rejects(() => f.request('begin', privacyIntent('DELETE_ACCOUNT'))); recovery.save(intent()); f.state.time = '2026-10-23T12:00:00.000Z';
-    const count = writes(f), original = JSON.stringify(f.tables.UserPrivacyRequest), receipt = JSON.stringify(f.tables.PrivacyRecoveryReceipt);
+    const count = writes(f), original = JSON.stringify(f.tables.OwnerRestriction), receipt = JSON.stringify(f.tables.PrivacyRecoveryReceipt);
     let reads = 0;
     const anonymous = createPrivacyController((action, body) => { reads++; return f.request(action, body, null); }, recovery, { signal: () => {} });
     await rejects(() => f.request('status', { kind: 'DELETE_ACCOUNT', recovery_key: 'malformed' }, null), 'PRIVACY_RECOVERY_INVALID');
@@ -103,14 +103,14 @@ export const PRIVACY_STATUS_TESTS = [
     await rejects(() => withUserLifecycle(f.raw()).auth.me(), 'ACCOUNT_DELETION_IN_PROGRESS');
     const owner = createPrivacyController(f.request, recovery, { signal: () => {} }); await owner.load();
     check(owner.getSnapshot().value.state === 'IN_PROGRESS' && !owner.getSnapshot().error); owner.dispose();
-    check(JSON.stringify(f.tables.UserPrivacyRequest) === original && JSON.stringify(f.tables.PrivacyRecoveryReceipt) === receipt && writes(f) === count);
+    check(JSON.stringify(f.tables.OwnerRestriction) === original && JSON.stringify(f.tables.PrivacyRecoveryReceipt) === receipt && writes(f) === count);
     await rejects(() => f.request('status', intent(), 'ownerB'), 'PRIVACY_RECOVERY_INVALID');
     const other = await f.request('status', { kind: 'DELETE_ACCOUNT' }, 'ownerB'); check(other.state === 'IDLE');
-    check((await f.http({ action: 'status', ...intent(), request_id: f.tables.UserPrivacyRequest[0].id }, 'ownerB')).status === 400);
+    check((await f.http({ action: 'status', ...intent(), request_id: f.tables.OwnerRestriction[0].id }, 'ownerB')).status === 400);
   }],
   ['PR24', 'A recovery receipt and returned operation must match their queried hash and ID', async () => {
     const f = privacyFixture(); await f.request('begin', privacyIntent('DELETE_ACCOUNT')); const count = writes(f);
-    for (const name of ['PrivacyRecoveryReceipt', 'UserPrivacyRequest']) {
+    for (const name of ['PrivacyRecoveryReceipt', 'OwnerRestriction']) {
       const raw = f.raw(null), entities = raw.asServiceRole.entities;
       const forged = { ...raw, asServiceRole: { entities: new Proxy(entities, { get(target, key) {
         return key === name ? { filter: async () => [{ ...f.tables[name][0], ...(name === 'PrivacyRecoveryReceipt' ? { token_hash: 'b'.repeat(64) } : { id: 'another-operation' }) }] } : target[key];

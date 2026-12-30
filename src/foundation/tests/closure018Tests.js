@@ -78,9 +78,9 @@ export const CLOSURE018_TESTS=[
  }],
  ['E06','Missing user is distinct from failed reads; incomplete deletion cannot report success',async()=>{
    const f=nativeFixture();await rejects(()=>f.tools({action:'lookup',target_id:'absent'}),'TEST_USER_NOT_FOUND');
-   const done=await f.execute(await f.preview('DELETE_USER'));f.tables.AdminTestOperation[0].status='RUNNING';
+   const done=await f.execute(await f.preview('DELETE_USER'));f.tables.OwnerRestriction[0].status='RUNNING';
    check((await f.tools({action:'lookup',target_id:'ownerA'})).result_state==='PARTIAL');
-   f.state.before=async c=>{if(c.name==='AdminTestOperation')throw new Error('synthetic unavailable');};
+   f.state.before=async c=>{if(c.name==='OwnerRestriction')throw new Error('synthetic unavailable');};
    const failure=await rejects(()=>f.tools({action:'status',target_id:'ownerA',operation_id:done.job.operation_id}),'TEST_LIFECYCLE_UNAVAILABLE');check(failure.code!=='TEST_USER_NOT_FOUND');
  }],
  ['E07','Save confirmation remains saved if list fails; uncertain write has a separate state',async()=>{

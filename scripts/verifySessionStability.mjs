@@ -46,11 +46,11 @@ await test('SS02b reset separates in-flight work and stale success', async () =>
   check(runs === 3, 'old success throttled the new session');
 });
 await test('SS05 nativeReadiness sequential, one retry per schema', async () => {
-  let inFlight = 0, peak = 0, waits = 0; const fails = { UserPrivacyRequest: 1, PrivacyRecoveryReceipt: 9 };
+  let inFlight = 0, peak = 0, waits = 0; const fails = { OwnerRestriction: 1, PrivacyRecoveryReceipt: 9 };
   const entities = new Proxy({}, { get: (_, name) => ({ filter: async () => { inFlight++; peak = Math.max(peak, inFlight); await Promise.resolve(); inFlight--; if ((fails[name] ?? 0) > 0) { fails[name]--; throw http(429); } return [{ id: 'r' }]; } }) });
   const result = await nativeReadiness({ auth: { me: async () => ({ id: 'adminA', role: 'admin' }) }, asServiceRole: { entities } }, { wait: async () => { waits++; } });
   const by = Object.fromEntries(result.schemas.map(r => [r.name, r]));
-  check(peak === 1 && waits === 2, `peak ${peak} waits ${waits}`); check(by.UserPrivacyRequest.readable && by.PrivacyRecoveryReceipt.diagnostic.code === 'RATE_LIMITED');
+  check(peak === 1 && waits === 2, `peak ${peak} waits ${waits}`); check(by.OwnerRestriction.readable && by.PrivacyRecoveryReceipt.diagnostic.code === 'RATE_LIMITED');
 });
 await test('SS05b budget only gates retries (not a hard timeout)', async () => {
   let t = 0, waits = 0; const entities = new Proxy({}, { get: () => ({ filter: async () => { t += 4000; throw http(429); } }) });
@@ -58,8 +58,8 @@ await test('SS05b budget only gates retries (not a hard timeout)', async () => {
   check(waits === 1, `waits ${waits}`);
 });
 await test('SS04n actual Health predicate in Node (not browser SS04/SS10)', async () => {
-  const names=['AdminTestOperation','UserCalendarAction','InternalHealthRun','UserPrivacyRequest','PrivacyRecoveryReceipt'];
-  const good=()=>({authority:'BASE44_NATIVE_V1',strategyVersion:'native-continuation/3',daily:'IMMUTABLE_CANDIDATES',calendar:'OBSERVATIONS_AND_RECEIPTS',reset:'LEGACY_PROGRESS_ONLY',deletion:'TARGET_LIFECYCLE_RESUMABLE',schemas:names.map(name=>({name,readable:true,sampledRows:0}))});
+  const names=['OwnerRestriction','UserCalendarAction','InternalHealthRun','UserTermsAcceptance','PrivacyRecoveryReceipt'];
+  const good=()=>({authority:'BASE44_NATIVE_V1',strategyVersion:'native-continuation/4',daily:'PROFILE_CLAIM_AND_IMMUTABLE_CANDIDATES',calendar:'OBSERVATIONS_AND_RECEIPTS',reset:'LEGACY_PROGRESS_ONLY',deletion:'TARGET_LIFECYCLE_RESUMABLE',schemas:names.map(name=>({name,readable:true,sampledRows:0}))});
   const status=async(value,feature='daily')=>(await nativePrerequisite({nativeReadiness:async()=>value},feature)).status;
   check(await status(good())==='PASS','valid contract');
   check((await nativePrerequisite({nativeReadiness:async()=>{throw http(429);}},'wrong-feature')).status==='FAIL','unknown feature hidden by thrown 429');

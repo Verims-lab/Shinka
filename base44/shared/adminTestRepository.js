@@ -1,5 +1,5 @@
 import { physicalName } from './domainSchemas.js';
-import { readPrivacyRequests } from './privacyPolicy.js';
+import { readPrivacyRequests, checkPrivacy, validatePrivacyRequests, PRIVACY_REQUEST_FIELDS } from './privacyPolicy.js';
 import { deleteAndVerifyAbsent } from './ownedCleanup.js';
 import { isExactEntityId, readExactEntity } from './readExactEntity.js';
 import { testDeletionPass } from './testDeletionPass.js';
@@ -8,11 +8,11 @@ import { DELETED_ENTITIES, RETAINED_ENTITIES, OPERATION_ENTITY, OPERATION_FIELDS
 // SDK 0.8.54 positional pagination. Health values/snapshots are never selected;
 // name/email are selected only for the admin's explicit target lookup/preview.
 const pageSize = 100;
+const operationFields = [...OPERATION_FIELDS, 'user_id', 'kind', 'request_key'];
+const accessFields = [...new Set([...operationFields, ...PRIVACY_REQUEST_FIELDS])];
 const baseFields = ['id', 'user_id', 'updated_date'];
 const extras = {
   user_profile: ['account_status'],
-  user_cycle_prediction: ['reference_period_id'],
-  user_cycle_phase_day: ['reference_period_id'],
   notification_delivery: ['daily_message_id', 'delivery_status'],
   health_data_deletion_job: ['protection_event_id', 'job_status'],
   admin_audit_log: ['admin_user_id', 'target_user_id'],
@@ -60,16 +60,42 @@ export function createTestRepository(client, { clock = () => performance.now(), 
     return row ? { id: row.id, role: row.role, full_name: !exact ? row.full_name || null : null, email: !exact ? row.email || null : null } : null;
   }
   async function operation(target, id) {
-    const rows = await scan(OPERATION_ENTITY, { target_id: target, operation_id: id }, OPERATION_FIELDS, 100);
+    const rows = await scan(OPERATION_ENTITY, { target_id: target, operation_id: id }, operationFields, 100);
     if (rows.length > 1 || rows.some(row => row.target_id !== target || row.operation_id !== id)) testToolError('TEST_OPERATION_STATE_INVALID');
     return rows[0] ? projectOperation(rows[0]) : null;
   }
   async function lifecycle(target) {
-    const rows = await scan(OPERATION_ENTITY, { target_id: target }, OPERATION_FIELDS);
+    const rows = await scan(OPERATION_ENTITY, { target_id: target }, operationFields);
+    return activeOperation(rows, target);
+  }
+  function activeOperation(rows, target) {
     if (rows.some(row => row.target_id !== target)) testToolError('TEST_OWNER_CONFLICT', 403);
     const active = rows.map(projectOperation).filter(row => row.status !== 'COMPLETED' || row.operation === 'DELETE_USER');
     if (active.length > 1) testToolError('TEST_OPERATION_STATE_INVALID');
     return active[0] || null; // Completed DELETE is a permanent tombstone.
+  }
+  // One fresh server-side read, after Terms where applicable. Completed
+  // withdrawals are history, except for the applicationSession revision.
+  // Never exclude a completed DELETE, a reset or an unknown restriction.
+  async function restrictionRows(owner, revision) {
+    const privacyScope = revision ? [{ user_id: owner }] : [
+      { user_id: owner, status: { $ne: 'COMPLETED' } },
+      { user_id: owner, kind: { $ne: 'WITHDRAW_HEALTH' } },
+    ];
+    const rows = await scan(OPERATION_ENTITY, { $or: [{ target_id: owner }, ...privacyScope] }, accessFields);
+    const privacy = validatePrivacyRequests(rows.filter(row => row.user_id != null), owner);
+    const current = activeOperation(rows.filter(row => row.user_id == null), owner);
+    return { current, privacy };
+  }
+  async function restrictions(owner, { health = false, revision = false } = {}) {
+    const { current, privacy } = await restrictionRows(owner, revision);
+    return { current, privacy: checkPrivacy(privacy, health) };
+  }
+  // Privacy recovery must see its own deletion request even while normal
+  // admissions are denied. Preserve most-recent-first request semantics.
+  async function privacyState(owner) {
+    const { current, privacy } = await restrictionRows(owner, true);
+    return { current, requests: privacy.sort((a, b) => b.requested_at.localeCompare(a.requested_at)) };
   }
   async function target(targetId, identity = undefined, { deletionGuard = false } = {}) {
     const privacy = await readPrivacyRequests(client, targetId);
@@ -93,8 +119,6 @@ export function createTestRepository(client, { clock = () => performance.now(), 
     // Both outgoing and incoming indirect edges are checked, including children
     // with a forged owner. Never delete that child or silently repair its owner.
     const edges = [
-      ['user_cycle_phase_day', 'reference_period_id', 'user_period_record'],
-      ['user_cycle_prediction', 'reference_period_id', 'user_period_record'],
       ['notification_delivery', 'daily_message_id', 'user_daily_message'],
       ['health_data_deletion_job', 'protection_event_id', 'data_protection_event'],
     ];
@@ -122,15 +146,6 @@ export function createTestRepository(client, { clock = () => performance.now(), 
     // Snapshot the first bounded page. Every resumed pass starts at offset zero;
     // deleting from a shrinking collection cannot skip later rows.
     const rows=await ownedPage(entity,targetId);
-    if (entity === 'user_period_record') {
-      for (let offset=0;offset<Math.min(rows.length,pass.remainingWrites);offset+=pageSize) {
-        const ids=rows.slice(offset,Math.min(offset+pageSize,pass.remainingWrites)).map(row=>row.id);
-        for (const child of ['UserCyclePrediction','UserCyclePhaseDay']) {
-          const incoming=await scan(child,{reference_period_id:{$in:ids}},['id','user_id']);
-          if(incoming.some(item=>item.user_id!==targetId))testToolError('TEST_REFERENCE_CONFLICT');
-        }
-      }
-    }
     for (const row of rows) {pass.spend();await deleteOwned(physicalName(entity), row.id, targetId);pass.confirmed();}
     if (rows.length && (await ownedPage(entity,targetId,1)).length) {pass.more();testToolError(rows.length===pageSize ? 'TEST_CLEANUP_MORE_REQUIRED' : 'TEST_DELETE_UNCONFIRMED',503);}
     if (entity === 'user_period_record') {
@@ -162,5 +177,5 @@ export function createTestRepository(client, { clock = () => performance.now(), 
     if(await user(id))testToolError('TEST_DELETE_UNCONFIRMED',503);
     pass.confirmed();
   }
-  return { user, target, impact, operation, lifecycle, owned, hasOwned: async (entity,target) => (await ownedPage(entity,target,1)).length>0, cleanup, stopNotifications, calendarActions: target => calendarPage(target,1), hasPendingNotifications: async target => (await pendingPage(target,1)).length>0, deleteUser };
+  return { user, target, impact, operation, lifecycle, restrictions, privacyState, owned, hasOwned: async (entity,target) => (await ownedPage(entity,target,1)).length>0, cleanup, stopNotifications, calendarActions: target => calendarPage(target,1), hasPendingNotifications: async target => (await pendingPage(target,1)).length>0, deleteUser };
 }

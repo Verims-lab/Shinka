@@ -2,18 +2,18 @@
 
 **Document:** SHINKA_CONTENT_MODEL.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-153
+**Current BuildMarker:** Buildmarker-154
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-08 (copy), SRC-09 + SRC-10 (mapping), SRC-01 §6
 **Purpose:** Pair/category/mapping contract for the deterministic daily content engine.
 **Scope:** Approved edition, source verification, daily assignment and display.
-**Implemented:** Workbook validator, exact backend manifest, dry-run/apply/verify importer, Moon preparation, daily selection and snapshot protocol, ON-06/Home integration.
+**Implemented:** Workbook validator, exact backend manifest, dry-run/apply/verify importer, Moon preparation, daily selection and ID-based assignment protocol, ON-06/Home integration.
 **Not Implemented:** Distributed physical uniqueness guarantee; scheduled lookup renewal. Remaining hosted/device evidence is tracked separately.
 **Open Decisions:** OD-005. OD-002 and OD-008 are RESOLVED_BY_PRODUCT_DECISION.
 
 ## Assignment and temporary display
 
-The effective OD-008 source has 6 categories, 240 mappings and 260 pairs. Keep original and corrected receipts and the native crosswalk. Staged readiness requires exact field and relation checks. The allowlist includes 153. A different edition, partial match or unknown marker still blocks readiness. Historical imports do not authorize a new import.
+The effective OD-008 source has 6 categories, 240 mappings and 260 pairs. Keep original and corrected receipts and the native crosswalk. Staged readiness requires exact field and relation checks. The allowlist includes 154. A daily dispatch claim changes no pair, category, mapping, text or Moon interval. A stored assignment stays authoritative across retries. A different edition, partial match or unknown marker still blocks readiness. Historical imports do not authorize a new import.
 
 The first attempt can create an immutable daily assignment. Keep the saved pair and category IDs. `dailyContent.js` resolves the current TR/EN texts by pair ID and projects them into response `_snapshot` fields. A missing, foreign or unreadable reference blocks confirmation. A temporary TR/EN message and suggestion from `src/pages/Home.jsx` are display-only. They have no daily ID, cannot complete onboarding, contribute nothing to Pattern and do not change the approved library. Keep the owner-scoped reservation before dispatch. After five minutes or a longer retry deadline, visible Home may recheck `existing` at most once per minute. Only a verified persisted result replaces the pair. A permanent mapping conflict, invalid or missing reference, unavailable library contract or invalid schema prevents the pair. A 503 carrying a permanent code does not authorize automatic recovery. A timeout cannot establish absence or permit a blind rewrite. Independent clients still lack an atomic uniqueness guarantee.
 

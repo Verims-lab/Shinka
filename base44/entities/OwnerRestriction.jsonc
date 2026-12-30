@@ -1,0 +1,115 @@
+{
+  "name": "OwnerRestriction",
+  "type": "object",
+  "description": "Private, disjoint records. Admin operation by target_id OR privacy request by user_id. Validate each variant server-side before use. Completed deletions still deny access.",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "request_key": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "WITHDRAW_HEALTH",
+        "DELETE_ACCOUNT"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "RUNNING",
+        "RETRY_REQUIRED",
+        "AUDIT_PENDING",
+        "RESET_ACTIVE",
+        "COMPLETED",
+        "IN_PROGRESS",
+        "NATIVE_REMOVAL_PENDING",
+        "PLATFORM_PENDING"
+      ]
+    },
+    "requested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "grant_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "consent_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "completed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "operation_id": {
+      "type": "string"
+    },
+    "actor_id": {
+      "type": "string"
+    },
+    "target_id": {
+      "type": "string"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "RESET_ONBOARDING",
+        "DELETE_USER"
+      ]
+    },
+    "stage": {
+      "type": "string"
+    },
+    "preview_hash": {
+      "type": "string"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "progressed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "error_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "checkpoints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "step_fingerprints": {
+      "type": "object",
+      "description": "Reset action digests only; no profile/health payload. Sequential progress, not a transaction."
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "rls": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

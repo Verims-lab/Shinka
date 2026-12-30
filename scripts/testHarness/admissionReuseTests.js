@@ -61,7 +61,7 @@ export const ADMISSION_REUSE_TESTS = [
       hit=true;
       if(mode==='owner')raw.auth.me=async()=>({id:'ownerB',role:'admin'});
       if(mode==='terms')f.tables.UserTermsAcceptance.length=0;
-      if(mode==='privacy')f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',request_key:'request',requested_at:f.now().toISOString()});
+      if(mode==='privacy')f.tables.OwnerRestriction.push({id:'privacy',user_id:'ownerA',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',request_key:'request',requested_at:f.now().toISOString()});
       if(mode==='event')f.tables.UserHealthConsentEvent.length=0;
       if(mode==='inactive')f.tables.UserProfile[0].account_status='INACTIVE';
       if(mode==='withdrawn'){
@@ -97,7 +97,7 @@ export const ADMISSION_REUSE_TESTS = [
     f.state.after=c=>{
       if(c.name!=='UserTermsAcceptance'||++passes!==2)return;
       if(mode==='version')version='changed';
-      else f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',request_key:'request',requested_at:f.now().toISOString()});
+      else f.tables.OwnerRestriction.push({id:'privacy',user_id:'ownerA',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',request_key:'request',requested_at:f.now().toISOString()});
     };
     const client={...f.client(),...journeyBoundaries(raw,()=>version,true),...onboardingCycleAccess(raw,()=>version)};
     const run=()=>onboardingOperation(client,{action:'saveProfile',display_name:'Changed',birth_date:'1990-01-01',birth_time:null,birthplace_geonames_id:null},{now:f.now});
@@ -157,7 +157,7 @@ export const ADMISSION_REUSE_TESTS = [
  ['AR06','Reset first-daily path does not reuse the pre-reset principal across admission',async()=>{
   for(const lost of ['ownerB',null]){
    const f=nativeFixture();seedLegacyReset(f);
-   const row=f.tables.AdminTestOperation[0];row.stage='FIRST_SHINKA';
+   const row=f.tables.OwnerRestriction[0];row.stage='FIRST_SHINKA';
    const before=snapshot(f),n=writes(f).length,a=counted(f,['ownerA',lost]);
    await rejected(()=>home(f,a.client),lost?'FORGED_OWNER':'AUTH_REQUIRED',lost?403:401);
    check(a.calls()>=2&&snapshot(f)===before&&writes(f).length===n,'Reset crossed identity or wrote after logout');
@@ -233,7 +233,7 @@ export const ADMISSION_REUSE_TESTS = [
        injected=true;
        if(mode==='profile')f.tables.UserProfile.push(profile);
        if(mode==='signout')f.state.signedOut=true;
-       if(mode==='withdrawal')f.tables.UserPrivacyRequest.push({id:'privacy',user_id:'ownerA',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',request_key:'request',requested_at:f.now().toISOString()});
+       if(mode==='withdrawal')f.tables.OwnerRestriction.push({id:'privacy',user_id:'ownerA',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',request_key:'request',requested_at:f.now().toISOString()});
      };
      const run=()=>open({action:'initialize',language_code:'tr',timezone:'Europe/Istanbul'});
      if(mode==='signout'||mode==='withdrawal') await rejected(run,mode==='signout'?'AUTH_REQUIRED':'HEALTH_DELETION_PENDING',mode==='signout'?401:403);

@@ -13,7 +13,7 @@ export async function verifyNotifications(root) {
       const entities=new Proxy({}, {get:(_,name)=>({filter:async query=>{
         counts.reads.push({entity:name,query});
         if(name==='User')return scenario.native ? [scenario.native] : [];
-        if(['UserPrivacyRequest','AdminTestOperation'].includes(name))return [];
+        if(['OwnerRestriction'].includes(name))return [];
         counts.jobIO++;throw new Error('UNEXPECTED_JOB_IO');
       }})});
       return {

@@ -5,8 +5,8 @@ import { nativePrerequisite } from "@/foundation/health/nativeReadinessContract"
 import { createHealthContext } from '@/foundation/health/context';
 const check = (ok, msg = "assertion failed") => { if (!ok) throw new Error(msg); };
 const http = status => Object.assign(new Error("x"), { status });
-const NAMES = ["AdminTestOperation", "UserCalendarAction", "InternalHealthRun", "UserPrivacyRequest", "PrivacyRecoveryReceipt"];
-const STRATEGY = { authority: "BASE44_NATIVE_V1", strategyVersion: "native-continuation/3", daily: "IMMUTABLE_CANDIDATES", calendar: "OBSERVATIONS_AND_RECEIPTS", reset: "LEGACY_PROGRESS_ONLY", deletion: "TARGET_LIFECYCLE_RESUMABLE" };
+const NAMES = ["OwnerRestriction", "UserCalendarAction", "InternalHealthRun", "UserTermsAcceptance", "PrivacyRecoveryReceipt"];
+const STRATEGY = { authority: "BASE44_NATIVE_V1", strategyVersion: "native-continuation/4", daily: "PROFILE_CLAIM_AND_IMMUTABLE_CANDIDATES", calendar: "OBSERVATIONS_AND_RECEIPTS", reset: "LEGACY_PROGRESS_ONLY", deletion: "TARGET_LIFECYCLE_RESUMABLE" };
 const readable = name => ({ name, readable: true, sampledRows: 1 });
 const unreadable = (name, code, httpStatus) => ({ name, readable: false, diagnostic: { code, httpStatus } });
 const ctx = value => ({ nativeReadiness: async () => value });
@@ -36,12 +36,12 @@ export const SESSION_STABILITY_TESTS = [
     time = 30000; await c.passive(); check(runs === 3, "passive after gap runs");
   }],
   ["SS04", "Health native prerequisite: 429 is BLOCKED, proven mismatch is FAIL, PASS only with every schema read", async () => {
-    const limited = { ...STRATEGY, schemas: NAMES.map(n => ["UserPrivacyRequest", "PrivacyRecoveryReceipt"].includes(n) ? unreadable(n, "RATE_LIMITED", 429) : readable(n)) };
+    const limited = { ...STRATEGY, schemas: NAMES.map(n => ["OwnerRestriction", "PrivacyRecoveryReceipt"].includes(n) ? unreadable(n, "RATE_LIMITED", 429) : readable(n)) };
     check((await nativePrerequisite(ctx(limited), "daily")).status === "BLOCKED", "429 blocked");
     check((await nativePrerequisite(ctx({ ...limited, deletion: "OTHER" }), "daily")).status === "FAIL", "mismatch with 429 still fails");
-    check((await nativePrerequisite(ctx({ ...STRATEGY, schemas: NAMES.map(n => n === "UserPrivacyRequest" ? unreadable(n, "NOT_FOUND", 404) : readable(n)) }), "daily")).status === "FAIL", "not found fails");
+    check((await nativePrerequisite(ctx({ ...STRATEGY, schemas: NAMES.map(n => n === "OwnerRestriction" ? unreadable(n, "NOT_FOUND", 404) : readable(n)) }), "daily")).status === "FAIL", "not found fails");
     check((await nativePrerequisite(ctx({ ...STRATEGY, schemas: NAMES.map(readable) }), "daily")).status === "PASS", "all readable passes");
-    check((await nativePrerequisite(ctx({...STRATEGY,schemas:NAMES.map(n=>n==='UserPrivacyRequest'?unreadable(n,'TIMEOUT',504):readable(n))}), 'daily')).status==='BLOCKED','timeout blocked');
+    check((await nativePrerequisite(ctx({...STRATEGY,schemas:NAMES.map(n=>n==='OwnerRestriction'?unreadable(n,'TIMEOUT',504):readable(n))}), 'daily')).status==='BLOCKED','timeout blocked');
     const changes=[
       v=>{v.authority='OTHER';},v=>{v.strategyVersion='old';},
       ...['daily','calendar','reset','deletion'].map(key=>v=>{v[key]='OTHER';}),
