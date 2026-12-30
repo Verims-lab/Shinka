@@ -60,7 +60,7 @@ export async function checkInAppHealth(page, origin) {
   const unavailable=new Set(['H04-019','H08-005','H09-004','H12-031',...Array.from({length:9},(_,i)=>`H05-${String(i+1).padStart(3,'0')}`)]);
   for(const row of result.cases)assert.equal(row.status,unavailable.has(row.id)?'BLOCKED':'PASS',`${row.id}: ${row.reason}; ${JSON.stringify(row.actual)}`);
   assert.equal(result.scope,'IN_APP_HEALTH');assert.equal(result.frames,0);
-  for(const id of ['H03-007','H12-045','H12-046','H12-047','H12-048','H13-012']){assert(!result.cases.some(c=>c.id===id),`${id} must not run in-app`);assert(result.transfers.includes(id),`${id} must remain in the local regression requirements`);}
+  for(const id of ['H03-007','H12-049','H12-046','H12-047','H12-048','H13-012']){assert(!result.cases.some(c=>c.id===id),`${id} must not run in-app`);assert(result.transfers.includes(id),`${id} must remain in the local regression requirements`);}
   assert.equal(result.cases.find(c=>c.id==='H16-005')?.status,'PASS','server and in-app Health plans must match');
   for(const id of ['H06-006','H07-012','H13-021'])assert.equal(result.cases.find(c=>c.id===id)?.status,'PASS',`${id} is required in the in-app Health plan`);
   assert.equal(result.cases.find(c=>c.id==='H10-003').status,'PASS');

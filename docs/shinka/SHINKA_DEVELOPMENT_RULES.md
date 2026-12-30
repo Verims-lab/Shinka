@@ -2,11 +2,15 @@
 
 **Document:** SHINKA_DEVELOPMENT_RULES.md
 **Status:** ACTIVE — mandatory
-**Current BuildMarker:** Buildmarker-157
+**Current BuildMarker:** Buildmarker-158
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md
 **Purpose:** Incremental build governance and change control.
 **Scope:** Every development package.
+
+## Current performance evidence
+
+For this package compare the same fixed-window workload with `node scripts/measureOnboardingJourney.mjs --with-calendar --trace-costs --access-flows`. Account for exact gets, auth, writes and payload alongside modeled quota. Run interrupted and reopened assignments separately. The [158 report](reports/SHINKA_ARCHITECTURE_158.md) separates synthetic SDK cost, production-build timings, Published read-only observation and owner verification. Use the [current handoff](SHINKA_BASE44_CONTINUATION.md#current-handoff) for the single optional Calendar field. Older expanded-schema instructions no longer apply.
 
 ## 155 recovery evidence
 

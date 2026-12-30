@@ -27,7 +27,7 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     if (dayChanged) setValue(null);
     if (ended.current || offline.current || now() < retryAt.current) return;
     if (pending.current && now()-pending.current.started < PRODUCT_READ_MS) return;
-    if (background && ((!passive && attempted.current) || now()-passiveAt.current < 1000)) return;
+    if (background && ((!passive && attempted.current) || (!dayChanged && now()-passiveAt.current < 1000))) return;
     if (background) passiveAt.current=now();
     attempted.current=true;
     pending.current?.abort.abort();
@@ -75,7 +75,10 @@ export function useDailyMessage(request = dailyMessageInvoke, initial = null, re
     } }
     finally { if (ticket === generation.current) { pending.current = null; if (passive) passiveAt.current=now(); setLoading(false); } }
   }, [request, readContext, now, passive, assignment, observeOnly]);
-  const { visible } = useTabVisibility(active, () => { if (!ended.current) void reload({background:true}); });
+  const { visible } = useTabVisibility(active, () => {
+    if (ended.current || !visible()) return;
+    void reload({background:true});
+  });
   useEffect(() => {
     if (!active || !recovery) return;
     const delay = recovery.at - now();

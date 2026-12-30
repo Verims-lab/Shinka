@@ -49,8 +49,8 @@ function calendarWriter(file, node, name) {
 function cycleWriter(file, node, name) {
   const args = node.arguments;
   if (name === 'shinkaWriteOnboardingCycle') {
-    if (file === onboardingAdapter && args.length === 4 &&
-        args.every((arg, i) => arg.name === ['name', 'method', 'args', 'admit'][i])) return null;
+    if (file === onboardingAdapter && args.length === 5 &&
+        args.every((arg, i) => arg.name === ['name', 'method', 'args', 'admit', 'nextBoundary'][i])) return null;
     return 'UNREVIEWED_CYCLE_WRITE';
   }
   if (name !== 'writeCycleRow') return null;

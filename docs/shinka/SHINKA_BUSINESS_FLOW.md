@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-157
+**Current BuildMarker:** Buildmarker-158
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -23,6 +23,10 @@
 A new daily assignment requires a single ACTIVE profile. The worker allocates an empty row, binds its ID to the server-local day and conditionally fills that ID. A fresh authenticated hydrate can return `pendingDaily` with `FIRST_SHINKA_DEPENDENCY` after a skipped cycle. This permits a new preparation attempt after any server cooldown. Preserve permanent stops. Reopening Home normally uses `today`. On a waiting card, passive checks use `existing` and an explicit pull after the wait can use `resume` for an already bound day. No binding means no write by `resume`. After a server-observed unbound state, a deliberate user pull can start `today` under fresh admission and the same conditional binding checks. Absence never schedules a new write. A prior verified daily still establishes prior progress. Recheck eligibility and the current consent before selection. Only a verified assignment can replace the temporary pair. The [storage rules](SHINKA_DATA_MODEL.md) apply to Home and the inactive scheduler.
 
 [153 changes and evidence](reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+
+### Returning to a retained screen
+
+On a same-day, same-zone return, Home coalesces passive events within one second of the last request. A later reveal resolves the current MessagePair text for the saved assignment. Hidden tabs do not launch a reveal request. A new context bypasses this shortcut. Pull to refresh and access-loss handling remain separate. Completion still requires a persisted daily ID. A Calendar edit conflict requires a fresh view and the current revision for a new intent. An unsent move or deletion may be withdrawn only by its original issuer on a proven conflict. Refresh before a new intent. Preserve the original receipt for an uncertain outcome. A continuation must protect its receipt before dispatching an unfinished change. A passive read never completes a save.
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 

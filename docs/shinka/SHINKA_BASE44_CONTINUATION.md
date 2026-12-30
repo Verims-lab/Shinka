@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BASE44_CONTINUATION.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-157
+**Current BuildMarker:** Buildmarker-158
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** User's Base44 architecture replacement instruction and explicit “Hayır, hiçbir SQL kurulumu veya veri aktarımı yapılmadı” reply; canonical product sources and OD-012; official Base44 references below.
 **Purpose:** Current implementation, accepted failure behavior, evidence and deployment handoff.
@@ -10,10 +10,12 @@
 
 ## Current handoff
 
-[156 evidence and final inventory](reports/SHINKA_FINAL_STORAGE_156.md). The production schema already has the 25 final definitions. Do not expand from 153/154, restore the old journals, or use the retired migration generators. No old test counts, data copy or exhaustive historical backup are prerequisites for this deployment. The private 155 preflight snapshot remains historical, not an instruction to restore.
+The [158 release sequence](reports/SHINKA_ARCHITECTURE_158.md#yayin) is the current handoff. The owner integrates Test, adds the optional `UserCalendarAction.recovery_started` boolean, verifies the full 25-definition export, drains older Calendar writers and synchronizes matching functions, shared code and frontend, publishes, then runs Full Health and Security Scan. No production data writes, resets, destructive schema operations or restoration of historical packages are required. For rollback first stop new Calendar mutations and drain outstanding requests. Resolve or quarantine open 158 receipts, then restore paired 157 code with the optional field left in place. Treat both surfaces as shared until independently proven isolated.
+
+[156 evidence and final inventory](reports/SHINKA_FINAL_STORAGE_156.md). 157 uses the 25 definitions from 156. The 158 additive field still needs owner rollout. Do not expand from 153/154, restore the old journals, or use the retired migration generators. No old test counts, data copy or exhaustive historical backup are prerequisites for this deployment. The private 155 preflight snapshot remains historical, not an instruction to restore.
 
 - The single GeoNames row was updated by ID/scope/revision/window to unset only two obsolete keys. Exact and singleton readback confirmed they are absent and the same counter and credits remain. There is no temporary schema, maintenance endpoint or second writer. Two visible profiles already lacked the removed profile key. The six retired names are absent from both schema sets; production SDK 404 does not prove physical deletion. Do not recreate them to manufacture that proof.
-- Buildmarker-156 / HC-150.0 was published on 30 Dec 2026 (17:03:48 UTC). The owner supplied the published run summary: 148 PASS, 1 FAIL, 13 BLOCKED. Buildmarker-157 / HC-151.0 addresses only this Health follow-up; no database migration or product writer changes. The owner publishes 157, reruns Full Health and performs Security Scan. [Evidence and remaining checks](reports/SHINKA_HEALTH_READS_157.md).
+- Buildmarker-156 / HC-150.0 was published on 30 Dec 2026 (17:03:48 UTC). The owner supplied the published run summary: 148 PASS, 1 FAIL, 13 BLOCKED. Buildmarker-157 / HC-151.0 addresses only this Health follow-up; no database migration or product writer changes. The owner published 157 and confirmed the successful Health run. The Published report on 30 December at 17:32 UTC showed all 162 in-app cases passing. [Evidence and remaining checks](reports/SHINKA_HEALTH_READS_157.md).
 - After publication, verify matching frontend and `/6` native contract, fresh administrator and standard-user admission, onboarding and reopen, same-ID daily recovery, Calendar add/move/delete, and owner-bound privacy. Use real declarations in authenticated screens, never synthetic acceptances or consent in Production. Platform storage purge and live flow status must remain separate from source, local and active record results.
 
 For a local schema contract check run `node scripts/verifySchemaExport.mjs --local`. For a separately obtained full export run `node scripts/verifySchemaExport.mjs "$independent_export"`. Only the final layout is tested. Historical 153/154 expansion procedures remain in their tagged Git versions and delivery reports; they are not active instructions.

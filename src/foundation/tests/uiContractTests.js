@@ -11,7 +11,7 @@ import { iconExports } from "@/foundation/probes/iconProbe";
 import { loadStaticEvidence } from "@/foundation/inspection/sourceScanner";
 import { findUnlabeledControls, probeMobileOverflow } from "@/foundation/probes/domProbes";
 import { HEALTH_CATALOG_VERSION } from "@/foundation/health/constants";
-import { buildHistoryRecord, HISTORY_FIELD_LIMIT } from "@/foundation/health/historyRecord";
+import { buildHistoryRecord, HISTORY_FIELD_LIMIT } from "../../../base44/shared/healthHistoryContract.js";
 import { ShinkaError, ERROR_CODES, classifyError } from "@/foundation/errors";
 
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };

@@ -83,11 +83,12 @@ try {
     // Independent of row counts. Lower read costs are permitted only alongside
     // the scenario's unchanged outcomes, disjoint HTTP accounting and write/dispatch contracts.
     const budgets = {
-      'first-with-settings':[86,4,1], 'no-optional-settings':[71,3,1], 'partial-grant-event':[59,2,1],
-      'complete-replay':[29,0,1], '429-before-write':[27,0,2], '429-final-readback':[106,4,2],
-      'all-fields-empty':[10,0,1], 'complete-with-daily':[9,0,1], '429-before-write-explicit-retry':[129,4,4],
-      'lost-success-response':[112,4,2], 'timeout-then-late-save':[128,4,3],
+      'first-with-settings':[66,4,1], 'no-optional-settings':[53,3,1], 'partial-grant-event':[47,2,1],
+      'complete-replay':[25,0,1], '429-before-write':[20,0,2], '429-final-readback':[82,4,2],
+      'all-fields-empty':[7,0,1], 'complete-with-daily':[6,0,1], '429-before-write-explicit-retry':[98,4,4],
+      'lost-success-response':[88,4,2], 'timeout-then-late-save':[100,4,3],
     };
+    assert(first.quotaReads<=50 && first.get<=8 && first.auth<=8);
     for (const sample of samples) {
       const [maxReads, writes, submits] = budgets[sample.scenario];
       assert(sample.entity+sample.auth <= maxReads, sample.scenario+' exceeded its SDK read budget');

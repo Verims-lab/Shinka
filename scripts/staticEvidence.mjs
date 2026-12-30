@@ -26,6 +26,11 @@ export function buildStaticEvidence(root = process.cwd()) {
     ...fs.readdirSync(root).filter((p) => /(?:config\.[cm]?js|package\.json)$/.test(p))].sort();
   const raw = Object.fromEntries(files.map((p) => [`/${p}`, read(p)]));
   const syntax = Object.fromEntries(Object.entries(raw).filter(([p]) => /\.(js|mjs|jsx|ts|tsx)$/.test(p)).map(([p,code]) => [p, /\.tsx?$/.test(p) ? ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, verbatimModuleSyntax: true, jsx: ts.JsxEmit.Preserve } }).outputText : code]));
+  const retired = Object.entries(raw).filter(([file,code]) => {
+    if (file.startsWith('/scripts/') || file.startsWith('/src/foundation/tests/')) return false;
+    if (/\/(?:onboardingMetrics[^/]*|artifactService|resetOnboarding)\.[^.]+$/i.test(file)) return true;
+    return /SHINKA_ONBOARDING_METRICS|BASE44_LEGACY_SDK_IMPORTS|\.shinkaResetOnboarding\b|\.entities\.(?:AdminTestOperation|UserPrivacyRequest|UserCyclePhaseDay|UserCyclePrediction|UserPatternSummary|CyclePhaseLookup)\b/.test(code);
+  }).map(([file]) => file);
   const docFiles = scan("docs/shinka", /\.md$/).sort();
   const docs = Object.fromEntries(docFiles.map((p) => [`/${p}`, read(p)]));
   const { byName, ...docResult } = checkDocs(docs, BUILD_MARKER);
@@ -42,7 +47,7 @@ export function buildStaticEvidence(root = process.cwd()) {
     schema: "shinka.static-evidence/1", buildMarker: BUILD_MARKER, generatedAt: new Date().toISOString(),
     evidenceScope: "BUILD_TIME_REPOSITORY_INSPECTION", originalArtifactProvenance: SOURCE_PROVENANCE,
     originalArtifactsHashVerifiedInRepo: ORIGINAL_ARTIFACTS_HASH_VERIFIED_IN_REPO, hashes, sourceCount: files.length, docCount: docFiles.length,
-    dependencies: inspectDependencies(syntax),
+    retired, dependencies: inspectDependencies(syntax),
     activeBuildHistory: { generatedMatches: history === renderBuildHistory(BUILD_LEDGER, BUILD_MARKER), entries: BUILD_LEDGER.length },
     domain: { ...inspectDomainSchemas(root), writeSurface: inspectProductWriteSurface(syntax) },
     onboarding: inspectOnboardingSurface(syntax,[...Object.values(APPROVED_COPY).flat(),...Object.values(ONBOARDING_COPY.en),...Object.values(ONBOARDING_COPY.tr),...Object.values(TERMS_COPY.en),...Object.values(TERMS_COPY.tr)]),

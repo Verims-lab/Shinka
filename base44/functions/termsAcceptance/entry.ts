@@ -5,7 +5,7 @@ import { handleTermsRequest } from '../../shared/termsAcceptance.js';
 
 /** @param {Request} req @returns {Promise<Response>} */
 export default async function (req) {
-  return handleTermsRequest(req, request => withUserLifecycle(createClientFromRequest(request)), {
+  return handleTermsRequest(req, request => withUserLifecycle(createClientFromRequest(request), { ownerById: true }), {
     readVersion: () => secrets.get('SHINKA_TERMS_VERSION'), defer: waitUntil,
   });
 }

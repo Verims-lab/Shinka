@@ -1,10 +1,10 @@
 # Shinka
 
-**Buildmarker-155 / HC-149.0** · [Daily recovery and evidence](docs/shinka/reports/SHINKA_DAILY_RECOVERY_155.md) · [DB model, measurements and staged cutover](docs/shinka/reports/SHINKA_DB_AUDIT_FIX_154.md) · [Three fixes, measurements and release steps](docs/shinka/reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](docs/shinka/reports/SHINKA_HEALTH_ALIGNMENT_152.md) · [Generated package history](docs/shinka/SHINKA_BUILD_HISTORY.md)
+**Buildmarker-158 / HC-152.0** · [Architecture, costs, tests and release](docs/shinka/reports/SHINKA_ARCHITECTURE_158.md) · [Generated package history](docs/shinka/SHINKA_BUILD_HISTORY.md)
 
 Shinka uses Base44 for identity, roles and product data. The browser invokes guarded backend functions. The repository contains 16 domain schemas, eight operational schemas, the native User definition and 14 function entries. It needs no SQL setup or second login.
 
-The 155 schema cutover has separate expansion and retirement steps. Read the [handoff](docs/shinka/SHINKA_BASE44_CONTINUATION.md) before synchronizing entities. A branch name does not establish an isolated data environment.
+This package keeps 25 definitions. Add the optional `UserCalendarAction.recovery_started` boolean before switching Calendar writers. Existing records need no backfill. Follow the [current handoff](docs/shinka/SHINKA_BASE44_CONTINUATION.md#current-handoff). Preview and Published can share records. Never infer isolation from the Git branch.
 
 ## Current behavior
 
@@ -88,7 +88,6 @@ Additional local checks for this scope
 
 ```bash
 node scripts/verifyReleaseAge.mjs
-node --test scripts/experiments/user-state/prototype.test.mjs
 node scripts/verifySessionStability.mjs
 node scripts/verifyAdmissionReuse.mjs
 node scripts/verifyGeoNamesQuotaSdk.mjs

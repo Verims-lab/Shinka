@@ -47,7 +47,12 @@ export const CALENDAR_RECOVERY_READ_BUDGET_TESTS = [
         check(calls.length === reads.length && result.checkedAction.status === 'PENDING');
         check(reads.filter(call => call.name === 'UserPeriodRecord').length === 1 && 'view' in result && result.view === 'RECEIPT_STATUS');
       } else {
-        const writes = calls.filter(call => !isRead(call));
+        const mutations = calls.filter(call => !isRead(call));
+        const [claim, ...writes] = mutations;
+        check(mutations.length === 3 && claim.name === 'UserCalendarAction' && claim.method === 'updateMany' &&
+          claim.args[0].id === receipt.id && claim.args[0].status === 'PENDING' && claim.args[0].recovery_started === false &&
+          claim.args[1].$set.recovery_started === true && receipt.recovery_started === true);
+
         check(writes.length === 2 && writes.every(call => call.method === 'updateMany') &&
           writes[0].name === 'UserPeriodRecord' && writes[1].name === 'UserCalendarAction');
         const periodWrite = calls.indexOf(writes[0]), receiptWrite = calls.indexOf(writes[1]);

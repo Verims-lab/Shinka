@@ -157,17 +157,22 @@ try {
   const extraCalls=Object.values(allocationOperations).reduce((n,value)=>n+value,0);
   const extraQuota=Object.entries(allocationOperations).reduce((n,[key,value])=>
     n+(quotaMethods.has(key.split('.').at(-1))?value:0),0);
-  for(const [stage,limit] of Object.entries({onboarding:50,firstShinka:25,calendar:90})){
+  for(const [stage,limit] of Object.entries({onboarding:45,firstShinka:25,calendar:80})){
    const additional=stage==='firstShinka'?extraQuota:0;
    assert.ok(stages[stage].quotaReads-additional<=limit,stage+' quota regression outside the allocation');
   }
   comparison.allocation={operations:allocationOperations,quotaReads:extraQuota,sdkCalls:extraCalls,writes:allocation.length};
   comparison.excludingAllocation={quotaReads:total.quotaReads-extraQuota,sdkCalls:total.sdkCalls-extraCalls,writes:total.writes-allocation.length};
-  assert.ok(comparison.excludingAllocation.quotaReads<=165,'combined quota regression outside the allocation');
+  // Raw budgets include all allocation work, and cannot be met by moving
+  // a query to get(), splitting a request or shifting the clock.
+  assert.ok(total.quotaReads<=153 && total.get<=32 && total.auth<=31 && total.sdkCalls<=229);
+  assert.equal(total.functions,12);
+  assert.equal(total.writes,13);
+  assert.ok(comparison.excludingAllocation.quotaReads<=150,'combined quota regression outside the allocation');
   const claims=fixture.state.calls.filter(c=>c.name==='UserProfile'&&c.method==='updateMany'&&c.args[1].$set.daily_slots);
   assert.equal(claims.length,1);
   assert.equal(total.writes-claims.length-allocation.length,11);
-  assert.ok(comparison.excludingAllocation.sdkCalls<=239,'combined SDK call regression outside the allocation');
+  assert.ok(comparison.excludingAllocation.sdkCalls<=223,'combined SDK call regression outside the allocation');
  }
  // Additional read-only journeys remain outside the combined window above.
  const accessFlows=[];
@@ -176,6 +181,7 @@ try {
   const timezone='Europe/Istanbul', before=JSON.stringify(fixture.tables);
   for(const [step,handler,body] of [
    ['returning user',rt.onboarding,{action:'hydrate'}],
+   ['Home today',rt.dailyMessage,{action:'today',timezone}],
    ['Home',rt.dailyMessage,{action:'existing',timezone}],
    ['Calendar read',rt.calendar,{action:'read',month:'2026-10',timezone}],
    ['Pattern themes',rt.pattern,{action:'themes',timezone}],
@@ -186,8 +192,13 @@ try {
    const response=await call(step,handler,body);
    const row=results.pop();assert.equal(row.writes,0);assert.equal(JSON.stringify(fixture.tables),before);
    if(step==='Privacy')assert.equal(response.canWithdraw,true);
-   if(step==='Home')assert.equal(response.daily.id,daily.daily.id);
+   if(step==='Home'||step==='Home today')assert.equal(response.daily.id,daily.daily.id);
    if(step==='Calendar read')assert.equal(response.starts.length,1);
+   if(source===root){
+     const [quota,gets,auth] = {'returning user':[5,1,1], 'Home today':[9,2,2], Home:[8,2,2], 'Calendar read':[22,2,2],
+       'Pattern themes':[11,0,2], 'Pattern lunar':[9,0,2], Profile:[11,0,2], Privacy:[3,0,2]}[step];
+     assert.ok(row.quotaReads<=quota && row.get<=gets && row.auth<=auth && row.functions===1,step+' read budget');
+   }
    accessFlows.push(row);
   }
  }

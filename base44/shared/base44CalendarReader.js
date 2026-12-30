@@ -116,11 +116,11 @@ export function calendarReader(client, principal, requestTimezone = null) {
   };
   // Mutation callers complete this pair with a fresh domain check inside
   // their write. Native full reads check ownerAccess after the journal read.
-  const repeatObservation = async (first, { ordinaryRead = false } = {}) => {
+  const repeatObservation = async (first, { ordinaryRead = false, afterAdmission = false } = {}) => {
     const knownGrant = ordinaryRead && first.consent?.consent_status === 'GRANTED';
     // The first verified grant only supplies the event window. Its freshly
     // observed event and exact consent must still match before any health read.
-    const middle = await confirmAccess(first, knownGrant ? () => recheckVerifiedGrant(first.consent.granted_at) : access);
+    const middle = await confirmAccess(first, knownGrant ? () => recheckVerifiedGrant(first.consent.granted_at) : afterAdmission ? domainAccess : access);
     // Writes and receipt checks retain their independent post-event lookup.
     if (!knownGrant && middle.consent?.consent_status === 'GRANTED' &&
         JSON.stringify(middle.consent) !== JSON.stringify(await one('user_health_consent'))) fail('CONSENT_STATE_CHANGED');
@@ -138,8 +138,8 @@ export function calendarReader(client, principal, requestTimezone = null) {
     access,
     ownerAccess,
     observe,
-    // Only for the ordinary read immediately after the Calendar entry check.
-    observeEntry: () => observe(null, client.shinkaAssertCalendarOwner ? domainAccess : access),
+    // Only directly after entry or the period writer's fresh post-admission.
+    observeEntry: (grantAt = null) => observe(grantAt, client.shinkaAssertCalendarOwner ? domainAccess : access),
     repeatObservation,
     confirmObservation,
     // The specialized write wrapper has just checked native actor and privacy.

@@ -73,7 +73,7 @@ export const BOUNDARY_MODULES = [
   "/src/foundation/buildMarker.js", "/src/foundation/buildMarkerRules.js", "/src/foundation/buildLedger.js",
   "/src/foundation/errors.js", "/src/foundation/designTokens.js", "/src/foundation/health/runner.js",
   "/src/foundation/health/aggregate.js", "/src/foundation/health/report.js",
-  "/src/services/internal/healthRunStore.js", "/src/services/internal/artifactService.js", "/src/services/internal/entityProbeService.js",
+  "/src/services/internal/healthRunStore.js", "/src/services/internal/healthEvidenceService.js", "/src/services/internal/entityProbeService.js",
 ];
 export const missingBoundaries = (paths) => BOUNDARY_MODULES.filter((m) => !paths.includes(m));
 

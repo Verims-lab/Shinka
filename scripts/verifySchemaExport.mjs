@@ -22,6 +22,7 @@ for (const name of names) {
 }
 const dailyKeys = ['user_id', 'shinka_date', 'timezone', 'category_id', 'message_pair_id', 'generated_at', 'slot_key'];
 if (!isDeepStrictEqual(Object.keys(schemas.UserDailyMessage.properties).sort(), dailyKeys.sort()) || schemas.UserDailyMessage.required?.length !== 0 || !schemas.UserProfile.properties.daily_slots || Object.hasOwn(schemas.UserProfile.properties, 'daily_claims')) throw Error('DAILY_STORAGE_CONTRACT');
+if (schemas.UserCalendarAction.properties.recovery_started?.type !== 'boolean' || schemas.UserCalendarAction.required.includes('recovery_started')) throw Error('CALENDAR_RECOVERY_CONTRACT');
 if (!isDeepStrictEqual(Object.keys(schemas.GeoNamesDailyQuota.properties).sort(), ['buckets', 'revision', 'scope', 'window_hour'])) throw Error('GEONAMES_STORAGE_CONTRACT');
 console.log(JSON.stringify({ result: local ? 'LOCAL_DEFINITIONS_VALID' : 'EXPORTED_DEFINITIONS_MATCH', definitions: names.length,
   absentDefinitions: retired, absentFields: ['UserProfile.daily_claims', 'GeoNamesDailyQuota.quota_date', 'GeoNamesDailyQuota.count'],

@@ -8,7 +8,7 @@ import { HEALTH_CLEANUP, assertPrivacyAccess } from './privacyPolicy.js';
 
 const fail = code => { throw new InternalError(code, 409); };
 // Only an explicit add+consent with a persisted owner receipt can enter here.
-export async function completeCalendarGrant(client, owner, receipt, observation, assertDate, assertReceipt, stage = (_name) => {}) {
+export async function completeCalendarGrant(client, owner, receipt, observation, assertDate, assertReceipt, stage = (_name) => {}, consecutive = false) {
   const store = client.asServiceRole.entities;
   const one = async (name, query = {}) => {
     const fields = name === 'UserProfile' ? ['id', 'user_id', 'account_status']
@@ -28,10 +28,10 @@ export async function completeCalendarGrant(client, owner, receipt, observation,
     assertActiveAccount(owner, await one('UserProfile'));
     if (await one('HealthDataDeletionJob', { job_status: { $ne: 'COMPLETED' } })) fail('HEALTH_DELETION_PENDING');
   };
-  const writeCalendarGrant = async (name, method, args, verify, after = null) => {
+  const writeCalendarGrant = async (name, method, args, verify, after = null, nextWrite = null) => {
     const before = async admitted => { await guard(admitted); await assertReceipt(); await verify(); };
     if (client.shinkaCalendarWrite) return client.shinkaCalendarWrite(name, method, args,
-      () => before(true), after ? () => after(true) : null);
+      () => before(true), after ? () => after(true) : null, nextWrite);
     await before(false);
     const result = await store[name][method](...args);
     if (after) await after(false);
@@ -47,6 +47,10 @@ export async function completeCalendarGrant(client, owner, receipt, observation,
   // no grant, event or period. Later event and period writers independently
   // recheck absence at their own boundaries; this is never recovery proof.
   const createdFreshGrant = !!observation && observedConsent === null;
+  // Only a brand-new receipt with an explicit timezone reaches all three
+  // writes unconditionally. The event preflight independently confirms the
+  // just-created grant and the period preflight does the same for its event.
+  const chained = consecutive && createdFreshGrant && !!client.shinkaCalendarWrite;
   const assertCurrentGrant = current => {
     validatedOnboardingGrant(current, HEALTH_CONSENT_VERSION);
     if (current.granted_at !== grant.granted_at) fail('CONSENT_STATE_CHANGED');
@@ -84,7 +88,7 @@ export async function completeCalendarGrant(client, owner, receipt, observation,
     await writeCalendarGrant('UserHealthConsent', 'create', [grant], async () => {
       if (await one('UserHealthConsent')) fail('CONSENT_STATE_CHANGED');
       for (const name of ['UserHealthConsentEvent', 'UserCycleSettings', 'UserPeriodRecord']) if (await one(name)) fail('CONSENT_STATE_CHANGED');
-    }, confirm);
+    }, chained ? null : confirm, chained ? 'UserHealthConsentEvent' : null);
   } else if (observedConsent) {
     assertCurrentGrant(observedConsent);
   }
@@ -97,7 +101,7 @@ export async function completeCalendarGrant(client, owner, receipt, observation,
     const created = await writeCalendarGrant('UserHealthConsentEvent', 'create', [event], async () => {
       assertCurrentGrant(await one('UserHealthConsent'));
       if (await readEvent()) fail('CONSENT_EVENT_UNCONFIRMED');
-    });
+    }, null, chained ? 'UserPeriodRecord' : null);
     // The period writer independently rereads the event at its write boundary.
     // An acknowledged ID only selects the expected event; it grants no access.
     eventNeedsVerification = typeof created?.id === 'string' && !!created.id;

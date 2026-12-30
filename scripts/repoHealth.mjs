@@ -17,6 +17,7 @@ const checks={
   guardedNotificationSchedule:e.domain.notificationSchedulePolicy,
   guardedGeoNamesQuota:e.domain.geoNamesQuotaPolicy,
   guardedHealthHistory:e.domain.healthHistoryPolicy,
+  noRetiredRuntime:e.retired.length===0,
   separateBuiltinUserAndTooling:e.domain.builtinUserSeparate&&e.domain.welcomeIntentPolicy&&e.domain.internal===8&&e.domain.testOperationPolicy&&e.domain.calendarActionPolicy&&e.domain.privacyPolicies&&e.domain.termsPolicy,
   exactAuthoritativeFields:Object.keys(SOURCE_FIELD_NAMES).length===16&&Object.entries(SOURCE_FIELD_NAMES).every(([entity,fields])=>JSON.stringify([...expectedDomainFields(entity,fields)].sort())===JSON.stringify(Object.keys(DOMAIN_SCHEMAS[entity].properties).sort())),
   completeAccessMatrix:e.domain.accessMatrixComplete&&e.domain.accessMatrixRows===16,

@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-153",
-    "package_name": "Owner checks and first daily failures",
-    "package_type": "MAINTENANCE",
-    "created_at": "2026-12-30T13:11:31.889Z",
-    "health_catalog_version": "HC-147.0",
-    "short_summary": "Patch dependency advisories, reduce duplicate journey reads and distinguish temporary First Shinka from permanent failures.",
-    "full_health_status": "NOT_RUN",
-    "notes": "See SHINKA_TARGETED_FIXES_153.md for synthetic costs, SDK gates and external acceptance. No schema change, live run or deployment."
-  },
-  {
     "build_marker": "Buildmarker-154",
     "package_name": "Owner restrictions and daily dispatch",
     "package_type": "MAINTENANCE",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Split saved preference and retired reset tests. Share five read-only evidence sources under one fresh admin admission and report bounded rate-limit outcomes independently.",
     "full_health_status": "NOT_RUN",
     "notes": "See SHINKA_HEALTH_READS_157.md. No change to the data model or approved content. Publication, published Full Health and Security Scan are owner actions."
+  },
+  {
+    "build_marker": "Buildmarker-158",
+    "package_name": "Journey cost and multi-session consistency",
+    "package_type": "MAINTENANCE",
+    "created_at": "2026-12-30T17:45:51.948Z",
+    "health_catalog_version": "HC-152.0",
+    "short_summary": "Share consecutive grant boundaries, narrow verified reads and exercise concurrent sessions on the native path.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See SHINKA_ARCHITECTURE_158.md. Local evidence only for this build. Owner publication and hosted acceptance pending."
   }
 ];

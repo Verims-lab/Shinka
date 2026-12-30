@@ -15,6 +15,7 @@ export function withUserLifecycle(client, { calendar = false, sessionPrivacy = n
     async me() {
       const me = journey ? await requireAuthenticatedUser(client) : await client.auth.me();
       if (!me?.id) testToolError('AUTH_REQUIRED', 401);
+      if (journey?.expectedOwner !== undefined && me.id !== journey.expectedOwner) throw new InternalError('OWNER_REQUIRED', 403);
       let stageStarted = Date.now();
       let stage = 'LIFECYCLE_USER_READ';
       try {

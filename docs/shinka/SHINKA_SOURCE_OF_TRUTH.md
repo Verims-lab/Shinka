@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-157
+**Current BuildMarker:** Buildmarker-158
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -10,7 +10,9 @@
 **Decision register:** OD-001 … OD-012. OD-004 and OD-009 still require external verification.
 **External Verification Required:** Live sign-in, deployed enforcement and device evidence. See the [release scope](SHINKA_RELEASE_HEALTH_CHECK.md).
 
-## Decision precedence at 156
+## Decision precedence at 158
+
+The owner confirms publication and Full Health acceptance for 157. Keep the single `readEvidence` path and both onboarding reset regressions. The [158 review](reports/SHINKA_ARCHITECTURE_158.md) authorizes simpler request boundaries, measured costs and removal of unreachable code. Only adjacent checks with no intervening I/O can share a boundary. Every operation remains bound to its authenticated principal, current authorization and verified persistent outcome. The 90-read target applies to all calls in the same window and remains open. The only schema delta is optional `UserCalendarAction.recovery_started` for mutually exclusive cancellation and takeover of an unsent move/delete. No live mutation or deployment is part of this delivery.
 
 The [156 storage receipt](reports/SHINKA_FINAL_STORAGE_156.md) replaces the unfinished 155 transition instructions, not the 155 daily assignment contract. `OwnerRestriction` is the only owner restriction authority in current source. Historical reset receipts can only fence access or be read by authorized status tools; neither Onboarding nor First Shinka can advance them. Local SDK counters replace phone opt-in instrumentation. Schema visibility, active stored keys, physical deletion and published runtime each require their own evidence.
 

@@ -6,6 +6,7 @@ import { ADMIN_TEST_HEALTH_CASES } from '@/foundation/health/cases/adminTestTool
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/lib/AuthContext";
 import HealthCenter from "@/pages/internal/HealthCenter";
 import BuildEnvironment from "@/pages/internal/BuildEnvironment";
 import OnboardingFixture from './OnboardingFixture';
@@ -35,7 +36,7 @@ const productionRoute=isAuthProbePath(window.location.pathname)||window.location
 createRoot(document.getElementById("root")).render(productionRoute?<App/>:<BrowserRouter><Routes>
   <Route path="/mobile-sheet-fixture" element={<MobileSheetFixture/>}/>
   <Route path="/internal" element={<AdminPanel/>}/>
-  <Route path="/internal/health" element={<HealthCenter/>}/>
+  <Route path="/internal/health" element={<AuthProvider><HealthCenter/></AuthProvider>}/>
   <Route path="/internal/build" element={<BuildEnvironment/>}/>
   <Route path="/onboarding-fixture" element={<OnboardingFixture/>}/>
   <Route path="*" element={<div>Intentionally missing probe root</div>}/>
