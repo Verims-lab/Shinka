@@ -1,14 +1,20 @@
 # SHINKA — Development Notes
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
-**Status:** ACTIVE — 051 row maintenance verified; publication/files/incident follow-up open
-**Current BuildMarker:** Buildmarker-151
-**Last Updated:** 2026-12-18
-**Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md; explicit maintenance request
+**Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
+**Current BuildMarker:** Buildmarker-152
+**Last Updated:** 2026-12-30
+**Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md, source history and linked delivery records
 **Purpose:** Current findings, comparable measurements and handoff.
-**Scope:** Current local Health/deletion correction; retained hosted and maintenance evidence. No routine agent live Health or main merge/publish.
+**Scope:** Local alignment and retained release evidence.
 
+## 152 review boundary and reproducibility
 
+The last report with complete two-engine evidence before the later focused deliveries was [123](reports/SHINKA_FOUNDATION_CYCLE_123.md). The reviewed source is `4d27801`. The [152 report](reports/SHINKA_HEALTH_ALIGNMENT_152.md) maps the 61 intervening commits to behavior, test IDs and evidence. Both 148 lines are represented. Historical results, including the published 150 failures and the 151 WebKit timeout, keep their original status.
+
+Run measurements with synthetic inputs. In the combined fixed 60-second fixture, 240 filters and one count exceed the target of 90 by 151. The 33 exact gets, 37 authentication calls and 11 writes are separate. This result cannot establish a hosted 429, real user timing or acceptance. Keep the quota gap and independent-client duplication risk open.
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 149 — Combined onboarding and Calendar quota measurement
 

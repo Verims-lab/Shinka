@@ -28,7 +28,8 @@ export async function checkMobileInteractions(page,origin,directory){
   const measured=await inspectMobileSurface(page);
   const scrolling=await page.evaluate(()=>{const popup=document.querySelector('[data-place-popup]');popup.scrollTop=popup.scrollHeight;return {list:popup.scrollTop,page:scrollY,count:document.querySelectorAll('[data-place-option]').length,height:popup.clientHeight};});
   assert(scrolling.list>0&&scrolling.page===0&&scrolling.height>0);
-  assert((await page.locator('[data-place-option="1000"]').textContent()).includes('Türkiye — Bölge / Region 0 — Uzun Kan yerleşim adı 0'));
+  assert.equal(await page.locator('[data-place-option="1000"] span').first().textContent(),
+    'Uzun Kan yerleşim adı 0, Bölge / Region 0, Türkiye');
   if(directory)await page.screenshot({path:path.join(directory,'birthplace-dark-long-list-200percent.png')});
   await page.keyboard.press('Escape');await page.locator('[data-place-popup]').waitFor({state:'detached'});
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'birthplace');

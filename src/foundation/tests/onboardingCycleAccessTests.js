@@ -1,3 +1,6 @@
+import { sdkOnboardingFixture } from './base44OnboardingFixture';
+import { onboardingOperation } from '../../../base44/shared/onboardingOperations.js';
+import { assertOnboardingSnapshot } from '@/services/onboardingService';
 import { onboardingCycleAccess } from '../../../base44/shared/onboardingCycleAccess.js';
 import { TERMS_URL } from '../../../base44/shared/termsAcceptance.js';
 import { HEALTH_CONSENT_VERSION } from '../../../base44/shared/onboardingDependencies.js';
@@ -26,6 +29,50 @@ function setup() {
 
 /** @type {import('./testTypes').FoundationTest[]} */
 export const ONBOARDING_CYCLE_ACCESS_TESTS = [
+  ['NA37', 'Initialization returns a snapshot only after preference readback, fresh admission and final profile observation', async () => {
+    for (const scenario of ['new', 'profile', 'switched', 'terms', 'lost']) {
+      const { f, state, access } = setup();
+      const sdk = sdkOnboardingFixture();
+      const client = { ...sdk.client, ...access };
+      const store = client.asServiceRole.entities.UserPreferences;
+      const read = store.filter;
+      let verifiedRead = false;
+      store.filter = async (...args) => {
+        const rows = await read(...args);
+        if (rows.length) {
+          verifiedRead = true;
+          if (scenario === 'switched') state.owner = 'ownerB';
+          if (scenario === 'terms') state.terms = 'v2';
+        }
+        return rows;
+      };
+      // A profile can appear while the fresh admission is still in flight.
+      f.state.after = call => {
+        if (scenario === 'profile' && call.name === 'UserPrivacyRequest') {
+          sdk.rows.user_profile.push(structuredClone(f.tables.UserProfile[0]));
+        }
+      };
+      if (scenario === 'lost') sdk.failWrite('user_preferences', true);
+      const initialize = () => onboardingOperation(client, {
+        action:'initialize', action_id:'initialize-snapshot-37', language_code:'tr', timezone:'Europe/Istanbul',
+      }, {now:f.now});
+      if (scenario === 'lost') await rejects(initialize, 'ONBOARDING_WRITE_UNCONFIRMED');
+      else if (scenario === 'switched') await rejects(initialize, 'OWNER_REQUIRED');
+      else if (scenario === 'terms') await rejects(initialize, 'TERMS_REQUIRED');
+      else {
+        const result = await initialize();
+        check(verifiedRead && state.authReads === 1 && result.persisted);
+        if (scenario === 'profile') check(sdk.rows.user_profile.length === 1 && result.snapshot === undefined);
+        else {
+          const snapshot = assertOnboardingSnapshot(result.snapshot);
+          check(snapshot.state === 'AUTHENTICATED_NAME_REQUIRED' && snapshot.profile === null && snapshot.completionReady === false);
+          check(snapshot.preferences.id === sdk.rows.user_preferences[0].id && snapshot.preferences.user_id === 'ownerA');
+          check(snapshot.preferences.language_code === 'tr' && snapshot.preferences.timezone === 'Europe/Istanbul');
+        }
+      }
+      check(sdk.rows.user_preferences.length === 1 && sdk.calls.filter(call => call.method === 'upsert').length === 1);
+    }
+  }],
   ['NA35', 'Only the current owner can write one native Cycle row, with fresh auth, User, Terms, lifecycle and privacy on both sides', async () => {
     const { f, state, access, write } = setup();
     await write();

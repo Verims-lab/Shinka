@@ -99,6 +99,7 @@ for(const version of process.argv.includes('--baseline-only')?[baseVersion]:[bas
   else assert.ok(phase.reads <= expected[i], 'physical SDK read budget exceeded');
  }
 }
+if (report.current) console.log('CG06 PASS — first grant, access reads, physical writes and partial continuation (SDK loopback)');
 
 } finally {
  if(!output){

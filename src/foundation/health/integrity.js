@@ -54,3 +54,28 @@ export function checkSummaryReconciles(results, summary = summarize(results)) {
   };
   return { ok: Object.values(checks).every(Boolean), checks, summary: s };
 }
+
+// Check the independent server plan and report metadata against registrations.
+// Deriving both sides from IN_APP_HEALTH_CASES would hide missing transfers.
+export function checkExecutionScope(cases, transfers, plan) {
+  const current = cases.filter(c => c.applicability === APPLICABILITY.CURRENT);
+  const local = current.filter(c => c.executionLocation === 'LOCAL_BROWSER');
+  const declared = transfers.filter(row => row.localOnly).map(row => row.id);
+  const invalidTransfers = transfers.filter(row => {
+    const def = current.find(c => c.id === row.id);
+    return !def || !row.tests?.trim() || !row.coverage?.trim() ||
+      row.localOnly !== (def.executionLocation === 'LOCAL_BROWSER');
+  }).map(row => row.id);
+  const active = current.filter(c => c.executionLocation === 'IN_APP');
+  const issues = {
+    duplicateTransfers: dups(transfers.map(row => row.id)),
+    invalidTransfers,
+    missingTransfers: local.filter(c => !declared.includes(c.id)).map(c => c.id),
+    localRunners: local.filter(c => c.run !== null).map(c => c.id),
+    duplicatePlanIds: dups(Object.values(plan).flat()),
+    missingPlanIds: active.filter(c => !plan[c.suiteId]?.includes(c.id)).map(c => c.id),
+    unexpectedPlanIds: Object.entries(plan).flatMap(([suite, ids]) =>
+      ids.filter(id => !active.some(c => c.id === id && c.suiteId === suite))),
+  };
+  return { ok: Object.values(issues).every(rows => rows.length === 0), issues };
+}

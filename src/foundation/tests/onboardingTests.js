@@ -43,7 +43,7 @@ export const AUTH_TESTS=[
 ];
 /** @type {import('./testTypes').FoundationTest[]} */
 export const ONBOARDING_TESTS=[
- ['O148','Initialization snapshot requires a verified new owner and fresh admission',async()=>{
+ ['O148','Injected persistence cannot issue a native initialization snapshot and must hydrate again',async()=>{
   for(const scenario of ['new','signed-out','profile-created','privacy']){
    const f=nativeFixture({granted:false}), existing=structuredClone(f.tables.UserProfile[0]);
    f.tables.UserProfile=[];f.tables.UserPreferences=[];

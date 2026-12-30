@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-151
-**Last Updated:** 2026-12-17
+**Current BuildMarker:** Buildmarker-152
+**Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
 **Scope:** Tokens, primitives, navigation, screens, states, accessibility, localization.
@@ -12,6 +12,18 @@
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
 
+## Active screens and feedback
+
+- TR/EN Welcome has one entry with two unchecked declarations. Provider launch shows a localized status spinner. After 20 seconds the pending provider attempt exposes recovery without claiming completion. Loading alone never implies success. Preserve title announcement, visible keyboard rings, legal links, text scaling and the uncluttered wordmark backdrop.
+- At Profile setup and in You, an empty time is valid. Confirming two blank selectors clears it, one blank is invalid, Cancel preserves the original and 00:00 is real. Birth-date validation focuses the error without reopening the picker. Search shows localized place, region when available and country. Keyboard selection binds an ID. Editing invalidates it.
+- During preparation show a loading status. Temporary Home uses the approved localized pair without a daily ID. Keep the same cards while a read verifies the result. No assignment retry button or navigation claim of durable completion is implied.
+- Calendar uses selected-day actions. Pending or failed entry feedback suppresses competing hints and mutation controls. Keep month browsing available. Only verified success gets its own four-second notice. Use pull-to-refresh for later observation. Technical Check/Continue controls are retired.
+- Home, Calendar and Pattern share the bottom navigation and Profile entry. Keep focused controls and retries reachable above the safe area. Use the saved app language and explicit light/dark preference with light default. The OS cannot override a saved theme. Notification controls remain hidden. Only a current grant exposes the withdrawal shortcut.
+- Responsive browser evidence includes narrow widths and enlarged text. A desktop engine cannot establish real device insets, software keyboard behavior or assistive technology acceptance.
+
+[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 140 — First Shinka fallback
 
@@ -199,16 +211,16 @@ The existing unframed title treatment applies to all announced onboarding headin
 
 ## 076 — One authentication entry and shared declaration typography
 
-ON-02 has one Apple/Google flow. Remove both account-mode buttons and the mode-dependent hint. The age and Terms checkboxes start unchecked. Server identity and current acceptance determine the legal gate after OAuth. Reuse current acceptance and resume the verified remaining step or Home. Apply the same declaration style to the Privacy paragraph and preserve the exact sentence, final period, policy link and 44px link target. Match computed family, size, weight and line-height for both languages and enlarged text. The 075 readiness/recovery and 071 routing rules apply. [076 implementation and execution](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md)
+[076](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md) retired account-mode selection. The 111 decision superseded age-only dispatch. Require both declarations and the ready policy. The staged return and fresh authenticated admission are described in the [current contract](SHINKA_SOURCE_OF_TRUTH.md#decision-precedence-at-152).
 
 ## 075 — Legal readiness and explicit acceptance recovery
 
 Configuration errors remain visible when checkboxes change. Document links remain informational. Returning from a document rechecks status without accepting; a newly available/different version clears the Terms draft for renewed explicit approval. “Accept and continue” writes once; “Check acceptance status” only reads. Unknown writes require a successful absent read before the separate same-intent retry. Loading is bounded; auth, forbidden, rate-limit, service, invalid-response and timeout messages differ in central TR/EN copy. A saved acceptance with an unconfirmed session stays behind the gate with an explicit check action, not an automatic remount loop. Anonymous policy failures offer a read-only retry. No sixth numbered step or change to existing typography/background, optional fields, back navigation or health consent. [075 evidence and execution](reports/SHINKA_ONBOARDING_RECOVERY_075.md).
 
 
-## 074 — ON-02 legal declarations
+## 074 — Historical ON-02 legal declarations
 
-Keep Welcome heading/subtitle text, typography and position. Add exactly 5dvh above only the declaration block. Age and Terms label spans inherit 70% of the previous age-label font (measured 16px → 11.2px); checkboxes remain 24px and touch rows/underlined links >=44px. Natural document scrolling supersedes the historical promise that all new controls fit every short initial viewport. New-user age/Terms start unchecked. Terms: EN “I agree to the Terms of Use”, TR “Kullanım Koşullarını kabul ediyorum”; only “Terms of Use” / “Kullanım Koşullarını” links to https://shinkadaily.com/terms/. Privacy: EN “We handle your personal information in our Privacy Policy.”, TR “Kişisel verilerinizi Gizlilik Politikamız kapsamında koruyoruz.”; only “Privacy Policy” / “Gizlilik Politikamız” links to https://shinkadaily.com/privacy/. Link activation does not toggle Terms; no Privacy checkbox exists. Explicit returning login resets age unchecked. Missing/outdated authenticated acceptance uses a legal admission gate, not a sixth numbered step. Preserve the existing background because no replacement was found. [074 contract, source review and execution](reports/SHINKA_ONBOARDING_TERMS_074.md).
+The original layout and account selector are historical. The 111/121 flow starts with two unchecked boxes and a single Welcome heading without a subtitle.
 
 ## 073 — Centered logo and safe progress placement
 
@@ -269,17 +281,13 @@ Each node has the same local dd.MM / HH:mm above and phase plus dd.MM HH:mm belo
 Five nodes fit 360/390/430px normal mobile in both locales. At 320px or 200% text, only the named, keyboard-focusable timeline region scrolls horizontally (Arrow Left/Right and Home/End, including WebKit); the document remains contained. Label sizes stay readable (14px phase, 12px date at default), grow with text enlargement and never shrink to force fit. The ordered DOM list is the accessible phase/time equivalent, with `aria-current`; duplicate top dates and all artwork are aria-hidden and pointer-inert. Loading, partial/missing coverage, error/Retry, retained-card recovery and privacy clearing are unchanged. [063 source, images and checks](reports/SHINKA_LUNAR_PRESENTATION_063.md).
 
 
-## 062 — Calendar grid editing (2026-11-09)
+## 062 — Historical Calendar grid editing (2026-11-09)
 
-Normal Calendar has one “Tarihleri düzenle / Edit dates” action and no below-calendar date input/form card. Editing is a single start-date draft: empty eligible cell → add; tapping that unsaved date again → clear; recorded start → explicit delete draft; another eligible date → move that same ID with edit. Save/Cancel are a compact action row. Delete Save opens the existing short confirmation; Cancel never writes. A recorded start dot, prediction dashed edge, today underline/bullet, selection ring and draft +/−/→ marks have localized accessible names, not color alone. Cells remain ≥44px; labels/actions wrap at 200% text. No global Refresh; pull and error Retry remain.
-
-Save is disabled without a change, without required separate health consent, or for future/near-date drafts. Server-returned owner today is authoritative; future legacy starts can still be selected for repair/delete. The unchanged backend enforces ≥15 days and OD-012. Month/year navigation and retained product tabs preserve the in-memory intent/scroll; the helper explains that close/reload discards unsent drafts. Existing route Back behavior remains; a dialog consumes Back/Escape before route navigation and restores Save focus. Session end clears drafts and late results.
-
-Check status only reads the original receipt. APPLIED confirms only after matching backend readback. PENDING/ABSENT stays unconfirmed and exposes a separate “Aynı işleme devam et / Continue the same change”; it rereads before explicitly continuing the same ID/revision/payload. No automatic rewrite, new intent or rollback. This supersedes 056's combined check-and-continue UI and native-date form rules, while preserving historical evidence. Manual verified light/dark, section artwork, bottom navigation and single safe-area ownership are unchanged. [062 evidence](reports/SHINKA_CALENDAR_GRID_062.md).
+The old Edit dates mode and technical recovery buttons were superseded by selected-day actions. Preserve 44px targets, accessible names, month navigation and single safe-area ownership. [Original grid evidence](reports/SHINKA_CALENDAR_GRID_062.md).
 
 ## 061 — Authentication before personal onboarding (2026-11-09)
 
-**Current order: ON-01 Introduction → ON-02 Welcome / Apple+Google and separate unchecked 18+ → verified server progress → ON-03 optional name → ON-04 personal details → ON-05 optional cycle → unnumbered preparation → Home.** Only 1–5 are numbered. Verified completed users see Home without a name/login flash; unresolved admission/progress shows neutral loading or Retry. Existing backgrounds, typography, light onboarding and saved-language rules stay unchanged.
+See the [current journey](SHINKA_BUSINESS_FLOW.md#current-journey-and-recovery) for the 1–5 sequence and unnumbered preparation. Completed users resume Home after verified progress.
 
 Back follows the session-scoped 071 decision above. The name's associated inner label, optional/50-character rule and nonblank Skip guard apply after admission. Historical screenshots and source receipts retain their original screen order.
 
@@ -373,12 +381,9 @@ ON-01 and ON-04 titles retain their typography, color, alignment, line layout an
 ## Historical 046 — Section backgrounds (superseded by 065)
 Home, Calendar, Pattern, You and Account Privacy share one watercolor backdrop; Onboarding uses the moon backdrop. One fixed, decorative, non-interactive SectionBackdrop per section, chosen by the rendered section (not the URL); unresolved state shows neutral ivory. Native-size 941×1672 JPEG derivatives via CDN, no stretching on scroll/keyboard; desktop onboarding is contained at full height with ivory side fade. Dark theme darkens the same image with a token overlay, never inverts or recolors it.
 
-## 044 — Profile notification choice and phone permission
+## 044 — Historical Profile notification choice and phone permission
 
-You shows the saved on/off choice separately from the checkbox draft. An unsaved choice has an explicit status; while saving it says the saved choice is being checked. Unknown outcome retains and locks the draft with Check result / Retry same save beside it. Success appears only after VERIFIED readback; reopening shows the stored choice without old success. Existing language/profile editing and fixed local 06:00 display remain.
-
-Central `notificationCopy` TR/EN uses short phone-settings guidance, a phone permission row and honest setup-pending text. This replaces 029/030's technical support-status row and exact denial wording for this surface, under the owner's 044 request. There is no native permission bridge: production remains UNKNOWN regardless of opt-in. Synthetic supported/denied/allowed props are test inputs, not observations. No browser Notification API, permission prompt, settings button or URI is introduced. Permission denial never gates product navigation; preference is separate from health consent. Each explanatory paragraph owns the existing caption token so its line box scales with enlarged text; no inherited fixed-pixel caption line box. Checkbox label/descriptions and live status are linked; keyboard, narrow widths and 200% text are exercised locally. Physical Android/iOS and assistive technology remain open.
-
+120 retired the notification choice and phone guidance from Profile. Keep stored values unchanged during other saves. The earlier choice, permission and delivery experiments remain historical evidence only.
 
 ## 041 — Home header
 
@@ -426,15 +431,13 @@ The platform's documented first-open prompt is a setup expectation, not an obser
 
 ## 030 continuation — notification settings and honest permission states
 
-030 retains the completed 029 UI without a new permission bridge or navigation-time send. The new manual admin backend guard and reported input adapter do not imply delivery activation. You keeps one on/off preference, fixed local 06:00 target, language selection and existing save/unknown/conflict/draft contract. The saved preference is displayed independently from the unsaved checkbox draft. 044 supersedes the technical support row with a simple phone permission row; native platform support remains an internal unknown. Production permission is unverified/unknown because no Base44 JavaScript native permission/registration bridge was documented. Browser Notification.permission, service workers and user-agent inference are not substitutes. No automatic permission request, unsupported settings URI, or pretend permission button is added.
-
-044 replaces the former denial wording with the scoped short EN/TR settings guidance in notificationCopy. Manual guidance points to Shinka in OS notification settings; Base44 documentation describes a native permission prompt on first opening of a push-enabled store build; its behavior on Shinka devices is unverified. The current setup-pending text is truthful while the production binding is closed. Switching account/logout clears the You view through the existing session boundary; native device-token reassignment/revocation still needs physical acceptance. No health, birth, cycle or daily snapshot appears in lock-screen copy. Neutral 029 TR/EN text is centralized in notificationPolicy; UI states in notificationCopy.
+The previous settings mockup is retired. The current UI has no permission prompt, settings link, on/off control or delivery guarantee. [Current save behavior](SHINKA_BUSINESS_FLOW.md#current-journey-and-recovery).
 
 ## 027 — navigation quality boundary
 
 Home/Calendar/Pattern/You retain the existing guarded resolver across navigation. Product refresh remains available (Home uses pull/error Retry per 037) and each destination obtains current server results; no speculative mutation or optimistic Calendar success is introduced. Preserve 026 accessibility and the current 048 manual-theme contract, reduced motion, safe areas, layer history, text resizing and keyboard behavior. New-user auth/onboarding chunks remain accessible through the existing retry boundary. Health report opening handles blocked windows/failure explicitly and closes pending windows when the initiating screen/session ends.
 
-## Current mobile experience — 026
+## Historical mobile experience — 026
 
 Historical 037 superseded the original 026 system-theme implementation; 048 now supersedes its light-only restriction. Current startup defaults light; verified You preferences may select dark, independently of OS. Primary on-color remains independent of surface; approved secondary-text/control-border contrast corrections remain authoritative.
 
@@ -490,7 +493,7 @@ Admin Panel → Health Center → Run Health → result and save status. Remove 
 
 Show Kaydedildi / Kaydedilemedi; bu raporu yeniden kaydet / Kayıt sonucu doğrulanamadı; mevcut runId’yi kontrol et, with equivalent EN copy in healthCopy. Technical code/stage/request ID is collapsed. Deletion shows Kullanıcı siliniyor… immediately, Kullanıcı silindi only on backend verification, partial completion with same-operation Continue, and unknown response with bounded read-only status reconciliation. No second confirmation or global maintenance setup. Save only target/operation recovery IDs in tab session storage; no form/health data. Reload looks up the existing operation, never executes deletion. Not-found differs from service/permission failure. Normal User absence alone is not full cleanup evidence.
 
-## Current Admin/Health interaction — 017
+## Historical Admin/Health interaction — 017
 
 Deletion uses one entered User ID, current target ID/name/email/role/status and deletion/retention preview, then the explicit primary “Kullanıcıyı sil” / “Delete user” action. No second ID input or routine maintenance controls. Changing target invalidates preview; busy disables duplicate action. Preview takes heading focus, Cancel restores lookup focus, errors/results are live regions. Retry/continue uses the existing operation; completed deletion can be rechecked with the same target tombstone. Retained history is stated, never “all data deleted.” TR/EN helper copy is centralized.
 
@@ -512,7 +515,7 @@ Screenshots are representative mockups; sample dates/names and icon deviations a
 Bottom navigation: **Home · Calendar · Pattern** only. **You** opens from the top-right profile icon (44×44) and is never a bottom-nav item. Back via top back arrow.
 
 ## Screen inventory
-ON-01 Introduction · ON-02 What should we call you? · ON-03 Welcome · ON-04 Personal Details · ON-05 Your cycle, your choice · ON-06 First Shinka preparation · Home · Calendar · Pattern · You · Withdraw consent bottom sheet.
+ON-01 Introduction · ON-02 Welcome · ON-03 Optional name · ON-04 Personal details · ON-05 Optional cycle · unnumbered First Shinka preparation (ON-06 in tests) · Home · Calendar · Pattern · You · Account & Privacy.
 
 ## Light palette (037 current authority)
 Primary Plum #6F415A · Deep Plum Text #4C263F · Muted Mauve #93637B · Dusty Rose #D8A5AA · Blush Pink #F2D7D4 · Soft Lavender #E7DCE8 · Warm Ivory #FFF8F3 · Soft Cream #F9EEE8 · Muted Taupe #77636C (026 contrast correction) · Divider #EDE3E3 · White #FFFFFF.
@@ -561,28 +564,28 @@ Centralized states: LOADING, OFFLINE, LOAD_FAILURE, NOT_READY, VALIDATION_ERROR,
 ## Onboarding UX
 Introduction → Welcome / Sign In → Optional name → Personal Details → Your cycle, your choice → First Shinka preparation → Home (five main steps + interstitial).
 - ON-01: automatic saved/device language, no TR/EN buttons → single decorative moon/botanical composition with its original logo → centered unframed title "A gentle guide to your daily rhythm" / "Günlük ritmine nazik bir rehber" → three equal-height cards together from first render (no carousel/auto-advance): Your cycle (Flower2) "Understand your unique rhythm"; The Moon (Moon) "Discover its influence on your day"; Your birth chart (Sun) "See your reflection in the stars" / "Gökyüzündeki yansımanı gör" → primary Begin (→ ON-02 once). No standalone paragraph. The button has 16px of additional space below the third card when room permits; that extra space yields on short portrait screens. When enlarged text needs more room, the document can scroll. Other copy, artwork and progress behavior are unchanged.
-- ON-03: authenticated optional name ≤50; Continue / Prefer not to say; blank not stored. The persistent Adın/Name label sits inside the existing soft framed-field container, above the input in normal flow; htmlFor/id association and given-name autocomplete remain. It is never a disappearing placeholder. Only one label; entered value never overlaps it, including 200% text. The wrapper keeps a visible focus-within ring; no duplicate outer label or inner ring.
 - ON-02: shared logo and artwork, start-aligned Welcome heading without a subtitle, then 16px age and Terms declarations, unchanged Apple/Google buttons, and centered secondary Privacy copy below. Both checkboxes start empty; both and the current policy are required for OAuth, with no warning on user cancel. Retain 24px boxes, at least 44px label and link targets, and safe-area padding. Gaps tighten at short heights; natural document scrolling preserves access when content needs more room. This presentation supersedes the ON-02 typography and spacing from 074/076 only; the signed-in Terms gate is unchanged. Physical iOS/Android acceptance is not run.
+- ON-03: authenticated optional name ≤50; Continue / Prefer not to say; blank not stored. The persistent Adın/Name label sits inside the existing soft framed-field container, above the input in normal flow; htmlFor/id association and given-name autocomplete remain. It is never a disappearing placeholder. Only one label; entered value never overlaps it, including 200% text. The wrapper keeps a visible focus-within ring; no duplicate outer label or inner ring.
 - ON-02–ON-05 share numbered counters and plum primary buttons over the shared backdrop; ON-03–ON-05 retain their centered titles and subtitles. Back follows 071. ON-05 → ON-04 keeps entered values for an explicit profile correction. Re-saving ON-04 updates the server profile only while onboarding is unfinished, otherwise ONBOARDING_ALREADY_SAVED. The ON-05 primary action is Finish/Bitir and 5/28 are placeholders. Account & Privacy stays under You/Profile and its direct route. Legal links await approved destinations.
 - ON-04 presentation uses the unframed Base44 title and the existing subtitle and botanical shell. The framed date is required. Time and the single non-modal birthplace autocomplete are optional.
 - ON-04: DOB required; Birth time optional 24h HH:mm; Birthplace optional A/P GeoNames search and explicit selection; birth_date alone determines Sun; missing time stays NULL, no 00:00 fallback; no UNCERTAIN.
 - ON-05: Last period start date, Period duration, Cycle length; 5/28 faint placeholders only; Skip for now; independent explicit consent checkbox when data entered.
-- ON-06: "A little moment, just for you" / "We’re preparing your first Shinka insight"; first pair prepared once, then Home.
+- Preparation has no step counter. A localized spinner precedes the verified or temporary Home view. The latter carries no daily ID.
 
 ## Home UX
 Greeting is followed directly by the cards; the technical `DAILY_DUPLICATE_RECONCILED` notice is not rendered (no hidden/empty placeholder). Greeting is a fixed **Hello** / **Merhaba** at every hour in the saved Profile language (+ optional name as “Hello, Name”; no comma without a name); only **Your Shinka** and **Today’s Suggestion** cards from the day's immutable snapshot; no new pair on reload; IANA timezone auto-detected (fallback last saved); finite loading and neutral empty states when there is no verified card, and quiet retention of a verified same-day card. No read failure copy or Retry on Home.
 
 ## Calendar UX
-Monthly view; actual period pastel pink, predicted light lavender, selected day ring; legend Period / Predicted / Selected; phases not color-split. Mark period start (select date → validate → save). Correction: select existing start → new date → same action updates. Delete period start only on actual starts, with confirmation (date + prediction update explained; Cancel changes nothing); busy state blocks re-taps; success only after actual-date readback and recalculation; ordinary read failure keeps the last verified grid browsable but read-only, or shows a neutral empty view without a verified grid; no refresh notice or button. After verified deletion of the last start, the verified empty grid still allows marking a date. Health display hidden without consent.
+Select a day to inspect recorded and predicted periods. Offer only eligible actions. Add an actual start, move an existing start by its ID or confirm deletion in the dialog. A selection never saves. Keep dates, selected state and action names accessible. Follow [current feedback rules](#active-screens-and-feedback) while a save is being verified.
 
 ## Pattern UX
 Read-only: **Your Recurring Themes** (one dominant assigned category; approved copy/art only) and **Lunar Timeline / Ay Zaman Çizelgesi** (current phase and three following phases in an accessible ordered row with owner-local dates, see 119). Incomplete Moon data retains the existing unavailable state and known phase when provided.
 
 ## You UX
-Opened from top-right icon only. **My Profile** (inline edit: optional name, required DOB, optional birth time, optional GeoNames birthplace, read-only Sun sign). **App Preferences** (Language TR/EN; Daily Notifications on/off, local 06:00 shown, no time picker, no timezone picker). **Account & Privacy** (Privacy Policy, Terms of Service, Health Data Consent, Sign Out, Delete Account). Delete Account → one owner-erasure scope confirmation; active account/data removal must be verified and platform erasure stays explicitly pending (023). No menstrual data editing in You.
+The top-right Profile action opens You. My Profile contains the optional name, required birth date, optional time and place and read-only Sun sign. Preferences offers language and appearance. The Account area shows legal links, health consent status, Sign Out, conditional admin access and a separate Delete Account link. Hidden notification preferences survive unrelated saves.
 
 ## Consent UX
-Withdraw bottom sheet opens only when triggered: "Withdraw health data consent?" / "The current localized 023 scope also includes cycle settings and calendar action data, while account/profile and approved history remain." Processing stops immediately; success only after verified deletion; re-consent blocked while in progress; historic health data never restored. Distinct from Delete Account.
+A withdrawal intent opens a localized confirmation dialog when permitted. Explain the health data to remove, retain profile and protected history, and hide deletion in this flow. A link or Cancel never confirms a request. Block re-consent while removal is pending and announce completion only after verified cleanup.
 
 ## Future package boundaries
 Onboarding H06/H07, GeoNames H10 and onboarding-consent H11 are current with the four approved decisions implemented; deployed verification remains separate. Home/content modules are implemented with production capability/import blockers. This was the historical Foundation boundary; Calendar and Pattern are implemented by 012/016 and 021. Account erasure and withdrawal are implemented by 023; 029 implements the local notification engine; production binding and device delivery remain unverified.

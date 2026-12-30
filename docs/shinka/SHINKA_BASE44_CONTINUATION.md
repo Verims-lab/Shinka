@@ -1,14 +1,22 @@
 # Shinka — Base44 continuation
 
 **Document:** SHINKA_BASE44_CONTINUATION.md
-**Status:** ACTIVE — 051 cleanup accepted; final daily schema observed; scoped 058 acceptance ledger
-**Current BuildMarker:** Buildmarker-151
-**Last Updated:** 2026-11-29
+**Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
+**Current BuildMarker:** Buildmarker-152
+**Last Updated:** 2026-12-30
 **Authoritative Source References:** User's Base44 architecture replacement instruction and explicit “Hayır, hiçbir SQL kurulumu veya veri aktarımı yapılmadı” reply; canonical product sources and OD-012; official Base44 references below.
 **Purpose:** Current implementation, accepted failure behavior, evidence and deployment handoff.
-**Scope:** Test delivery; 051 authorizes targeted hosted observation and reviewed historical maintenance on the named existing app. No agent main merge/publish, new external service or paid resource.
+**Scope:** Repository handoff and historical deployment evidence. Owner-controlled release.
 
+## Current handoff
 
+The repository has 14 function entries, 20 domain schemas, nine operational schemas and native User. The earlier 29-definition inventories predate WelcomeTermsIntent. Compare the actual hosted schema separately, especially the private receipt and optional UserProfile region. Keep shared admission, Terms, onboarding, daily, Calendar and You dependencies consistent with their entries. The Health contracts and frontend must agree on the marker, catalog and scope.
+
+This delivery changes Health, test infrastructure and documentation only. No hosted schema, content or product mutation was performed. Main integration, Base44 source/schema synchronization, dashboard publication, a live Full Health save/list/open and Security Scan remain with the owner. Earlier authorizations for specific maintenance jobs have expired. Keep real OAuth, provider access, external erasure and physical devices open until separately evidenced.
+
+[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 108 — Owner publication and acceptance
 
@@ -114,7 +122,7 @@ Test branch is source control, not a separate data environment. No schema or ref
 
 After matching publication and current protected admin/session verification: paginated initial native User + operation inventory → freeze explicit targets excluding protected ID → one real preview/execute/status/resume/readback → compare protected identity/role/profile/consent/cycle/daily data → sequential remaining targets. Resume old unique receipts; diagnose conflicts without bulk cleanup. Newly created accounts are not automatically included. Check final full active inventory and each target's manifest/pending jobs; preserve retention history and shared content. Owner publication is a prerequisite, not a second deletion-consent request. [040 report and live NOT_RUN/PENDING status](reports/SHINKA_TEST_DELETION_STABILIZATION_040.md).
 
-## Current delivery — 039 core quality audit
+## Historical delivery — 039 core quality audit
 
 No entity/schema/secret/reference-data change. Through the owner's normal Test→main/Base44 sync, deploy matching native entries and the full shared graph (including `domainReadPage`, `domainAccess`, `healthPlan`/HC version and `applicationSession`) before the matching frontend. Keep all 036–038 Calendar/Pattern/onboarding code aligned. No agent schema/function push, hosted Health, provider probe, mutation/import, scheduler or native build in this task.
 
@@ -181,13 +189,13 @@ Base44 identity/data/functions remain sole authority. Schema delta: none. Owner 
 No hosted call is necessary for this package. Current official Base44 store documentation describes a published-app WebView but specifies no usable JavaScript system-back or native bar-color bridge. Web changes are implemented; wrapper/device behavior remains pending, not unsupported or proven fixed. No Capacitor, native project, notification delivery or external service is added. Original ON-05 and prior hosted/private-history acceptance remain open.
 
 
-## Current targeted Health closure — 024
+## Historical targeted Health closure — 024
 
 The supplied HC-023 run remains NOT_READY (131 PASS / 4 FAIL / 9 BLOCKED). Explicit `functionsVersion=prod`, data environment `prod` read-only probes on 2026-10-21 succeeded for all five readiness schemas, 6/240/260 aggregate counts and the three artifact workbooks; this is no mutation or Full Health acceptance. The incident-time log query returned zero entries. The historical root cause is unproven; no missing schema, SDK incompatibility or stale published bundle is asserted. Pulled current function sources match the pre-change baseline, but CLI pull has no prod selector and is not a hash attestation of the published runtime.
 
 024 changes the Health read/diagnostic boundaries and preserves all existing guards/strategies. No entity schema/policy delta. Owner publication: Test → main under the existing flow, sync all function entry/shared dependencies (especially internalHealth, validateContentArtifacts and nativeClient/userLifecycle consumers), then publish the matching frontend. No entities push or content import is needed for this patch. See [024 evidence and three-step handoff](reports/SHINKA_HEALTH_READ_024.md).
 
-## Current privacy rollout — 023
+## Historical privacy rollout — 023
 
 Base44 remains sole authority. Start: clean Test `31b1989`; origin/main three commits ahead at `ec2f8d3`; Test fast-forwarded and pushed to that current base before development. Buildmarker-022/HC-022.0 becomes 023/HC-023.0 once. Upstream generated OAuth templates are preserved; narrow type fixes only. No live Full Health, native mutation, reset/resume, remote schema push, main merge or publish occurred.
 

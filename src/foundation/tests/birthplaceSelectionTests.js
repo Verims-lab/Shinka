@@ -53,7 +53,7 @@ export const BIRTHPLACE_SELECTION_TESTS=[
   const {places}=await adapter().search('rkans','en');check(places.length===1&&places[0].birthplace_name==='Arkansas');
   check(placeNameMatches('Kansas City','sas c')&&!placeNameMatches('Çankaya','cank')&&!placeNameMatches('Kansas','knsas'));
  }],
- ['BS06','Path is Country — Region — Name with only existing, non-repeated levels; duplicate IDs removed',async()=>{
+ ['BS06','Search paths, exact settlement priority and localized name, region, country labels preserve distinct IDs',async()=>{
   const geo=adapter(placeFetchFor([...KAN_CANDIDATES,KAN_CANDIDATES[1],fixtureCountry]));
   const {places}=await geo.search('Kan','en'),by=id=>places.find(p=>p.birthplace_geonames_id===id);
   check(by(9002).place_path.join()==='United States,Missouri'&&by(9003).place_path.join()==='India,Uttar Pradesh');
@@ -70,6 +70,7 @@ export const BIRTHPLACE_SELECTION_TESTS=[
     return Response.json(states.find(row=>row.geonameId===Number(url.searchParams.get('geonameId'))));
   });
   const cities=(await ny.search('New York','en')).places;
+  check(cities.map(place=>place.birthplace_geonames_id).join() === '99001,99002,99003','exact settlements must precede a larger administrative region');
   check(placeLabel(cities[0],'en')==='New York, New York, United States'&&placeLabel(cities[1],'en')==='New York, Kentucky, United States');
   check(placeLabel(cities[1],'tr')==='New York, Kentucky, ABD');
   const saved=await ny.resolve(cities[1].birthplace_geonames_id);

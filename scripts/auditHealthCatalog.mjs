@@ -9,6 +9,22 @@ export async function writeHealthAudit(root, directory, registry, report, tests)
   const sources=new Map(), folder=path.join(root,'src/foundation/health/cases');
   const helpers=new Map(), testsFolder=path.join(root,'src/foundation/tests');
   const canonical = new Map(tests.map(test => [test.id,test]));
+  if (canonical.size !== tests.length) throw new Error('Duplicate Foundation result ID');
+  const byCase = new Map(registry.map(row => [row.id,row]));
+  const requirementIds = new Set();
+  for (const row of report.localRegressionRequirements) {
+    const source = byCase.get(row.id);
+    if (!source || requirementIds.has(row.id) || (source.executionLocation === 'LOCAL_BROWSER') !== row.localOnly)
+      throw new Error('Invalid local requirement: '+row.id);
+    requirementIds.add(row.id);
+    for (const script of row.tests.match(/scripts\/[\w./-]+\.mjs/g) || []) {
+      await readFile(path.join(root,script),'utf8');
+    }
+  }
+  for (const row of registry) {
+    if (row.executionLocation === 'LOCAL_BROWSER' && !requirementIds.has(row.id))
+      throw new Error('Missing local requirement: '+row.id);
+  }
   for (const file of await readdir(testsFolder)) {
     if (!/\.(js|jsx)$/.test(file)) continue;
     const code=await readFile(path.join(testsFolder,file),'utf8');
@@ -54,6 +70,7 @@ export async function writeHealthAudit(root, directory, registry, report, tests)
   const cases=registry.map(def=>{
     const result=report.cases.find(row=>row.id===def.id);
     const source=sources.get(def.id) || (/^H12-0(0[1-9]|1[0-9]|20)$/.test(def.id) ? {file:'src/foundation/health/cases/h12.js',line:groupLine,registration:securityGroups} : null);
+    if (def.active !== Boolean(result)) throw new Error('Unexpected Health dispatch: '+def.id);
     if(!source)throw new Error(`Missing audit source ${def.id}`);
     if(def.active && !def.hasRunner)throw new Error(`Missing runner ${def.id}`);
     const executed=result?.evidence?.actual?.executed || [];
@@ -62,7 +79,7 @@ export async function writeHealthAudit(root, directory, registry, report, tests)
       if (!helper.source || !helper.localExecution) throw new Error(`Missing canonical helper source/execution: ${def.id} / ${helper.id}`);
     }
     return {...def,source,helperAssertions,result:result?{status:result.status,assertion:result.assertion,evidence:result.evidence,execution:result.execution}:null,
-      evidenceEnvironment:result?(def.classification==='STATIC'?'BUILD_TIME_STATIC':def.runnerType==='BACKEND'?'LOCAL_STUB_BACKEND_UNAVAILABLE':'LOCAL_BROWSER_SYNTHETIC_OR_DOM'):'SEPARATE_ACCEPTANCE_REQUIREMENT'};
+      evidenceEnvironment:result?(def.runnerType==='BACKEND'?'LOCAL_STUB_BACKEND_UNAVAILABLE':def.runnerType==='DOM'?'LOCAL_BROWSER_DOM':def.runnerType==='STATIC'?'BUILD_TIME_STATIC':'LOCAL_BROWSER_SYNTHETIC_OR_META'):'SEPARATE_ACCEPTANCE_REQUIREMENT'};
   });
   // The normal full gate always validates registrations and helper sources.
   // Writing the larger review artifacts is opt-in.

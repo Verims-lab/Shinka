@@ -2,8 +2,8 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-151
-**Last Updated:** 2026-12-06
+**Current BuildMarker:** Buildmarker-152
+**Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
 **Scope:** Account, Onboarding, Home, Calendar, Pattern, You, Health Consent, Daily Content, Notifications, Data Protection.
@@ -11,7 +11,18 @@
 **Not Implemented:** Hosted acceptance for native daily/Calendar/Pattern/You/privacy flows, permanent platform/provider erasure and production notification binding/device delivery (029).
 **Open Decisions:** OD-002 resolved by explicit user approval, 2026-10-20 (OD-003 repository auth policy implemented; live provider proof remains external)
 
+## Current journey and recovery
 
+1. Introduction → Welcome. Both 18+ and Terms start unchecked. After both are checked, a ready policy and prepared handoff enable Apple/Google. Verify the returned identity and current acceptance before routing to personal progress. Returning users resume the first incomplete step. A missing current acceptance needs verified completion or the legal gate.
+2. Name is optional. Profile requires adult date of birth. Optional time and selected birthplace can be cleared. Progress after initialization follows a verified preference write and a final profile check. A concurrent profile requires fresh progress.
+3. Cycle is optional. Skipping without health input creates no consent or period. Supplied health data needs explicit `health-consent-v1.0`. Reconcile an uncertain save against the original cycle intent, checking grant, event, period and the expected settings or their absence. Keep the draft while unresolved.
+4. Preparation may dispatch one initial assignment. For an admitted owner and eligible server progress, a transient or uncertain result can show temporary Home. The first read-only check waits for both five minutes and any longer server delay. A verified daily record replaces it. See [content](SHINKA_CONTENT_MODEL.md).
+5. Home, Calendar and Pattern are retained tabs. Calendar selects one day and offers eligible start-date actions. A move keeps the period ID. Never infer a second save from a timeout. Pattern reads themes and lunar data independently and creates no daily record. Profile (`/you`) preserves hidden notification fields when language or appearance changes.
+6. A granted owner can enter withdrawal from Profile. `/account-privacy?intent=withdraw` opens the guarded confirmation and hides deletion in that flow. Only explicit approval starts the request. Account erasure is a distinct process. Reopening or checking status cannot authorize another request.
+
+[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+
+> Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
 ## 120 — Profile and preference saves
 
@@ -83,14 +94,14 @@ Admin Panel → Test Tools → Onboarding'i Test Et opens fictional ON-01–05 a
 
 ## 076 — Unified authentication and verified progress
 
-All users enter through the same provider controls. After age-confirmed OAuth, current server acceptance is reused or the existing legal gate requests confirmation. Fresh onboarding progress resumes the first incomplete step or Home, preserving saved optional choices. A checked pre-provider Terms intent can satisfy a missing current acceptance only after native identity and current version verification. [076 implementation and execution](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md)
+[076](reports/SHINKA_UNIFIED_AUTHENTICATION_076.md) retired account-mode selection. The 111 decision superseded age-only dispatch. Require both declarations and the ready policy. The staged return and fresh authenticated admission are described in the [current contract](SHINKA_SOURCE_OF_TRUTH.md#decision-precedence-at-152).
 
 ## 075 — Approved policy and admission recovery
 
 The owner approved the current https://shinkadaily.com/terms/ document as `terms-v1.0` on 2026-11-20. This is product-owner approval, not evidence of independent legal review. Readiness requires the server setting; HTTP 200, checkbox state and public URLs are not acceptance. Identity → ready current version → explicit owner acceptance/readback → fresh applicationSession → existing first-incomplete-step/Home remains mandatory. External-return/status reads never automatically accept; the existing one-use matching OAuth declaration is the only previously explicit intent carried across login. Old-version drafts clear. Unknown writes are reconciled before same-intent retry. A lagging session after saved acceptance shows check-again without re-writing or a remount loop. [075 evidence and execution](reports/SHINKA_ONBOARDING_RECOVERY_075.md).
 
 
-## 074 — Authentication and legal admission
+## 074 — Historical Authentication and legal admission
 
 New-user provider initiation requires separate unchecked age and Terms confirmations; Privacy is informational. Returning-login mode still requires age and checks actual owner/version evidence after Apple/Google. Current acceptance resumes the verified existing form/Home without rewriting its time. Missing, outdated, failed or unknown evidence grants no product/admin access. An explicit owner/version acceptance appends server-time history and requires readback plus fresh applicationSession before personal hydration. A failed status check never replays an uncertain write; a separate same-intent retry needs verified absence. Health consent, DOB validation and five numbered steps remain independent. [074 contract, source review and execution](reports/SHINKA_ONBOARDING_TERMS_074.md).
 
@@ -103,15 +114,13 @@ Read-only inventory on 2026-11-11 found two RESET_ACTIVE/PROFILE receipts, not f
 [064 delivery and execution](reports/SHINKA_ADMIN_RESET_RETIREMENT_064.md).
 
 
-## 062 — Direct start-date management
+## 062 — Historical Direct start-date management
 
-Calendar edits existing period **start dates only**. One Save is exactly one add, edit or delete; edit preserves the native period ID and never becomes delete+add. A saved start initially selects deletion, then a different day selects movement; both are unsaved intentions until explicit Save/confirmation. Predictions and derived period days are not editable records. No end date, duration or multi-day/batch model is introduced.
-
-Status checking is now strictly read-only, including repeated checks and PENDING/ABSENT. A separate explicit continuation preserves the original action ID/revision/payload, rereads current receipt/guards and uses the remaining 20-second total budget. APPLIED never rewrites. Failed/expired/conflicting checks cannot create success or a new operation. Passive reopening remains read-only; a saved pending intent is recovered through the existing server projection. Consent, owner/ACTIVE, lifecycle, minimum15, owner today and OD-012 remain backend authorities. Tab/month navigation retains unsent drafts in memory; cancel clears them without writes; session end/reload does not persist them. Historical 056 combined-check wording is superseded only for this UI action separation.
+Keep explicit single-operation saves, the native period ID on move, owner-local today, minimum 15-day spacing and the OD-012 decision. Select the day directly. The former status/continuation buttons no longer apply. Uncertain actions stay fenced until independent verification.
 
 ## 071 — Direct authenticated onboarding flow
 
-Anonymous visitors follow Introduction → 18+ and Apple/Google. After authentication, verified server progress opens the next incomplete form or preparation. Durable completion opens Home. A missing or inconsistent read stays in loading or Retry. Back follows the 071 session-scoped UX rules. Saved optional choices and server-owned lifecycle restrictions apply across reopen. [071 delivery](reports/SHINKA_AUTHENTICATED_ONBOARDING_071.md)
+Anonymous visitors follow Introduction → both declarations and ready policy → Apple/Google. After authentication, verified server progress opens the next incomplete form or preparation. Durable completion opens Home. A missing or inconsistent read stays in loading or Retry. Back follows the 071 session-scoped UX rules. Saved optional choices and server-owned lifecycle restrictions apply across reopen. [071 delivery](reports/SHINKA_AUTHENTICATED_ONBOARDING_071.md)
 
 ## 061 — Authentication before personal onboarding (2026-11-09)
 
@@ -186,12 +195,9 @@ Visual-only change. No flow, data, consent or navigation behavior changes; the b
 ON-06 creates a daily assignment without duplicated text; success returns its verified ID and current linked MessagePair TR/EN content. Reopen reuses the assignment and reads current text, including when the Pair is now Inactive. Missing/bad links keep the friendly retry/error flow and safe reference-stage/ID diagnostics; they never trigger reassignment. Daily duplicate selection still uses generated_at then ID, keeps every candidate and counts all candidates for repeat exclusion. Only category/pair differences constitute assignment conflicts; stale legacy text differences do not. Home tab return refreshes current content while preserving the main branch's kept-mounted/scroll behavior. Profile/locale/reset/withdrawal do not edit assignments or shared content. No notification is generated by the migration or display change.
 
 
-## 044 — Notification preference step 1
+## 044 — Historical Notification preference step 1
 
-Existing users retain their saved preference; new users initialize false. Profile saves use the existing owner-bound You revision/readback contract, with no new persistence or delivery path. Failure/lost response keeps the draft and original intent; Check reads that intent and Retry resubmits it. An unsuccessful check cannot authorize a different save. Session/account invalidation removes old values and ignores late callbacks. Confirmed opt-out blocks the next fresh provider admission, including after READY/IN_FLIGHT persistence; it cannot recall a call already sent to the provider. Profile-only changes generate neither daily content nor push. Health consent and access to other product screens are independent of opt-in.
-
-Phone permission is a separate OS setting, currently unverified. Local 06:00 and existing IANA timezone handling remain. Actual sending stays disabled; the 042 Support contract governs future workflow/provider acceptance. [044 evidence](reports/SHINKA_NOTIFICATION_PREFERENCES_044.md).
-
+120 removed the visible notification editor. Preserve existing values during unrelated writes. Consent and product access stay separate from notification settings. The disabled scheduler supplies no delivery proof.
 
 ## 042 — current disabled notification preparation
 
@@ -271,7 +277,7 @@ Home refresh rereads the backend's current-day result without changing a confirm
 Closing a drawer/dialog or browser Back is not consent, save, cancellation of a dispatched write, deletion or reset. Pending mutation remains guarded and recoverable. Known withdrawal/session loss clears personal screens before late responses can apply. Auth/onboarding/owner guards still resolve route entry after Back/Forward; no previous-user exit-animation tree remains. All existing security/NULL-duration/content contracts are preserved.
 
 
-## Current owner privacy flow — 023
+## Historical owner privacy flow — 023
 
 You → Account & Privacy exposes Withdraw my health data consent and Delete my account separately. Each shows scope → one explicit confirmation → progress → verified result or Check status / Continue. Opening, cancelling, closing or reloading never starts cleanup. Incomplete accounts retain direct protected `/account-privacy` access without profile/daily completion; the onboarding header entry was removed in 035. `/delete-account` provides the external web entry and existing Apple/Google sign-in, with the same confirmation and owner-only backend.
 
@@ -294,7 +300,7 @@ Each editor retains its base revision and intended values in memory. Timeout/los
 
 Account & Privacy displays current GRANTED/WITHDRAWN/NOT_GIVEN consent without mutation, unpublished legal-content status where no approved destination exists, Sign Out and current admin entry. The current 023 privacy contract above governs implemented withdrawal and account erasure. Existing admin reset/removal remains separate and unchanged.
 
-## Current Pattern flow — 021
+## Historical Pattern flow — 021
 
 Home · Calendar · Pattern share navigation and the existing authenticated/onboarding resolver. Pattern never calls daily generation. Backend derives owner from the current session, requires ACTIVE and checks reset/deletion lifecycle before and after reads.
 
@@ -302,7 +308,7 @@ Themes use saved `UserDailyMessage.category_id` and saved local `shinka_date`. T
 
 Historical 038 Moon summary (superseded by 059 above) uses continuous validated NEW→WAXING→FULL→WANING intervals and backend now. Current uses start ≤ now < end; next is the earliest FULL start > now, including when current is FULL. Return only the selected intervals and next IANA-local date, never a guessed cycle. Insufficient future coverage keeps current phase and a null next field; without current coverage neither field is inferred. Device IANA timezone falls back to saved preference, without rewriting history. Theme counts remain calculation inputs only. Ordinary refresh/section errors preserve verified content; five-minute visible refresh and focus/online/visible return coalesce. Access/session/account change clears immediately; entry and retries are read-only.
 
-## Current implemented flow — 019
+## Historical implemented flow — 019
 
 Onboarding preserves optional birthplace/period durations and backend-persisted consent time. ON-06/Home and Calendar use the approved native 016 continuation contract: persisted immutable daily candidates with deterministic reconciliation; actual period dates with read-time OD-012 calculations and durable intent recovery. Old atomic-capability refusals below describe historical packages, not current admission. The original partial ON-05 account still needs its own normal save/readback acceptance; recreating it is not closure.
 
@@ -314,7 +320,7 @@ Normal Health runs from Health Center without browser measurement import. Result
 
 Delete remains find target → inspect scope → one confirm. Show progress immediately. Timeout/lost response triggers at most two read-only status requests for the same operation; only acknowledged partial responses permit bounded same-operation continuation under 019. Partial cleanup exposes Continue. Reload can recover the pending operation. Missing User plus pending/completed journal remains discoverable; missing User without any operation is Not found, while read/permission errors remain errors. Verified completion checks all deletion scopes. Retention, consent withdrawal and onboarding reset remain distinct.
 
-## Current corrective behavior — 017
+## Historical corrective behavior — 017
 
 Admin Test Tools: enter User ID → lookup current ID/name/email/role/account state → inspect deleted/retained scope → one explicit “Kullanıcıyı sil” confirmation → persisted result. No second typed ID or operator/window/drain steps. Signed preview remains bound to actor/target/action/app/scope. Self-delete/last-admin removal/open health job are refused. Deletion journal is durable and read back before cleanup; target app writes are denied while others continue. Partial deletion remains blocked for target and resumes the same operation. A repeated/completed operation rechecks scopes and removes late residual rows before verified success; retained consent/events/daily/protection/audit histories are unchanged. This is app User removal with operational cleanup, not provider-account deletion, withdrawal or normal self-service deactivation. Reset retains its existing verified-step semantics.
 
@@ -325,31 +331,31 @@ Home reuses valid saved daily content. Competing physical candidates are retaine
 Calendar persists actual starts and owner/action receipts; derives phases/predictions on read with OD-012. Same intent retries recover from partial writes; stale/competing intent requires refresh/review. Pending conflict hides predictions. Explicit partial grant resumes with its original persisted business time. No transaction/rollback promise. Reset starts progress only, then verifies normal writes before advancing; same-day ON-06 reuses its snapshot. Delete requires Test preview/typed confirmation and operator-controlled write pause/drain, persistent stages, audit/readback and final verification. Exact limits and recovery: [continuation](SHINKA_BASE44_CONTINUATION.md).
 
 ## Account / Authentication (UC-01, KK-01)
-Apple or Google only; no Shinka password; one account per provider identity. 18+ checkbox (initially empty) must be checked before auth starts; age is re-checked from birth date (backend). Sign Out does not change account status.
+Apple and Google only. No Shinka password. Both declarations, policy readiness and the staged handoff precede OAuth. Verify age again from birth date on the backend. Sign Out leaves the account status unchanged.
 
 ## Onboarding (UC-02…06)
-Intro → optional name (trim, ≤50) → sign-in → birth date (required, valid, not future, 18+) → optional birth time (HH:mm 24h) and GeoNames-selected birthplace (no free text) → optional period info with explicit health consent → ON-06 real preparation/readback flow (native immutable-candidate persistence; see current continuation). Sun sign uses only birth_date and the fixed tropical mapping in SOURCE_OF_TRUTH; birth_time stays NULL when missing, with no 00:00 fallback and no UNCERTAIN.
+Introduction → Welcome and legal admission → optional trimmed name (≤50) → adult birth date with optional 24-hour time and GeoNames selection → optional cycle and separate health consent → unnumbered preparation → Home. The Sun calculation uses only the birth date. Missing time stays NULL. See [current journey](#current-journey-and-recovery) for recovery and skip behavior.
 
 ## Home (UC-11, KK-11/14)
-Shows the pair for the device's current local calendar day. Reopen/Retry/profile/language changes never create a second Pair ID. Greeting is a fixed Hello / Merhaba in the saved Profile language plus optional name; it no longer depends on time and does not affect selection.
+For a verified assignment show the local-day pair and saved-language Hello / Merhaba with the optional name. Reopen, language switches and profile updates reuse that assignment. Temporary first content has no Pair ID and cannot establish completion.
 
 ## Calendar (UC-12/13/15/27, KK-15…20, 29/30)
 Only distinguishes recorded vs predicted period days. Selecting a date never saves. "Mark period start" creates; selecting an existing start + new date updates the same ID. Delete requires confirmation. ≥15 days between distinct starts. Recalculation derives from confirmed actual dates on read; unconfirmed writes stay protected while the client verifies the original change by read. The user can browse or refresh. Last start deleted ⇒ predictions/phases removed, settings kept, messages use UNKNOWN.
 
 ## Pattern (UC-16/17, KK-21/22/34)
-Recurring Themes: 1–29 days use all history, ≥30 rolling last 30; based on user_daily_message.category_id actually assigned; one dominant category; ties → most recently seen; no inference. Historical 038 Moon card (superseded by 059): current phase and strictly next FULL start as a local date only; no graph/count/time/zone text.
+Recurring Themes uses assigned categories from up to 30 recent days. The most recently seen category breaks a tie. Lunar Timeline shows the current phase and three following phases using verified UTC intervals and localized times. Either section can fail or recover independently. Pattern creates no daily assignment or summary cache.
 
 ## You (UC-18…24)
-Edit name, birth date, time, birthplace in one screen; Sun sign read-only. Language TR/EN. Notifications on/off; time fixed 06:00 (notification_time stored, not editable). Privacy Policy, Terms of Service, Health Data Consent, Sign Out, Delete Account (confirmed owner erasure; active removal and pending platform erasure are distinct; 023 supersedes original deactivation). Presentation per SRC-03 §7 (see SHINKA_UI_UX_STANDARDS.md).
+Edit name, birth date, time and selected birthplace. Sun sign is read-only. Preferences expose TR/EN and light/dark appearance. The Account section links the legal documents, shows health consent, offers Sign Out and separates guarded withdrawal from confirmed account erasure. Admin access depends on current role.
 
 ## Health Consent (UC-05/22, KK-25/26/36)
 Explicit separate consent with version + time. Withdrawal: warning + confirmation → processing stops immediately → settings, records, predictions, phase days and UserCalendarAction deleted and verified → success only after verification; uncertain results use read-only Check, then explicit same-request Continue (023); one open job per user; re-consent only after completion; deleted data never returns.
 
 ## Daily Content (UC-09, KK-10…14, 31/32)
-Existing record for local day ⇒ return it. Else category from 240 mapping (sign × moon × phase/UNKNOWN) → random Active pair not shown in last 40 days (day 41 eligible) → else other categories → else least-recently-shown Active pair (ties random). Store actual category_id + immutable TR/EN snapshots. No AI.
+Reuse the local-day assignment. For a new assignment, use the 240 mappings and the [selection rules](SHINKA_CONTENT_MODEL.md#selection-rules-implemented-h09-native-acceptance-evidence-bounded-above). Store the actual category and pair IDs. Resolve current bilingual text by exact pair ID. Response fields ending in `_snapshot` do not imply new persisted text columns.
 
 ## Notifications (UC-10/20, KK-13/24)
-06:00 local generation; push only if enabled + OS permission + ACTIVE account; push failure never regenerates the message; not a guaranteed 06:00 delivery.
+Delivery is disabled. The stored 06:00 preference and the isolated scheduling engine remain for compatibility. There is no visible notification switch, permission bridge or production delivery promise.
 
 ## Data Protection (KK-35/37)
 Delete Account ⇒ owner-confirmed erasure request + blocked target activity + verified active removal + platform erasure pending (023). Admin cannot modify/delete daily message history, consent events, protection events, audit log; deletion job status backend-only.

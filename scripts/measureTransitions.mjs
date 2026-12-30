@@ -179,6 +179,23 @@ try {
       visited.add(to); from = to;
       switches++;
       if (switches % 12 === 0) {
+        // A retained Home can be usable before its route animation finishes.
+        // Sample the same idle phase with or without a dailyMessage.existing
+        // request. Keep the original measured timings and zero-growth gate.
+        // Observe one full 200ms RouteMotion interval. The lazy import
+        // can start after the first frame with opacity 1.
+        await page.evaluate(async () => {
+          const route = document.querySelector('[data-home-root]')?.closest('[data-route-motion]');
+          const deadline = performance.now() + 3000;
+          let idleSince = performance.now();
+          while (performance.now() - idleSince < 200) {
+            await new Promise(requestAnimationFrame);
+            if (performance.now() > deadline) throw new Error('LAB_ROUTE_DID_NOT_SETTLE');
+            if (getComputedStyle(route).opacity !== '1' ||
+                route.getAnimations().some(animation => animation.playState === 'running')) idleSince = performance.now();
+          }
+        });
+        if (calls.some(call => call.end === null)) throw new Error('LAB_TRANSPORT_DID_NOT_SETTLE');
         await cdp.send('HeapProfiler.collectGarbage');
         const counters = await cdp.send('Memory.getDOMCounters');
         const heap = await cdp.send('Runtime.getHeapUsage');

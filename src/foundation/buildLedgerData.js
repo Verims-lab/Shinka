@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-29T19:15:11.116Z",
-    "full_health_status": "NOT_RUN",
-    "package_name": "Calendar initial-grant planning reads",
-    "health_catalog_version": "HC-142.0",
-    "build_marker": "Buildmarker-147",
-    "notes": "Local actual-SDK loopback first grant 127 to 124 reads; add/edit unchanged at 103. Concurrent event/period changes fail closed. Hosted quota, device and platform uniqueness remain unverified.",
-    "short_summary": "Remove three redundant first-grant planning reads while preserving write-boundary checks and same-receipt recovery."
-  },
-  {
     "build_marker": "Buildmarker-148",
     "package_name": "Onboarding and First Shinka quota reads",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Align the read-only GeoNames diagnostic with the real search and retain local-only Health regressions outside the in-app plan.",
     "full_health_status": "NOT_RUN",
     "notes": "Local Health and synthetic regression evidence only; hosted Full Health and physical acceptance require separate verification. No deployment or product data mutation."
+  },
+  {
+    "build_marker": "Buildmarker-152",
+    "package_name": "Health coverage and current behavior",
+    "package_type": "MAINTENANCE",
+    "created_at": "2026-12-30T11:30:00.000Z",
+    "health_catalog_version": "HC-146.0",
+    "short_summary": "Reconcile the Health report, Welcome handoff, profile fields, first Home fallback and Calendar confirmation with executable coverage. Verify initialization readback and exact plan membership.",
+    "full_health_status": "NOT_RUN",
+    "notes": "Local validation recorded in SHINKA_HEALTH_ALIGNMENT_152.md. No deployment, live Health, import, schema or product change."
   }
 ];

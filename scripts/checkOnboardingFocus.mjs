@@ -19,7 +19,18 @@ export async function checkOnboardingFocus(browser, origin, directory) {
       await page.route('**/*', route =>
         new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       const title = page.locator('main h1');
-      const measureTitle = () => title.evaluate(element => {
+      const measureTitle = () => title.evaluate(async element => {
+        const route = element.closest('[data-route-motion]');
+        const deadline = performance.now() + 3000;
+        let atRestSince = performance.now();
+        while (performance.now() - atRestSince < 250) {
+          await new Promise(requestAnimationFrame);
+          const box = element.getBoundingClientRect();
+          if (performance.now() > deadline) throw new Error('Heading did not settle after route motion');
+          if (box.left + box.right !== innerWidth || getComputedStyle(route).opacity !== '1') {
+            atRestSince = performance.now();
+          }
+        }
         const style = getComputedStyle(element);
         const rect = element.getBoundingClientRect();
         return {
@@ -67,7 +78,7 @@ export async function checkOnboardingFocus(browser, origin, directory) {
         await page.waitForFunction(() => document.activeElement === document.querySelector('main h1'));
         const nameHeading = await measureTitle();
         await keyboardRing('#display_name');
-        const signOut = () => page.getByRole('button', { name: language === 'tr' ? 'Çıkış yap' : 'Sign out', exact: true });
+        const signOut = () => page.getByRole('button', { name: language === 'tr' ? 'Çıkış yap' : 'Sign Out', exact: true });
         assert.equal(await signOut().count(), 0, 'onboarding has no sign-out action');
         await page.goto(`${origin}/you?appFixture=1&sdkSession=user&language=${language}&onboardingState=ACTIVE_EXISTING_USER`);
         await signOut().click();
@@ -82,7 +93,10 @@ export async function checkOnboardingFocus(browser, origin, directory) {
             path: path.join(directory, `logout-welcome-${language}-${width}.png`),
           });
         }
+        // Logout slides the whole route. The lazy animation may start after
+        // the first paint. Sample the actual title only at its resting position.
         const welcomeHeading = await measureTitle();
+        assert.equal(welcomeHeading.layout.x, (width - welcomeHeading.layout.width) / 2);
         unframed(welcomeHeading);
         unframed(nameHeading);
         const controls = [];

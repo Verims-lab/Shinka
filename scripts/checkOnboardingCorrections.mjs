@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadAppBackdrop } from './checkAppBackdrop.mjs';
 import { FIRST_CONTENT_SOURCE } from '../base44/shared/firstContentSource.js';
+import { checkFirstFallback } from './checkDailyFlow.mjs';
 import { doubleText } from './mobileSurfaceMeasurements.mjs';
 
 // Real App, services, routes and forms; only SDK IO is synthetic. The full backend
@@ -51,10 +52,16 @@ export async function checkOnboardingCorrections(browser, origin, directory) {
       await page.setViewportSize({width,height:360});await page.locator('#birth_date').fill('1990-01-01');await page.locator('#birth_date-error').waitFor({state:'detached'});await fits();await page.setViewportSize({width,height});
       await page.locator('form button[type=submit]').click();await page.locator('[data-onboarding-step="5"]').waitFor();assert.equal(await page.evaluate(()=>window.__sdkLabCalls.filter(c=>c.action==='saveProfile').length),1);
       await page.locator('[data-onboarding-back]').click();await page.locator('#birth_date').waitFor();assert.equal(await page.locator('#birth_date').inputValue(),'1990-01-01');assert.equal(await readTime(),'');
-      await page.goto(`${origin}/?appFixture=1&sdkSession=user&language=${language}&onboardingState=FIRST_SHINKA_DEPENDENCY&holdDaily=1&dailyScenario=retry`);
-      await page.locator('[data-daily-state=loading]').waitFor();await prepare();await plain('main > section');await fits();await capture('preparing');
-      await page.evaluate(()=>window.__authFixture.releaseOperation('dailyMessage'));await page.locator('[data-daily-state=notReady]').waitFor();await plain('main > section');await capture('preparation');
-      await page.evaluate(value=>{window.__dailyFixture=value;},daily);await page.locator('[data-daily-state] button').click();await page.locator('[data-daily-id="local-ui-daily"]').waitFor();
+      await page.clock.install();
+      await page.addInitScript(value=>{window.__dailyFixture=value;},daily);
+      await page.goto(`${origin}/?appFixture=1&sdkSession=user&language=${language}&onboardingState=FIRST_SHINKA_DEPENDENCY&holdDaily=1&dailyScenario=uncertain`);
+      const spinner = page.locator('[data-onboarding-state="FIRST_SHINKA_DEPENDENCY"] [role=status]').filter({has:page.locator('.animate-spin')});
+      await spinner.waitFor();
+      assert.equal(await spinner.innerText(),language==='tr'?'Shinka’n hazırlanıyor':'Your Shinka is being prepared');
+      await prepare();await plain('main > section');await fits();await capture('preparing');
+      await checkFirstFallback(page,language,async()=>{
+        await plain('[data-home-card] > section');await fits();await capture('temporary-home');
+      });
       await scaleText();await plain('[data-home-card] > section');assert.equal(await page.locator('[data-daily-message]').textContent(),language==='tr'?pair[2]:pair[4]);assert.equal(await page.locator('[data-daily-suggestion]').textContent(),language==='tr'?pair[3]:pair[5]);await fits();await capture('home');
       assert.equal(errors.length,0);results.push({language,width,height,scale,passed:true,physicalDevice:false,scope:'LOCAL_REAL_APP_SYNTHETIC_SDK',pageErrors:errors});
     } finally {await context.close();}
