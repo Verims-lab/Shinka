@@ -17,7 +17,7 @@ export function createCalendarMutationTrace(clock = () => performance.now()) {
   };
   return {
     start(action, name) {
-      if (!['add', 'edit', 'check'].includes(action)) return;
+      if (!['add', 'edit', 'check', 'finalize'].includes(action)) return;
       operation = action; started = clock(); stage(name);
     },
     stage,
@@ -44,7 +44,7 @@ export function createCalendarMutationTrace(clock = () => performance.now()) {
       if (!current || (operation === 'check' && (!pendingResult || httpStatus !== 200))) return null;
       const at = clock(); end(at);
       const ordered = [...stages.values()].sort((a, b) => b.reads - a.reads || b.duration - a.duration);
-      return { operation: pendingResult ?? operation, path: operation === 'check' ? 'STATUS_CHECK' : 'SAVE', grantPhaseEntered,
+      return { operation: pendingResult ?? operation, path: operation === 'check' ? 'STATUS_CHECK' : operation === 'finalize' ? 'RECEIPT_FINALIZE' : 'SAVE', grantPhaseEntered,
         durationMs: ms(at - started), httpStatus, upstreamHttpStatus: diagnostic?.httpStatus ?? null,
         failureClass: diagnostic?.code ?? null, failedStage: diagnostic?.stage ?? null,
         sdk429, sdk503, sdkTimeouts, retryAttempts, maxSdkRetryAfterMs,

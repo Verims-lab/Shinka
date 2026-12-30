@@ -59,6 +59,11 @@ export async function calendarRequest(action, payload = {}, client = base44, tim
     });
   try {
     const value = response?.data;
+    if (value?.observedRevision !== undefined && (action !== 'read' || value.state !== 'READY' ||
+        value.pendingReview !== true || value.writable !== false || !value.recovery || value.mutationConfirmed !== false ||
+        typeof value.observedRevision !== 'string' || !/^[a-f0-9]{64}$/.test(value.observedRevision) ||
+        (value.checkedAction && value.checkedAction.status !== 'PENDING') ||
+        (value.view !== 'RECEIPT_STATUS' && value.revision !== value.observedRevision))) throw { code: 'CALENDAR_READBACK_CONFLICT' };
     if (value?.view === 'RECEIPT_STATUS') {
       const checked = value.checkedAction, recovery = value.recovery;
       const invalid = () => { throw Object.assign(new Error(), { code: 'CALENDAR_READBACK_CONFLICT' }); };

@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -10,7 +10,9 @@
 **Decision register:** OD-001 … OD-012. OD-004 and OD-009 still require external verification.
 **External Verification Required:** Live sign-in, deployed enforcement and device evidence. See the [release scope](SHINKA_RELEASE_HEALTH_CHECK.md).
 
-## Decision precedence at 158
+## Decision precedence at 159
+
+The [Calendar incident and release evidence](reports/SHINKA_CALENDAR_FUNCTIONAL_159.md) implement the owner’s request to recover a verified physical change after interrupted readback and to demonstrate real product flows separately. Only an explicit user action authorizes a period change. A read may discover an exact result. A separate guarded request may close its original receipt. Never infer consent, insert a missing period or declare success from an observation alone. The [functional plan](SHINKA_RELEASE_HEALTH_CHECK.md#hosted-functional-health) requires an empty dedicated user and independent evidence. Ordinary Health results cannot satisfy it.
 
 The owner confirms publication and Full Health acceptance for 157. Keep the single `readEvidence` path and both onboarding reset regressions. The [158 review](reports/SHINKA_ARCHITECTURE_158.md) authorizes simpler request boundaries, measured costs and removal of unreachable code. Only adjacent checks with no intervening I/O can share a boundary. Every operation remains bound to its authenticated principal, current authorization and verified persistent outcome. The 90-read target applies to all calls in the same window and remains open. The only schema delta is optional `UserCalendarAction.recovery_started` for mutually exclusive cancellation and takeover of an unsent move/delete. No live mutation or deployment is part of this delivery.
 

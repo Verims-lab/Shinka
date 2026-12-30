@@ -29,23 +29,43 @@ export function useCalendar(request = calendarInvoke, active = true, owner = nul
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [controller, visible]);
-  // Only status reads are automatic; never replay an uncertain mutation.
+  // A positive result observation authorizes a separate receipt-only request.
+  // Never invoke resume or repeat the original period/consent mutation.
   const uncertain = state.outcome === 'unknown' ? state.pendingOperation : null;
-  const budget = useRef({ id: null, attempts: 0 });
-  if (uncertain?.action_id && uncertain.status === 'UNCONFIRMED' && budget.current.id !== uncertain.action_id) budget.current = { id: uncertain.action_id, attempts: 0 };
-  const canCheck = !!uncertain && budget.current.id === uncertain.action_id && uncertain.status !== 'CONFLICT' && budget.current.attempts < 2 && !state.offline;
+  const budget = useRef({ id: null, attempts: 0, finishes: 0 });
+  const observed = uncertain?.status === 'PENDING' && !!uncertain.observedRevision;
+  if (uncertain?.action_id && (uncertain.status === 'UNCONFIRMED' || observed) && budget.current.id !== uncertain.action_id) {
+    budget.current = { id: uncertain.action_id, attempts: 0, finishes: 0 };
+  }
+  const canCheck = !!uncertain && budget.current.id === uncertain.action_id && uncertain.status !== 'CONFLICT' && (observed ? budget.current.finishes < 2 : budget.current.attempts < 2) && !state.offline;
   useEffect(() => {
     if (!canCheck || !active || state.waitingToCheck || state.busy || state.loading) return;
     const actionId = uncertain.action_id;
-    const timer = setTimeout(() => {
+    let timer;
+    const verify = () => {
       const current = controller.getSnapshot();
       if (!visible() || current.waitingToCheck || current.busy || current.loading || current.offline ||
-          current.outcome !== 'unknown' || current.pendingOperation?.action_id !== actionId || budget.current.attempts >= 2) return;
+          current.outcome !== 'unknown' || current.pendingOperation?.action_id !== actionId || budget.current.id !== actionId) return;
+      if (observed) {
+        if (!current.pendingOperation.observedRevision || budget.current.finishes >= 2) return;
+        budget.current.finishes++;
+        void controller.finalizeObserved();
+        return;
+      }
+      if (budget.current.attempts >= 2) return;
       budget.current.attempts++;
       void controller.retry();
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, [active, canCheck, uncertain?.action_id, uncertain?.status, controller, state.waitingToCheck, state.busy, state.loading, state.offline, visible]);
+    };
+    // The page can be backgrounded after scheduling. Resume the same budget
+    // on visibility return, including after a timer fired while hidden.
+    const schedule = () => {
+      clearTimeout(timer);
+      if (visible()) timer = setTimeout(verify, observed ? 0 : 2000);
+    };
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', schedule); };
+  }, [active, observed, canCheck, uncertain?.action_id, uncertain?.status, controller, state.waitingToCheck, state.busy, state.loading, state.offline, visible]);
 
   return { ...state, controller, autoVerifying: canCheck && active };
 }

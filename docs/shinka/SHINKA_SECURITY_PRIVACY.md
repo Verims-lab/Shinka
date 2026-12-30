@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
@@ -11,6 +11,10 @@
 **External Verification Required:** All rows marked UNVERIFIED.
 
 ## Current admission and evidence boundaries
+
+159 treats the observed Calendar digest as a consistency check. An authenticated owner, current Terms, allowed lifecycle, active health consent and corresponding event, original intent, history and native result are verified server-side. A read cannot finalize. A separately admitted finalize cannot create a grant, event or period, move or delete a period, or take over an unfinished period write. No multi-row transaction is assumed.
+
+Functional Health requires a current administrator and an explicitly configured, separate, unrestricted user. The operator signs in and makes required declarations in the product UI. The server selects the owner from configuration, limits inventory by entity and count, and rejects an occupied account. Tickets bind purpose, app, catalog, admin, owner and start time for at most 30 minutes. Before deletion, verify the signed inventory, the run-labelled profile, time bounds, linked IDs and actions, and each unchanged row under renewed admission. Delete by exact native ID and owner, including the update timestamp when available. Require one deletion per row and an empty reread. No bulk owner reset, identity deletion, Terms cleanup or shared-data access is permitted. A missing proof stops cleanup. Treat interrupted cleanup as unconfirmed and isolate this account for review. Never export tickets, payloads or account or row identifiers. [Setup and evidence](SHINKA_RELEASE_HEALTH_CHECK.md#hosted-functional-health).
 
 158 checks the actor, owner, policy and restriction at each new security boundary. On an acknowledged uninterrupted first Calendar grant, the next pre-write check is also the previous post-write check. Keep independent checks of receipt, active status, consent event, pending deletion, target and final readback. Never carry an admission over an unrelated SDK call, retry or client response. A process-local in-flight edit key can refuse a second move/delete for the same app, owner and target only while the first is running. It cannot authorize an operation or enforce exclusion across workers. The single-row predicates for takeover and withdrawal of an unsent move/delete require matching intent, PENDING, an empty result and `recovery_started=false`. No worker may cancel a peer or a possibly dispatched period change. Conditional misses, malformed acknowledgements, stale grants or contradictory evidence block confirmation. No time-based unlock. Exact native User reads remain server-only. Never cache them across requests.
 
@@ -24,7 +28,7 @@
 - Direct WelcomeTermsIntent CRUD is denied. Keep legal acceptance, separate health consent and privacy recovery distinct. Validate the expected owner, version, active account, lifecycle and privacy before guarded operations. Post-write Terms reuse is confined to the verified owner/version in the same sequence. Throttle, logout, owner switch or stale version cannot authorize reuse.
 - Treat late acknowledgements as uncertain until readback. Suppress access-restricted fallback, stale account results and automatic write replay. Legacy operation reads still protect deletion. The proposed User-state authority remains blocked pending independently verified platform guarantees.
 - Self-service actor and owner must agree even for an administrator. Recheck version after the asynchronous domain checks before writing. Terms cannot hide a privacy denial. Confirm the current consent event and grant for health-derived daily selection. Never share authorization between requests. A same-tab stop flag only prevents temporary display and writes. It contains no message, grant, exception or proof of access.
-- Onboarding metrics are opt-in. A tab-local random fragment is removed from the URL. Collection also requires a bounded server window of at most 30 minutes. Use only the four instrumented entries and redacted counters. Calendar trace stages record diagnostic outcomes separately. Neither trace grants access or proves persistence. [Current measurement scope](reports/SHINKA_ONBOARDING_PHONE_METRICS_137.md).
+- Onboarding telemetry is retired. Local counters use synthetic data. Calendar diagnostics record safe stages and counts. A trace does not establish access or persistence.
 - The [152 dependency failure](reports/SHINKA_HEALTH_ALIGNMENT_152.md) remains historical. The [153 remediation](reports/SHINKA_TARGETED_FIXES_153.md) resolves all four advisories in the locked npm tree. Verify the real npm resolver and changed publication dates before updating a lock. Hosted enforcement, provider erasure, device proof and the owner's Security Scan are separate.
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.

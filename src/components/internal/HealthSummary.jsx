@@ -21,6 +21,9 @@ export default function HealthSummary({ report }) {
           </div>
         ))}
       </div>
+      <p className="my-3 text-sm">In-app Health · Hosted functional acceptance NOT_RUN</p>
+      {Object.entries(report.evidenceByClass ?? {}).map(([name, counts]) =>
+        <p key={name} className="break-words text-xs">{name} · {Object.entries(counts).map(([key,n]) => key + ' ' + n).join(' · ')}</p>)}
       <KeyValueGrid items={[["Scope", report.scope], ["Environment", report.environment], ["Catalog", report.healthCatalogVersion],
         ["Started", report.startedAt], ["Completed", report.completedAt], ["Duration", `${report.durationMs} ms`],
         ["Blocking cases", [...g.failing, ...g.blocked].join(", ") || "none"], ["Not run", g.notRun.join(", ") || "none"]]} />

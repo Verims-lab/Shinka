@@ -16,11 +16,12 @@ import { commitCalendarAction } from './domainAtomic.js';
 
 const fail = (code, status = 400) => { throw new InternalError(code, status); };
 function validateRequest(body) {
-  const allowed = { read: ['month', 'action_id', 'revision', 'status_only', 'checked_absence'], resume: [], add: ['date', 'health_consent'], edit: ['period_id', 'date'], delete: ['period_id'] };
+  const allowed = { read: ['month', 'action_id', 'revision', 'status_only', 'checked_absence'], resume: [], finalize: ['observed_revision'], add: ['date', 'health_consent'], edit: ['period_id', 'date'], delete: ['period_id'] };
   if (!Object.hasOwn(allowed, body.action)) fail('INVALID_REQUEST');
   const mutation = body.action !== 'read';
   const fields = ['action', 'timezone', ...allowed[body.action], ...(mutation ? ['action_id', 'revision', 'month'] : [])];
   if (Object.keys(body).some(key => !fields.includes(key))) fail('INVALID_REQUEST');
+  if (body.action === 'finalize' && (typeof body.observed_revision !== 'string' || !/^[a-f0-9]{64}$/.test(body.observed_revision))) fail('INVALID_REQUEST');
   if (body.status_only !== undefined && (body.status_only !== true || !body.action_id)) fail('INVALID_REQUEST');
   if (body.checked_absence !== undefined && (body.checked_absence !== true || body.status_only !== true)) fail('INVALID_REQUEST');
   if (body.month != null && !isCalendarDate(`${body.month}-01`)) fail('CALENDAR_MONTH_INVALID');
@@ -34,6 +35,7 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
   const owner = resolveAuthenticatedOwner(principal, body);
   if (!client.shinkaAssertCalendarOwner && await readUserLifecycle(client, owner)) fail('ONBOARDING_RESTART_REQUIRED', 409);
   validateRequest(body);
+  if (!native && body.action === 'finalize') fail('INVALID_REQUEST');
   const reader = calendarReader(client, principal, body.timezone);
   const statusOnly = native && body.action === 'read' && body.status_only === true;
   let state;
@@ -92,12 +94,19 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
       if (!Array.isArray(events) || events.length) fail('CONSENT_STATE_CHANGED', 409);
     }
   }
-  let checkedAction = null;
+  let checkedAction = null, observed = false;
+  const markObserved = operation => { observed = true; observePendingPeriod?.(operation); };
   if (evidence) {
-    if (consent) checkedAction = await calendarActionStatus(client, body, state, evidence, observePendingPeriod);
+    if (consent) checkedAction = await calendarActionStatus(client, body, state, evidence, markObserved);
     else if (recovery?.action_id === body.action_id && recovery.revision === body.revision) checkedAction = { ...recovery, status: 'PENDING' };
     else checkedAction = { action_id: body.action_id, status: evidence.receipt ? 'CONFLICT' : 'ABSENT' };
   }
+  // The native writer can finalize *only* a result already present. A fresh
+  // app opening lost its local action ID, so verify the sole owner's intent too.
+  if (!evidence && body.action === 'read' && consent && recovery && client.shinkaAssertCalendarOwner) {
+    await calendarActionStatus(client, recovery, state, { receipt: pending[0], pending }, markObserved);
+  }
+  const completion = observed && client.shinkaAssertCalendarOwner && recovery ? { observedRevision: await calendarRevision(state) } : {};
   const pendingReview = pending.length > 0;
   if (body.action !== 'read' && pendingReview) fail('CALENDAR_ACTION_CONFLICT', 409);
   const month = body.month || today.slice(0, 7);
@@ -113,7 +122,7 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
     const final = await reader.ownerAccess();
     if (['profile', 'consent', 'jobs', 'events'].some(key => JSON.stringify(final[key]) !== JSON.stringify(state[key]))) fail('CONSENT_STATE_CHANGED', 403);
   }
-  if (compactPending) return pendingCalendarStatus(recovery, today, month);
+  if (compactPending) return { ...pendingCalendarStatus(recovery, today, month), ...completion };
   if (compactAbsent) return absentCalendarStatus(body, today, month);
   // An ordinary admitted read can project the nearest months from this same
   // snapshot. Checked receipts and mutations keep their original envelope.
@@ -145,7 +154,7 @@ export async function calendarOperation(client, body, { now = () => new Date(), 
       const { starts, recordedDays, predictedDays } = calendarMonthView(state.periods, state.settings, calculation, key);
       return { month: key, starts, recordedDays, predictedDays };
     }) } : {}),
-    pendingReview,
+    pendingReview, ...completion,
     ...(recovery ? { recovery } : {}),
     ...(pendingReview ? { predictedDays: [], calculationError: 'CALENDAR_PENDING_REVIEW' } : {}),
     hasPeriods: consent && state.periods.length > 0,

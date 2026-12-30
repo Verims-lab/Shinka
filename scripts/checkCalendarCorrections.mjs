@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { doubleText, inspectMobileSurface } from './mobileSurfaceMeasurements.mjs';
 import { loadAppBackdrop, readBackdrop } from './checkAppBackdrop.mjs';
-import { assertNormalCalendar, completeSyntheticReceipt, refreshCalendar } from './testHarness/calendarPresentation.mjs';
+import { assertNormalCalendar, refreshCalendar } from './testHarness/calendarPresentation.mjs';
 
 // Real App/guards and native Calendar handler; only SDK IO is substituted.
 export async function checkCalendarCorrections(browser, origin, directory) {
@@ -55,11 +55,23 @@ export async function checkCalendarCorrections(browser, origin, directory) {
       await page.evaluate(()=>window.__nativeCalendarLab.once('after',c=>c.name==='UserPeriodRecord'&&c.method==='deleteMany'));await page.locator('dialog').getByRole('button',{name:language==='tr'?'Regl başlangıcını sil':'Delete period start',exact:true}).click();await page.locator('[data-calendar-feedback=limited]').waitFor();
       assert.equal(await page.locator('dialog,[data-calendar-feedback=success]').count(),0);assert.equal(await writes(),3);
       await assertNormalCalendar(page);
-      await refreshCalendar(page);await page.locator('[data-calendar-loading]').waitFor({state:'detached'});
-      assert(await page.locator('[data-calendar-feedback=limited]').isVisible());assert.equal(await writes(),3);
-      await completeSyntheticReceipt(page);await refreshCalendar(page);
+      // The physical delete already happened. Hold the *separate* receipt
+      // write so the preceding observation cannot hide a premature success.
+      await page.evaluate(()=>window.__authFixture.holdOperation('calendar.finalize'));
+      const receipt = await page.evaluate(()=>window.__nativeCalendarLab.tables.UserCalendarAction.find(r=>r.status==='PENDING'));
+      assert.equal(receipt.period_id,added.id);assert.equal(receipt.operation,'delete');
+      await refreshCalendar(page);
+      await page.waitForFunction(()=>window.__authFixture.calls.some(c=>c.name==='calendar'&&c.action==='finalize'));
+      await page.locator('[data-calendar-feedback=pending]').waitFor();
+      assert.equal(await page.locator('dialog,[data-calendar-feedback=success]').count(),0);
+      assert.equal(await page.locator('[data-calendar-feedback=pending]').count(),1);
+      assert.deepEqual(await page.evaluate(()=>window.__nativeCalendarLab.tables.UserCalendarAction.find(r=>r.status==='PENDING')),receipt);
+      assert.deepEqual(await rows(),original);
+      await page.evaluate(()=>window.__authFixture.releaseOperation('calendar.finalize'));
       await page.getByText(language==='tr'?'Regl başlangıcı silindi':'Period start deleted',{exact:true}).waitFor();
-      assert.equal(await writes(),3);assert.deepEqual(await rows(),original);assert.equal(await page.locator('[data-calendar-error]').count(),0);await assertNormalCalendar(page);
+      assert.deepEqual(await page.evaluate(()=>window.__authFixture.calls.filter(c=>c.name==='calendar'&&c.action!=='read').map(c=>c.action)),['add','edit','delete','finalize']);
+      assert(await page.evaluate(id=>window.__nativeCalendarLab.tables.UserCalendarAction.some(r=>r.id===id&&r.status==='APPLIED'&&r.result_revision),receipt.id));
+      assert.equal(await writes(),4);assert.deepEqual(await rows(),original);assert.equal(await page.locator('[data-calendar-error]').count(),0);await assertNormalCalendar(page);
       assert.equal(await page.evaluate(()=>window.__nativeCalendarLab.state.calls.filter(c=>c.name==='UserPeriodRecord'&&c.method==='deleteMany').length),1);
       await day('2026-10-01').click();await page.locator('[data-calendar-move]').click();await day('2026-10-02').click();await page.evaluate(()=>window.__authFixture.failOperation('calendar.read'));await page.evaluate(()=>{window.dispatchEvent(new Event('offline'));window.dispatchEvent(new Event('online'));});await page.locator('[data-calendar-stale]:not([data-calendar-loading])').waitFor();await assertNormalCalendar(page, true);await refreshCalendar(page);await page.locator('[data-calendar-stale]').waitFor({state:'detached'});assert.equal(await day('2026-10-02').getAttribute('data-draft'),'edit');await page.locator('[data-calendar-cancel]').click();await scaleText();
       assert.deepEqual(await chrome(),protectedChrome,'profile, heading and bottom navigation changed');const afterPaint=await readBackdrop(page);for(const key of['artWidth','artHeight','artLeft','artTop','inset','logo','position','filter','opacity','documentTop'])assert.deepEqual(afterPaint[key],paint[key],'protected artwork '+key);assert.deepEqual(errors,[]);

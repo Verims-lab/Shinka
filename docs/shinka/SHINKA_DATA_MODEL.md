@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_DATA_MODEL.md
 **Status:** ACTIVE — 16 domain schemas, eight private schemas and native User. Deployed coverage is partial.
-**Current BuildMarker:** Buildmarker-158
+**Current BuildMarker:** Buildmarker-159
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-05 DB v1.2, SRC-07 Entity_Iliskiler v1.2 (SRC-06 v1.1 superseded)
 **Purpose:** Authoritative 16-entity product contract and its Base44 dependencies.
@@ -13,7 +13,11 @@
 
 Common: every user entity owns `user_id` → Base44 User.id (owner from auth context). Date = local YYYY-MM-DD; instant = UTC; time = local HH:mm; timezone = IANA. Optional user inputs stay NULL. 5/28 are cycle calculation defaults; the approved Sun rule uses only birth_date and has no time fallback.
 
-## Repository inventory at 158
+## Repository inventory at 159
+
+159 retains the 25 definitions from 158. The original `UserCalendarAction` remains the sole receipt. For an observed result the only stored change is the conditional transition from `PENDING` with the original intent to `APPLIED` with a verified `result_revision`. A matching applied result can be read again. `observedRevision` is an optional read response. `observed_revision` is the required digest in the separate `finalize` request. Neither is a new column, permission, client-generated period ID or grant.
+
+The hosted test uses ordinary records of one configured QA account. Its signed, expiring inventory binds run identity, action IDs, native IDs and the snapshot digest. The exported report contains predicates and counts. No functional table, general cleanup job, extra index or schema migration is required.
 
 158 adds only `UserCalendarAction.recovery_started`, an optional private boolean. New native moves/deletions set it to false on receipt creation. An explicit continuation which still needs the physical period write must first conditionally change false to true on that exact PENDING receipt. Only its original issuer before period dispatch may conditionally cancel it while false, after a revision or receipt conflict. Check the immutable intent and empty result on both predicates. A failed predicate never grants access. Legacy receipts without the field remain on the prior conservative path. There is no backfill, expiry, new index or direct access. This flag never enters the client DTO or a product schema.
 

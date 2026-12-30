@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-154",
-    "package_name": "Owner restrictions and daily dispatch",
-    "package_type": "MAINTENANCE",
-    "created_at": "2026-12-30T14:41:32.000Z",
-    "health_catalog_version": "HC-148.0",
-    "short_summary": "Consolidate restriction checks, retire four derived tables and serialize daily dispatch on the owner profile.",
-    "full_health_status": "NOT_RUN",
-    "notes": "SHINKA_DB_AUDIT_FIX_154.md records the staged cutover, synthetic costs and pending hosted checks. No deployment."
-  },
-  {
     "build_marker": "Buildmarker-155",
     "package_name": "Recoverable daily assignment",
     "package_type": "MAINTENANCE",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Share consecutive grant boundaries, narrow verified reads and exercise concurrent sessions on the native path.",
     "full_health_status": "NOT_RUN",
     "notes": "See SHINKA_ARCHITECTURE_158.md. Local evidence only for this build. Owner publication and hosted acceptance pending."
+  },
+  {
+    "build_marker": "Buildmarker-159",
+    "package_name": "Calendar readback recovery and functional Health",
+    "package_type": "MAINTENANCE",
+    "created_at": "2026-12-30T21:53:04.008Z",
+    "health_catalog_version": "HC-153.0",
+    "short_summary": "Confirm a persisted Calendar result after a throttled readback without replaying consent or periods. Add a separate hosted functional Health run for an isolated account.",
+    "full_health_status": "NOT_RUN",
+    "notes": "SHINKA_CALENDAR_FUNCTIONAL_159.md. Local regression evidence only. Hosted functional acceptance, publication and live Full Health remain separate."
   }
 ];
