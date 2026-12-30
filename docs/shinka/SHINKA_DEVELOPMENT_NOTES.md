@@ -2,11 +2,15 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-157
+**Current BuildMarker:** Buildmarker-158
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md, source history and linked delivery records
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Local alignment and retained release evidence.
+
+## 158 journey and session costs
+
+[Measurements, regressions and owner release](reports/SHINKA_ARCHITECTURE_158.md). The combined journey uses 153 modeled quota reads and 229 SDK calls. The 90-read target remains open. Count direct gets separately even when they replace filters. Keep the 157 shared evidence and retired-write denials. The existing Calendar receipt gains an optional recovery boolean. Add it before switching Calendar writers. The deployment instructions in older entries are historical.
 
 ## 157 published-156 Health follow-up
 

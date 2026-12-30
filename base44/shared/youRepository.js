@@ -19,7 +19,7 @@ export async function youRevision(row, fields) {
 export async function admitYouOwner(client, owner, { principal = undefined, writing = false } = {}) {
   const current = principal ?? await requireAuthenticatedUser(client);
   if (current.id !== owner) throw new InternalError('AUTH_REQUIRED', 401);
-  const profile = await guardSelfReadOwner(client, owner);
+  const profile = await guardSelfReadOwner(client, owner, ['id','user_id','account_status','created_date','updated_date', ...profileFields]);
   if (writing) {
     const jobs = await client.asServiceRole.entities.HealthDataDeletionJob.filter({ user_id: owner, job_status: { $ne: 'COMPLETED' } }, 'id', 1);
     if (!Array.isArray(jobs)) throw new InternalError('YOU_READ_FAILED', 503);

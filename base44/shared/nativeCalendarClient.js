@@ -25,7 +25,7 @@ export function createCalendarClient(raw, reads, readVersion) {
     if (owner !== undefined && actor.id !== owner) throw new InternalError('OWNER_REQUIRED', 403);
     return { actor, assertVersion };
   };
-  const write = async (name, method, args, verifyDomain = null, verifyAfter = null) => {
+  const write = async (name, method, args, verifyDomain = null, verifyAfter = null, nextWrite = null) => {
     const owner = args[0]?.user_id;
     if (!writes.get(name)?.includes(method) || typeof owner !== 'string' || !owner ||
         (method === 'create' ? args[0].id !== undefined : typeof args[0].id !== 'string' || !args[0].id)) {
@@ -41,6 +41,19 @@ export function createCalendarClient(raw, reads, readVersion) {
     if (typeof verifyDomain === 'function') await verifyDomain();
     assertVersion();
     const result = await sdk.asServiceRole.entities[name][method](...args);
+    // In an acknowledged receipt or new-grant chain there is no intervening SDK operation, wait or
+    // response. The next mandatory pre-write admission is the post-check too.
+    // Never pass an authorization result to the next writer. Missing IDs,
+    // standalone writes and final outcomes retain their own post-check.
+    if (method === 'create' && typeof verifyDomain === 'function' && !verifyAfter &&
+        typeof result?.id === 'string' && result.id.trim() &&
+        ((name === 'UserCalendarAction' && ['UserHealthConsent','UserPeriodRecord'].includes(nextWrite)) ||
+         (name === 'UserHealthConsent' && nextWrite === 'UserHealthConsentEvent') ||
+         (name === 'UserHealthConsentEvent' && nextWrite === 'UserPeriodRecord'))) return result;
+    // A resumed edit/delete must immediately re-admit at the period writer.
+    if (name === 'UserCalendarAction' && method === 'updateMany' && nextWrite === 'UserPeriodRecord' &&
+        args[1]?.$set?.recovery_started === true && result?.success === true && result.updated === 1 &&
+        result.has_more === false && !verifyAfter) return result;
     const confirmed = await admit(owner);
     // Invocation-local handoff of this fresh post-write admission, never a cached
     // authority token. The helper still re-reads its domain state here.

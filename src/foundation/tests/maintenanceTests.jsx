@@ -157,13 +157,16 @@ export const MAINTENANCE_TESTS = [
       let hook;
       /** @type {(value:any)=>void} */
       let release;
+      /** @type {AbortSignal} */
+      let observed;
       let runs = 0,
         saves = 0,
         mounted = true;
       const pending = [];
       const operations = {
         list: () => new Promise((resolve) => pending.push(resolve)),
-        run: () => {
+        run: ({ signal }) => {
+          observed = signal;
           runs++;
           return new Promise((resolve) => {
             release = resolve;
@@ -198,11 +201,19 @@ export const MAINTENANCE_TESTS = [
         const first = hook.run();
         await hook.run();
         check(runs === 1);
-        root.unmount();
-        mounted = false;
+        // A report already handed to persistence survives unmount. A runner
+        // that only resolves after cancellation must never start another save.
         release({ id: "completed" });
         await first;
-        check(saves === 1 && pending.length === 2);
+        check(saves === 1 && pending.length === 3);
+        const stale = hook.run();
+        check(runs === 2);
+        root.unmount();
+        mounted = false;
+        check(observed.aborted);
+        release({ id: "cancelled" });
+        await stale;
+        check(saves === 1 && pending.length === 3);
       } finally {
         if (mounted) root.unmount();
         host.remove();

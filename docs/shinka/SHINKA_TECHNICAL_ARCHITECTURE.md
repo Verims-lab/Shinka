@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — native Base44 operations and Health framework
-**Current BuildMarker:** Buildmarker-157
+**Current BuildMarker:** Buildmarker-158
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -13,7 +13,21 @@
 
 ## Active request boundaries
 
-156 keeps the 155 assignment architecture: the profile binds a private neutral daily row ID, a conditional assignment stores the six business fields and removes the row's allocation key, and status stays read-only. `OwnerRestriction` is the only restriction store. There is no deployable migration adapter or second writer in current source. Historical reset receipts remain readable as restrictions but have no progression writer. SDK performance measurements use local wrappers only; no runtime opt-in or logging hook remains. [Evidence and deployment boundary](reports/SHINKA_FINAL_STORAGE_156.md).
+### Request boundaries in 158
+
+`admitJourney` authenticates the caller, verifies the expected owner when supplied, checks persisted identity and policy and observes owner restrictions after Terms. For the self daily writer the server decides whether this observation also has to reject health withdrawal. Independent writers still authorize their own access. An explicit valid zone on an existing daily hit avoids a preference lookup.
+
+Calendar's uninterrupted first add can share a new receipt → consent → event → period boundary only for the adjacent creates. The next preflight validates the preceding result and current admission. There is no reusable permission object. Ambiguity, standalone writes, recovery and final confirmation keep separate checks. Onboarding Cycle shares the same admission implementation and re-admits each waiting caller before readback.
+
+`internalHealth` dispatches `readEvidence` for the Health client. One run shares the promise for its selected sources. Cancellation and later runs cannot inherit its evidence. Keep the independent admin probe and external checks separate. [Concurrent clients and measurement](reports/SHINKA_ARCHITECTURE_158.md)
+
+### Overlapping moves and deletes
+
+For a new action with an existing grant, the period writer re-admits immediately after receipt acknowledgement, repeats the observation and matches the complete server intent and peers. A worker-local overlap check avoids two unnecessary receipts for the same app, owner and period. Two separate workers can still issue receipts. Only the issuer that has yet to send a period write may withdraw its own new edit/delete after a conflict. It must match the exact pending receipt with `recovery_started=false` and verify CANCELLED. A competing continuation needs the opposite transition on the same ID before period dispatch. Once true the original issuer can no longer cancel. Legacy or uncertain results are never cancelled by age. Adds, grant completion and read-only status do not use this path. No transaction spans receipts and periods. See the [race evidence and limits](reports/SHINKA_ARCHITECTURE_158.md).
+
+### Storage and projections
+
+The daily assignment contract continues in 158. As before, the profile binds a private neutral daily row ID, a conditional assignment stores the six business fields and removes the row's allocation key, and status stays read-only. `OwnerRestriction` is the only restriction store. There is no deployable migration adapter or second writer in current source. Historical reset receipts remain readable as restrictions but have no progression writer. SDK performance measurements use local wrappers only; no runtime opt-in or logging hook remains. [Evidence and deployment boundary](reports/SHINKA_FINAL_STORAGE_156.md).
 
 155 keeps native User as identity and role authority. One owner-scoped query after Terms validates privacy and lifecycle rows. No permission token survives a mutation or retry. Pattern and You use the same persisted-owner guard. You still checks its target, current profile and open deletion jobs on writes. Account privacy has a distinct recovery entry that can observe a blocked request. The application never copies health, legal or admin state onto native User.
 

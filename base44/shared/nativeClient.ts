@@ -15,7 +15,7 @@ export function createNativeClient(req, { terms = true, calendarReads = null, se
   const readVersion = () => secrets.get('SHINKA_TERMS_VERSION');
   if (calendarReads) return createCalendarClient(raw, calendarReads, readVersion);
   const ownerById = onboardingCycle || dailyOwnerById;
-  const client = withUserLifecycle(raw, { sessionPrivacy, ownerById });
+  const client = withUserLifecycle(raw, { sessionPrivacy, ownerById: ownerById || !!sessionPrivacy });
   const guarded = withNativeWriteChecks(terms ? withTermsAdmission(client, readVersion) : client);
   if (!terms || !ownerById) return guarded;
   return { ...guarded, ...journeyBoundaries(raw, readVersion, onboardingCycle),

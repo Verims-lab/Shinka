@@ -28,7 +28,7 @@ const passCase = (extra = {}) => ({ id:"H01-001", suiteId:"H01", status:"PASS", 
   attempted:true, executed:true, durationMs:0, evidence:ev("SYNTHETIC_RUNTIME","canonical test fixture",true,true,"Synthetic execution completed"), ...extra });
 const artifacts = (content = contentRows(), base = mappingRows(false), extended = mappingRows(true)) => {
   const mapping192 = validateMappingRows(base,false), mapping240 = validateMappingRows(extended,true);
-  return {content260:validateContentRows(content),mapping192,mapping240,relation:compareBaseAndExtended(mapping192,mapping240)};
+  return {importPerformed:false,content260:validateContentRows(content),mapping192,mapping240,relation:compareBaseAndExtended(mapping192,mapping240)};
 };
 const healthStatus = async (id, data) => (await H05_CASES.find((c)=>c.id===id).run({artifacts:async()=>data})).status;
 const reportFixture = () => {

@@ -14,7 +14,7 @@ const rejects=async(fn,code)=>{try{await fn();}catch(error){check(error.code===c
 export const CLOSURE018_TESTS=[
  ['E01','In-app scope keeps transferred IDs without executing or relabeling them',async()=>{
    const {HEALTH_CASES,IN_APP_HEALTH_CASES}=await import('../health/catalog');
-   for(const id of ['H03-007','H07-013','H12-025','H12-045','H12-046','H12-047','H12-048','H13-012','H13-015','H13-016'])check(HEALTH_CASES.some(c=>c.id===id&&c.executionLocation==='LOCAL_BROWSER'&&c.run===null)&&!IN_APP_HEALTH_CASES.some(c=>c.id===id),`${id} must remain local and excluded`);
+   for(const id of ['H03-007','H07-013','H12-025','H12-049','H12-046','H12-047','H12-048','H13-012','H13-015','H13-016'])check(HEALTH_CASES.some(c=>c.id===id&&c.executionLocation==='LOCAL_BROWSER'&&c.run===null)&&!IN_APP_HEALTH_CASES.some(c=>c.id===id),`${id} must remain local and excluded`);
    const {expectedHealthIds}=await import('../../../base44/shared/healthPlan.js');
    const {HEALTH_CATALOG_VERSION}=await import('../../../base44/shared/healthConstants.js');
    const plan=expectedHealthIds('FULL',HEALTH_CATALOG_VERSION), ids=IN_APP_HEALTH_CASES.map(c=>c.id);

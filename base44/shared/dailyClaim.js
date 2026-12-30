@@ -43,16 +43,16 @@ export function dailySlot(profile, day) {
 // An anonymous allocation contains no user, date or content. It never counts as
 // a daily. The only way to assign a day is a conditional update of the bound id.
 export function dailySlotWriter(entities, admit, generic = false) {
-  return async (profile, record, draw, guard, onDispatch) => {
+  return async (profile, record, draw, guard, onDispatch, usesHealth = false) => {
     const { user_id: owner, shinka_date: day, timezone: zone, generated_at: at } = record;
     if (!owner || !validId(profile?.id) || profile.user_id !== owner || profile.account_status !== 'ACTIVE' ||
         !validDraw(draw) || typeof guard !== 'function' || typeof onDispatch !== 'function') conflict();
     validateDomainRecord('user_daily_message', record);
     const check = async (after = false) => {
-      // Generic/reset callers have no journey admission. They must also
+      // Generic callers have no journey admission. They must also
       // perform the ordinary actor and lifecycle checks at every write.
       if (generic && !after) await guard();
-      const assertVersion = await admit(owner);
+      const assertVersion = await admit(owner, usesHealth);
       if (!generic || after) await guard(true);
       assertVersion?.();
     };

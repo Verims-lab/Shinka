@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_UI_UX_STANDARDS.md
 **Status:** ACTIVE — reconciled with UI/UX Tasarım v1.1
-**Current BuildMarker:** Buildmarker-157
+**Current BuildMarker:** Buildmarker-158
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-03 Shinka_UI_UX_Tasarim_v1.1_Tutarli.docx (one logical source, Part 1–4)
 **Purpose:** Binding design system and UX contract for all Shinka surfaces.
@@ -11,6 +11,10 @@
 **Not Implemented:** Current-build hosted/device acceptance, deployment of the owner-approved legal version and permanent platform/provider erasure. ON-02 legal destinations were supplied by the 074 request. Native ON-06/Home, Calendar and Pattern are implemented; live evidence remains separate.
 **Supporting artifact:** Shinka_UI_UX_v1.1_Machine_Readable_Tables_Companion.docx — machine-readable mirror of SRC-03's 11 tables + visual-reference notes; mirrored verbatim in `src/foundation/uiuxTables.js` (design, icons, approved EN copy for onboarding/You, Home, Calendar, Pattern, You/account, QA checklist). Not a new source.
 **Open Decisions:** OD-005, OD-011 (OD-010 resolved)
+
+## Retained tabs in 158
+
+Keep verified Home content visible on a short same-context return. Invalidate on session change. A changed local day or zone requires a fresh check. A hidden tab does no reveal work. Foreground and manual refresh keep their own rules. Calendar conflicts use the authoritative revision after refresh. No technical Retry, Check or Continue step is added to the journey.
 
 ## Active screens and feedback
 

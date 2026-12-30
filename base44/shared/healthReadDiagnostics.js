@@ -36,6 +36,7 @@ export function healthReadDiagnostic(error, { stage = 'FUNCTION_INVOKE', duratio
     return sanitizeHealthDiagnostic({code: rawCode, httpStatus: httpStatus ?? saved?.httpStatus, stage: saved?.stage ?? data?.stage ?? stage, durationMs: saved?.durationMs ?? durationMs, requestId: data?.request_id ?? saved?.requestId});
   }
   const legacyThrottle = (httpStatus === 503 && ['TEST_LIFECYCLE_UNAVAILABLE','SESSION_UNAVAILABLE','TERMS_STATE_UNAVAILABLE'].includes(rawCode)) ||
+    (httpStatus === 500 && rawCode === 'ONBOARDING_OPERATION_FAILED' && stage === 'ONBOARDING_HYDRATE') ||
     (httpStatus === 502 && rawCode === 'ARTIFACT_DOWNLOAD_FAILED' && saved?.stage === 'ARTIFACT_DOWNLOAD');
   if (saved && (saved.code !== 'RATE_LIMITED' || ((httpStatus === null || httpStatus === 429 || legacyThrottle) && saved.httpStatus === 429))) {
     return sanitizeHealthDiagnostic({ ...saved, durationMs: saved.durationMs ?? durationMs, requestId: data?.request_id ?? saved.requestId });

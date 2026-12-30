@@ -8,7 +8,7 @@ import { readBoundedJson } from './boundedJson.js';
 import { assertActiveAccount, assertHealthConsent, resolveAuthenticatedOwner, SYSTEM_AUTHORITIES } from './domainSecurity.js';
 import { DOMAIN_SCHEMAS, physicalName } from './domainSchemas.js';
 import { normalizeDomainRead, validateDomainRecord } from './domainValidation.js';
-import { resolveTimezone, serverLocalDate } from './onboardingValidation.js';
+import { resolveTimezone, serverLocalDate, validTimezone } from './onboardingValidation.js';
 import { isOnboardingProfileReady } from './onboardingRoute.js';
 import { validatedOnboardingGrant, onboardingGrantEvent } from './onboardingConsent.js';
 import { HEALTH_CONSENT_VERSION } from './onboardingDependencies.js';
@@ -31,9 +31,9 @@ async function normalDailyMessageOperation(client, body, { now = () => new Date(
   const principal = entryPrincipal || await requireAuthenticatedUser(client);
   const owner = resolveAuthenticatedOwner(principal, body);
   let pending = principal;
-  const admit = async () => {
+  const admit = async (usesHealth = false) => {
     const first = pending !== null;
-    const entry = !first && client.shinkaJourneyEntry ? await client.shinkaJourneyEntry() : null;
+    const entry = !first && client.shinkaJourneyEntry ? await client.shinkaJourneyEntry(usesHealth) : null;
     const current = pending || entry?.principal || await requireAuthenticatedUser(client); pending = null;
     if (current.id !== owner) fail('AUTH_REQUIRED',401);
     // A restriction can appear during content reads or while a request is in flight.
@@ -68,7 +68,10 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
   trace('DAILY_PROFILE');
   const profile = await singleton('user_profile', admitted?.profile, [...domainFields('user_profile'), 'daily_slots']);
   assertActiveAccount(owner, profile);
-  let preferences = await singleton('user_preferences', admitted?.preferences);
+  // A stored card with an explicit zone has no preference dependency.
+  // Missing cards still require a real profile and preferences before recovery.
+  const deferPreferences = readExisting && validTimezone(body.timezone) && !admitted?.preferences;
+  let preferences = deferPreferences ? null : await singleton('user_preferences', admitted?.preferences);
   const timezone = resolveTimezone(body.timezone, preferences?.timezone);
   if (!readExisting && !resume && syncTimezone && preferences && preferences.timezone !== timezone) {
     await admit();
@@ -92,6 +95,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     assertActiveAccount(owner, await singleton('user_profile', current?.profile, ['account_status']));
     return { state: 'ACTIVE_EXISTING_USER', persisted: true, created: false, notice: reconciled?.notice || null, daily, profile: { display_name: profile.display_name }, timezone };
   }
+  if (deferPreferences) preferences = await singleton('user_preferences');
   if (!isOnboardingProfileReady(profile, preferences, day)) fail('PROFILE_COMPLETION_REQUIRED');
   const slot = persistence ? dailySlot(claimProfile, day) : null;
   if (readExisting || (resume && !slot)) {
@@ -135,13 +139,16 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
   const currentTexts = await readMessageTextMap(client, [pair.id], { exact: exactContentRead });
   const record = dailyAssignment({ owner, day, timezone: slot?.zone ?? timezone, pair, now: selectionTime });
   const guard = async (alreadyAdmitted = false) => {
-    const current = alreadyAdmitted ? null : await admit();
+    const journey = !!client.shinkaJourneyEntry && !!client.shinkaAssignDaily;
+    const current = alreadyAdmitted ? null : journey ? await admit(!!healthGuard) : await admit();
     const latestProfile = await singleton('user_profile', current?.profile, ['account_status']);
     assertActiveAccount(owner, latestProfile);
     if (latestProfile.id !== profile.id) fail('DAILY_READBACK_CONFLICT');
     if (native && serverLocalDate(now(), timezone) !== day) fail('DAILY_CONTEXT_CHANGED');
     if (healthGuard) {
-      if (native) await assertPrivacyAccess(client, owner, { health: true });
+      // Self-service admissions already check withdrawal in the combined
+      // OwnerRestriction read after Terms. Generic and scheduler guards do not.
+      if (native && !journey) await assertPrivacyAccess(client, owner, { health: true });
       const latest = await singleton('user_health_consent');
       validatedOnboardingGrant(latest, HEALTH_CONSENT_VERSION);
       if (latest.id !== healthGuard.consentId || latest.granted_at !== healthGuard.grantedAt || latest.consent_version !== healthGuard.version) fail('CONSENT_STATE_CHANGED');
@@ -151,7 +158,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     }
   };
   trace('DAILY_PERSISTENCE');
-  const outcome = persistence ? await persistence.save(record, guard, draw) : await createOnce('user_daily_message', record, SYSTEM_AUTHORITIES.DAILY_MESSAGE, {
+  const outcome = persistence ? await persistence.save(record, guard, draw, !!healthGuard) : await createOnce('user_daily_message', record, SYSTEM_AUTHORITIES.DAILY_MESSAGE, {
     read: (entity, id) => atomic.read(entity, id),
     createIfAbsent: request => atomic.createIfAbsent({ ...request, requirements: { ...request.requirements, healthInput: healthGuard } }),
   });

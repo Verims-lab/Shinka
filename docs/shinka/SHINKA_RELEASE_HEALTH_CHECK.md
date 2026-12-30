@@ -2,12 +2,18 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-157
+**Current BuildMarker:** Buildmarker-158
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-151.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-152.0. Repository, synthetic and external evidence have separate results.
+
+## HC-152.0 execution changes
+
+H12-049 is local-only. MS01–MS10 exercise independent sessions, scope changes, conflicting edits, visibility, hidden tabs and retired paths. HD20–HD22 check shared evidence. Measure full journeys, single finishes and tab transitions separately. Retire H12-045 with its unshipped synthetic User-state prototype. Its guarantees do not apply to the deployed storage model. Preserve the historical ID, results and the external platform checks. No suite or in-app slot changed.
+
+H08-004 retains the Calendar recovery and lost-response cases. RC28 checks the conditional takeover of a fresh interrupted edit, two independent period observations on each side of the mutation, the original 23/79 physical read ceilings and the exact write order. MS09 covers concurrent issuers. MS10 covers a delayed issuer losing its withdrawal predicate to a continuation. The response header identifies `calendar-readback/158`. CG01 now permits at most 69 quota reads, 9 gets and 9 auth checks with five writes in the fresh grant fixture. H07-006 retains both OF01 and OF05. The 157 Published Full report passed all 162 cases. The 158 local HTTP fixture deliberately blocks the 13 consumers of unavailable shared evidence. Do not treat this as a new Production result. [Evidence and limits](reports/SHINKA_ARCHITECTURE_158.md)
 
 ## HC-151.0 execution plan
 
@@ -17,15 +23,17 @@ H07-006 keeps A05/O23/O30/OF01/NA37/O148 and adds OF05 for zero-write retired re
 
 All 193 catalog registrations retain their execution locations. H16-005 keeps exact plan and report membership. H04-019, H08-005, H09-004 and H12-031 now require `native-continuation/6` and `RETIRED_READ_ONLY`. H06-006, H12-033 and H12-047 require old resets to block without writes, not to progress. NA18/19/27, AT13/15, O34 and AR06 replace retired progression expectations while retaining admission, revocation and persisted-data invariants. The opt-in measurement checks were standalone, not Health cases: the three Node suites and browser fixture are retired because the feature is gone. SDK measurement now uses local counters; run `node scripts/measureOnboardingJourney.mjs --with-calendar --access-flows` and the separate `--recover-daily` / `--reopen-daily` runs. `node scripts/verifySchemaExport.mjs --local` tests the final private schema, including both allocation fields and the four-field quota. [156 evidence and open live checks](reports/SHINKA_FINAL_STORAGE_156.md).
 
-The [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) preserves the [152 registration map](reports/SHINKA_HEALTH_ALIGNMENT_152.md) with 17 suites and 193 unique registrations. 178 are current. Dispatch 162 in-app and keep 16 local-only. The remaining 15 require external evidence. There are zero future entries. Derive membership from applicability and execution location before looking at runner type.
+## Current dispatch and evidence
+
+The [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) and [152 registration map](reports/SHINKA_HEALTH_ALIGNMENT_152.md) provide the historical comparison. The current catalog has 17 suites and 193 unique registrations. 178 are current. Dispatch 162 in-app and keep 16 local-only. The remaining 15 require external evidence. There are zero future entries. Derive membership from applicability and execution location before looking at runner type.
 
 | Suite | H01 | H02 | H03 | H04 | H05 | H06 | H07 | H08 | H09 | H10 | H11 | H12 | H13 | H14 | H15 | H16 | H17 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Planned in-app | 6 | 8 | 9 | 16 | 10 | 8 | 13 | 8 | 6 | 3 | 6 | 36 | 14 | 3 | 5 | 7 | 4 |
 
-`localRegressionRequirements` has 32 unique entries. Sixteen replace in-app execution and sixteen describe additional local checks for in-app IDs. Never add these totals to the plan. H12-045 through H12-048 stay local. H04-006 remains external. E01 and H16-005 guard missing, duplicate, misplaced and orphaned scope. Verify the exact submitted report and totals, including the gate, against server expectations. An unknown upload is recoverable only for the same run.
+`localRegressionRequirements` has 36 unique entries. Sixteen replace in-app execution and twenty describe additional local checks for in-app IDs. Never add these totals to the plan. H12-046 through H12-049 stay local. H04-006 remains external. E01 and H16-005 guard missing, duplicate, misplaced and orphaned scope. Verify the exact submitted report and totals, including the gate, against server expectations. An unknown upload is recoverable only for the same run.
 
-Chromium and WebKit each run the same 968 canonical Foundation IDs. Standalone scripts, app journeys, SDK loopbacks and repeated case helpers do not increase that total. Local Full simulation has 13 backend prerequisites BLOCKED. This does not certify hosted readiness. Historical counts, IDs and outcomes below are scoped to their named packages. In particular, the old SQL H08-007 retirement predates reuse of that ID for native Calendar browsing and recovery.
+Chromium and WebKit each run the same 982 canonical Foundation IDs. Standalone scripts, app journeys, SDK loopbacks and repeated case helpers do not increase that total. Local Full simulation has 13 backend prerequisites BLOCKED. This does not certify hosted readiness. Historical counts, IDs and outcomes below are scoped to their named packages. In particular, the old SQL H08-007 retirement predates reuse of that ID for native Calendar browsing and recovery.
 
 ### Changed evidence at 155
 

@@ -48,6 +48,10 @@
         "CANCELLED"
       ]
     },
+    "recovery_started": {
+      "type": "boolean",
+      "description": "Only new moves and deletions. A recovery sets this before period dispatch to prevent cancellation by the original issuer."
+    },
     "started_at": {
       "type": "string",
       "format": "date-time"

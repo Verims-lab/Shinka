@@ -31,6 +31,7 @@ import { AUDIT019_DELETION_TESTS, AUDIT019_INTEGRITY_TESTS } from './audit019Tes
 import { CLOSURE018_TESTS } from './closure018Tests';
 import { executeTest, assertUniqueTestIds, selectTestsById } from '../testExecution';
 import { CLOSURE017_TESTS } from './closure017Tests';
+import { MULTI_SESSION_TESTS } from './multiSessionTests';
 import { NATIVE_TESTS } from './nativeTests';
 import { ADMIN_TEST_TOOLS_TESTS } from './adminTestToolsTests';
 import { ADMIN_TEST_UI_TESTS } from './adminTestToolsUiTests';
@@ -96,6 +97,7 @@ export const FOUNDATION_TESTS = [
   ...YOU_TESTS, ...YOU_UI_TESTS,
   ...PATTERN_TESTS, ...PATTERN_UI_TESTS,
   ...NATIVE_TESTS,
+  ...MULTI_SESSION_TESTS,
   ["T01", "BuildMarker format", () => assert(isValidMarker(BUILD_MARKER) && !isValidMarker("buildmarker-001") && !isValidMarker("Buildmarker-01"), "format")],
   ["T02", "BuildMarker single source", async () => assert((await loadStaticEvidence()).marker.ok, "single source violated")],
   ["T03", "Next-marker logic", () => assert(nextMarker("Buildmarker-001") === "Buildmarker-002" && nextMarker("Buildmarker-009") === "Buildmarker-010" && nextMarker("Buildmarker-099") === "Buildmarker-100", "next")],

@@ -20,7 +20,7 @@ const FIELDS=Object.fromEntries(Object.entries(DOMAIN_SCHEMAS).map(([entity,spec
 const identical=(entity,row,expected)=>FIELDS[entity].every(k=>(row[k]??null)===(expected[k]??null));
 // A real, request-scoped service-role adapter. It deliberately does NOT implement
 // domainAtomic.commitOwnerAction: Base44 upsert is not a multi-entity transaction.
-export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date(),consentVersion=HEALTH_CONSENT_VERSION,cycleGate=onboardingCycleGate,allowReadyProfile=false,initial=null,confirmCaller=null,trace=(_phase)=>{}}={}) {
+export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date(),consentVersion=HEALTH_CONSENT_VERSION,cycleGate=onboardingCycleGate,initial=null,confirmCaller=null,trace=(_phase)=>{}}={}) {
   assertAuthenticatedPrincipal(principal);
   const owner=principal.id,store=client.asServiceRole.entities;
   const read=async(entity,query={},columns=undefined)=>{
@@ -36,7 +36,6 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     return profile;
   };
   const unfinished=async()=>{
-    if(allowReadyProfile)return null; // Only the existing guarded reset adapter opts in.
     const daily=await store.UserDailyMessage.filter({user_id:owner},'-created_date',1,0,['id','slot_key',...FIELDS.user_daily_message]);
     if(!Array.isArray(daily))fail('ONBOARDING_READ_FAILED',503);
     if(daily.length){assertOwner(principal,daily[0]);verifiedDailyRecord(daily[0],owner);fail('ONBOARDING_ALREADY_SAVED');}
@@ -149,7 +148,9 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     const admit=async()=>{await beforeWrite();admitted=true;};
     try {
       let receipt;
-      if(client.shinkaWriteOnboardingCycle && !allowReadyProfile)receipt=await client.shinkaWriteOnboardingCycle(name,method,args,admit);
+      const nextBoundary = entity==='user_health_consent' ? 'event'
+        : entity==='user_period_record' && confirmCaller ? 'readback' : null;
+      if(client.shinkaWriteOnboardingCycle)receipt=await client.shinkaWriteOnboardingCycle(name,method,args,admit,nextBoundary);
       else {await admit();receipt=await store[name][method](...args);}
       // SDK create returns a row and keyed upsert returns {created,updated,records}.
       // The ID binds the next independent storage read to the acknowledged row.

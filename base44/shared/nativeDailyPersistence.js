@@ -49,7 +49,7 @@ export function nativeDailyPersistence(client, owner, { onCreate = () => {}, sel
         return record;
       });
     },
-    async save(record, guard, draw) {
+    async save(record, guard, draw, usesHealth = false) {
       validateDomainRecord('user_daily_message', record);
       if (record.user_id !== owner) fail('FORGED_OWNER');
       const day = record.shinka_date;
@@ -62,7 +62,7 @@ export function nativeDailyPersistence(client, owner, { onCreate = () => {}, sel
       if (existing.record) return reuse(existing);
       const assign = selfWrite || client.shinkaGuardedDaily;
       if (!assign) fail('DAILY_ATOMIC_CAPABILITY_REQUIRED');
-      const result = await assign(profile, record, draw, guard, onCreate);
+      const result = await assign(profile, record, draw, guard, onCreate, usesHealth);
       const selected = await this.existing(day);
       if (!selected.record) fail('DAILY_READBACK_CONFLICT');
       if (result.created && selected.record.id === result.id &&

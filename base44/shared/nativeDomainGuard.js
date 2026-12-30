@@ -26,8 +26,8 @@ export async function guardDomainOwner(client, owner, entity) {
   return profile;
 }
 
-async function activeProfile(client, owner) {
-  const profiles = await client.asServiceRole.entities.UserProfile.filter({ user_id: owner }, 'id', 2);
+async function activeProfile(client, owner, fields = undefined) {
+  const profiles = await client.asServiceRole.entities.UserProfile.filter({ user_id: owner }, 'id', 2, 0, fields);
   const profile = profiles.length === 1 ? profiles[0] : null;
   assertActiveAccount(owner, profile);
   return profile;
@@ -35,11 +35,11 @@ async function activeProfile(client, owner) {
 
 // Called after fresh SDK identity and Terms in each Pattern or You admission. The
 // checks here include the persisted User role and all reset/deletion states.
-export async function guardSelfReadOwner(client, owner) {
+export async function guardSelfReadOwner(client, owner, fields = ['id','user_id','account_status']) {
   const repository = createTestRepository(client);
   const { current: lifecycle } = await repository.restrictions(owner);
   if (lifecycle?.operation === 'DELETE_USER') throw new InternalError('ACCOUNT_DELETION_IN_PROGRESS', 403);
   if (lifecycle) throw new InternalError('ONBOARDING_RESTART_REQUIRED', 409);
   if (!await repository.user(owner)) throw new InternalError('AUTH_REQUIRED', 401);
-  return activeProfile(client, owner);
+  return activeProfile(client, owner, fields);
 }
