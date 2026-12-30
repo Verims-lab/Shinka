@@ -2,6 +2,35 @@
 
 30 Aralık 2026 · Test · Buildmarker-155 · HC-149.0
 
+## Base44 ön kontrolü
+
+30 Aralık 2026 · **KISMİ GEÇİŞ, YAYIN ÖNCESİ BEKLEME**. [Devam sırası](../SHINKA_BASE44_CONTINUATION.md#current-handoff). Aşağıdaki ilk Test tesliminin tarihsel sonuçlarından ayrıdır. Uygulama kodu, şema, Health ve sürüm değiştirilmedi. Publish, Full Health ve Security Scan yapılmadı.
+
+- **PLATFORM / LIVE_FRONTEND:** Shinka `6ad5190f4845d4e3af03b420`, Test Data kapalı, ortak Production. Son yayımlanan Git kaydı `e1316d4f2896b39848926159f8869ccb177eb4e7`, 14:25 UTC. Canlı giriş ekranı Buildmarker-153; o kaynağın HC-147.0 ve backend sözleşmesi `/3`. Çalışan backend'in sürüm yanıtı alınamadı. Main `a65ef71070a5a8b9ccb0457944cd61d5ac7966ea`, 155 kodu `6ff379d8f17a1dc4f0fefca03e87c27e85e1943a` ile src/base44/scripts farkı yok. 14 işlev; 155 / HC-149.0 önizleme hazır, yayımlanmamış.
+- **HOSTED_SCHEMA:** başlangıç 25 → gözlem sonu 25, hedef 25 (24 özel + native User). 24 özel tanımda doğrudan oluşturma/okuma/güncelleme/silme kapalı. Şema listesi ve ana alanlar incelendi; sıradan kullanıcıyla negatif erişim deneyi veya bağımsız tam dışa aktarım karşılaştırması yapılmadı. 153 için 30 → 31 → 25, 154 için 25 → 25 → 25 yalnız referanstır. Bu hedefte genişletme tekrar uygulanmadı.
+- **PRIVATE_BACKUP:** 24 görünür özel tablonun iki eşit, alan seçimsiz okuması ve beş native kimliğin ID/rol bağlantıları tek özel yedekte. Özel dosya adının başlangıcı `shinka-155-prepublish-20261230-`, geri okunan baytların SHA-256 değeri `bcb93d6bd3135a0664de4f417f3009ba92aee1c5678e9832fa91a7b3795dd420`. Tanımlar ve kurallar için korunan Git ağaçları: 155 `60cc1df52cb7ffaca7c5cc003ad94a23c4351404`, 153 `a1b25d26768ff942064c6daf4191457ed5c85433`. Erişilemeyen tablolar, dosya içerikleri ve kimlik doğrulama bilgileri yedekte yok. Önceki daraltmadan önceki durum veya tüm kimlikleri yerinde geri yükleme ispatı değil. Yedek URI'si, kişi verisi ve anahtar değerleri depoya yazılmadı.
+
+| Nesne | 155 kaynak / Base44 tanım listesi | Production verisi ve işlem |
+|---|---|---|
+| AdminTestOperation | Yok / yok | 404, sayı ve fiziksel durum bilinmiyor. Eski admin engelleri doğrulanmadan geçiş kapanmaz. |
+| UserPrivacyRequest | Yok / yok | 404, sayı ve fiziksel durum bilinmiyor. Eski istek ve makbuz bağları doğrulanmalı. |
+| UserCyclePhaseDay | Yok / yok | 404, kalan bilinmiyor; silme yok. |
+| UserCyclePrediction | Yok / yok | 404, kalan bilinmiyor; silme yok. |
+| UserPatternSummary | Yok / yok | 404, kalan bilinmiyor; silme yok. |
+| CyclePhaseLookup | Yok / yok | 404, kalan bilinmiyor; silme yok. |
+| OwnerRestriction | Var / var | 0; PrivacyRecoveryReceipt 0. 155 ortak kaynağı hazır; yayındaki 153 eski iki kaynağı okuyor. |
+| UserProfile.daily_claims | Yok / yok | 2 profilde 0 görünür anahtar, eski alan filtresi 400. Fiziksel yokluk doğrulanmadı. |
+| GeoNamesDailyQuota.quota_date | Yok / yok | Tek sayaçta 1 anahtar kaldı; yayımdan önce dokunulmadı. |
+| GeoNamesDailyQuota.count | Yok / yok | Aynı satırda 1 anahtar kaldı; yayımdan önce dokunulmadı. |
+| UserProfile.daily_slots | Var / var | 2 profilde 0 bağ; tarihten bağ üretilmedi. |
+| UserDailyMessage.slot_key | Var / var | 3 günlükte 0 boş tahsis, 0 anahtar. Alan korunuyor. |
+
+**HOSTED_DATA:** 0 taşıma, 0 kayıt silme, 0 alan temizliği, 0 tanım değişikliği. Panelde ayrıca gizleme yapılmadı. Tanım listesinden düşme arayüzden gizleme veya fiziksel imha kanıtı değildir. 153 daraltması öncesi kaynakların bugün boş olduğu doğrulanamadı. Geçiş betiklerinin salt okuma koşulları enjekte edilen istemcide görünür kapsamda uygulandı, CLI dağıtımı yapılmadı. İki okumada `DAILY_CHECKED`: iki benzersiz profil, iki tercih ve iki kabul, üç benzersiz sahip/gün, altı iş alanı, yerel gün ve çift/kategori kimlikleri tutarlı. 6 kategori, 240 eşleme, 260 çift, 112 Ay kaydı, 2 Calendar makbuzu. `REVIEW_QUOTA_METADATA`: 1 geçerli sayaç, 2 eski anahtar. İki eski kota filtresi de 400; geniş koşulla değiştirme yok. Sayaç ID'si, revision, window_hour ve kovalar dahil gözlenen satır değişmedi. Altı kaynak için `EMPTY_SOURCES_RECONFIRMED` **alınmadı**.
+
+**HOSTED_FUNCTION, yayımlanan sürüme sabitlenmemiş:** Sariverim'in mevcut admin oturumu ve native kimliği eşleşti. 2 normal kullanıcı kaydı giriş testi değildir. Gizlilik `read` ve `status` 200/IDLE, admin korumalı. Bu çağrılar ve reddedilen okumalar çevresinde karşılaştırılan 16 tabloda kalıcı fark yok. Bu oturumda güncel koşul kabulü yok: `nativeReadiness`, `hydrate`, `existing`, Calendar `read` 403/TERMS_REQUIRED. Kimse adına kabul verilmedi. Beş tablonun ayrıcalıklı okuması başarılı ancak `/5` ve `BOUND_DAILY_SLOT_CAS` çalışma kanıtı değil.
+
+**LOCAL_SYNTHETIC / STATIC:** Geçiş paketi iki tabanda, 13 eski hak denemesi dahil geçti. Kesilmiş `resume` ve yeniden açılan `today` aynı ID ile 1 fiziksel / 1 atanmış kayıt, yazma dizisi 2/0/1/0. Boş tahsis tamamlanma veya mevcut Home sonucu sayılmadı. Calendar ve erişim senaryosu geçti. Pattern ve bildirim okuyucuları statik olarak sahip gerektiriyor. Bunlar canlı kabul değildir. **BEKLEYEN:** yazıcıların durması ve sürmekte olan isteklerin bitiş kanıtı, eski kaynakların platform envanteri ve kapsayıcı yedek, ayrı ortamda yazma kabulü, eşleşen sahip yayını, gerçek kullanıcı giriş/yeniden giriş ve olumlu akışlar, koşullu temizlik ve fiziksel doğrulama. Bildirim zamanlayıcısı açılmadı.
+
 ## Kapsam ve başlangıç
 
 `Verims-lab/Shinka` üzerinde yerel Test ve origin/Test, `413bdb3eb9aa81aaa980c783d03f559798b1b17a` konumundaydı. Başlangıç sürümü Buildmarker-154 / HC-148.0 idi. Test, `origin/main` üzerindeki PR 139 ve bağımlılık kilidi güncellemesini iki commit ile fast-forward aldı. Uygulama tabanı `123676530fee463b78f4a90458206aa071d388b5`. Çalışma dalı kullanıcının açık talimatıyla Test. AGENTS.md, OwnerRestriction, türev tablo kaldırımları ve bağımlılık güvenliği korundu. Geçmiş raporlar yerinde.

@@ -10,7 +10,13 @@
 
 ## Current handoff
 
-**155 release runbook · owner controlled · no hosted change made.** See the [daily recovery tests and costs](reports/SHINKA_DAILY_RECOVERY_155.md) and [154 inventory](reports/SHINKA_DB_AUDIT_FIX_154.md). Git does not describe which schema is deployed. A Preview or branch name does not isolate a database. Stop at the first unverified step.
+**155 release runbook · owner controlled · HOLD before publication (2026-12-30).** [Hosted pre-publication receipt](reports/SHINKA_DAILY_RECOVERY_155.md#base44-ön-kontrolü). The published checkpoint is 153 (`e1316d4`), not the synced 155 (`a65ef71`). The shared production inventory was already at 25 definitions including User when inspected. This is a partial cutover, not a clean 154 source or a verified contraction. The six legacy schemas are inaccessible; neither zero rows nor deletion follows. The current credit row still exposes both legacy keys despite their absence from the schema. No schema or product record was changed during the check.
+
+**Resume from the mixed state, not a fresh 153/154 expansion.** Keep both generations from writing, including preview, scheduled and administrative writers. Require operator evidence of stopped ingress and drained calls and retries. The visible private snapshot is not a backup of hidden records. Obtain a privileged storage inventory and restorable copy of the six sources, especially the two old restriction journals and their references, from the platform. Reconcile any rows with their original semantics before switching authority. Do not recreate entities just to test absence, or infer that 153 can still admit an owner. Recheck the protected snapshot after the freeze and qualify the 155 writer in an isolated environment as below. Resolve any necessary compatibility access under that freeze. Neither editor readiness nor publishing alone resolves missing source evidence.
+
+**Owner publish only after these gates.** Publish the matching 155 functions/shared graph and frontend together. An admin with current Terms must obtain the five readiness results and confirm the strategy. Repeat the applicable checks before the scoped quota cleanup. Legacy key filter probes returned 400: the reviewed quota bridge may be needed for its guarded predicate. Never replace it with a broader write. Verify the original counter, no stale claims, no hidden sources, the 25 final definitions and direct policies independently. Do not run the 154 claim cleanup on absent keys. No Full Health or Security Scan by the migration operator.
+
+**Original 155 release procedure.** See the [daily recovery tests and costs](reports/SHINKA_DAILY_RECOVERY_155.md) and [154 inventory](reports/SHINKA_DB_AUDIT_FIX_154.md). Git does not describe which schema is deployed. A Preview or branch name does not isolate a database. Stop at the first unverified step.
 
 ### 1. Establish the source and preserve rollback
 
