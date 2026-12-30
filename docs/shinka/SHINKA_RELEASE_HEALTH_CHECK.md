@@ -2,24 +2,31 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-152
+**Current BuildMarker:** Buildmarker-153
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-146.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-147.0. Repository, synthetic and external evidence have separate results.
 
-## HC-146.0 execution plan
+## HC-147.0 execution plan
 
-The [152 trace and results](reports/SHINKA_HEALTH_ALIGNMENT_152.md) cover 17 suites and 193 unique registrations. 178 are current. Dispatch 162 in-app and keep 16 local-only. The remaining 15 require external evidence. There are zero future entries. Derive membership from applicability and execution location before looking at runner type.
+The [153 follow-up](reports/SHINKA_TARGETED_FIXES_153.md) preserves the [152 registration map](reports/SHINKA_HEALTH_ALIGNMENT_152.md) with 17 suites and 193 unique registrations. 178 are current. Dispatch 162 in-app and keep 16 local-only. The remaining 15 require external evidence. There are zero future entries. Derive membership from applicability and execution location before looking at runner type.
 
 | Suite | H01 | H02 | H03 | H04 | H05 | H06 | H07 | H08 | H09 | H10 | H11 | H12 | H13 | H14 | H15 | H16 | H17 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Planned in-app | 6 | 8 | 9 | 16 | 10 | 8 | 13 | 8 | 6 | 3 | 6 | 36 | 14 | 3 | 5 | 7 | 4 |
 
-`localRegressionRequirements` has 31 unique entries. Sixteen replace in-app execution and fifteen describe additional local checks for in-app IDs. Never add these totals to the plan. H12-045 through H12-048 stay local. H04-006 remains external. E01 and H16-005 guard missing, duplicate, misplaced and orphaned scope. Verify the exact submitted report and totals, including the gate, against server expectations. An unknown upload is recoverable only for the same run.
+`localRegressionRequirements` has 32 unique entries. Sixteen replace in-app execution and sixteen describe additional local checks for in-app IDs. Never add these totals to the plan. H12-045 through H12-048 stay local. H04-006 remains external. E01 and H16-005 guard missing, duplicate, misplaced and orphaned scope. Verify the exact submitted report and totals, including the gate, against server expectations. An unknown upload is recoverable only for the same run.
 
-Chromium and WebKit each run the same 955 canonical Foundation IDs. Standalone scripts, app journeys, SDK loopbacks and repeated case helpers do not increase that total. Local Full simulation has 13 backend prerequisites BLOCKED. This does not certify hosted readiness. Historical counts, IDs and outcomes below are scoped to their named packages. In particular, the old SQL H08-007 retirement predates reuse of that ID for native Calendar browsing and recovery.
+Chromium and WebKit each run the same 958 canonical Foundation IDs. Standalone scripts, app journeys, SDK loopbacks and repeated case helpers do not increase that total. Local Full simulation has 13 backend prerequisites BLOCKED. This does not certify hosted readiness. Historical counts, IDs and outcomes below are scoped to their named packages. In particular, the old SQL H08-007 retirement predates reuse of that ID for native Calendar browsing and recovery.
+
+### Changed evidence at 153
+
+- H07-013 adds DU15 and DU16 for terminal First Shinka failures, remounts and read-only checks. H12-026 includes DM34 for safe mapping/schema diagnostics, 401/403 and late responses. A pre-write 503 alone cannot grant an automatic retry. DM22 checks the exact engine code and stage. `scripts/checkDailyFlow.mjs` exercises a mapping failure in the real App with the local SDK fixture. Reload at preparation must issue zero daily calls. Fresh active progress must keep Home and use only `existing` to confirm the assignment.
+- H08-004 covers CW01/CW03 and CG01. Require 12 auth, 12 direct User reads, at most 93 quota reads and five writes in the first grant. CG06 also checks partial continuation. H08-007 uses CM19 to require 28 SDK reads for the ordinary granted fixture. Keep both data observations and final admission.
+- H12-025 links AR13–AR15 in the separate Node runner. H04-007 uses D22 for the reviewed guarded write sites. The combined journey retains the independent 90-read objective. Run the separate resolver, SDK and size gates from the [README](../../README.md).
+- No case was added or retired. Hosted prerequisites, live access enforcement and physical device cases require independent evidence.
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 

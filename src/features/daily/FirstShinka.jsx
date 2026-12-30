@@ -4,8 +4,9 @@ import DailyStatus from './DailyStatus';
 import { useReadCooldown } from '@/hooks/useReadCooldown';
 import { onboardingCopy } from '@/foundation/i18n/onboardingCopy';
 import { assertOnboardingSnapshot } from '@/services/onboardingService';
-import { dailyMessageInvoke, isDailyPrivacyError, safeDailyErrorCode } from '@/services/dailyMessageService';
-import { reserveFirstDaily, clearFirstFallback } from './firstFallbackSession';
+import { dailyMessageInvoke, firstDailyFailure, safeDailyErrorCode } from '@/services/dailyMessageService';
+import { dailyCopy } from '@/foundation/i18n/dailyCopy';
+import { reserveFirstDaily, clearFirstFallback, firstFallbackFailure, stopFirstFallback } from './firstFallbackSession';
 
 const VERIFY_PREPARATION = new Set(['DAILY_OPERATION_FAILED','DAILY_READBACK_CONFLICT','TIMEOUT','NETWORK',
   'RATE_LIMITED','SERVICE_UNAVAILABLE','DAILY_READ_FAILED','TEST_LIFECYCLE_UNAVAILABLE','CONSENT_EVENT_UNCONFIRMED']);
@@ -17,9 +18,14 @@ export default function FirstShinka({ language, onReady, request = undefined, ve
   const guardedRequest = useCallback(options => {
     if (!owner) return (request || dailyMessageInvoke)(options);
     // Reserve before transport. A missing or inaccessible fence fails closed.
-    return (request || dailyMessageInvoke)(!options?.readExisting && !reserveFirstDaily(owner) ? {...options,readExisting:true} : options);
+    const readExisting = options?.readExisting || !reserveFirstDaily(owner);
+    const onLateFailure = (code,stage) => stopFirstFallback(owner,code,stage);
+    return (request || dailyMessageInvoke)({...options,readExisting,onLateFailure});
   }, [owner,request]);
   const daily = useDailyMessage(guardedRequest, null, undefined, true, Date.now, false);
+  const kind = firstDailyFailure(daily.error,daily.diagnostic,daily.assignmentNotAttempted);
+  const stopped = onFallback && owner && firstFallbackFailure(owner);
+  const permanent = onFallback && daily.error && kind !== 'restricted' && (stopped || kind === 'permanent');
   const delivered = useRef(false), checked = useRef(null), activeCheck = useRef(null), generation = useRef(0);
   const ready = useRef(onReady);ready.current=onReady;
   const [checking,setChecking]=useState(false), [observedSettlement,setObservedSettlement]=useState(null);
@@ -43,10 +49,14 @@ export default function FirstShinka({ language, onReady, request = undefined, ve
   }, [daily.value,owner]);
   useEffect(()=>{
     if(!daily.error || !onFallback || delivered.current)return;
-    if(isDailyPrivacyError(daily.error)){onRestricted?.(daily.error);return;}
+    if(kind==='restricted'){onRestricted?.(daily.error);return;}
+    if(permanent){
+      if(owner && !stopped)stopFirstFallback(owner,safeDailyErrorCode(daily.error),daily.diagnostic?.stage || 'DAILY_REQUEST');
+      return;
+    }
     console.warn('SHINKA_FIRST_DAILY_FALLBACK',{code:safeDailyErrorCode(daily.error),stage:daily.diagnostic?.stage || 'DAILY_REQUEST'});
     delivered.current=true;onFallback({retryAt:daily.retryAt,settlement:daily.settlement});
-  },[daily.error,daily.diagnostic,daily.retryAt,daily.settlement,onFallback,onRestricted]);
+  },[daily.error,daily.diagnostic,daily.retryAt,daily.settlement,onFallback,onRestricted,kind,owner,permanent,stopped]);
   useEffect(()=>{
     const settlement=daily.settlement;
     if(!settlement)return;
@@ -95,6 +105,8 @@ export default function FirstShinka({ language, onReady, request = undefined, ve
     if (blocked() || checking) return;
     if ((!needsRead || await inspect()===false) && !settlementPending) await daily.reload();
   };
+  if (permanent) return <p role="alert" data-error-code={stopped?.code || safeDailyErrorCode(daily.error)}
+    data-error-stage={stopped?.stage || daily.diagnostic?.stage || 'DAILY_REQUEST'}>{dailyCopy('empty',language)}</p>;
   return <div className="space-y-5" data-dependency={daily.error === 'DAILY_ATOMIC_CAPABILITY_REQUIRED' ? 'FIRST_SHINKA_ENGINE_REQUIRED' : undefined}>
     {onFallback ? <div role="status" className="flex items-center gap-3"><span aria-hidden="true" className="h-5 w-5 rounded-full border-2 border-shinka-plum-deep border-t-transparent animate-spin"/><span>{language==='tr'?'Shinka’n hazırlanıyor':'Your Shinka is being prepared'}</span></div> : <p>{onboardingCopy('preparing', language)}</p>}
     {!onFallback && !daily.value && <DailyStatus {...daily} loading={daily.loading||checking} retryDisabled={waiting} reload={retry} language={language}/>}

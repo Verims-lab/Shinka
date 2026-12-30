@@ -20,7 +20,8 @@ import { HEALTH_CONSENT_VERSION } from '../../../base44/shared/onboardingDepende
 import { CONTENT_CATEGORY_DECISION } from '../../../base44/shared/contentCategoryDecision.js';
 import { OPEN_DECISIONS } from '../openDecisions';
 import { createDailyAssignmentRecovery } from '@/features/daily/dailyAssignmentRecovery';
-import { dailyMessageRequest } from '@/services/dailyMessageService';
+import { healthReadFailureStatus } from '../../../base44/shared/healthReadDiagnostics.js';
+import { dailyMessageRequest, firstDailyFailure } from '@/services/dailyMessageService';
 const rejects = async (fn, code) => { try { await fn(); } catch (e) { check(!code || e.code === code, `expected ${code}, received ${e.code}`); return; } throw new Error(`expected rejection ${code}`); };
 const request = { action: 'today', timezone: 'Europe/Istanbul' };
 const call = f => dailyMessageOperation(f.client, request, f.dependencies);
@@ -224,7 +225,43 @@ export const DAILY_TESTS = [
   const body=await response.json(),diagnostic=body.diagnostic;
   check(response.status===503&&body.error_code==='DAILY_ATOMIC_CAPABILITY_REQUIRED');
   check(body.assignment_not_attempted===true&&Object.keys(body).sort().join(',')==='assignment_not_attempted,diagnostic,error_code'&&Object.keys(diagnostic).sort().join(',')==='code,durationMs,httpStatus,requestId,stage');
-  check(diagnostic.code==='SERVICE_UNAVAILABLE'&&diagnostic.httpStatus===503&&diagnostic.stage==='DAILY_EXISTING'&&Number.isSafeInteger(diagnostic.durationMs)&&diagnostic.durationMs>=0&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(diagnostic.requestId));
+  check(diagnostic.code==='DAILY_ATOMIC_CAPABILITY_REQUIRED'&&diagnostic.httpStatus===503&&diagnostic.stage==='DAILY_EXISTING'&&Number.isSafeInteger(diagnostic.durationMs)&&diagnostic.durationMs>=0&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(diagnostic.requestId));
+ }],
+ ['DM34','Permanent mapping, library and record failures preserve the safe stage and never authorize automatic recovery',async()=>{
+  for(const [code,status] of [['CONTENT_MAPPING_CONFLICT',409],['CONTENT_NOT_READY',503],['INVALID_DOMAIN_RECORD',400]]){
+   const f=dailyFixture();
+   const library=async()=>{
+    if(code==='CONTENT_MAPPING_CONFLICT')return {plan:{ready:true},actual:{message_category_mapping:[]}};
+    if(code==='CONTENT_NOT_READY')return {plan:{ready:false}};
+    throw Object.assign(new InternalError(code,Number(status)),{message:'PRIVATE_DETAIL'});
+   };
+   const response=await handleDailyMessageRequest(new Request('https://fixture.invalid',{method:'POST',body:JSON.stringify(request)}),()=>f.client,{...f.dependencies,library});
+   const data=await response.json();
+   check(response.status===status && data.error_code===code && data.diagnostic.code===code && data.diagnostic.stage==='DAILY_SELECTION');
+   check(healthReadFailureStatus(data.diagnostic)==='FAIL'&&!JSON.stringify(data).includes('PRIVATE_DETAIL')&&!f.rows.user_daily_message.length);
+   const error=await dailyMessageRequest({functions:{invoke:async()=>{throw {status,data};}}}).catch(e=>e);
+   check(error.code===code&&error.diagnostic.stage==='DAILY_SELECTION'&&!error.assignmentNotAttempted);
+   check(firstDailyFailure(error.code,error.diagnostic)==='permanent');
+  }
+  for(const status of [401,403]){
+   const e=await dailyMessageRequest({functions:{invoke:async()=>{throw {status,data:{error_code:'CONTENT_MAPPING_CONFLICT'}};}}}).catch(e=>e);
+   check(firstDailyFailure(e.code,e.diagnostic)==='restricted'&&!e.assignmentNotAttempted);
+  }
+  const late=[];let release=(_value)=>{};
+  const pending=new Promise(resolve=>{release=resolve;});
+  const timeout=await dailyMessageRequest({functions:{invoke:()=>pending}},undefined,{
+    timeoutMs:10,onLateFailure:(code,stage)=>late.push({code,stage}),
+  }).catch(e=>e);
+  check(timeout.code==='TIMEOUT'&&timeout.settlement&&!late.length);
+  release({data:{error_code:'CONTENT_MAPPING_CONFLICT',diagnostic:{stage:'DAILY_SELECTION'},message:'PRIVATE_DETAIL'},status:409});
+  await timeout.settlement;
+  check(JSON.stringify(late)===JSON.stringify([{code:'CONTENT_MAPPING_CONFLICT',stage:'DAILY_SELECTION'}]));
+  const malformed=await dailyMessageRequest({functions:{invoke:async()=>({data:{persisted:true,state:'ACTIVE_EXISTING_USER',daily:{id:'invalid'}}})}}).catch(e=>e);
+  check(malformed.code==='DAILY_READBACK_CONFLICT'&&firstDailyFailure(malformed.code,malformed.diagnostic)==='permanent');
+  check(firstDailyFailure('RATE_LIMITED',null,true)==='temporary'&&firstDailyFailure('RATE_LIMITED')==='uncertain');
+  check(firstDailyFailure('DAILY_READBACK_CONFLICT',{stage:'DAILY_EXISTING'})==='permanent');
+  check(firstDailyFailure('DAILY_READBACK_CONFLICT',{stage:'DAILY_PERSISTENCE'})==='uncertain');
+  check(firstDailyFailure('UNRECOGNIZED')==='permanent'&&firstDailyFailure('TIMEOUT')==='uncertain');
  }],
  ['DM23', 'Staged content Health requires matching original and effective source receipts, complete native crosswalk and exact counts', async () => {
   const f = dailyFixture(), { source, decision } = contentFixture();

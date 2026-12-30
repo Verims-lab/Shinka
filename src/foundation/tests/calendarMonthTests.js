@@ -535,7 +535,7 @@ export const CALENDAR_MONTH_TESTS = [
     const november = calendarMonthView(unsupported, null, uncertain, '2026-11');
     check(november.starts[0]?.date === '2026-11-10' && !november.predictedDays.length);
   }],
-  ['CM19', 'Ordinary native read uses 29 SDK calls and still verifies two health observations and final admission', async () => {
+  ['CM19', 'Ordinary native read uses 28 SDK calls and still verifies two health observations and final admission', async () => {
     const f = admittedReadFixture();
     const original = JSON.stringify(f.tables);
     const { response, logs } = await f.read();
@@ -543,7 +543,7 @@ export const CALENDAR_MONTH_TESTS = [
     check(response.ok && value.starts[0]?.date === '2026-11-10' && value.projectionOwner === 'ownerA' && !value.mutationConfirmed);
     const stages = logs.filter(([, data]) => data.phase === 'END').map(([, data]) => [data.stage, data.reads, data.writes]);
     check(JSON.stringify(stages.slice(-3)) === JSON.stringify([
-      ['CALENDAR_ADMISSION', 5, 0], ['CALENDAR_SNAPSHOT', 19, 0], ['CALENDAR_RESPONSE_VERIFY', 29, 0],
+      ['CALENDAR_ADMISSION', 5, 0], ['CALENDAR_SNAPSHOT', 18, 0], ['CALENDAR_RESPONSE_VERIFY', 28, 0],
     ]), 'unexpected physical SDK call count');
     const calls = f.state.calls.map(call => call.name);
     check(calls.filter(name => name === 'UserHealthConsent').length === 3 &&

@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — native Base44 operations and Health framework
-**Current BuildMarker:** Buildmarker-152
+**Current BuildMarker:** Buildmarker-153
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -19,11 +19,13 @@
 | Progress | `applicationSession` supplies current admission. `onboarding.initialize` can reuse the verified preferences only after rechecking admission and absence of a profile. Otherwise hydrate fresh progress or deny. `saveProfile` resolves the selected place on the server. `saveCycle` and `hydrate` with `cycle_intent` separate writes from evidence after timeout. |
 | Daily | `dailyMessage.today` may create. `existing` is read-only. `FirstShinka` reserves a same-tab owner fence before dispatch. `Home` checks a fallback only by reading. `retryDailyReadback` retries the final read once on eligible 429/503, waiting 1–2 seconds within deadline, never shortening a longer hint. Re-admit and read the durable winner. |
 | Calendar | `calendarController` retains the original action and revision. `useCalendar` schedules up to two status-only observations for an uncertain in-memory save, honoring cooldown. Restoring PENDING gives no new automatic budget. `nativeCalendarGrant` and `nativeCalendarPersistence` verify intent, peers, owner, consent event, period and projection. Status reads cannot finalize a receipt. |
-| Access | `nativeWriteChecks` and `readExactEntity` verify direct-owner writes. Same-request reuse is bounded to a successful Terms check for that owner/version. Identity, privacy and lifecycle remain fresh. Natural-key queries still need duplicate detection. No consolidated User authority is deployed. |
+| Access | `journeyAdmission` performs a fresh actor and native User check, verifies Terms, then reads lifecycle and privacy. The entry dispatch consumes the same lifecycle observation once. A new admission runs on each side of a normal local profile, preference, daily or Calendar write. Generic and reset paths keep `nativeWriteChecks`. Calendar binds the owner and independently verifies the receipt and health data. Natural-key queries still need duplicate detection. No consolidated User authority is deployed. |
+
+The initial profile and preferences can plan local setup within one request. GeoNames resolution and historical reset flows keep their independent reads. Initialization verifies the saved preferences and the current profile before returning a snapshot. Daily checks the winner, re-admits for create, validates active status and any current health grant and event, then verifies storage and re-admits before disclosure. Calendar uses the fresh read entry only for the immediately following observation. Two data observations and final owner access remain independent. No permission result crosses an SDK mutation or a request.
 
 The four instrumented entries are `termsAcceptance`, `applicationSession`, `onboarding` and `dailyMessage`. Calendar has separate mutation tracing. See [data ownership](SHINKA_DATA_MODEL.md) and [security](SHINKA_SECURITY_PRIVACY.md).
 
-[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+[153 changes and evidence](reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 

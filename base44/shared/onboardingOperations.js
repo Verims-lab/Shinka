@@ -42,8 +42,11 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
   // GeoNames quota/cache is bound to the authenticated owner; no secret is read here.
   const geoNames=dependencies.geoNamesFor?dependencies.geoNamesFor(owner):(dependencies.geoNames??null);
   const read = (stage, run) => { dependencies.trace?.(stage); return onboardingRead(body.action, stage, run); };
-  if (client.shinkaNative) await read('LIFECYCLE_PRIVACY_READ', () => assertPrivacyAccess(client, owner, { health:true }));
-  const adapter=()=>createBase44OnboardingAdapter(client,principal,{now,consentVersion,cycleGate:dependencies.cycleGate,confirmCaller:confirmCycleCaller,trace:dependencies.trace});
+  if (client.shinkaNative && !dependencies.journeyEntry) await read('LIFECYCLE_PRIVACY_READ', () => assertPrivacyAccess(client, owner, { health:true }));
+  const adapter=()=>createBase44OnboardingAdapter(client,principal,{now,consentVersion,cycleGate:dependencies.cycleGate,
+    initial:dependencies.journeyEntry && !dependencies.resetFlow && !dependencies.persistence &&
+      (body.action==='initialize' || (body.action==='saveProfile' && body.birthplace_geonames_id==null)) ? {profile,preferences} : null,
+    confirmCaller:confirmCycleCaller,trace:dependencies.trace});
   const fields=allowed[body.action];
   if(!fields||Object.keys(body).some(k=>!['action','user_id',...fields].includes(k)))fail('INVALID_REQUEST');
   const store=client.asServiceRole.entities;
@@ -199,14 +202,15 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
 }
 export async function onboardingOperation(client, body, dependencies = {}) {
   dependencies.trace?.('SESSION_AUTH');
-  const principal = await onboardingRead(body.action, 'SESSION_AUTH', () => requireAuthenticatedUser(client));
+  const entry = client.shinkaJourneyEntry ? await onboardingRead(body.action, 'SESSION_AUTH', client.shinkaJourneyEntry) : null;
+  const principal = entry?.principal ?? await onboardingRead(body.action, 'SESSION_AUTH', () => requireAuthenticatedUser(client));
   dependencies.trace?.('LIFECYCLE_OPERATION_READ');
-  const reset = await onboardingRead(body.action, 'LIFECYCLE_OPERATION_READ', async () => {
+  const reset = entry ? entry.lifecycle : await onboardingRead(body.action, 'LIFECYCLE_OPERATION_READ', async () => {
     const current = await readUserLifecycle(client, principal.id);
     if (current?.operation === 'DELETE_USER') fail('ACCOUNT_DELETION_IN_PROGRESS', 403);
     return current;
   });
-  if (!reset || reset.operation !== 'RESET_ONBOARDING') return normalOnboardingOperation(client, body, dependencies, principal);
+  if (!reset || reset.operation !== 'RESET_ONBOARDING') return normalOnboardingOperation(client, body, { ...dependencies, journeyEntry: !!entry }, principal);
   if (reset.status !== 'RESET_ACTIVE') fail('TEST_TARGET_BUSY', 409);
   const passive = ['hydrate', 'searchPlaces'];
   if (passive.includes(body.action)) {

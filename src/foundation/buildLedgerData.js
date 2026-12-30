@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-148",
-    "package_name": "Onboarding and First Shinka quota reads",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-29T20:01:00.000Z",
-    "health_catalog_version": "HC-142.0",
-    "short_summary": "Reuse verified initialization results and use exact-ID reads without changing consent, deletion, or Calendar write gates.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Matched local synthetic quota reads 152 to 128; get 0 to 19. Live rolling-minute quota and combined first Calendar save remain unverified. Existing per-package content gate awaits 148 approval. No schema change or publication."
-  },
-  {
     "build_marker": "Buildmarker-149",
     "package_name": "Calendar first-consent quota reads",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Reconcile the Health report, Welcome handoff, profile fields, first Home fallback and Calendar confirmation with executable coverage. Verify initialization readback and exact plan membership.",
     "full_health_status": "NOT_RUN",
     "notes": "Local validation recorded in SHINKA_HEALTH_ALIGNMENT_152.md. No deployment, live Health, import, schema or product change."
+  },
+  {
+    "build_marker": "Buildmarker-153",
+    "package_name": "Owner checks and first daily failures",
+    "package_type": "MAINTENANCE",
+    "created_at": "2026-12-30T13:11:31.889Z",
+    "health_catalog_version": "HC-147.0",
+    "short_summary": "Patch dependency advisories, reduce duplicate journey reads and distinguish temporary First Shinka from permanent failures.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See SHINKA_TARGETED_FIXES_153.md for synthetic costs, SDK gates and external acceptance. No schema change, live run or deployment."
   }
 ];

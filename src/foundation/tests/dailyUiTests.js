@@ -7,7 +7,7 @@ import { dailyFixture } from './dailyFixture';
 import { dailyMessageOperation } from '../../../base44/shared/dailyMessageOperation.js';
 import { check } from './dataModelTests';
 import { useDailyMessage } from '@/features/daily/useDailyMessage';
-import { reserveFirstDaily, showFirstFallback, holdFirstFallback, getFirstFallback, clearFirstFallback } from '@/features/daily/firstFallbackSession';
+import { firstFallbackFailure, reserveFirstDaily, showFirstFallback, holdFirstFallback, getFirstFallback, clearFirstFallback } from '@/features/daily/firstFallbackSession';
 const pause = () => new Promise(resolve => setTimeout(resolve, 30));
 async function eventually(predicate) { for (let i = 0; i < 60; i++) { if (predicate()) return; await pause(); } throw new Error('DAILY_UI_TIMEOUT'); }
 async function renderProbe(run) {
@@ -31,6 +31,32 @@ export const DAILY_UI_TESTS = [
    render(Date.now()-300001);await eventually(()=>calls.length===1&&host.querySelector('[data-error-code=RATE_LIMITED]')).catch(()=>{throw new Error('FIRST_CHECK_FAILED calls='+calls.length);});check(calls[0]===true&&!seen.length&&host.querySelector('[data-daily-state=fallback]'),'failed check hid fallback or wrote');
    fail=false;await new Promise(resolve=>setTimeout(resolve,1050));window.dispatchEvent(new Event('focus'));await eventually(()=>seen.length===1).catch(()=>{throw new Error('SECOND_CHECK_FAILED calls='+calls.length+' html='+host.innerHTML.slice(0,500));});check(calls.every(Boolean)&&seen[0].daily.id==='verified','confirmation was not read-only or verified');
   }
+ })],
+ ['DU15','First Shinka blocks a contract failure without assigning, completing or offering a technical retry',async()=>renderProbe(async(root,host)=>{
+  for(const [language,code] of [['tr','CONTENT_MAPPING_CONFLICT'],['en','INVALID_DOMAIN_RECORD'],['tr','CONTENT_NOT_READY']]){
+   const owner='fixture-'+crypto.randomUUID(),calls=[],events=[];
+   const fail=async options=>{calls.push(options.readExisting);throw Object.assign(new Error('PRIVATE_DETAIL'),{code,diagnostic:{code,stage:'DAILY_SELECTION'}});};
+   const props={owner,language,onReady:()=>events.push('ready'),onFallback:()=>events.push('fallback'),onRestricted:()=>events.push('restricted')};
+   try{
+    root.render(createElement(FirstShinka,{...props,key:owner,request:fail}));
+    await eventually(()=>host.querySelector('[role=alert][data-error-code='+code+']')&&firstFallbackFailure(owner));
+    check(host.querySelector('[data-error-stage=DAILY_SELECTION]')&&!host.querySelector('button,[data-daily-id]'));
+    check(!host.textContent.includes(code)&&!host.textContent.includes('PRIVATE')&&!getFirstFallback(owner));
+    root.render(createElement(FirstShinka,{...props,key:owner+'-again',request:async options=>{
+      calls.push(options.readExisting);return {state:'NO_CURRENT_DAILY',persisted:false};
+    }}));
+    await eventually(()=>calls.length===2&&host.querySelector('[role=alert][data-error-code='+code+']'));
+    check(calls.join()==='false,true'&&!events.length&&!getFirstFallback(owner)&&!reserveFirstDaily(owner));
+   }finally{clearFirstFallback(owner);}
+  }
+ })],
+ ['DU16','Temporary cards stop on a permanent reference error during read-only confirmation',async()=>renderProbe(async(root,host)=>{
+   const stopped=[],calls=[];
+   const request=async options=>{calls.push(options.readExisting);throw Object.assign(new Error(),{code:'DAILY_CONTENT_REFERENCE_INVALID',diagnostic:{stage:'DAILY_CONTENT_REFERENCE'}});};
+   root.render(createElement(Home,{language:'tr',fallback:{shownAt:Date.now()-300001},request,onFallbackStopped:(code,stage)=>stopped.push([code,stage])}));
+   await eventually(()=>stopped.length>0);
+   check(calls.join()==='true'&&stopped[0].join()==='DAILY_CONTENT_REFERENCE_INVALID,DAILY_CONTENT_REFERENCE');
+   check(!host.querySelector('[data-daily-message],[data-daily-id],[data-daily-state=fallback]'));
  })],
  ['DU14','Preparation shows a spinner, advances on success, and never bypasses access denial',async()=>renderProbe(async(root,host)=>{
   const owner='fixture-'+crypto.randomUUID(),events=[];let resolve=(_value)=>{};

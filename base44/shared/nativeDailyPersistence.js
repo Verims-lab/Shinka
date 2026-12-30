@@ -18,7 +18,7 @@ export function reconcileDailyRows(rows, owner, day) {
   const conflict = !!first && valid.some(row => content(row) !== content(first));
   return { record: first || null, notice: conflict ? 'DAILY_DUPLICATE_RECONCILED' : null };
 }
-export function nativeDailyPersistence(client, owner, { onCreate = () => {} } = {}) {
+export function nativeDailyPersistence(client, owner, { onCreate = () => {}, selfWrite = null } = {}) {
   const store = client.asServiceRole.entities.UserDailyMessage;
   const read = async dateRange => {
     const rows = [];
@@ -53,6 +53,22 @@ export function nativeDailyPersistence(client, owner, { onCreate = () => {} } = 
     async save(record, guard) {
       validateDomainRecord('user_daily_message', record);
       if (record.user_id !== owner) fail('FORGED_OWNER');
+      if (selfWrite) {
+        // The guarded self writer re-admits on both sides. Re-read the winner
+        // at the physical boundary, then read independently after the write.
+        const existing = await this.existing(record.shinka_date);
+        if (existing.record) {
+          await guard();
+          return { ...existing, created: false };
+        }
+        await selfWrite('UserDailyMessage', 'create', [record], async () => {
+          await guard(true);
+          return onCreate;
+        }, () => guard(true));
+        const selected = await this.existing(record.shinka_date);
+        if (!selected.record) fail('DAILY_READBACK_CONFLICT');
+        return { ...selected, created: true };
+      }
       await guard();
       let selected = await this.existing(record.shinka_date);
       if (selected.record) return { ...selected, created: false };

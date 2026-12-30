@@ -7,14 +7,14 @@ import ShinkaCard from '@/components/shinka/ShinkaCard';
 import { resolveLanguage } from '@/foundation/i18n/strings';
 import { dailyCopy } from '@/foundation/i18n/dailyCopy';
 import { useDailyMessage } from '@/features/daily/useDailyMessage';
-import { safeDailyErrorCode, dailyMessageInvoke, isDailyPrivacyError } from '@/services/dailyMessageService';
+import { safeDailyErrorCode, dailyMessageInvoke, firstDailyFailure } from '@/services/dailyMessageService';
 const FALLBACK = {
   tr: { message_tr_snapshot:'Bugün kendine biraz alan açmak iyi gelebilir', suggestion_tr_snapshot:'Gün içinde kısa bir mola ver ve nasıl hissettiğine kulak ver' },
   en: { message_en_snapshot:'Today, giving yourself a little space may feel good', suggestion_en_snapshot:'Take a short pause during your day and notice how you feel' },
 };
 const FIVE_MINUTES = 5 * 60 * 1000;
 const FALLBACK_RECHECK_MS = 60 * 1000;
-export default function Home({ profileAccess = undefined, renderProfileAccess = undefined, language: initialLanguage = undefined, initialDaily = null, profile = null, profileVerifiedAt = null, request = undefined, active = true, fallback = null, onFallbackVerified = undefined, onFallbackRestricted = undefined, onFallbackHold = undefined }) {
+export default function Home({ profileAccess = undefined, renderProfileAccess = undefined, language: initialLanguage = undefined, initialDaily = null, profile = null, profileVerifiedAt = null, request = undefined, active = true, fallback = null, readExistingOnly = false, onFallbackVerified = undefined, onFallbackRestricted = undefined, onFallbackStopped = undefined, onFallbackHold = undefined }) {
   const [language, setLanguage] = useState(initialLanguage || resolveLanguage());
   useEffect(() => { if(initialLanguage) setLanguage(initialLanguage); }, [initialLanguage]);
   const [fallbackElapsed,setFallbackElapsed]=useState(false);
@@ -29,9 +29,15 @@ export default function Home({ profileAccess = undefined, renderProfileAccess = 
     arm();return ()=>clearTimeout(timer);
   },[fallback?.shownAt,fallback?.retryAt]);
   const readOnlyRequest=useCallback(options=>(request || dailyMessageInvoke)({...options,readExisting:true}),[request]);
-  const daily = useDailyMessage(fallback ? readOnlyRequest : request, fallback ? null : initialDaily, undefined, active && (!fallback || fallbackElapsed));
-  useEffect(()=>{if(fallback && fallbackElapsed && daily.value)onFallbackVerified?.(daily.value);},[fallback,fallbackElapsed,daily.value,onFallbackVerified]);
-  useEffect(()=>{if(fallback && daily.error && isDailyPrivacyError(daily.error))onFallbackRestricted?.(daily.error);},[fallback,daily.error,onFallbackRestricted]);
+  const daily = useDailyMessage(fallback || readExistingOnly ? readOnlyRequest : request, fallback ? null : initialDaily, undefined, active && (!fallback || fallbackElapsed));
+  useEffect(()=>{if((readExistingOnly || (fallback && fallbackElapsed)) && daily.value)onFallbackVerified?.(daily.value);},[fallback,readExistingOnly,fallbackElapsed,daily.value,onFallbackVerified]);
+  const kind = firstDailyFailure(daily.error,daily.diagnostic);
+  const stopped = (fallback || readExistingOnly) && daily.error && (kind === 'restricted' || kind === 'permanent');
+  useEffect(()=>{
+    if (!stopped) return;
+    if (kind === 'restricted') onFallbackRestricted?.(daily.error);
+    else if (!readExistingOnly) onFallbackStopped?.(safeDailyErrorCode(daily.error),daily.diagnostic?.stage || 'DAILY_REQUEST');
+  },[stopped,readExistingOnly,kind,daily.error,daily.diagnostic,onFallbackRestricted,onFallbackStopped]);
   useEffect(()=>{if(fallback && daily.retryAt>(fallback.retryAt || 0))onFallbackHold?.(Math.max(0,daily.retryAt-Date.now()));},[fallback?.retryAt,daily.retryAt,onFallbackHold]);
   useEffect(()=>{if(fallback && daily.settlement)void daily.settlement.then(delay=>onFallbackHold?.(delay));},[fallback?.shownAt,daily.settlement,onFallbackHold]);
   useEffect(()=>{
@@ -43,10 +49,10 @@ export default function Home({ profileAccess = undefined, renderProfileAccess = 
   // A newer daily read can still confirm a change (including a cleared name).
   const verifiedAfterDaily = Number.isFinite(profileVerifiedAt) && profileVerifiedAt >= daily.profileReadStartedAt;
   const name = (daily.value ? (verifiedAfterDaily ? profile : daily.value.profile ?? profile) : fallback ? profile : null)?.display_name;
-  const row = fallback ? FALLBACK[language === 'tr' ? 'tr' : 'en'] : daily.value?.daily;
+  const row = stopped ? null : fallback ? FALLBACK[language === 'tr' ? 'tr' : 'en'] : daily.value?.daily;
   const copy = key => dailyCopy(key, language);
   const diagnostic = daily.diagnostic;
-  return <div data-daily-state={fallback ? 'fallback' : row ? 'ready' : daily.loading ? 'loading' : 'empty'} data-error-code={daily.error ? safeDailyErrorCode(daily.error) : undefined}
+  return <div data-daily-state={stopped ? 'empty' : fallback ? 'fallback' : row ? 'ready' : daily.loading ? 'loading' : 'empty'} data-error-code={daily.error ? safeDailyErrorCode(daily.error) : undefined}
     data-error-stage={diagnostic?.stage} data-request-id={diagnostic?.requestId} data-http-status={diagnostic?.httpStatus} className="relative shinka-viewport shinka-safe-shell text-shinka-ink font-body flex flex-col" lang={language} data-home-root>
     <main className="flex-1 w-full max-w-xl mx-auto px-5 py-4 space-y-6">
       <header className="flex items-center justify-between gap-3">

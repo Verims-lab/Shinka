@@ -32,11 +32,12 @@ async function normalDailyMessageOperation(client, body, { now = () => new Date(
   let pending = principal;
   const admit = async () => {
     const first = pending !== null;
-    const current = pending || await requireAuthenticatedUser(client); pending = null;
+    const entry = !first && !resetFlow && client.shinkaJourneyEntry ? await client.shinkaJourneyEntry() : null;
+    const current = pending || entry?.principal || await requireAuthenticatedUser(client); pending = null;
     if (current.id !== owner) fail('AUTH_REQUIRED',401);
     // A reset can begin during content/SDK IO after the entry lifecycle read.
     // Only the explicitly coordinated reset flow may continue through it.
-    if (!first && !resetFlow && await readUserLifecycle(client,owner)) fail('ONBOARDING_RESTART_REQUIRED',409);
+    if (!first && !resetFlow && (entry ? entry.lifecycle : await readUserLifecycle(client,owner))) fail('ONBOARDING_RESTART_REQUIRED',409);
   };
   return produceDailyForOwner(client, owner, body, { now, atomic, native, library, random, resetFlow, syncTimezone: native, trace, assignmentStarted, readbackRetry, exactContentRead }, admit);
 }
@@ -53,10 +54,10 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     rows.forEach(row => { if (row.user_id !== owner) fail('FORGED_OWNER', 403); });
     return rows;
   };
-  const singleton = async (entity, admittedRecord = undefined) => {
+  const singleton = async (entity, admittedRecord = undefined, fields = undefined) => {
     // A trusted backend admission callback may return the records it just read.
     // This is same-phase reuse, never an auth flag or a later-phase cache.
-    const rows = admittedRecord === undefined ? await read(entity, 2) : [admittedRecord];
+    const rows = admittedRecord === undefined ? await read(entity, 2, {}, '-created_date', fields) : [admittedRecord];
     if (rows.some(row => row?.user_id !== owner)) fail('FORGED_OWNER', 403);
     if (rows.length > 1) fail('DUPLICATE_OWNER_STATE');
     return rows[0] ? normalizeDomainRead(entity, rows[0]) : null;
@@ -75,7 +76,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     await admit();
   }
   const instant = now(), day = serverLocalDate(instant, timezone);
-  const persistence = native ? nativeDailyPersistence(client, owner, { onCreate: assignmentStarted }) : null;
+  const persistence = native ? nativeDailyPersistence(client, owner, { onCreate: assignmentStarted, selfWrite: !resetFlow && syncTimezone ? client.shinkaJourneyWrite : null }) : null;
   if (resetFlow && !isOnboardingProfileReady(profile, preferences, day)) fail('PROFILE_COMPLETION_REQUIRED');
   trace('DAILY_EXISTING');
   const reconciled = persistence ? await persistence.existing(day) : null;
@@ -86,13 +87,13 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     const daily = await dailyResponseRecord(client, existing[0], owner, day);
     trace('DAILY_READBACK');
     const current = await admit();
-    assertActiveAccount(owner, await singleton('user_profile', current?.profile));
+    assertActiveAccount(owner, await singleton('user_profile', current?.profile, ['account_status']));
     return { state: 'ACTIVE_EXISTING_USER', persisted: true, created: false, notice: reconciled?.notice || null, daily, profile: { display_name: profile.display_name }, timezone };
   }
   if (!isOnboardingProfileReady(profile, preferences, day)) fail('PROFILE_COMPLETION_REQUIRED');
   if (readExisting) {
     const current = await admit();
-    assertActiveAccount(owner, await singleton('user_profile', current?.profile));
+    assertActiveAccount(owner, await singleton('user_profile', current?.profile, ['account_status']));
     return { state: 'NO_CURRENT_DAILY', persisted: false };
   }
   if (!atomic && !persistence) fail('DAILY_ATOMIC_CAPABILITY_REQUIRED', 503);
@@ -128,15 +129,18 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
   trace('DAILY_CONTENT_REFERENCE');
   const currentTexts = await readMessageTextMap(client, [pair.id], { exact: exactContentRead });
   const record = dailyAssignment({ owner, day, timezone, pair, now: instant });
-  const guard = async () => {
-    const current = await admit();
-  assertActiveAccount(owner, await singleton('user_profile', current?.profile));
-  if (healthGuard) {
-    const latest = await singleton('user_health_consent');
-    validatedOnboardingGrant(latest, HEALTH_CONSENT_VERSION);
-    if (latest.id !== healthGuard.consentId || latest.granted_at !== healthGuard.grantedAt || latest.consent_version !== healthGuard.version) fail('CONSENT_STATE_CHANGED');
-    assertHealthConsent(owner, latest, await read('health_data_deletion_job', 1, { job_status: { $ne: 'COMPLETED' } }));
-  }
+  const guard = async (alreadyAdmitted = false) => {
+    const current = alreadyAdmitted ? null : await admit();
+    assertActiveAccount(owner, await singleton('user_profile', current?.profile, ['account_status']));
+    if (healthGuard) {
+      if (native) await assertPrivacyAccess(client, owner, { health: true });
+      const latest = await singleton('user_health_consent');
+      validatedOnboardingGrant(latest, HEALTH_CONSENT_VERSION);
+      if (latest.id !== healthGuard.consentId || latest.granted_at !== healthGuard.grantedAt || latest.consent_version !== healthGuard.version) fail('CONSENT_STATE_CHANGED');
+      assertHealthConsent(owner, latest, await read('health_data_deletion_job', 1, { job_status: { $ne: 'COMPLETED' } }));
+      const events = await read('user_health_consent_event', 2, { occurred_at: { $gte: healthGuard.grantedAt } });
+      if (events.length !== 1 || Object.entries(onboardingGrantEvent(latest)).some(([key,value]) => events[0][key] !== value)) fail('CONSENT_EVENT_UNCONFIRMED');
+    }
   };
   trace('DAILY_PERSISTENCE');
   const outcome = persistence ? await persistence.save(record, guard) : await createOnce('user_daily_message', record, SYSTEM_AUTHORITIES.DAILY_MESSAGE, {
@@ -164,8 +168,9 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
   return { state: 'ACTIVE_EXISTING_USER', persisted: true, created: outcome.created, notice, daily, profile: { display_name: profile.display_name }, timezone };
 }
 export async function dailyMessageOperation(client, body, dependencies = {}) {
-  const principal = await requireAuthenticatedUser(client);
-  const reset = await readUserLifecycle(client, principal.id);
+  const entry = client.shinkaJourneyEntry ? await client.shinkaJourneyEntry() : null;
+  const principal = entry?.principal ?? await requireAuthenticatedUser(client);
+  const reset = entry ? entry.lifecycle : await readUserLifecycle(client, principal.id);
   if (!reset || reset.operation !== 'RESET_ONBOARDING') return normalDailyMessageOperation(client, body, dependencies, principal);
   if (reset.status !== 'RESET_ACTIVE') fail('TEST_TARGET_BUSY', 409);
   if (body.action === 'existing') fail('ONBOARDING_RESTART_REQUIRED', 409);
@@ -193,7 +198,8 @@ export async function handleDailyMessageRequest(req, createClient, dependencies 
     const hints=[error?.retryAfterMs,responseRetryDelay(error)].filter(value=>Number.isSafeInteger(value)&&value>=0);
     const delay=[429,503].includes(diagnostic.httpStatus)&&hints.length?Math.max(...hints):null;
     const hinted=Number.isSafeInteger(delay)&&delay>=0;
-    const errorCode=error instanceof InternalError?error.code:'DAILY_OPERATION_FAILED';
+    const errorCode=error instanceof InternalError ? error.code
+      : [400,404,422].includes(rawStatus) ? 'DAILY_RESPONSE_INVALID' : 'DAILY_OPERATION_FAILED';
     console.error('SHINKA_DAILY_FAILURE',JSON.stringify({phase:stage,httpStatus,errorCode,diagnostic}));
     // This is a server-authored fact about this request, not an inference from a
     // rate limit or an empty read. Past any write boundary, fail closed.

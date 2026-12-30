@@ -20,7 +20,7 @@ const FIELDS=Object.fromEntries(Object.entries(DOMAIN_SCHEMAS).map(([entity,spec
 const identical=(entity,row,expected)=>FIELDS[entity].every(k=>(row[k]??null)===(expected[k]??null));
 // A real, request-scoped service-role adapter. It deliberately does NOT implement
 // domainAtomic.commitOwnerAction: Base44 upsert is not a multi-entity transaction.
-export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date(),consentVersion=HEALTH_CONSENT_VERSION,cycleGate=onboardingCycleGate,allowReadyProfile=false,confirmCaller=null,trace=(_phase)=>{}}={}) {
+export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date(),consentVersion=HEALTH_CONSENT_VERSION,cycleGate=onboardingCycleGate,allowReadyProfile=false,initial=null,confirmCaller=null,trace=(_phase)=>{}}={}) {
   assertAuthenticatedPrincipal(principal);
   const owner=principal.id,store=client.asServiceRole.entities;
   const read=async(entity,query={},columns=undefined)=>{
@@ -66,15 +66,27 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     failure.retryAfterMs = responseRetryDelay(error);
     throw failure;
   };
+  // Only the local path may reuse the two entry reads for planning. The
+  // native writer checks fresh authority and the target after input validation.
+  const writeProfileData=async (entity,method,args) => {
+    const name=physicalName(entity);
+    if (!initial || !client.shinkaJourneyWrite) return store[name][method](...args);
+    return client.shinkaJourneyWrite(name,method,args,async()=>{
+      const current=await read('user_profile',{},['id','user_id','account_status']);
+      if (current) assertActiveAccount(owner,current);
+      if ((current?.id??null)!==(initial.profile?.id??null)) fail('ONBOARDING_READBACK_CONFLICT');
+      if (entity==='user_profile') await unfinished();
+    });
+  };
   const upsert=async(entity,expected,key,authority,{omitStatus=false}={})=>{
     assertProtectedRecordMutationAllowed(entity,'create',authority);
     const data={...expected};if(omitStatus)delete data.account_status;
-    try {await store[physicalName(entity)].upsert([data],{key});}
+    try {await writeProfileData(entity,'upsert',[[data],{key}]);}
     catch (error) { unconfirmed(error); } // A lost acknowledgement does not prove rollback.
   };
   const savePreferences=async (input, confirmation = null)=>{
-    await active(true);
-    const before=await read('user_preferences');
+    if (!initial) await active(true);
+    const before=initial ? initial.preferences : await read('user_preferences');
     const expected=record('user_preferences',{
       ...input,timezone:resolveTimezone(input.timezone,before?.timezone),
       notifications_enabled:before?.notifications_enabled??false,notification_time:'06:00',
@@ -82,9 +94,9 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     if(before&&identical('user_preferences',before,expected))return before;
     if(before){
       assertProtectedRecordMutationAllowed('user_preferences','update',S.PROFILE);
-      await active(true);
-      try {await store.UserPreferences.updateMany({id:before.id,user_id:owner,updated_date:before.updated_at},{$set:expected});}
-      catch{fail('ONBOARDING_WRITE_UNCONFIRMED',503);}
+      if (!initial) await active(true);
+      try {await writeProfileData('user_preferences','updateMany',[{id:before.id,user_id:owner,updated_date:before.updated_at},{$set:expected}]);}
+      catch(error){unconfirmed(error);}
     }else await upsert('user_preferences',expected,'user_id',S.PROFILE);
     const saved=await verify('user_preferences',expected);
     if (confirmation) await confirmation.admit();
@@ -93,7 +105,9 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     return saved;
   };
   const saveProfile=async (input, { checkUnchanged = false } = {})=>{
-    const before=await active(true),preferences=await read('user_preferences');
+    const before=initial ? initial.profile : await active(true);
+    if (before) assertActiveAccount(owner,before);
+    const preferences=initial ? initial.preferences : await read('user_preferences');
     if(!preferences)fail('PREFERENCES_INITIALIZATION_REQUIRED');
     const today=serverLocalDate(now(),resolveTimezone(null,preferences.timezone));
     const expected=record('user_profile',{
@@ -106,15 +120,15 @@ export function createBase44OnboardingAdapter(client,principal,{now=()=>new Date
     }
     // ON-05 → ON-04 back: a ready profile may be corrected only until the first daily
     // message exists (onboarding not finished). After that, onboarding is not the You editing endpoint.
-    await unfinished();
+    if (!initial || !client.shinkaJourneyWrite) await unfinished();
     if(before){
       assertProtectedRecordMutationAllowed('user_profile','update',S.PROFILE);
       const patch={...expected};delete patch.account_status;
       // Same-row predicate prevents reactivation and lost updates where supported;
       // readback still decides success. It is not a cross-entity transaction.
       const query={id:before.id,user_id:owner,account_status:'ACTIVE',updated_date:before.updated_at};
-      try {await store.UserProfile.updateMany(query,{$set:patch});}
-      catch{fail('ONBOARDING_WRITE_UNCONFIRMED',503);}
+      try {await writeProfileData('user_profile','updateMany',[query,{$set:patch}]);}
+      catch(error){unconfirmed(error);}
     }else{
       // ACTIVE is a schema create default; never send a status update through upsert.
       await upsert('user_profile',expected,'user_id',S.PROFILE,{omitStatus:true});

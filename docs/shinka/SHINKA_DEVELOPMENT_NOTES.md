@@ -2,17 +2,23 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-152
+**Current BuildMarker:** Buildmarker-153
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md, source history and linked delivery records
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Local alignment and retained release evidence.
 
+## 153 targeted follow-up
+
+The 152 delivery fast-forwarded to `31341a6` with the frontend SDK at 0.8.75. npm 11.21.3 resolves the scoped age exception. The patched tree passes the unchanged dependency gate. The [153 report](reports/SHINKA_TARGETED_FIXES_153.md) links the changes, tests and owner release sequence.
+
+Run `ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar` and repeat with `--trace-costs` for per-caller JSON sizes. Set `ONBOARDING_JOURNEY_SOURCE` to an isolated checkout of the comparison commit to use the same harness. The [paired synthetic measurements](reports/SHINKA_JOURNEY_153.json) show 64 + 26 + 106 = 196 quota reads and 267 SDK calls including writes. The unchanged target is 90. The separate Cycle save with settings uses 84 SDK reads. Neither fixture estimates the hosted rate limit.
+
 ## 152 review boundary and reproducibility
 
 The last report with complete two-engine evidence before the later focused deliveries was [123](reports/SHINKA_FOUNDATION_CYCLE_123.md). The reviewed source is `4d27801`. The [152 report](reports/SHINKA_HEALTH_ALIGNMENT_152.md) maps the 61 intervening commits to behavior, test IDs and evidence. Both 148 lines are represented. Historical results, including the published 150 failures and the 151 WebKit timeout, keep their original status.
 
-Run measurements with synthetic inputs. In the combined fixed 60-second fixture, 240 filters and one count exceed the target of 90 by 151. The 33 exact gets, 37 authentication calls and 11 writes are separate. This result cannot establish a hosted 429, real user timing or acceptance. Keep the quota gap and independent-client duplication risk open.
+At 152, in the combined fixed 60-second fixture, 240 filters and one count exceed the target of 90 by 151. The 33 exact gets, 37 authentication calls and 11 writes are separate. This result cannot establish a hosted 429, real user timing or acceptance. Keep the quota gap and independent-client duplication risk open.
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 

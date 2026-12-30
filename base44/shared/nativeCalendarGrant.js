@@ -11,7 +11,9 @@ const fail = code => { throw new InternalError(code, 409); };
 export async function completeCalendarGrant(client, owner, receipt, observation, assertDate, assertReceipt, stage = (_name) => {}) {
   const store = client.asServiceRole.entities;
   const one = async (name, query = {}) => {
-    const rows = await store[name].filter({ user_id: owner, ...query }, 'id', 3);
+    const fields = name === 'UserProfile' ? ['id', 'user_id', 'account_status']
+      : name === 'HealthDataDeletionJob' ? ['id', 'user_id', 'job_status'] : undefined;
+    const rows = await store[name].filter({ user_id: owner, ...query }, 'id', 3, 0, fields);
     if (!Array.isArray(rows) || rows.length > 1 || rows.some(row => row.user_id !== owner)) fail('DUPLICATE_OWNER_STATE');
     return rows[0] || null;
   };

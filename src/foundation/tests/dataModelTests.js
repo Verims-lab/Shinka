@@ -61,6 +61,8 @@ export const DATA_MODEL_TESTS = [
  ['D24','Operational schemas remain closed and separate from the twenty product entities',async()=>{const d=(await loadStaticEvidence()).domain;check(d.geoNamesQuotaPolicy&&d.termsPolicy&&d.welcomeIntentPolicy&&d.internal===9&&d.expected===20&&d.unexpected.length===0);}],
  ['D22','Repository seed tripwire detects direct and guarded writers outside their approved scope',async()=>{
    check((await loadStaticEvidence()).domain.writeSurface.ok);
+   for(const text of ["selfWrite('UserDailyMessage','create',[record],verify,after)", "client.shinkaJourneyWrite(name,method,args,async()=>{})", "writeProfileData(entity,'upsert',args)"])
+     check(inspectProductWriteSurface({'/src/injected.js':text}).unexpected.length===1,'journey write escaped its dispatcher');
    const direct=inspectProductWriteSurface({'/src/injected.js':"client.entities.MessagePair.bulkCreate([{message_tr:'fixture'}]);"});
    check(!direct.ok && direct.unexpected.length===1);
    const guarded=inspectProductWriteSurface({'/src/injected.js':"client.shinkaCalendarWrite('MessagePair','create',[row],verify);",

@@ -31,9 +31,9 @@ export const CALENDAR_OWNER_BOUNDARY_TESTS = [
     const ok = boundary();
     await ok.change();
     check(ok.authCount() === 2);
-    const scope = ['User', 'UserPrivacyRequest', 'AdminTestOperation', 'UserTermsAcceptance'];
+    const scope = ['User', 'UserTermsAcceptance', 'AdminTestOperation', 'UserPrivacyRequest'];
     const order = ok.f.state.calls.map(call => call.name);
-    check(JSON.stringify(order) === JSON.stringify([...scope, 'UserPrivacyRequest', 'UserHealthConsentEvent', ...scope]), 'physical write admission changed');
+    check(JSON.stringify(order) === JSON.stringify([...scope, 'UserHealthConsentEvent', ...scope]), 'physical write admission changed');
 
     for (const position of ['before', 'after']) {
       for (const reason of ['identity', 'nativeUser', 'terms', 'withdraw', 'deletion', 'reset', 'tombstone']) {

@@ -114,6 +114,17 @@ try {
             longTaskMs: window.__tasks.reduce((n, e) => n + e.duration, 0),
           };
         }, screen);
+        // The Calendar grid can paint before its first read even starts.
+        // Freeze the original paint/usable measurements above. Attribute the
+        // actual request to this document before reload destroys its clock.
+        if (screen === 'calendar') {
+          const deadline = Date.now() + 30000;
+          while (!calls.slice(begin).some(call => call.key === 'calendar.read' && call.end !== null)) {
+            if (Date.now() >= deadline) throw new Error('LAB_CALENDAR_OPEN_READ_UNCONFIRMED');
+            await sleep(10);
+          }
+          await page.locator('[data-calendar-root]:not([data-calendar-loading]) [role=grid]').waitFor({state:'visible'});
+        }
         openings.push({ sample: sample + 1, screen, visit, ...observed, calls: calls.slice(begin) });
       }
       // Measure a fresh, isolated bitmap decode after the UI timers, so the extra

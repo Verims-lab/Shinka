@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BUSINESS_FLOW.md
 **Status:** ACTIVE — contract summary with scoped implementation
-**Current BuildMarker:** Buildmarker-152
+**Current BuildMarker:** Buildmarker-153
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 İş Analizi v2.5 (primary), SRC-02 Use Case v1.4
 **Purpose:** Translate binding business behavior into implementation contracts.
@@ -16,11 +16,11 @@
 1. Introduction → Welcome. Both 18+ and Terms start unchecked. After both are checked, a ready policy and prepared handoff enable Apple/Google. Verify the returned identity and current acceptance before routing to personal progress. Returning users resume the first incomplete step. A missing current acceptance needs verified completion or the legal gate.
 2. Name is optional. Profile requires adult date of birth. Optional time and selected birthplace can be cleared. Progress after initialization follows a verified preference write and a final profile check. A concurrent profile requires fresh progress.
 3. Cycle is optional. Skipping without health input creates no consent or period. Supplied health data needs explicit `health-consent-v1.0`. Reconcile an uncertain save against the original cycle intent, checking grant, event, period and the expected settings or their absence. Keep the draft while unresolved.
-4. Preparation may dispatch one initial assignment. For an admitted owner and eligible server progress, a transient or uncertain result can show temporary Home. The first read-only check waits for both five minutes and any longer server delay. A verified daily record replaces it. See [content](SHINKA_CONTENT_MODEL.md).
+4. Preparation may dispatch one initial assignment. For an admitted owner and eligible server progress, a transient or uncertain result can show temporary Home. The first read-only check waits for both five minutes and any longer server delay. A verified daily record replaces it. Access denial stops the path. A permanent content or schema failure stops the temporary pair even on a late reply or an existing-day check. It cannot trigger another write. Reloading the same tab at FIRST_SHINKA_DEPENDENCY shows the existing localized empty state without a daily request. A fresh ACTIVE_EXISTING_USER snapshot retains navigation and can recover through `existing` while the stop flag remains. See [content](SHINKA_CONTENT_MODEL.md).
 5. Home, Calendar and Pattern are retained tabs. Calendar selects one day and offers eligible start-date actions. A move keeps the period ID. Never infer a second save from a timeout. Pattern reads themes and lunar data independently and creates no daily record. Profile (`/you`) preserves hidden notification fields when language or appearance changes.
 6. A granted owner can enter withdrawal from Profile. `/account-privacy?intent=withdraw` opens the guarded confirmation and hides deletion in that flow. Only explicit approval starts the request. Account erasure is a distinct process. Reopening or checking status cannot authorize another request.
 
-[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+[153 changes and evidence](reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 

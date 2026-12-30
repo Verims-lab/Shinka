@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_BASE44_CONTINUATION.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-152
+**Current BuildMarker:** Buildmarker-153
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** User's Base44 architecture replacement instruction and explicit “Hayır, hiçbir SQL kurulumu veya veri aktarımı yapılmadı” reply; canonical product sources and OD-012; official Base44 references below.
 **Purpose:** Current implementation, accepted failure behavior, evidence and deployment handoff.
@@ -12,9 +12,9 @@
 
 The repository has 14 function entries, 20 domain schemas, nine operational schemas and native User. The earlier 29-definition inventories predate WelcomeTermsIntent. Compare the actual hosted schema separately, especially the private receipt and optional UserProfile region. Keep shared admission, Terms, onboarding, daily, Calendar and You dependencies consistent with their entries. The Health contracts and frontend must agree on the marker, catalog and scope.
 
-This delivery changes Health, test infrastructure and documentation only. No hosted schema, content or product mutation was performed. Main integration, Base44 source/schema synchronization, dashboard publication, a live Full Health save/list/open and Security Scan remain with the owner. Earlier authorizations for specific maintenance jobs have expired. Keep real OAuth, provider access, external erasure and physical devices open until separately evidenced.
+153 includes the patched dependency lock, request checks, first assignment error handling, Health contracts and local measurement changes. Integrate Test into main, then synchronize the shared modules including `journeyAdmission.js` and the corresponding backend entries together. Verify the server contract before publishing the matching frontend. There is no new schema or import step. No hosted schema, content or product mutation was performed. Main integration, Base44 source/schema synchronization, dashboard publication, a live Full Health save/list/open and Security Scan remain with the owner. Earlier authorizations for specific maintenance jobs have expired. Keep real OAuth, provider access, external erasure and physical devices open until separately evidenced.
 
-[Change map and execution evidence](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
+[153 changes and evidence](reports/SHINKA_TARGETED_FIXES_153.md) · [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md)
 
 > Numbered package entries below preserve the decisions and evidence of each build. Later approved changes take precedence for the affected behavior.
 
