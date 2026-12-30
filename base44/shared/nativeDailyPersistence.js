@@ -1,5 +1,3 @@
-import { claimDaily } from './dailyClaim.js';
-import { guardedDailyCreate } from './nativeWriteChecks.js';
 import { selectDailyCandidate } from './dailyCandidateSelection.js';
 import { InternalError } from './internalAuthorization.js';
 import { verifiedDailyRecord } from './dailyRecord.js';
@@ -7,7 +5,7 @@ import { DOMAIN_SCHEMAS } from './domainSchemas.js';
 import { validateDomainRecord } from './domainValidation.js';
 
 const fail = code => { throw new InternalError(code, 409); };
-const DAILY_READ_FIELDS = ['id', ...Object.keys(DOMAIN_SCHEMAS.user_daily_message.properties)];
+const DAILY_READ_FIELDS = ['id', 'slot_key', ...Object.keys(DOMAIN_SCHEMAS.user_daily_message.properties)];
 const PAGE_SIZE = 100;
 const HISTORY_LIMIT = 4000;
 // generated_at is the persisted backend business instant, not native metadata.
@@ -33,7 +31,7 @@ export function nativeDailyPersistence(client, owner, { onCreate = () => {}, sel
       const page = await store.filter(query, 'id', limit, 0, DAILY_READ_FIELDS);
       if (!Array.isArray(page) || page.length > limit) fail('DAILY_READBACK_CONFLICT');
       for (const row of page) {
-        if (typeof row?.id !== 'string' || !row.id.trim() || row.user_id !== owner || (after !== null && row.id <= after)) fail('DAILY_READBACK_CONFLICT');
+        if (row?.slot_key != null || typeof row?.id !== 'string' || !row.id.trim() || row.user_id !== owner || (after !== null && row.id <= after)) fail('DAILY_READBACK_CONFLICT');
         after = row.id;
         rows.push(row);
       }
@@ -51,7 +49,7 @@ export function nativeDailyPersistence(client, owner, { onCreate = () => {}, sel
         return record;
       });
     },
-    async save(record, guard) {
+    async save(record, guard, draw) {
       validateDomainRecord('user_daily_message', record);
       if (record.user_id !== owner) fail('FORGED_OWNER');
       const day = record.shinka_date;
@@ -62,38 +60,14 @@ export function nativeDailyPersistence(client, owner, { onCreate = () => {}, sel
       };
       const existing = await this.existing(day);
       if (existing.record) return reuse(existing);
-      let acquired;
-      if (client.shinkaClaimDaily) {
-        acquired = await client.shinkaClaimDaily(owner, profile, day, onCreate, guard);
-      } else {
-        await guard();
-        acquired = await claimDaily(client.asServiceRole.entities.UserProfile, owner, profile, day, onCreate);
-      }
-      if (!acquired) return reuse(await this.existing(day));
-      if (selfWrite) {
-        await selfWrite('UserDailyMessage', 'create', [record], async () => {
-          await guard(true);
-          return onCreate;
-        }, () => guard(true));
-        const selected = await this.existing(record.shinka_date);
-        if (!selected.record) fail('DAILY_READBACK_CONFLICT');
-        return { ...selected, created: true };
-      }
-      await guard();
-      const create = guardedDailyCreate(client);
-      if (create) {
-        // The guarded mutation includes admission; mark uncertainty immediately
-        // before its actual SDK write.
-        await create(record, onCreate);
-      } else {
-        await client.shinkaAssertWritable?.();
-        onCreate();
-        await store.create(record);
-      } // Never replace an existing daily assignment.
-      await guard();
-      const selected = await this.existing(record.shinka_date);
+      const assign = selfWrite || client.shinkaGuardedDaily;
+      if (!assign) fail('DAILY_ATOMIC_CAPABILITY_REQUIRED');
+      const result = await assign(profile, record, draw, guard, onCreate);
+      const selected = await this.existing(day);
       if (!selected.record) fail('DAILY_READBACK_CONFLICT');
-      return { ...selected, created: true };
+      if (result.created && selected.record.id === result.id &&
+          Object.entries(record).some(([key, value]) => selected.record[key] !== value)) fail('DAILY_READBACK_CONFLICT');
+      return { ...selected, created: result.created };
     },
   };
 }

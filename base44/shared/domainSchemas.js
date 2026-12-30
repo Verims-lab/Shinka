@@ -56,11 +56,13 @@ export const DAILY_SCHEMA_PHASE = 'ID_ONLY_SCHEMA';
 export function base44Schema(logical) {
   const spec=DOMAIN_SCHEMAS[logical];
   if(!spec) throw new Error('UNKNOWN_DOMAIN_ENTITY');
-  // Private dispatch fence, intentionally outside product DTOs / edit forms.
-  const properties = logical === 'user_profile'
-    ? { ...spec.properties, daily_claims: str({ maxLength: 32, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}(,[0-9]{4}-[0-9]{2}-[0-9]{2}){0,2}$' }) }
-    : spec.properties;
-  return {name:physicalName(logical),type:'object',description:`Shinka ${logical}. SRC-05 v1.2 / SRC-07 v1.2. Optional absent fields mean logical NULL; native timestamps mapped under OD-004. Backend access only.`,properties,required:spec.required,
+  // A neutral, ownerless allocation contains only slot_key. The six business
+  // fields stay mandatory for every assignment. Only a guarded CAS may set them.
+  const properties = { ...spec.properties };
+  if (logical === 'user_profile') properties.daily_slots = str({ maxLength: 1536 });
+  if (logical === 'user_daily_message') properties.slot_key = str({ pattern: '^[0-9a-f]{64}$' });
+  const required = logical === 'user_daily_message' ? [] : spec.required;
+  return {name:physicalName(logical),type:'object',description:`Shinka ${logical}. SRC-05 v1.2 / SRC-07 v1.2. Optional absent fields mean logical NULL; native timestamps mapped under OD-004. Backend access only.`,properties,required,
     // Server reads enforce ACTIVE, consent, owner and audited admin access together.
     // No direct SDK operation may bypass those predicates, including lookup reads.
     rls:{create:false,read:false,update:false,delete:false}};

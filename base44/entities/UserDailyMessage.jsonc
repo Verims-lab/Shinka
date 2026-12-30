@@ -26,16 +26,13 @@
     "generated_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "slot_key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     }
   },
-  "required": [
-    "user_id",
-    "shinka_date",
-    "timezone",
-    "category_id",
-    "message_pair_id",
-    "generated_at"
-  ],
+  "required": [],
   "rls": {
     "create": false,
     "read": false,

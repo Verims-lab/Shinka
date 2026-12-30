@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-150",
-    "package_name": "Calendar read method type guard",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-29T21:00:00.000Z",
-    "health_catalog_version": "HC-144.0",
-    "short_summary": "Preserve SDK read classification while guarding symbol-valued Proxy keys and integrating both branch histories.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local typecheck and synthetic regression evidence only. Base44 hosted Health and device acceptance remain unverified; no publication or live data mutation."
-  },
-  {
     "build_marker": "Buildmarker-151",
     "package_name": "Health scope and GeoNames probe alignment",
     "package_type": "TARGETED_FIX",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Consolidate restriction checks, retire four derived tables and serialize daily dispatch on the owner profile.",
     "full_health_status": "NOT_RUN",
     "notes": "SHINKA_DB_AUDIT_FIX_154.md records the staged cutover, synthetic costs and pending hosted checks. No deployment."
+  },
+  {
+    "build_marker": "Buildmarker-155",
+    "package_name": "Recoverable daily assignment",
+    "package_type": "MAINTENANCE",
+    "created_at": "2026-12-30T15:44:42.147Z",
+    "health_catalog_version": "HC-149.0",
+    "short_summary": "Bind a neutral row to the owner and day. Resume the same assignment by conditional update and verify it independently.",
+    "full_health_status": "NOT_RUN",
+    "notes": "SHINKA_DAILY_RECOVERY_155.md covers interruption evidence and release dependencies. No live mutation."
   }
 ];

@@ -91,10 +91,10 @@ export async function checkStorage154(client, application, retired, applyQuota =
 }
 
 // Use the CLI's injected client only. Do not include runtime errors or rows.
-function operatorScript(applyQuota) {
+function operatorScript(applyQuota, retired) {
   return `${checkStorage154.toString()}
 try {
-  console.log(JSON.stringify(await checkStorage154(base44, '${application154}', ${JSON.stringify(retired154)}, ${applyQuota})));
+  console.log(JSON.stringify(await checkStorage154(base44, '${application154}', ${JSON.stringify(retired)}, ${applyQuota})));
 } catch (error) {
   const reason = String(error?.message || '');
   console.log(JSON.stringify({ result:'BLOCKED', reason:/^(REVIEW_|UNREVIEWED_|INVENTORY_|INVALID_SAMPLE_)[A-Za-z_]+$/.test(reason) ? reason : 'UNCONFIRMED_READ' }));
@@ -102,5 +102,5 @@ try {
 }
 `;
 }
-export const storageGateSource = () => operatorScript(false);
-export const quotaCleanupSource = () => operatorScript(true);
+export const storageGateSource = (retired = retired154) => operatorScript(false, retired);
+export const quotaCleanupSource = (retired = retired154) => operatorScript(true, retired);

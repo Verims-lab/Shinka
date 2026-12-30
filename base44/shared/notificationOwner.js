@@ -2,7 +2,7 @@ import { DOMAIN_SCHEMAS } from './domainSchemas.js';
 import { createTestRepository } from './adminTestRepository.js';
 import { isOnboardingProfileReady } from './onboardingRoute.js';
 import { serverLocalDate } from './onboardingValidation.js';
-import { claimDaily } from './dailyClaim.js';
+import { dailySlotWriter } from './dailyClaim.js';
 import { notificationFail as fail } from './notificationPolicy.js';
 
 // Runs only after scheduler authorization. No invented user auth principal and
@@ -11,7 +11,7 @@ export function notificationOwner(client, owner, now, admitCaller = async () => 
   const store = client.asServiceRole.entities;
   const one = async name => {
     const entity = name === 'UserProfile' ? 'user_profile' : 'user_preferences';
-    const rows = await store[name].filter({ user_id: owner }, 'id', 2, 0, ['id', ...Object.keys(DOMAIN_SCHEMAS[entity].properties), ...(name === 'UserProfile' ? ['daily_claims'] : [])]);
+    const rows = await store[name].filter({ user_id: owner }, 'id', 2, 0, ['id', ...Object.keys(DOMAIN_SCHEMAS[entity].properties), ...(name === 'UserProfile' ? ['daily_slots'] : [])]);
     if (!Array.isArray(rows) || rows.length !== 1 || rows[0].user_id !== owner) fail('NOTIFICATION_OWNER_UNCONFIRMED');
     return rows[0];
   };
@@ -37,7 +37,7 @@ export function notificationOwner(client, owner, now, admitCaller = async () => 
     return new Proxy(entity, { get(handler, method) {
       if (method === 'filter') return handler.filter.bind(handler);
       return async (...args) => {
-        if (!((name === 'UserDailyMessage' && method === 'create') || (name === 'NotificationDelivery' && ['create','update'].includes(String(method))))) fail('NOTIFICATION_WRITE_FORBIDDEN', 403);
+        if (!(name === 'NotificationDelivery' && ['create','update'].includes(String(method)))) fail('NOTIFICATION_WRITE_FORBIDDEN', 403);
         await admit();
         if (method === 'create' && args[0]?.user_id !== owner) fail('FORGED_OWNER', 403);
         if (method === 'update') {
@@ -51,10 +51,9 @@ export function notificationOwner(client, owner, now, admitCaller = async () => 
     } });
   } });
   // No general profile mutation capability is exposed to the scheduler.
-  const shinkaClaimDaily = async (target, profile, day, onDispatch, verify) => {
+  const shinkaAssignDaily = dailySlotWriter(store, async target => {
     if (target !== owner) fail('FORGED_OWNER', 403);
-    await verify();
-    return claimDaily(store.UserProfile, owner, profile, day, onDispatch);
-  };
-  return { admit, client: { ...client, asServiceRole: { ...client.asServiceRole, entities }, shinkaAssertWritable: admit, shinkaClaimDaily } };
+    await admit();
+  });
+  return { admit, client: { ...client, asServiceRole: { ...client.asServiceRole, entities }, shinkaAssertWritable: admit, shinkaAssignDaily } };
 }

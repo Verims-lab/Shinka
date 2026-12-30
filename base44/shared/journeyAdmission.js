@@ -1,6 +1,6 @@
 import { requireAuthenticatedUser, InternalError } from './internalAuthorization.js';
 import { withUserLifecycle } from './userLifecycle.js';
-import { claimDaily } from './dailyClaim.js';
+import { dailySlotWriter } from './dailyClaim.js';
 import { assertWriteIdentity } from './nativeWriteChecks.js';
 
 // A local result of one admission, consumed directly by its caller. No tokens,
@@ -32,33 +32,22 @@ export function journeyBoundaries(raw, readVersion, onboarding) {
   const write = async (name, method, args, verify, after) => {
     const row = method === 'upsert' ? args[0]?.[0] : args[0];
     const owner = row?.user_id;
-    const allowed = onboarding
-      ? ['UserProfile', 'UserPreferences'].includes(name) &&
+    const allowed = onboarding && ['UserProfile', 'UserPreferences'].includes(name) &&
         (method === 'upsert' ? Array.isArray(args[0]) && args[0].length === 1 &&
           args[1]?.key === 'user_id' && row?.id === undefined
-          : method === 'updateMany' && typeof row?.id === 'string' && !!row.id)
-      : name === 'UserDailyMessage' && method === 'create' && row?.id === undefined;
+          : method === 'updateMany' && typeof row?.id === 'string' && !!row.id);
     if (!allowed || typeof owner !== 'string' || !owner || typeof verify !== 'function')
       throw new InternalError('WRITE_TARGET_REQUIRED', 409);
     assertWriteIdentity(method, args[1], owner);
     const assertVersion = await admit(owner);
-    const beforeDispatch = await verify();
+    await verify();
     assertVersion();
-    if (!onboarding) beforeDispatch();
     const result = await raw.asServiceRole.entities[name][method](...args);
     const confirmVersion = await admit(owner);
     if (after) await after();
     confirmVersion();
     return result;
   };
-  const claim = async (owner, profile, day, onDispatch, verify) => {
-    const assertVersion = await admit(owner);
-    await verify(true);
-    assertVersion();
-    // The very next create performs another complete admission; if we lose,
-    // the read-only winner path does the same before returning any data.
-    return claimDaily(raw.asServiceRole.entities.UserProfile, owner, profile, day, onDispatch);
-  };
-  return { shinkaJourneyEntry: entry, shinkaJourneyWrite: write,
-    ...(!onboarding ? { shinkaClaimDaily: claim } : {}) };
+  return { shinkaJourneyEntry: entry, ...(onboarding ? { shinkaJourneyWrite: write } :
+    { shinkaAssignDaily: dailySlotWriter(raw.asServiceRole.entities, admit) }) };
 }

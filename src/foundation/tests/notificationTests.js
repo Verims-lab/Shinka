@@ -124,7 +124,7 @@ export const NOTIFICATION_TESTS = [
   f.state.before=async c=>{if(c.name==='UserProfile'&&c.method==='updateMany'&&++arrivals<=2)await wait();};
   const [tick,home]=await Promise.allSettled([f.tick(),f.today()]);f.state.before=null;
   check(tick.status==='fulfilled' && (home.status==='fulfilled'||home.reason.code==='DAILY_READBACK_CONFLICT'));
-  check(arrivals===2&&f.state.calls.filter(c=>c.name==='UserDailyMessage'&&c.method==='create').length===1);
+  check(arrivals===2&&f.state.calls.filter(c=>c.name==='UserDailyMessage'&&c.method==='updateMany').length===1);
   check(f.tables.UserDailyMessage.length===2); // one prior day and one new assignment
   const existing=await f.today(),before=JSON.stringify(f.tables.UserDailyMessage);f.advance();await f.tick();await f.tick();
   check((await f.today()).daily.id===existing.daily.id&&JSON.stringify(f.tables.UserDailyMessage)===before&&f.sent.length<=1);

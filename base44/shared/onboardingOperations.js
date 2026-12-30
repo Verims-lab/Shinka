@@ -13,6 +13,7 @@ import { validateCycleInput, resolveTimezone, serverLocalDate, validTimezone, On
 import { SUN_SIGN_RESOLVER, HEALTH_CONSENT_VERSION } from './onboardingDependencies.js';
 import { geoNamesDiagnostic } from './geonamesDiagnostics.js';
 import { prepareProfileInput } from './profileInput.js';
+import { dailySlot } from './dailyClaim.js';
 import { verifiedDailyRecord } from './dailyRecord.js';
 import { assertPrivacyAccess } from './privacyPolicy.js';
 const fail=(code,status=400)=>{throw new OnboardingError(code,null,status);};
@@ -55,7 +56,10 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
     if(!Array.isArray(result))fail('ONBOARDING_READ_FAILED',503);
     result.forEach(row=>assertOwner(principal,row));return result;
   };
-  const singleton=async(entity)=>{const result=await rows(entity);if(result.length>1)fail('DUPLICATE_OWNER_STATE',409);return result[0]?normalizeDomainRead(entity,result[0]):null;};
+  let dailyBindings;
+  const singleton=async(entity)=>{const result=await rows(entity);
+    if (entity === 'user_profile') dailyBindings = result[0]?.daily_slots;
+    if(result.length>1)fail('DUPLICATE_OWNER_STATE',409);return result[0]?normalizeDomainRead(entity,result[0]):null;};
   const profile=await read('ONBOARDING_PROFILE_READ', () => singleton('user_profile'));
   if(profile?.account_status==='INACTIVE')return {state:'INACTIVE_ACCOUNT'};
   if(body.action==='searchPlaces') {
@@ -114,9 +118,15 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
       }
     }
     const missingDependencies=profile&&!SUN_SIGN_CODES.includes(profile.sun_sign_code)?['SUN_SIGN_RULE_REQUIRED']:[];
-    const route=resolveOnboardingState({authenticated:true,profile,preferences,today,hasHealthData,hasDailyMessage:daily.length>0,cycleStepConfirmed});
+    // A bound but unassigned row permits re-entering First Shinka after
+    // a closed tab, including a skipped cycle. Only a verified daily completes it.
+    const pending = !daily.length && !dependencies.resetFlow && body.action === 'hydrate' &&
+      !expectedCycle && today && dailyBindings && dailySlot({daily_slots: dailyBindings}, today);
+    const route=resolveOnboardingState({authenticated:true,profile,preferences,today,hasHealthData,
+      hasDailyMessage:daily.length>0,cycleStepConfirmed:cycleStepConfirmed || !!pending});
     if (expectedCycle) await confirmCycleCaller();
     return {dependencies:missingDependencies,completionReady:route==='ACTIVE_EXISTING_USER',state:route,profile,preferences,today,
+      ...(pending && route === 'FIRST_SHINKA_DEPENDENCY' ? { pendingDaily: true } : {}),
       ...(cycleVerification ? {cycleVerification,cycleConfirmedParts} : {})};
   };
   if(body.action==='hydrate'){

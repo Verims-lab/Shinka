@@ -1,4 +1,5 @@
 // Isolated fixtures; never native concurrency or live product evidence.
+import { withNativeWriteChecks } from '../../../base44/shared/nativeWriteChecks.js';
 import { sdkOnboardingFixture } from './base44OnboardingFixture';
 import { CATEGORY_COUNTS, SIGNS, MOONS, PHASES, UNKNOWN_PHASE } from '../../../base44/shared/contentArtifactValidator.ts';
 import { contentBlueprint, planContentImport } from '../../../base44/shared/contentImportPlan.js';
@@ -40,5 +41,7 @@ export function dailyFixture() {
     read: async (_entity, id) => structuredClone(f.rows.user_daily_message.find(row => row.id === id)),
   };
   const library = async () => ({ plan: planContentImport(blueprint, f.rows), actual: f.rows });
+  f.client.asServiceRole.entities.OwnerRestriction = {filter:async()=>[]};
+  Object.assign(f.client,{shinkaGuardedDaily:withNativeWriteChecks(f.client).shinkaGuardedDaily});
   return { ...f, atomic, dependencies: { atomic, library, now: () => new Date(DAILY_NOW), random: () => 0 } };
 }

@@ -381,11 +381,12 @@ export const DAILY_TESTS = [
  ['DM31', 'Daily 429 proves a pre-write failure only at the server boundary; ambiguous writes stay read-only', async () => {
   for (const mode of ['pre-write','persistence-read','before-commit','after-commit']) {
     const f=dailyFixture(), store=f.client.asServiceRole.entities.UserDailyMessage, calls=[];
-    const originalFilter=store.filter, originalCreate=store.create;
+    const originalFilter=store.filter, originalCreate=store.create, originalFill=store.updateMany;
     let limited=true, creates=0, filters=0;
     const throttled=()=>Object.assign(new Error('private backend payload'), {response:{status:429,headers:{'retry-after':'3'}}});
     store.filter=async(...args)=>{filters++;if((mode==='pre-write' || mode==='persistence-read' && filters===3)&&limited){limited=false;throw throttled();}return originalFilter(...args);};
-    store.create=async row=>{creates++;if(mode==='before-commit')throw throttled();const saved=await originalCreate(row);if(mode==='after-commit')throw throttled();return saved;};
+    store.create=async row=>{creates++;if(mode==='before-commit')throw throttled();return originalCreate(row);};
+    store.updateMany=async(...args)=>{const saved=await originalFill(...args);if(mode==='after-commit')throw throttled();return saved;};
     const deps={...f.dependencies,native:true};
     const sdk={functions:{invoke:async(_name,payload)=>{
       calls.push(payload.action);

@@ -33,9 +33,9 @@ export async function verifyDailyHistoryReadSdk(createClient = installedClient, 
     assert.equal(observed[100].id, row(101).id);
     assert.deepEqual(calls.map(c => c.query.id?.$gt || null), [null, row(100).id, row(200).id]);
     assert(calls.every(c => c.method === 'GET' && c.offset === 0 && c.sort === 'id' && c.query.user_id === owner && c.query.shinka_date.$lte === day));
-    assert(calls.every(c => c.fields === 'id,user_id,shinka_date,timezone,category_id,message_pair_id,generated_at'));
+    assert(calls.every(c => c.fields === 'id,slot_key,user_id,shinka_date,timezone,category_id,message_pair_id,generated_at'));
     const movingPageBytes = calls.reduce((sum, call) => sum + call.bytes, 0);
-    for (const malformed of [{ ...row(101), user_id: 'other-owner' }, row(100), null]) {
+    for (const malformed of [{ ...row(101), user_id: 'other-owner' }, row(100), { ...row(101), slot_key:'a'.repeat(64) }, null]) {
       start(205, { page: 1, apply: page => { page[0] = malformed; } });
       await assert.rejects(store.existing(day), { code: 'DAILY_READBACK_CONFLICT' });
       assert.equal(calls.length, 2);

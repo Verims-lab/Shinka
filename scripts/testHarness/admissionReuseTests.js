@@ -57,7 +57,7 @@ export const ADMISSION_REUSE_TESTS = [
     f.state.after=c=>{
       if(c.name!=='UserDailyMessage')return;
       if(c.method==='filter')reads++;
-      if(hit || !(phase==='before'?reads===3:phase==='after'?c.method==='create':reads===4))return;
+      if(hit || !(phase==='before'?reads===3:phase==='after'?c.method==='updateMany':reads===4))return;
       hit=true;
       if(mode==='owner')raw.auth.me=async()=>({id:'ownerB',role:'admin'});
       if(mode==='terms')f.tables.UserTermsAcceptance.length=0;
@@ -79,7 +79,7 @@ export const ADMISSION_REUSE_TESTS = [
  }],
  ['AR14','Every fresh daily request reads current Terms and lifecycle. Lost response recovers the same immutable assignment',async()=>{
   const f=nativeFixture({granted:false}),{run}=dailyJourney(f);
-  f.once('after',c=>c.name==='UserDailyMessage'&&c.method==='create');
+  f.once('after',c=>c.name==='UserDailyMessage'&&c.method==='updateMany');
   const failed=await run().then(()=>false,()=>true);
   const id=f.tables.UserDailyMessage[0]?.id;
   check(failed&&id,'lost reply did not commit');
@@ -169,7 +169,7 @@ export const ADMISSION_REUSE_TESTS = [
    if(mode!=='first'){await f.today();const view=await you(f,f.client());body=mode==='profile'?{action:'saveProfile',...profileIntent(view,{display_name:'Changed'})}:{action:'savePreferences',...preferencesIntent(view,{language_code:'en'})};}
    let owner='ownerA',boundary=0;
    const entity={first:'UserDailyMessage',profile:'UserProfile',preferences:'UserPreferences'}[mode];
-   f.state.after=async c=>{if(c.name===entity&&c.method!=='filter'){f.state.after=null;owner=lost;boundary=f.state.calls.length;}};
+   f.state.after=async c=>{if(c.name===entity&&c.method!=='filter'&&(mode!=='first'||c.method==='updateMany')){f.state.after=null;owner=lost;boundary=f.state.calls.length;}};
    const raw=f.raw();raw.auth.me=async()=>owner?{id:owner,role:'user'}:null;
    const client=withNativeWriteChecks(withUserLifecycle(raw));
    await rejected(()=>mode==='first'?home(f,client):you(f,client,body),mode==='first'?(lost?'OWNER_REQUIRED':'AUTH_REQUIRED'):'YOU_WRITE_UNCONFIRMED',mode==='first'?(lost?403:401):503);

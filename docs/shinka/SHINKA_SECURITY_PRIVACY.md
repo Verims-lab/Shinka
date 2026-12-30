@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-154
+**Current BuildMarker:** Buildmarker-155
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
@@ -13,7 +13,8 @@
 ## Current admission and evidence boundaries
 
 - 154 denies direct CRUD on `OwnerRestriction`. Select by target or privacy owner, reject ambiguous rows and keep completed erasure or deletion visible. Admin cleanup scopes actor/target fields separately from privacy recovery. A recovery receipt is a bounded status capability. Never return its hash, raw owner or journal payload. Preserve native owner login and current-admin checks.
-- `daily_claims` is server-only. A profile mutation changes neither the legal acceptance nor grant authority. Repeat identity, role, lifecycle, Terms, active profile and applicable health checks before the daily create. Failed or ambiguous dispatch cannot authorize another create. A profile revision may become stale when the claim changes. Reload and revalidate edits.
+- Only server code handles `daily_slots` and `slot_key`. They grant no access. Require a matching profile ID and owner, actor, lifecycle, Terms, active profile, date and applicable health authorization at dispatch. A changed grant stops an in-flight selection before fill. A newly admitted request recomputes allowed inputs and can select without health after a completed withdrawal. Confirm authority before disclosure. No personal field or message is stored on an unassigned row. Keep the secret, hash and encoded profile field out of logs and DTOs.
+- The final predicate checks one existing ID, its bound hash and six empty fields. No cross-record transaction protects the gap after admission. Stop older publishers before cutover, verify null matching and conditional operations on the target, and prohibit time-based reassignment. Count physical rows separately from reconciled legacy winners.
 
 - Require 18+, Terms, a ready server policy and a staged receipt before a real provider launch. `SHINKA_TERMS_VERSION` supplies the approved version without a client default. The claim expires in ten minutes and can be cancelled. Match return evidence and authenticated owner. A URL, fragment, local draft or display name cannot grant access. Reconcile a lost reply for the same owner against current evidence without duplicating acceptance.
 - Direct WelcomeTermsIntent CRUD is denied. Keep legal acceptance, separate health consent and privacy recovery distinct. Validate the expected owner, version, active account, lifecycle and privacy before guarded operations. Post-write Terms reuse is confined to the verified owner/version in the same sequence. Throttle, logout, owner switch or stale version cannot authorize reuse.
@@ -403,7 +404,7 @@ All 16 current product schemas deny direct read/create/update/delete in RLS, inc
 
 The platform service role bypasses RLS/FLS (official documented behavior), so every repository entry point must apply guards before using it. Module-owned non-serializable grants name future workers; a JSON process flag cannot create a grant. No HTTP endpoint accepts a system grant. Workspace owners and credential holders can bypass application code at the platform management layer; this package does not claim protection against that platform authority. Access to those credentials remains an operational responsibility.
 
-### Product access matrix at 154
+### Product access matrix at 155
 
 These are the generic `domainSecurity.ACCESS_MATRIX` rules. `DENY_IN_007` is the retained code for direct generic writes. Approved operations go through dedicated owner or admin functions with server validation. The eight private schemas have no direct CRUD. Forecasts, phase days and Pattern summaries are validated projections with no SDK row. Recovery never exposes `OwnerRestriction` payloads.
 

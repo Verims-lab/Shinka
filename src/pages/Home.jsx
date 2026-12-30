@@ -1,5 +1,5 @@
 import RefreshControl from "@/features/mobile/RefreshControl";
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import ProductNavigation from '@/components/shinka/ProductNavigation';
 import ProfileMenu from '@/components/profile/ProfileMenu';
 import ProfileLogoSlot from '@/components/profile/ProfileLogoSlot';
@@ -7,7 +7,7 @@ import ShinkaCard from '@/components/shinka/ShinkaCard';
 import { resolveLanguage } from '@/foundation/i18n/strings';
 import { dailyCopy } from '@/foundation/i18n/dailyCopy';
 import { useDailyMessage } from '@/features/daily/useDailyMessage';
-import { safeDailyErrorCode, dailyMessageInvoke, firstDailyFailure } from '@/services/dailyMessageService';
+import { safeDailyErrorCode, firstDailyFailure } from '@/services/dailyMessageService';
 const FALLBACK = {
   tr: { message_tr_snapshot:'Bugün kendine biraz alan açmak iyi gelebilir', suggestion_tr_snapshot:'Gün içinde kısa bir mola ver ve nasıl hissettiğine kulak ver' },
   en: { message_en_snapshot:'Today, giving yourself a little space may feel good', suggestion_en_snapshot:'Take a short pause during your day and notice how you feel' },
@@ -28,8 +28,8 @@ export default function Home({ profileAccess = undefined, renderProfileAccess = 
     };
     arm();return ()=>clearTimeout(timer);
   },[fallback?.shownAt,fallback?.retryAt]);
-  const readOnlyRequest=useCallback(options=>(request || dailyMessageInvoke)({...options,readExisting:true}),[request]);
-  const daily = useDailyMessage(fallback || readExistingOnly ? readOnlyRequest : request, fallback ? null : initialDaily, undefined, active && (!fallback || fallbackElapsed));
+  const daily = useDailyMessage(request, fallback ? null : initialDaily, undefined,
+    active && (!fallback || fallbackElapsed), Date.now, true, !!fallback || readExistingOnly);
   useEffect(()=>{if((readExistingOnly || (fallback && fallbackElapsed)) && daily.value)onFallbackVerified?.(daily.value);},[fallback,readExistingOnly,fallbackElapsed,daily.value,onFallbackVerified]);
   const kind = firstDailyFailure(daily.error,daily.diagnostic);
   const stopped = (fallback || readExistingOnly) && daily.error && (kind === 'restricted' || kind === 'permanent');
@@ -59,7 +59,7 @@ export default function Home({ profileAccess = undefined, renderProfileAccess = 
         <h1 className="min-w-0 flex-1 font-heading font-medium text-shinka-h2 break-words">{copy('greeting')}{name?.trim() ? `, ${name.trim()}` : ''}</h1>
         <div className="shrink-0"><ProfileLogoSlot>{renderProfileAccess?.(language) || profileAccess || <ProfileMenu language={language}/>}</ProfileLogoSlot></div>
       </header>
-      <RefreshControl language={language} refresh={daily.reload} loading={daily.loading} disabled={!active || (!!fallback && !fallbackElapsed)} />
+      <RefreshControl language={language} refresh={() => daily.reload({ resume: !daily.value && !readExistingOnly })} loading={daily.loading} disabled={!active || (!!fallback && !fallbackElapsed)} />
       {row ? <div className="space-y-5" data-daily-id={row.id}>
         <div className="rounded-shinka-lg" style={{ backgroundColor: 'rgb(var(--shinka-white) / 0.8)' }} data-home-card="message">
           <ShinkaCard surface="plain" title={copy('shinka')}><p className="text-shinka-body whitespace-pre-wrap break-words" data-daily-message>{row[`message_${language}_snapshot`]}</p></ShinkaCard>

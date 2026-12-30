@@ -48,7 +48,7 @@ async function inspect(client, { cursor = null, ids = null }) {
   if (ids && (!Array.isArray(ids) || !ids.length || ids.length > DAILY_MIGRATION_LIMIT || new Set(ids).size !== ids.length || ids.some(id => typeof id !== 'string' || !id.trim()))) fail('MIGRATION_INPUT_INVALID');
   const store = client.asServiceRole.entities;
   const query = ids ? { id: { $in: ids } } : cursor ? { id: { $gt: cursor } } : {};
-  const rows = await store.UserDailyMessage.filter(query, 'id', DAILY_MIGRATION_LIMIT + 1, 0, select);
+  const rows = await store.UserDailyMessage.filter({ ...query, slot_key: null }, 'id', DAILY_MIGRATION_LIMIT + 1, 0, select);
   if (!Array.isArray(rows) || rows.length > DAILY_MIGRATION_LIMIT + 1 || new Set(rows.map(r=>r.id)).size !== rows.length || rows.some(r=>typeof r.id !== 'string' || !r.id || ids && !ids.includes(r.id) || !ids && cursor && r.id <= cursor)) fail('MIGRATION_READ_INVALID');
   if (ids && (rows.length !== ids.length || rows.some((r,i)=>r.id !== [...ids].sort()[i]))) fail('MIGRATION_REVIEW_EXPIRED');
   const page = rows.slice(0, DAILY_MIGRATION_LIMIT);
