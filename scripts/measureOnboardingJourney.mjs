@@ -8,14 +8,14 @@ import { traceJourney, summarizeJourney } from './journeyCosts.mjs';
 
 // Local-only instrumentation: no live client, network, names, IDs or payloads in output.
 const root=process.cwd(), source=path.resolve(process.env.ONBOARDING_JOURNEY_SOURCE||root), health=process.env.ONBOARDING_JOURNEY_HEALTH==='1', scratch=await mkdtemp(path.join(tmpdir(),'shinka-onboarding-measure-'));
-const originalDate=Date, originalFetch=globalThis.fetch, originalInfo=console.info, metricTest=process.env.ONBOARDING_METRICS_FIXTURE==='1', metricLogs=[], fixed='2026-10-20T12:00:00.000Z';
+const originalDate=Date, originalFetch=globalThis.fetch, originalInfo=console.info, fixed='2026-10-20T12:00:00.000Z';
 const plugin={name:'synthetic-onboarding-measure',resolveId(id){
  if(id==='synthetic:entry'||id==='synthetic:platform'||id==='virtual:shinka-static-evidence')return '\0'+id;
  if(id==='base44:runtime'||id==='npm:@base44/sdk@0.8.54')return '\0synthetic:platform';
  if(id.startsWith('@/'))return path.join(source,'src',id.slice(2));
 },load(id){
  if(id==='\0virtual:shinka-static-evidence')return 'export default {};';
- if(id==='\0synthetic:platform')return `const clients=new WeakMap(),tasks=[];export const bind=(r,c)=>clients.set(r,c);export const createClientFromRequest=r=>clients.get(r);export const secrets={get:k=>k==='SHINKA_TERMS_VERSION'?'test-terms-v1':k==='SHINKA_ONBOARDING_METRICS'&&${metricTest}?'2026-10-20T12:00:00Z|2026-10-20T12:25:00Z|0123456789abcdef0123456789abcdef':undefined};export const waitUntil=p=>tasks.push(p);export const drain=async()=>{while(tasks.length)await Promise.all(tasks.splice(0));};`;
+ if(id==='\0synthetic:platform')return `const clients=new WeakMap(),tasks=[];export const bind=(r,c)=>clients.set(r,c);export const createClientFromRequest=r=>clients.get(r);export const secrets={get:k=>k==='SHINKA_TERMS_VERSION'?'test-terms-v1':undefined};export const waitUntil=p=>tasks.push(p);export const drain=async()=>{while(tasks.length)await Promise.all(tasks.splice(0));};`;
  if(id==='\0synthetic:entry')return `export {default as onboarding} from ${JSON.stringify(path.join(source,'base44/functions/onboarding/entry.ts'))};export {default as dailyMessage} from ${JSON.stringify(path.join(source,'base44/functions/dailyMessage/entry.ts'))};export {default as calendar} from ${JSON.stringify(path.join(source,'base44/functions/calendar/entry.ts'))};export {default as applicationSession} from ${JSON.stringify(path.join(source,'base44/functions/applicationSession/entry.ts'))};export {default as termsAcceptance} from ${JSON.stringify(path.join(source,'base44/functions/termsAcceptance/entry.ts'))};export {default as pattern} from ${JSON.stringify(path.join(source,'base44/functions/pattern/entry.ts'))};export {default as you} from ${JSON.stringify(path.join(source,'base44/functions/you/entry.ts'))};export {default as privacy} from ${JSON.stringify(path.join(source,'base44/functions/accountPrivacy/entry.ts'))};export {nativeFixture} from ${JSON.stringify(path.join(source,'src/foundation/tests/nativeFixture.js'))};export {contentBlueprint} from ${JSON.stringify(path.join(source,'base44/shared/contentImportPlan.js'))};export {FIRST_CONTENT_SOURCE} from ${JSON.stringify(path.join(source,'base44/shared/firstContentSource.js'))};export {CONTENT_CATEGORY_DECISION} from ${JSON.stringify(path.join(source,'base44/shared/contentCategoryDecision.js'))};export {BUILD_MARKER} from ${JSON.stringify(path.join(source,'src/foundation/buildMarker.js'))};export {bind,drain} from 'synthetic:platform';`;
 }};
 const traceCosts=process.argv.includes('--trace-costs'), originalRandom=Math.random;
@@ -27,7 +27,8 @@ try {
  globalThis.fetch=async()=>{throw new Error('EXTERNAL_NETWORK_FORBIDDEN_IN_MEASUREMENT');};
  const withCalendar=process.argv.includes('--with-calendar');
  if(health&&withCalendar)throw Error('The first Calendar consent fixture requires the no-health onboarding journey');
- if(metricTest||withCalendar)console.info=(event,payload)=>{if(event==='SHINKA_ONBOARDING_METRICS')metricLogs.push(JSON.parse(payload));};
+ // Keep the measurement JSON on stdout and send synthetic route diagnostics to stderr.
+ console.info=(...values)=>console.error(...values);
  globalThis.Date=class extends originalDate{constructor(...a){super(...(a.length?a:[fixed]));}static now(){return originalDate.parse(fixed);}};
  const fixture=rt.nativeFixture({granted:false});fixture.tables.UserProfile=[];fixture.tables.UserPreferences=[];fixture.tables.WelcomeTermsIntent=[];
  const blueprint=rt.contentBlueprint(rt.FIRST_CONTENT_SOURCE,rt.CONTENT_CATEGORY_DECISION),ids=new Map();
@@ -55,7 +56,7 @@ try {
  Math.random=()=>0.5;
  const counted={...raw,auth:{me:()=>{count('AUTH','me');return raw.auth.me();}},asServiceRole:{entities}};
  const client=traceCosts ? traceJourney(counted,()=>phase) : counted;
- async function call(step,handler,body,expectedStatus=200){phase={step,functions:1,entityReads:0,quotaReads:0,get:0,auth:0,writes:0,operations:{}};const req=new Request('https://synthetic.invalid',{method:'POST',headers:metricTest?{'x-shinka-onboarding-metrics':'0123456789abcdef0123456789abcdef'}:{},body:JSON.stringify(body)});rt.bind(req,client);
+ async function call(step,handler,body,expectedStatus=200){phase={step,functions:1,entityReads:0,quotaReads:0,get:0,auth:0,writes:0,operations:{}};const req=new Request('https://synthetic.invalid',{method:'POST',body:JSON.stringify(body)});rt.bind(req,client);
   if(traceCosts)phase.costs={};
   const started=performance.now();
   const response=await handler(req);const data=await response.json();await rt.drain();
@@ -114,17 +115,11 @@ try {
   assert.deepEqual(steps.map(r=>r.writes),[2,0,1,0]);
   assert.equal(fixture.state.calls.filter(c=>c.name==='UserDailyMessage' && c.method==='create').length,1);
   assert.equal(fixture.state.calls.filter(c=>c.name==='UserDailyMessage' && c.method==='updateMany').length,1);
-  if(metricTest){
-   assert.equal(metricLogs.length,results.reduce((n,r)=>n+r.functions,0));
-   assert.equal(metricLogs.filter(row=>row.action==='resume').length,reopen?0:1);
-   assert.equal(metricLogs.filter(row=>row.action==='today').length,reopen?2:1);
-  }
   console.log(JSON.stringify({scope:'SYNTHETIC_POST_BINDING_LOSS_ONLY',route:reopen?'reopen':'pull',build:rt.BUILD_MARKER,steps,physical:rows.length,assigned:1},null,2));
  } else {
  const daily=await call('first insight',rt.dailyMessage,{action:'today',timezone:'Europe/Istanbul'});
  assert.equal(daily.state,'ACTIVE_EXISTING_USER');assert.equal(fixture.tables.UserDailyMessage.length,1);
  assert.equal(fixture.tables.UserHealthConsent.length,health?1:0);assert.equal(fixture.tables.UserPeriodRecord.length,health?1:0);
- const onboardingFunctions=results.reduce((n,row)=>n+row.functions,0);
  if(withCalendar){
   const month='2026-10',timezone='Europe/Istanbul',date='2026-10-19';
   const openedCalendar=await call('calendar open',rt.calendar,{action:'read',month,timezone});
@@ -143,7 +138,6 @@ try {
  assert.equal(total.quotaReads,methods.list+methods.filter+methods.count);
  assert.equal(total.entityReads,total.quotaReads+methods.get);
  assert.equal(total.writes,fixture.state.calls.filter(c=>['create','update','updateMany','delete','deleteMany'].includes(c.method)).length);
- if(metricTest){assert.equal(metricLogs.length,onboardingFunctions);assert.equal(metricLogs.filter(v=>v.function==='onboarding'&&v.action==='hydrate').length,initialized.snapshot?1:2);assert.equal(metricLogs.filter(v=>v.function==='dailyMessage'&&v.action==='today').length,1);assert.equal(metricLogs.filter(v=>v.function==='termsAcceptance'&&v.action==='completeWelcome').length,1);const observed=results.filter(r=>!r.step.startsWith('calendar '));assert.equal(metricLogs.reduce((n,r)=>n+r.entityReads,0),observed.reduce((n,r)=>n+r.entityReads,0));assert.equal(metricLogs.reduce((n,r)=>n+r.authCalls,0),observed.reduce((n,r)=>n+r.auth,0));assert(!JSON.stringify(metricLogs).includes('ownerA'));assert(!JSON.stringify(metricLogs).includes('Fixture'));}
  const sorted=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
  const quota=(rows)=>rows.reduce((n,r)=>n+(r.quotaReads??0),0);
  const comparison={onboarding:quota(results.filter(r=>!r.step.startsWith('calendar ')&&r.step!=='first insight')),

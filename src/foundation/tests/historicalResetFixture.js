@@ -1,5 +1,5 @@
 // Historical persisted receipt only. Never invoke the retired admin writer to
-// arrange compatibility tests; production has no corresponding seed endpoint.
+// arrange read-only fencing tests; production has no corresponding seed endpoint.
 export function seedLegacyReset(f, patch = {}) {
   const id = crypto.randomUUID(), time = f.now().toISOString();
   const job = { id, operation_id: id, request_id: id, actor_id: 'adminA', target_id: 'ownerA',

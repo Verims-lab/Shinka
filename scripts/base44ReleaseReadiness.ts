@@ -9,7 +9,7 @@ const report: Record<string, unknown> = {
   schema: 'shinka.release-readiness/1', measuredAt: new Date().toISOString(),
   evidence: 'LIVE_SCHEMA_AND_IMPORT_READS_ONLY', appId: base44.getConfig().appId,
   // Readiness is deliberately separate from permission to enable writers.
-  repositoryExpectation: { home: 'BOUND_DAILY_SLOT_CAS', calendar: 'NATIVE_OBSERVATIONS_RECEIPTS', reset: 'LEGACY_PROGRESS_ONLY', deletion: 'TEST_OPERATOR_MAINTENANCE' },
+  repositoryExpectation: { strategyVersion: 'native-continuation/6', daily: 'BOUND_DAILY_SLOT_CAS', calendar: 'OBSERVATIONS_AND_RECEIPTS', reset: 'RETIRED_READ_ONLY', deletion: 'TARGET_LIFECYCLE_RESUMABLE' },
 };
 try {
   const rows = await base44.entities.OwnerRestriction.filter({}, 'id', 1, 0, ['id']);
@@ -22,7 +22,7 @@ try {
 try {
   const { data } = await base44.functions.invoke('internalHealth', { action: 'nativeReadiness' });
   report.nativeRuntime = data?.authority === 'BASE44_NATIVE_V1'
-    ? { authority: data.authority, strategyVersion: data.strategyVersion, schemas: data.schemas, hostedMutationVerified: false }
+    ? { authority: data.authority, strategyVersion: data.strategyVersion, daily: data.daily, calendar: data.calendar, reset: data.reset, deletion: data.deletion, schemas: data.schemas, hostedMutationVerified: false }
     : { state: 'UNCONFIRMED' };
 } catch { report.nativeRuntime = { state: 'UNAVAILABLE' }; }
 if (report.lifecycleSchema === 'READABLE') {

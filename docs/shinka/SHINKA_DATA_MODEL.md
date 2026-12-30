@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_DATA_MODEL.md
 **Status:** ACTIVE — 16 domain schemas, eight private schemas and native User. Deployed coverage is partial.
-**Current BuildMarker:** Buildmarker-155
+**Current BuildMarker:** Buildmarker-156
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-05 DB v1.2, SRC-07 Entity_Iliskiler v1.2 (SRC-06 v1.1 superseded)
 **Purpose:** Authoritative 16-entity product contract and its Base44 dependencies.
@@ -300,6 +300,8 @@ Semantic created_at → native created_date; semantic updated_at → native upda
 The eight logical uniqueness contracts and one-open-deletion-job rule are validated as business constraints. `createOnce` and the atomic adapter describe a synthetic test model. Native code uses confirmed reads, narrow writes and operation-specific recovery. Concurrent upserts can duplicate. Daily dispatch requires a plain profile ID plus the owner, ACTIVE and previously observed claim string, followed by exactly one confirmed update. A second independent admission precedes create. Pre-existing duplicate candidates stay available for deterministic reconciliation.
 
 ## Current domain field dictionary
+
+The [156 final inventory](reports/SHINKA_FINAL_STORAGE_156.md) has 16 product entities, eight operational entities and native User. The six retired entities and three retired fields are not in the current schema. Production readback found neither GeoNames legacy key on the preserved counter and no legacy profile key in the visible profiles. Do not interpret an inaccessible retired collection as a physically purged one.
 
 All 99 domain properties are listed below. The legacy text projection row describes removed storage fields. The schema sources retain the full validation constraints.
 Required fields are listed in each JSONC; optional fields are marked NULL below. Native id/created_date/updated_date are omitted from the product property dictionaries.

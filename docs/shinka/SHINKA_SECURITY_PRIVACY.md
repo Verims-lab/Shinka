@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SECURITY_PRIVACY.md
 **Status:** ACTIVE — repository guards and synthetic tests; live certification pending
-**Current BuildMarker:** Buildmarker-155
+**Current BuildMarker:** Buildmarker-156
 **Auth policy (OD-003):** RESOLVED_BY_REPOSITORY_POLICY: Apple/Google-only shell and safe localized error mapping implemented. Recorded platform snapshot 2026-10-18 23:11 lists Google/Apple; read-only dashboard inspection on 2026-10-22 also observed both enabled, with default Base44 Google OAuth. Live/native sign-in proof remains unverified (EXTERNAL_RELEASE).
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-01 §8/§13, SRC-04 §3.2/§9/§13/§14, SRC-05 §15
@@ -11,6 +11,8 @@
 **External Verification Required:** All rows marked UNVERIFIED.
 
 ## Current admission and evidence boundaries
+
+156 keeps native role checks, current Terms and the adult gate, owner scope and separate health consent. Removing the former onboarding telemetry does not change these checks or non-telemetry operational diagnostics. No new credential, client storage or request marker is used. Verify active table/field removal separately from permanent storage erasure. [156 evidence](reports/SHINKA_FINAL_STORAGE_156.md).
 
 - 154 denies direct CRUD on `OwnerRestriction`. Select by target or privacy owner, reject ambiguous rows and keep completed erasure or deletion visible. Admin cleanup scopes actor/target fields separately from privacy recovery. A recovery receipt is a bounded status capability. Never return its hash, raw owner or journal payload. Preserve native owner login and current-admin checks.
 - Only server code handles `daily_slots` and `slot_key`. They grant no access. Require a matching profile ID and owner, actor, lifecycle, Terms, active profile, date and applicable health authorization at dispatch. A changed grant stops an in-flight selection before fill. A newly admitted request recomputes allowed inputs and can select without health after a completed withdrawal. Confirm authority before disclosure. No personal field or message is stored on an unassigned row. Keep the secret, hash and encoded profile field out of logs and DTOs.

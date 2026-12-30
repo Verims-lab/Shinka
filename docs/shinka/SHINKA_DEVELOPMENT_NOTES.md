@@ -2,11 +2,15 @@
 
 **Document:** SHINKA_DEVELOPMENT_NOTES.md
 **Status:** ACTIVE — repository contract with historical evidence and open hosted acceptance
-**Current BuildMarker:** Buildmarker-155
+**Current BuildMarker:** Buildmarker-156
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SHINKA_SOURCE_OF_TRUTH.md, source history and linked delivery records
 **Purpose:** Current findings, comparable measurements and handoff.
 **Scope:** Local alignment and retained release evidence.
+
+## 156 final storage and measurement cleanup
+
+[Production readback and test evidence](reports/SHINKA_FINAL_STORAGE_156.md). Removed the deployed measurement opt-in and obsolete staged migration tools. Retained synthetic SDK counts without a secret or request headers. No published change is inferred from the editor build.
 
 ## 155 daily recovery
 
@@ -18,13 +22,13 @@ From the approved 153 merge, combined quota reads fell from 196 to 165 and total
 
 See the [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) for the before/after measurements and outstanding hosted checks. Run the README commands and compare both versions with `--with-calendar --access-flows`, then repeat with `--trace-costs` to count JSON bytes separately from timing. Set `ONBOARDING_JOURNEY_SOURCE` to an extracted 153 tree for comparison. The combined clock remains 60 seconds. Independent Cycle Finish uses the pinned backend SDK against loopback. The 142/143 comparison remains an isolated test of an alternative design.
 
-Run `node scripts/verifyDailyCompatibilityStage.mjs` for expansion and retirement artifacts. [The release sequence](SHINKA_BASE44_CONTINUATION.md) requires an additive schema before the switch. Earlier packages describe their own inventories only.
+The historical expansion scripts are available in the 155 Git revision. The active final contract is checked by `node scripts/verifySchemaExport.mjs --local`; see the [current release boundary](SHINKA_BASE44_CONTINUATION.md#current-handoff).
 
 ## 153 targeted follow-up
 
 The 152 delivery fast-forwarded to `31341a6` with the frontend SDK at 0.8.75. npm 11.21.3 resolves the scoped age exception. The patched tree passes the unchanged dependency gate. The [153 report](reports/SHINKA_TARGETED_FIXES_153.md) links the changes, tests and owner release sequence.
 
-Run `ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar` and repeat with `--trace-costs` for per-caller JSON sizes. Set `ONBOARDING_JOURNEY_SOURCE` to an isolated checkout of the comparison commit to use the same harness. The [paired synthetic measurements](reports/SHINKA_JOURNEY_153.json) show 64 + 26 + 106 = 196 quota reads and 267 SDK calls including writes. The unchanged target is 90. The separate Cycle save with settings uses 84 SDK reads. Neither fixture estimates the hosted rate limit.
+Run `node scripts/measureOnboardingJourney.mjs --with-calendar` and repeat with `--trace-costs` for per-caller JSON sizes. Set `ONBOARDING_JOURNEY_SOURCE` to an isolated checkout of the comparison commit to use the same harness. The [paired synthetic measurements](reports/SHINKA_JOURNEY_153.json) show 64 + 26 + 106 = 196 quota reads and 267 SDK calls including writes. The unchanged target is 90. The separate Cycle save with settings uses 84 SDK reads. Neither fixture estimates the hosted rate limit.
 
 ## 152 review boundary and reproducibility
 

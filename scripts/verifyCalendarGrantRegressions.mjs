@@ -14,6 +14,12 @@ const suites = {
   calendarReadback: ['calendarReadbackTests', 'CALENDAR_READBACK_TESTS'],
   daily: ['dailyTests', 'DAILY_TESTS'],
   onboarding: ['onboardingTests', 'ONBOARDING_TESTS'],
+  native: ['nativeTests', 'NATIVE_TESTS'],
+  privacy: ['privacyTests', 'PRIVACY_TESTS'],
+  admin: ['adminTestToolsTests', 'ADMIN_TEST_TOOLS_TESTS'],
+  pattern: ['patternTests', 'PATTERN_TESTS'],
+  notifications: ['notificationTests', 'NOTIFICATION_TESTS'],
+  dataModel: ['dataModelTests', 'DATA_MODEL_TESTS'],
 };
 const noSdk = {
   name: 'calendar-regression-no-sdk',

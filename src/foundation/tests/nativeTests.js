@@ -234,12 +234,22 @@ export const NATIVE_TESTS = [
  ['NA16','Minimum interval and approved >60 actual dates remain unchanged',async()=>{
   const f=nativeFixture();await f.change('add',{date:'2026-07-01'});await rejects(()=>f.change('add',{date:'2026-07-14'}));await f.change('add',{date:'2026-10-01'});const view=await f.cal();check(f.tables.UserPeriodRecord[0].period_start_date==='2026-07-01'&&view.calculationNotice==='CYCLE_ESTIMATE_UNAVAILABLE');
  }],
- ['NA18','Existing legacy receipt: normal profile write then progress failure can retry without changing intended input',async()=>{
-  const f=nativeFixture();seedLegacyReset(f);const body={action:'saveProfile',display_name:'Ada Updated',birth_date:'1990-01-01',birth_time:null,birthplace_geonames_id:null};
-  f.once('before',c=>c.name==='OwnerRestriction'&&c.method==='update'&&c.args[1].stage==='CYCLE');await rejects(()=>onboardingOperation(f.client(),body));check(f.tables.UserProfile[0].display_name==='Ada Updated'&&f.tables.OwnerRestriction[0].stage==='PROFILE');await onboardingOperation(f.client(),body);check(f.tables.OwnerRestriction[0].stage==='CYCLE');
+ ['NA18','A historical reset blocks onboarding without updating the profile or the old receipt',async()=>{
+  const f = nativeFixture(); seedLegacyReset(f);
+  const before = JSON.stringify(f.tables);
+  for (const body of [{ action: 'hydrate' }, { action: 'initialize', language_code: 'tr', timezone: 'Europe/Istanbul' }, { action: 'saveProfile', display_name: 'Not written', birth_date: '1990-01-01' }, { action: 'skipCycle' }]) {
+    await rejects(() => onboardingOperation(f.client(), body), 'TEST_TARGET_BUSY');
+  }
+  check(JSON.stringify(f.tables) === before && !f.state.calls.some(c => /^(create|update|upsert|delete|bulk)/.test(c.method)));
  }],
- ['NA19','Existing legacy receipt: Skip creates no health data and final step reuses same-day assignment',async()=>{
-  const f=nativeFixture();const first=await f.today();seedLegacyReset(f);f.tables.OwnerRestriction[0].stage='CYCLE';const count=f.tables.UserHealthConsentEvent.length;await onboardingOperation(f.client(),{action:'skipCycle'});const last=await f.today();check(last.daily.id===first.daily.id&&f.tables.OwnerRestriction[0].status==='COMPLETED'&&f.tables.UserHealthConsentEvent.length===count);
+ ['NA19','A historical reset cannot start, resume or expose even an existing daily assignment',async()=>{
+  const f = nativeFixture(); const first = await f.today(); seedLegacyReset(f);
+  const before = JSON.stringify(f.tables), start = f.state.calls.length;
+  for (const action of ['today', 'resume', 'existing']) {
+    await rejects(() => dailyMessageOperation(f.client(), { action }, { native: true }), 'ONBOARDING_RESTART_REQUIRED');
+  }
+  check(JSON.stringify(f.tables) === before && f.tables.UserDailyMessage[0].id === first.daily.id);
+  check(!f.state.calls.slice(start).some(c => /^(create|update|upsert|delete|bulk)/.test(c.method)));
  }],
  ['NA20','Native target deletion needs no operator maintenance and leaves other users writable',async()=>{
   const f=nativeFixture();check((await f.preview('DELETE_USER')).enabled);check((await f.preview()).enabled);
@@ -269,8 +279,14 @@ export const NATIVE_TESTS = [
   const f=nativeFixture();f.once('before',c=>c.name==='AdminAuditLog'&&c.method==='create'&&c.args[0].action_status==='SUCCESS'&&c.args[0].error_code==='TEST_OPERATION_COMPLETED');await rejects(()=>f.preview('DELETE_USER').then(f.execute));check(f.tables.OwnerRestriction[0].checkpoints.includes('VERIFY'));
   f.tables.UserPeriodRecord.push({id:'residual',user_id:'ownerA',period_start_date:'2026-10-01'});check((await f.complete(await f.tools({action:'resume',target_id:'ownerA',operation_id:f.tables.OwnerRestriction[0].operation_id}))).job.status==='COMPLETED');check(f.tables.OwnerRestriction[0].status==='COMPLETED'&&!f.tables.UserPeriodRecord.length);
  }],
- ['NA27','Reset pending step rejects changed input without replacing first saved input',async()=>{
-  const f=nativeFixture();seedLegacyReset(f);const body={action:'saveProfile',birth_date:'1990-01-01',display_name:'First',birth_time:null,birthplace_geonames_id:null};f.once('before',c=>c.name==='OwnerRestriction'&&c.method==='update'&&c.args[1].stage==='CYCLE');await rejects(()=>onboardingOperation(f.client(),body));await rejects(()=>onboardingOperation(f.client(),{...body,display_name:'Second'}),'TEST_RESET_STEP_CONFLICT');check(f.tables.UserProfile[0].display_name==='First');
+ ['NA27','Active and unfinished historical resets fence only their own owner',async()=>{
+  for (const status of ['RUNNING', 'RESET_ACTIVE']) {
+    const f = nativeFixture(); seedLegacyReset(f); f.tables.OwnerRestriction[0].status = status;
+    const before = JSON.stringify(f.tables);
+    await rejects(() => onboardingOperation(f.client(), { action: 'saveProfile', birth_date: '1990-01-01' }), 'TEST_TARGET_BUSY');
+    await rejects(() => f.cal(), 'ONBOARDING_RESTART_REQUIRED');
+    check((await f.client('ownerB').auth.me()).id === 'ownerB' && JSON.stringify(f.tables) === before);
+  }
  }],
  ['NA28','New competing intent during resume is retained and blocks success without bulk clear',async()=>{
   const f=nativeFixture(),body=await request(f,'add',{date:'2026-10-01'});f.once('before',c=>c.name==='UserPeriodRecord'&&c.method==='create');await rejects(()=>f.cal(body));

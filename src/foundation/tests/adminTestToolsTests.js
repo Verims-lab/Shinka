@@ -183,35 +183,27 @@ export const ADMIN_TEST_TOOLS_TESTS = [
     await rejects(() => stale.auth.me(), 'ACCOUNT_DELETION_IN_PROGRESS');
     assert(f.tables.UserProfile.length === 0, 'stale token recreated profile');
   }],
-  ['AT13', 'Legacy receipt: normal profile validation, Skip and final readback reuse the same daily without new consent', async () => {
+  ['AT13', 'Old reset blocks onboarding and daily requests without changing any stored records', async () => {
     const f = adminTestFixture(); daily(f); await reset(f);
-    const protectedBefore = retained(f);
-    const deps = { now: f.now, lifecycleCoordinator: f.worker() };
-    const payload = { action: 'saveProfile', birth_date: '1990-01-01', display_name: 'Ada', birth_time: null, birthplace_geonames_id: null, action_id: crypto.randomUUID() };
-    await rejects(() => onboardingOperation(f.ownerClient(), { ...payload, birth_date: '2020-01-01' }, deps));
-    assert(f.tables.OwnerRestriction[0].stage === 'PROFILE', 'invalid DOB advanced');
-    assert((await onboardingOperation(f.ownerClient(), payload, deps)).state === 'AUTHENTICATED_CYCLE_STEP', 'profile');
-    assert((await onboardingOperation(f.ownerClient(), payload, deps)).state === 'AUTHENTICATED_CYCLE_STEP', 'profile receipt lost-response replay');
-    assert((await onboardingOperation(f.ownerClient(), { action: 'hydrate' }, deps)).state === 'AUTHENTICATED_CYCLE_STEP', 'cycle durability');
-    await onboardingOperation(f.ownerClient(), { action: 'skipCycle' }, deps);
-    assert((await onboardingOperation(f.ownerClient(), { action: 'hydrate' }, deps)).state === 'FIRST_SHINKA_DEPENDENCY', 'first stage');
-    const result = await dailyMessageOperation(f.ownerClient(), { action: 'today' }, deps);
-    assert(result.daily.id === 'old-daily' && !result.created && f.tables.UserDailyMessage.length === 1, 'duplicate Pair');
-    assert(f.tables.OwnerRestriction[0].status === 'COMPLETED' && retained(f) === protectedBefore, 'completion/history');
-    assert((await onboardingOperation(f.ownerClient(), { action: 'hydrate' }, deps)).state === 'ACTIVE_EXISTING_USER', 'completion persisted');
+    const before = bytes(f);
+    for (const action of ['hydrate', 'saveProfile', 'skipCycle']) {
+      await rejects(() => onboardingOperation(f.ownerClient(), { action }, { now: f.now }), 'TEST_TARGET_BUSY');
+    }
+    for (const action of ['today', 'resume', 'existing']) {
+      await rejects(() => dailyMessageOperation(f.ownerClient(), { action }, { now: f.now }), 'ONBOARDING_RESTART_REQUIRED');
+    }
+    assert(bytes(f) === before && f.tables.UserDailyMessage[0].id === 'old-daily', 'retired reset changed stored records');
+    noMutations(f);
   }],
-  ['AT15', 'Legacy receipt: lifecycle guard reads current role; progress commit failure retains previous stage/product state', async () => {
+  ['AT15', 'Read-only historical state cannot elevate a stale admin or advance a reset', async () => {
     const f = adminTestFixture(); await reset(f);
     f.tables.User.find(u => u.id === 'adminA').role = 'user';
     const forgedSession = { ...f.client, auth: { me: async () => ({ id: 'adminA', role: 'admin' }) } };
     assert((await withUserLifecycle(forgedSession).auth.me()).role === 'user', 'stale role trusted');
-    const before = bytes(f); f.state.fail = 'resetCommit';
-    await rejects(() => onboardingOperation(f.ownerClient(), { action: 'saveProfile', birth_date: '1990-01-01', birth_time: null, display_name: 'Changed', birthplace_geonames_id: null, action_id: crypto.randomUUID() }, { now: f.now, lifecycleCoordinator: f.worker() }));
-    assert(bytes(f) === before, 'fixture atomic rollback failed');
-    await rejects(() => onboardingOperation(f.ownerClient(), { action: 'skipCycle' }), 'ADMIN_TEST_DURABLE_CAPABILITY_REQUIRED');
-    await rejects(() => onboardingOperation(f.ownerClient(), { action: 'skipCycle' }, {
-      lifecycleCoordinator: { resetStep: async () => ({ state: 'FIRST_SHINKA_DEPENDENCY', persisted: false }) },
-    }), 'TEST_RESET_STEP_UNCONFIRMED');
+    const before = bytes(f);
+    await rejects(() => onboardingOperation(f.ownerClient(), { action: 'initialize' }), 'TEST_TARGET_BUSY');
+    assert(bytes(f) === before, 'retired reset left a write');
+    noMutations(f);
   }],
   ['AT16', 'Scope explicitly covers all product schemas; shared/error/history never enter delete allowlist', async () => {
     assert(DELETED_ENTITIES.length === 4 && RETAINED_ENTITIES.length === 8 && SHARED_ENTITIES.length === 4, 'scope inventory');

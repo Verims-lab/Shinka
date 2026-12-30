@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_TECHNICAL_ARCHITECTURE.md
 **Status:** ACTIVE — native Base44 operations and Health framework
-**Current BuildMarker:** Buildmarker-155
+**Current BuildMarker:** Buildmarker-156
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** SRC-04 Teknik Analiz v1.1, SRC-05 DB v1.2
 **Purpose:** Define responsibilities and boundaries on Base44.
@@ -12,6 +12,8 @@
 **External Verification Required:** Every item marked UNVERIFIED_PLATFORM_CAPABILITY.
 
 ## Active request boundaries
+
+156 keeps the 155 assignment architecture: the profile binds a private neutral daily row ID, a conditional assignment stores the six business fields and removes the row's allocation key, and status stays read-only. `OwnerRestriction` is the only restriction store. There is no deployable migration adapter or second writer in current source. Historical reset receipts remain readable as restrictions but have no progression writer. SDK performance measurements use local wrappers only; no runtime opt-in or logging hook remains. [Evidence and deployment boundary](reports/SHINKA_FINAL_STORAGE_156.md).
 
 155 keeps native User as identity and role authority. One owner-scoped query after Terms validates privacy and lifecycle rows. No permission token survives a mutation or retry. Pattern and You use the same persisted-owner guard. You still checks its target, current profile and open deletion jobs on writes. Account privacy has a distinct recovery entry that can observe a blocked request. The application never copies health, legal or admin state onto native User.
 

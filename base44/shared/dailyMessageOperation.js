@@ -2,7 +2,7 @@ import { dailySlot } from './dailyClaim.js';
 import { retryDailyReadback } from './dailyReadbackRetry.js';
 import { healthReadDiagnostic } from './healthReadDiagnostics.js';
 import { responseRetryDelay } from './healthReadRetry.js';
-import { readUserLifecycle, resetOnboardingStep } from './userLifecycle.js';
+import { readUserLifecycle } from './userLifecycle.js';
 import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
 import { readBoundedJson } from './boundedJson.js';
 import { assertActiveAccount, assertHealthConsent, resolveAuthenticatedOwner, SYSTEM_AUTHORITIES } from './domainSecurity.js';
@@ -27,24 +27,23 @@ const domainFields = entity => Object.keys(DOMAIN_SCHEMAS[entity].properties);
 // for historical executable protocol tests; keyed upsert is never used here.
 // entryPrincipal: minted by this same request's entry immediately before; it is
 // consumed by the first admission only. Every later phase re-verifies auth.me().
-async function normalDailyMessageOperation(client, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null, exactContentRead = false } = {}, entryPrincipal = null) {
+async function normalDailyMessageOperation(client, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null, exactContentRead = false } = {}, entryPrincipal = null) {
   const principal = entryPrincipal || await requireAuthenticatedUser(client);
   const owner = resolveAuthenticatedOwner(principal, body);
   let pending = principal;
   const admit = async () => {
     const first = pending !== null;
-    const entry = !first && !resetFlow && client.shinkaJourneyEntry ? await client.shinkaJourneyEntry() : null;
+    const entry = !first && client.shinkaJourneyEntry ? await client.shinkaJourneyEntry() : null;
     const current = pending || entry?.principal || await requireAuthenticatedUser(client); pending = null;
     if (current.id !== owner) fail('AUTH_REQUIRED',401);
-    // A reset can begin during content/SDK IO after the entry lifecycle read.
-    // Only the explicitly coordinated reset flow may continue through it.
-    if (!first && !resetFlow && (entry ? entry.lifecycle : await readUserLifecycle(client,owner))) fail('ONBOARDING_RESTART_REQUIRED',409);
+    // A restriction can appear during content reads or while a request is in flight.
+    if (!first && (entry ? entry.lifecycle : await readUserLifecycle(client,owner))) fail('ONBOARDING_RESTART_REQUIRED',409);
   };
-  return produceDailyForOwner(client, owner, body, { now, atomic, native, library, random, resetFlow, syncTimezone: native, trace, assignmentStarted, readbackRetry, exactContentRead }, admit);
+  return produceDailyForOwner(client, owner, body, { now, atomic, native, library, random, syncTimezone: native, trace, assignmentStarted, readbackRetry, exactContentRead }, admit);
 }
 // Shared domain engine. Caller must supply fresh owner admission; HTTP users and
 // the scheduler have separate entry authorization. Never accepts a request role.
-export async function produceDailyForOwner(client, owner, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, resetFlow = false, syncTimezone = false, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null, exactContentRead = false } = {}, admit) {
+export async function produceDailyForOwner(client, owner, body, { now = () => new Date(), atomic = null, native = false, library = null, random = Math.random, syncTimezone = false, trace = (_stage) => {}, assignmentStarted = () => {}, readbackRetry = null, exactContentRead = false } = {}, admit) {
   const admitted = await admit();
   const readExisting = body.action === 'existing';
   const resume = body.action === 'resume';
@@ -80,8 +79,7 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
     await admit();
   }
   const instant = now(), day = serverLocalDate(instant, timezone);
-  const persistence = native ? nativeDailyPersistence(client, owner, { profile: claimProfile, onCreate: assignmentStarted, selfWrite: !resetFlow ? client.shinkaAssignDaily : null }) : null;
-  if (resetFlow && !isOnboardingProfileReady(profile, preferences, day)) fail('PROFILE_COMPLETION_REQUIRED');
+  const persistence = native ? nativeDailyPersistence(client, owner, { profile: claimProfile, onCreate: assignmentStarted, selfWrite: client.shinkaAssignDaily }) : null;
   trace('DAILY_EXISTING');
   const reconciled = persistence ? await persistence.existing(day) : null;
   const existing = persistence ? (reconciled.record ? [reconciled.record] : []) : await read('user_daily_message', 2, { shinka_date: day });
@@ -180,13 +178,10 @@ export async function produceDailyForOwner(client, owner, body, { now = () => ne
 export async function dailyMessageOperation(client, body, dependencies = {}) {
   const entry = client.shinkaJourneyEntry ? await client.shinkaJourneyEntry() : null;
   const principal = entry?.principal ?? await requireAuthenticatedUser(client);
-  const reset = entry ? entry.lifecycle : await readUserLifecycle(client, principal.id);
-  if (!reset || reset.operation !== 'RESET_ONBOARDING') return normalDailyMessageOperation(client, body, dependencies, principal);
-  if (reset.status !== 'RESET_ACTIVE') fail('TEST_TARGET_BUSY', 409);
-  if (body.action !== 'today') fail('ONBOARDING_RESTART_REQUIRED', 409);
-  return resetOnboardingStep({ client, reset, owner: principal.id, body, coordinator: dependencies.lifecycleCoordinator,
-    perform: context => normalDailyMessageOperation(client, body, { ...dependencies, ...context, resetFlow: true }),
-  });
+  const restriction = entry ? entry.lifecycle : await readUserLifecycle(client, principal.id);
+  if (restriction?.operation === 'DELETE_USER') fail('ACCOUNT_DELETION_IN_PROGRESS', 403);
+  if (restriction) fail('ONBOARDING_RESTART_REQUIRED', 409);
+  return normalDailyMessageOperation(client, body, dependencies, principal);
 }
 export async function handleDailyMessageRequest(req, createClient, dependencies = {}) {
   const requestId = crypto.randomUUID(), started = Date.now();

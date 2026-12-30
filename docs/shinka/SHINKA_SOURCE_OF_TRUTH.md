@@ -2,7 +2,7 @@
 
 **Document:** SHINKA_SOURCE_OF_TRUTH.md
 **Status:** ACTIVE — governance
-**Current BuildMarker:** Buildmarker-155
+**Current BuildMarker:** Buildmarker-156
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** All 10 registered LOGICAL sources (below)
 **Purpose:** Define which document governs which domain, how split documents are counted, and how conflicts are handled.
@@ -10,7 +10,9 @@
 **Decision register:** OD-001 … OD-012. OD-004 and OD-009 still require external verification.
 **External Verification Required:** Live sign-in, deployed enforcement and device evidence. See the [release scope](SHINKA_RELEASE_HEALTH_CHECK.md).
 
-## Decision precedence at 155
+## Decision precedence at 156
+
+The [156 storage receipt](reports/SHINKA_FINAL_STORAGE_156.md) replaces the unfinished 155 transition instructions, not the 155 daily assignment contract. `OwnerRestriction` is the only owner restriction authority in current source. Historical reset receipts can only fence access or be read by authorized status tools; neither Onboarding nor First Shinka can advance them. Local SDK counters replace phone opt-in instrumentation. Schema visibility, active stored keys, physical deletion and published runtime each require their own evidence.
 
 The ten logical sources and decision register remain in force. Apply the latest approved decision for the specific surface. Use the [152 change map](reports/SHINKA_HEALTH_ALIGNMENT_152.md) and [153 corrections](reports/SHINKA_TARGETED_FIXES_153.md) for implementation and evidence. A passing fixture cannot approve a new product rule.
 

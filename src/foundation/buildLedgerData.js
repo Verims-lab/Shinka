@@ -1,16 +1,6 @@
 // Generated active package data; update with scripts/recordBuild.mjs. Older entries remain in Git.
 export default [
   {
-    "build_marker": "Buildmarker-151",
-    "package_name": "Health scope and GeoNames probe alignment",
-    "package_type": "TARGETED_FIX",
-    "created_at": "2026-12-29T23:00:00.000Z",
-    "health_catalog_version": "HC-145.0",
-    "short_summary": "Align the read-only GeoNames diagnostic with the real search and retain local-only Health regressions outside the in-app plan.",
-    "full_health_status": "NOT_RUN",
-    "notes": "Local Health and synthetic regression evidence only; hosted Full Health and physical acceptance require separate verification. No deployment or product data mutation."
-  },
-  {
     "build_marker": "Buildmarker-152",
     "package_name": "Health coverage and current behavior",
     "package_type": "MAINTENANCE",
@@ -49,5 +39,15 @@ export default [
     "short_summary": "Bind a neutral row to the owner and day. Resume the same assignment by conditional update and verify it independently.",
     "full_health_status": "NOT_RUN",
     "notes": "SHINKA_DAILY_RECOVERY_155.md covers interruption evidence and release dependencies. No live mutation."
+  },
+  {
+    "build_marker": "Buildmarker-156",
+    "package_name": "Final storage contract and metrics retirement",
+    "package_type": "MAINTENANCE",
+    "created_at": "2026-12-30T16:46:00.000Z",
+    "health_catalog_version": "HC-150.0",
+    "short_summary": "Remove retired instrumentation, cutover generators and old reset writers. Verify the final storage contract and remove two obsolete GeoNames keys without changing credits.",
+    "full_health_status": "NOT_RUN",
+    "notes": "See SHINKA_FINAL_STORAGE_156.md for production data readback, local checks and publication boundaries. Physical deletion of already inaccessible collections is not verified."
   }
 ];

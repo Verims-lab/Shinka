@@ -1,6 +1,6 @@
 import { responseRetryDelay, retryAfterMs } from './healthReadRetry.js';
 import { healthReadDiagnostic } from './healthReadDiagnostics.js';
-import { readUserLifecycle, resetRoute, resetOnboardingStep } from './userLifecycle.js';
+import { readUserLifecycle } from './userLifecycle.js';
 import { InternalError, requireAuthenticatedUser } from './internalAuthorization.js';
 import { readBoundedJson } from './boundedJson.js';
 import { resolveAuthenticatedOwner, assertOwner, assertActiveAccount, SYSTEM_AUTHORITIES as S } from './domainSecurity.js';
@@ -45,7 +45,7 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
   const read = (stage, run) => { dependencies.trace?.(stage); return onboardingRead(body.action, stage, run); };
   if (client.shinkaNative && !dependencies.journeyEntry) await read('LIFECYCLE_PRIVACY_READ', () => assertPrivacyAccess(client, owner, { health:true }));
   const adapter=()=>createBase44OnboardingAdapter(client,principal,{now,consentVersion,cycleGate:dependencies.cycleGate,
-    initial:dependencies.journeyEntry && !dependencies.resetFlow && !dependencies.persistence &&
+    initial:dependencies.journeyEntry && !dependencies.persistence &&
       (body.action==='initialize' || (body.action==='saveProfile' && body.birthplace_geonames_id==null)) ? {profile,preferences} : null,
     confirmCaller:confirmCycleCaller,trace:dependencies.trace});
   const fields=allowed[body.action];
@@ -74,10 +74,10 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
   // The immutable completion marker closes this form regardless of timezone.
   // An open form still needs a fresh check inside the gate before health inventory.
   const cycleSubmission = body.action==='saveCycle' && body.health_consent===true && !!body.period_start_date;
-  let admissionDaily = cycleSubmission && !dependencies.resetFlow ? await checkUnfinished() : null;
+  let admissionDaily = cycleSubmission ? await checkUnfinished() : null;
   const loadPreferences = () => read('ONBOARDING_PREFERENCES_READ', () => singleton('user_preferences'));
   const loadPreviousDaily = () => read('ONBOARDING_DAILY_READ', async () => {
-    const daily = profile && !dependencies.resetFlow ? await rows('user_daily_message', 1) : [];
+    const daily = profile ? await rows('user_daily_message', 1) : [];
     if (daily.length) verifiedDailyRecord(daily[0], owner);
     return daily;
   });
@@ -87,7 +87,7 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
     ? await Promise.all([loadPreferences(), loadPreviousDaily()]) : [await loadPreferences(), null];
   const today=preferences&&validTimezone(preferences.timezone)?serverLocalDate(now(),preferences.timezone):null;
   const confirmCycleCaller=async()=>{
-    if (client.shinkaAdmitOnboardingCycle && !dependencies.resetFlow) {
+    if (client.shinkaAdmitOnboardingCycle) {
       await read('SESSION_AUTH',()=>client.shinkaAdmitOnboardingCycle(owner));
       return;
     }
@@ -95,7 +95,7 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
     if (current.id!==owner) fail('AUTH_REQUIRED',401);
     const lifecycle=await read('LIFECYCLE_OPERATION_READ',()=>readUserLifecycle(client,owner));
     if(lifecycle?.operation==='DELETE_USER')fail('ACCOUNT_DELETION_IN_PROGRESS',403);
-    if(lifecycle&&!dependencies.resetFlow)fail('TEST_TARGET_BUSY',409);
+    if(lifecycle)fail('TEST_TARGET_BUSY',409);
     if(client.shinkaNative)await read('LIFECYCLE_PRIVACY_READ',()=>assertPrivacyAccess(client,owner,{health:true}));
   };
   const persistence=dependencies.persistence??(atomic?null:adapter());
@@ -105,7 +105,7 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
     // generation/health dependencies. Avoid fetching health data for Home routing.
     const daily=confirmedDaily ?? hydratedDaily ?? await loadPreviousDaily();
     let hasHealthData=false;
-    if(profile&&!dependencies.resetFlow&&!cycleStepConfirmed&&!daily.length){
+    if(profile&&!cycleStepConfirmed&&!daily.length){
       if(expectedCycle){
         const proof=await read('ONBOARDING_CYCLE_READ', () => (persistence || adapter()).inspectCycle(expectedCycle));
         hasHealthData=proof.complete;cycleVerification=proof.verification;cycleConfirmedParts=proof.confirmedParts;
@@ -120,7 +120,7 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
     const missingDependencies=profile&&!SUN_SIGN_CODES.includes(profile.sun_sign_code)?['SUN_SIGN_RULE_REQUIRED']:[];
     // A bound but unassigned row permits re-entering First Shinka after
     // a closed tab, including a skipped cycle. Only a verified daily completes it.
-    const pending = !daily.length && !dependencies.resetFlow && body.action === 'hydrate' &&
+    const pending = !daily.length && body.action === 'hydrate' &&
       !expectedCycle && today && dailyBindings && dailySlot({daily_slots: dailyBindings}, today);
     const route=resolveOnboardingState({authenticated:true,profile,preferences,today,hasHealthData,
       hasDailyMessage:daily.length>0,cycleStepConfirmed:cycleStepConfirmed || !!pending});
@@ -149,7 +149,7 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
     if(preferences&&validTimezone(preferences.timezone))return state(); // Hydration preserves established valid preferences.
     if(persistence){
       let noProfileConfirmed = false;
-      const confirmation = client.shinkaAdmitOnboardingCycle && !dependencies.resetFlow && !dependencies.persistence && !profile
+      const confirmation = client.shinkaAdmitOnboardingCycle && !dependencies.persistence && !profile
         ? { admit:confirmCycleCaller, observeProfile:current => { noProfileConfirmed = current === null; } } : null;
       const saved = await persistence.savePreferences({language_code:preferences?.language_code||body.language_code,timezone}, confirmation);
       const result = {state:'AUTHENTICATED_PROFILE_REQUIRED',persisted:true};
@@ -166,13 +166,13 @@ async function normalOnboardingOperation(client,body,dependencies,principal) {
   if(!preferences)fail('PREFERENCES_INITIALIZATION_REQUIRED',409);
   // A completed owner edits through You/Calendar, never the onboarding writer.
   // Check durable completion independently of profile readiness (a damaged or
-  // stale profile must not reopen this mutation path). Reset has its own gate.
+  // stale profile must not reopen this mutation path).
   // The local-only profile path can put its sole completion check after input
   // validation, at the adapter's fresh pre-write point. Keep the early fence
   // before GeoNames or for injected/legacy writers that do not own this check.
   const adapterChecksProfileCompletion = body.action==='saveProfile' && client.shinkaAdmitOnboardingCycle &&
-    !dependencies.resetFlow && !dependencies.persistence && !atomic && body.birthplace_geonames_id == null;
-  if(admissionDaily===null && !dependencies.resetFlow && !adapterChecksProfileCompletion && ['saveProfile','saveCycle'].includes(body.action)) {
+    !dependencies.persistence && !atomic && body.birthplace_geonames_id == null;
+  if(admissionDaily===null && !adapterChecksProfileCompletion && ['saveProfile','saveCycle'].includes(body.action)) {
     admissionDaily=await checkUnfinished();
   }
   if(body.action==='saveProfile') {
@@ -215,25 +215,19 @@ export async function onboardingOperation(client, body, dependencies = {}) {
   const entry = client.shinkaJourneyEntry ? await onboardingRead(body.action, 'SESSION_AUTH', client.shinkaJourneyEntry) : null;
   const principal = entry?.principal ?? await onboardingRead(body.action, 'SESSION_AUTH', () => requireAuthenticatedUser(client));
   dependencies.trace?.('LIFECYCLE_OPERATION_READ');
-  const reset = entry ? entry.lifecycle : await onboardingRead(body.action, 'LIFECYCLE_OPERATION_READ', async () => {
-    const current = await readUserLifecycle(client, principal.id);
+  const requireUnrestricted = current => {
     if (current?.operation === 'DELETE_USER') fail('ACCOUNT_DELETION_IN_PROGRESS', 403);
-    return current;
+    if (current) fail('TEST_TARGET_BUSY', 409);
+  };
+  if (entry) requireUnrestricted(entry.lifecycle);
+  else await onboardingRead(body.action, 'LIFECYCLE_OPERATION_READ', async () => {
+    const current = await readUserLifecycle(client, principal.id);
+    if (current && current.operation !== 'DELETE_USER' && client.shinkaNative) {
+      await onboardingRead(body.action, 'LIFECYCLE_PRIVACY_READ', () => assertPrivacyAccess(client, principal.id, { health: true }));
+    }
+    requireUnrestricted(current);
   });
-  if (!reset || reset.operation !== 'RESET_ONBOARDING') return normalOnboardingOperation(client, body, { ...dependencies, journeyEntry: !!entry }, principal);
-  if (reset.status !== 'RESET_ACTIVE') fail('TEST_TARGET_BUSY', 409);
-  const passive = ['hydrate', 'searchPlaces'];
-  if (passive.includes(body.action)) {
-    const result = await normalOnboardingOperation(client, body, { ...dependencies, resetFlow: true }, principal);
-    if (!result.state || result.state === 'INACTIVE_ACCOUNT') return result;
-    return { ...result, state: resetRoute(reset), completionReady: false };
-  }
-  return resetOnboardingStep({ client, reset, owner: principal.id, body, coordinator: dependencies.lifecycleCoordinator,
-    perform: async context => {
-      const result = await normalOnboardingOperation(client, body, { ...dependencies, ...context, resetFlow: true }, principal);
-      return body.action === 'initialize' && result.state !== 'INACTIVE_ACCOUNT' ? { ...result, state: resetRoute(reset), completionReady: false } : result;
-    },
-  });
+  return normalOnboardingOperation(client, body, { ...dependencies, journeyEntry: !!entry }, principal);
 }
 export async function handleOnboardingRequest(req,createClient,dependencies={}) {
   const requestId=crypto.randomUUID(),started=Date.now();

@@ -1,22 +1,28 @@
-// Offline comparison of a separately obtained, complete JSON entity export.
-// This cannot prove storage deletion, export provenance, or runtime behavior.
+// Validate the final source contract, optionally against a separately obtained full entity export.
+// Neither mode establishes physical deletion or deployed writer behavior.
 import { readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { retired154 } from './storage154.mjs';
-
-const expected = fileURLToPath(new URL('../base44/entities/',import.meta.url));
+const retired = ['AdminTestOperation', 'UserPrivacyRequest', 'UserCyclePhaseDay', 'UserCyclePrediction', 'UserPatternSummary', 'CyclePhaseLookup'];
+const expected = fileURLToPath(new URL('../base44/entities/', import.meta.url));
 const target = process.argv[2];
-if (!target || !path.isAbsolute(target) || await realpath(target)===await realpath(expected)) throw Error('REQUIRE_SEPARATE_EXPORT_DIRECTORY');
-const files = await readdir(target);
-const names = (await readdir(expected)).filter(name=>name.endsWith('.jsonc')).sort();
-if (names.length!==25 || !isDeepStrictEqual(files.sort(),names)) throw Error('UNEXPECTED_ENTITY_INVENTORY');
+const local = target === '--local';
+if (!local && (!target || !path.isAbsolute(target) || await realpath(target) === await realpath(expected))) throw Error('REQUIRE_SEPARATE_EXPORT_DIRECTORY');
+const load = async (dir, name) => JSON.parse(await readFile(path.join(dir, name), 'utf8'));
+const names = (await readdir(expected)).filter(name => name.endsWith('.jsonc')).sort();
+if (names.length !== 25 || retired.some(name => names.includes(`${name}.jsonc`)) || !names.includes('OwnerRestriction.jsonc') || !names.includes('User.jsonc')) throw Error('UNEXPECTED_ENTITY_INVENTORY');
+if (!local && !isDeepStrictEqual((await readdir(target)).sort(), names)) throw Error('UNEXPECTED_EXPORT_INVENTORY');
+const schemas = {};
 for (const name of names) {
-  const load = async dir => JSON.parse(await readFile(path.join(dir,name),'utf8'));
-  const row = await load(target);
-  if (retired154.includes(row.name) || !isDeepStrictEqual(row,await load(expected))) throw Error('SCHEMA_MISMATCH_'+name);
+  const schema = await load(expected, name);
+  if (schema.name !== name.slice(0, -6) || (!local && !isDeepStrictEqual(await load(target, name), schema))) throw Error('SCHEMA_MISMATCH_' + name);
+  if (schema.name !== 'User' && !['create', 'read', 'update', 'delete'].every(op => schema.rls?.[op] === false)) throw Error('DIRECT_ACCESS_POLICY_' + name);
+  schemas[schema.name] = schema;
 }
-console.log(JSON.stringify({result:'EXPORTED_DEFINITIONS_MATCH',definitions:names.length,
-  absentDefinitions:retired154,absentFields:['UserProfile.daily_claims','GeoNamesDailyQuota.quota_date','GeoNamesDailyQuota.count'],
-  physicalDeletionVerified:false,hostedRuntimeVerified:false}));
+const dailyKeys = ['user_id', 'shinka_date', 'timezone', 'category_id', 'message_pair_id', 'generated_at', 'slot_key'];
+if (!isDeepStrictEqual(Object.keys(schemas.UserDailyMessage.properties).sort(), dailyKeys.sort()) || schemas.UserDailyMessage.required?.length !== 0 || !schemas.UserProfile.properties.daily_slots || Object.hasOwn(schemas.UserProfile.properties, 'daily_claims')) throw Error('DAILY_STORAGE_CONTRACT');
+if (!isDeepStrictEqual(Object.keys(schemas.GeoNamesDailyQuota.properties).sort(), ['buckets', 'revision', 'scope', 'window_hour'])) throw Error('GEONAMES_STORAGE_CONTRACT');
+console.log(JSON.stringify({ result: local ? 'LOCAL_DEFINITIONS_VALID' : 'EXPORTED_DEFINITIONS_MATCH', definitions: names.length,
+  absentDefinitions: retired, absentFields: ['UserProfile.daily_claims', 'GeoNamesDailyQuota.quota_date', 'GeoNamesDailyQuota.count'],
+  physicalDeletionVerified: false, hostedRuntimeVerified: false }));

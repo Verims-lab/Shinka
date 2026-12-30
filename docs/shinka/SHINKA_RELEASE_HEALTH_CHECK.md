@@ -2,14 +2,16 @@
 
 **Document:** SHINKA_RELEASE_HEALTH_CHECK.md
 **Status:** ACTIVE
-**Current BuildMarker:** Buildmarker-155
+**Current BuildMarker:** Buildmarker-156
 **Last Updated:** 2026-12-30
 **Authoritative Source References:** This governance set; SRC-04 §15
 **Purpose:** Define the executable regression framework and gate.
 **Core Audit 042:** original Base44 NOT_RUN/FAIL retained; final execution is recorded separately in reports/SHINKA_CORE_AUDIT_042.md.
-**Scope:** Health catalog HC-149.0. Repository, synthetic and external evidence have separate results.
+**Scope:** Health catalog HC-150.0. Repository, synthetic and external evidence have separate results.
 
-## HC-149.0 execution plan
+## HC-150.0 execution plan
+
+All 193 catalog registrations retain their execution locations. H16-005 keeps exact plan and report membership. H04-019, H08-005, H09-004 and H12-031 now require `native-continuation/6` and `RETIRED_READ_ONLY`. H06-006, H12-033 and H12-047 require old resets to block without writes, not to progress. NA18/19/27, AT13/15, O34 and AR06 replace retired progression expectations while retaining admission, revocation and persisted-data invariants. The opt-in measurement checks were standalone, not Health cases: the three Node suites and browser fixture are retired because the feature is gone. SDK measurement now uses local counters; run `node scripts/measureOnboardingJourney.mjs --with-calendar --access-flows` and the separate `--recover-daily` / `--reopen-daily` runs. `node scripts/verifySchemaExport.mjs --local` tests the final private schema, including both allocation fields and the four-field quota. [156 evidence and open live checks](reports/SHINKA_FINAL_STORAGE_156.md).
 
 The [154 DB review](reports/SHINKA_DB_AUDIT_FIX_154.md) preserves the [152 registration map](reports/SHINKA_HEALTH_ALIGNMENT_152.md) with 17 suites and 193 unique registrations. 178 are current. Dispatch 162 in-app and keep 16 local-only. The remaining 15 require external evidence. There are zero future entries. Derive membership from applicability and execution location before looking at runner type.
 
@@ -69,13 +71,9 @@ Require NA139 alongside NA138, DM31–DM33, account deletion and consent checks.
 
 Require NA138 together with NA01–NA07, NA20–NA24 and DM31–DM33. Compare the same local synthetic first-insight fixture against 137. The 1–2, 3–4 and 13–14 lifecycle pairs span current Terms verification and remain separate. Independent parallel clients can still produce duplicate candidates (NA03); hosted and device verification are NOT_RUN.
 
-## 137 — Console-free mobile measurement
+## 136–137 — Retired measurement opt-in (historical)
 
-Run node --test src/foundation/tests/onboardingMetrics.test.mjs src/foundation/tests/onboardingMetricsSummary.test.mjs src/foundation/tests/onboardingMetricsOptIn.test.mjs; run node scripts/testOnboardingMetricsBrowser.mjs in Chromium and WebKit; run the enabled and disabled synthetic onboarding journey. Verify a random per-test code, fragment removal, single-tab session storage, distinct-code rejection, maximum 30-minute issued window, no identifiers or entered values in application metrics, safe legacy-log separation, and unchanged auth and onboarding behavior. Hosted header forwarding, OAuth return behavior, device acceptance and platform logs remain unverified.
-
-## 136 — Temporary onboarding metrics
-
-Run node --test src/foundation/tests/onboardingMetrics.test.mjs src/foundation/tests/onboardingMetricsSummary.test.mjs and `$env:ONBOARDING_METRICS_FIXTURE='1'; node scripts/measureOnboardingJourney.mjs`. Require no logs and unchanged counts without both opt-ins, bounded expiry, exactly one anonymous summary per selected function invocation, preserved errors and behavior, isolated concurrent counters, safe 429 classification, and no user identifiers or payloads. Production header forwarding, CORS, deployment and physical-device acceptance remain separate and unverified.
+The previous mobile measurement trials and their original limitations remain in the 136/137 reports. Their browser and Node checks are retired with the feature in 156; they are no longer release steps.
 
 ## 135 — First Shinka quota-pressure recovery
 

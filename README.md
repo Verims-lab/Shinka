@@ -88,22 +88,20 @@ Additional local checks for this scope
 
 ```bash
 node scripts/verifyReleaseAge.mjs
-node --test src/foundation/tests/onboardingMetrics*.test.mjs
-node scripts/testOnboardingMetricsBrowser.mjs
 node --test scripts/experiments/user-state/prototype.test.mjs
 node scripts/verifySessionStability.mjs
 node scripts/verifyAdmissionReuse.mjs
 node scripts/verifyGeoNamesQuotaSdk.mjs
 node scripts/verifyCalendarGrantRegressions.mjs
-node scripts/verifyDailyCompatibilityStage.mjs
+node scripts/verifySchemaExport.mjs --local
 node scripts/measureStartupReads.mjs
 node scripts/measurePatternRefresh.mjs
 node scripts/measureDailyReferences.mjs
 node scripts/measureNotifications.mjs /tmp/shinka-notifications
-ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar
-ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --with-calendar --trace-costs --access-flows
-ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --recover-daily
-ONBOARDING_METRICS_FIXTURE=1 node scripts/measureOnboardingJourney.mjs --reopen-daily
+node scripts/measureOnboardingJourney.mjs --with-calendar
+node scripts/measureOnboardingJourney.mjs --with-calendar --trace-costs --access-flows
+node scripts/measureOnboardingJourney.mjs --recover-daily
+node scripts/measureOnboardingJourney.mjs --reopen-daily
 ONBOARDING_JOURNEY_HEALTH=1 node scripts/measureOnboardingJourney.mjs
 node scripts/measureTransitions.mjs /tmp/shinka-transitions
 node scripts/measureCoreData.mjs

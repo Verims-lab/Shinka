@@ -154,13 +154,12 @@ export const ADMISSION_REUSE_TESTS = [
    check(!writes(f).some(c=>c.name==='UserDailyMessage'),`${mode}: daily persisted after gate changed`);
   }
  }],
- ['AR06','Reset first-daily path does not reuse the pre-reset principal across admission',async()=>{
+ ['AR06','A retired reset stops First Shinka before any second identity read or write',async()=>{
   for(const lost of ['ownerB',null]){
    const f=nativeFixture();seedLegacyReset(f);
-   const row=f.tables.OwnerRestriction[0];row.stage='FIRST_SHINKA';
    const before=snapshot(f),n=writes(f).length,a=counted(f,['ownerA',lost]);
-   await rejected(()=>home(f,a.client),lost?'FORGED_OWNER':'AUTH_REQUIRED',lost?403:401);
-   check(a.calls()>=2&&snapshot(f)===before&&writes(f).length===n,'Reset crossed identity or wrote after logout');
+   await rejected(()=>home(f,a.client),'ONBOARDING_RESTART_REQUIRED',409);
+   check(a.calls()===1&&snapshot(f)===before&&writes(f).length===n,'Retired reset advanced');
   }
  }],
  ['AR07','Identity loss after persisted first daily/profile/preference write never returns verified success or continues writes',async()=>{

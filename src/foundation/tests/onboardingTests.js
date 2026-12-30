@@ -127,7 +127,8 @@ export const ONBOARDING_TESTS=[
   const original=f.tables.UserProfile[0];original.display_name=null;
   check((await request()).state==='AUTHENTICATED_CYCLE_STEP');await f.today();check((await request()).state==='ACTIVE_EXISTING_USER');
   seedLegacyReset(f);
-  check((await request()).state==='AUTHENTICATED_PROFILE_REQUIRED'&&f.tables.UserProfile[0].id===original.id&&f.tables.UserProfile[0].display_name===null);
+  await rejects(request,'TEST_TARGET_BUSY');
+  check(f.tables.UserProfile[0].id===original.id&&f.tables.UserProfile[0].display_name===null);
   f.tables.OwnerRestriction.push({id:'privacy',user_id:'ownerA',request_key:'synthetic-key',kind:'WITHDRAW_HEALTH',status:'IN_PROGRESS',requested_at:'2026-10-20T12:00:00Z'});
   await rejects(request,'HEALTH_DELETION_PENDING');f.tables.OwnerRestriction.at(-1).kind='DELETE_ACCOUNT';await rejects(request,'ACCOUNT_DELETION_IN_PROGRESS');
  }],

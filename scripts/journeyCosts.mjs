@@ -18,7 +18,7 @@ const caller = () => {
   // Only identifier tokens from the local unminified runtime, never paths.
   const names = new Error().stack.split('\n').filter(line=>line.includes('/runtime.mjs:'))
     .map(line=>line.match(/at (?:async )?(?:Object\.)?([A-Za-z_$][\w$]*) /)?.[1])
-    .filter(name=>name && !['invoke','call','work','read','one','value','wrapped','anonymous','Promise','withOnboardingMetrics'].includes(name));
+    .filter(name=>name && !['invoke','call','work','read','one','value','wrapped','anonymous','Promise'].includes(name));
   return names.slice(0,3).join(' > ') || 'handler';
 };
 export function traceJourney(client, phase) {

@@ -1,5 +1,4 @@
 import { journeyBoundaries } from '../base44/shared/journeyAdmission.js';
-import * as onboardingMetrics from '../base44/shared/onboardingMetrics.js';
 import { createCalendarReadContext, withCalendarReads } from '../base44/shared/calendarReadContext.js';
 import { createCalendarClient } from '../base44/shared/nativeCalendarClient.js';
 import { onboardingCycleAccess } from '../base44/shared/onboardingCycleAccess.js';
@@ -67,7 +66,7 @@ export async function verifyNativeEntries(root) {
   assert.equal(native.createNativeClient({}, { terms:false, onboardingCycle:true }).shinkaWriteOnboardingCycle, undefined);
   assert.equal(typeof native.createNativeClient({}, { onboardingCycle:true }).shinkaWriteOnboardingCycle, 'function');
   const session = await load('base44/functions/applicationSession/entry.ts', {
-    '../../shared/onboardingMetrics.js': onboardingMetrics, 'npm:@base44/sdk@0.8.54': { createClientFromRequest: () => client },
+    'npm:@base44/sdk@0.8.54': { createClientFromRequest: () => client },
     '../../shared/nativeClient.ts': native, '../../shared/internalAuthorization.js': authorization,
     '../../shared/privacyPolicy.js': privacyPolicy, '../../shared/healthReadDiagnostics.js': healthReadDiagnostics, '../../shared/boundedJson.js': boundedJson,
     'base44:runtime': runtime, '../../shared/termsAcceptance.js': termsAcceptance,
@@ -83,7 +82,6 @@ export async function verifyNativeEntries(root) {
   role = 'admin';
   const call = body => session.default(new Request('https://fixture.invalid/session', { method: 'POST', body }));
   const termsEntry=await load('base44/functions/termsAcceptance/entry.ts',{
-    '../../shared/onboardingMetrics.js': onboardingMetrics,
     'npm:@base44/sdk@0.8.54':{createClientFromRequest:()=>client},'base44:runtime':runtime,
     '../../shared/userLifecycle.js':{withUserLifecycle},'../../shared/termsAcceptance.js':termsAcceptance,
   });
@@ -153,7 +151,7 @@ export async function verifyNativeEntries(root) {
   const handler = (_req, createClient, deps) => { assert.equal(createClient,native.createNativeClient); assert.equal(deps.native,true); return 'native-route'; };
   const dailyHandler=(_req,createClient,deps)=>{assert.equal(typeof createClient,'function');assert.equal(createClient({}).shinkaNative,true);assert.equal(deps.native,true);return 'native-route';};
   const daily = await load('base44/functions/dailyMessage/entry.ts', {
-    '../../shared/onboardingMetrics.js': onboardingMetrics, 'npm:@base44/sdk@0.8.54':{createClientFromRequest:()=>client}, 'base44:runtime':runtime,
+    'npm:@base44/sdk@0.8.54':{createClientFromRequest:()=>client}, 'base44:runtime':runtime,
     '../../shared/nativeClient.ts': native,
     '../../shared/dailyMessageOperation.js': { handleDailyMessageRequest: dailyHandler },
     '../../shared/dailySelectionLibrary.js': { readDailySelectionLibrary() {} },
